@@ -17,7 +17,7 @@ class ContactOrderField(str, Enum):
 CONTACT_ORDER_MAPPING = {
     "name": "name",
     "country": "country_id",
-    "type": "create_date",
+    "type": "pms_partner_type",
 }
 
 
