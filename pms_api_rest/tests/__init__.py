@@ -15,3 +15,4 @@ from . import test_cors_origins
 from . import test_public_precheckin_empty_values
 from . import test_reservation_cancel_date
 from . import test_derived_room_type_prices
+from . import test_folio_list_reservation_price
