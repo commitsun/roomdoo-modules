@@ -12,13 +12,13 @@ from .test_master_sync import _make_backend_environment
 
 WUBOOK_BOUND_MODELS = (
     "pms.availability.plan",
-    "pms.board.service",
     "pms.folio",
     "pms.property",
     "pms.room.type",
     "pms.room.type.class",
     "product.pricelist",
     "product.pricelist.item",
+    "product.template",
 )
 
 
