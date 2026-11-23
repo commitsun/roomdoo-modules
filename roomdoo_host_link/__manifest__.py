@@ -3,7 +3,7 @@
 {
     "name": "Roomdoo host link",
     "summary": "Keep the Roomdoo host registry of this instance current, in real time",
-    "version": "16.0.1.0.0",
+    "version": "16.0.1.1.0",
     "author": "Commitsun",
     "license": "AGPL-3",
     "website": "https://github.com/roomdoo/roomdoo-modules",
