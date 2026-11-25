@@ -1854,9 +1854,9 @@ class PmsFolioService(Component):
                         # ).isoformat()
                         # if checkin_partner.document_expedition_date
                         # else None,
-                        documentSupportNumber=checkin_partner.support_number
-                        if checkin_partner.support_number
-                        else None,
+                        documentSupportNumber=(
+                            checkin_partner._get_api_support_number() or None
+                        ),
                         documentCountryId=checkin_partner.document_country_id.id
                         if checkin_partner.document_country_id
                         else None,
@@ -3043,12 +3043,7 @@ class PmsFolioService(Component):
             folio_record
         )
         folio_portal_link = self._get_folio_portal_link(folio_record)
-        ine_category = (
-            f"{folio_record.pms_property_id.ine_category_id.category}"
-            f" ({folio_record.pms_property_id.ine_category_id.type})"
-            if folio_record.pms_property_id.ine_category_id
-            else ""
-        )
+        ine_category = folio_record.pms_property_id._get_api_ine_category()
 
         return self.env.datamodels["pms.folio.public.info"](
             pmsPropertyName=pms_property_name,

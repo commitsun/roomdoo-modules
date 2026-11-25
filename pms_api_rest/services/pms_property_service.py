@@ -1,7 +1,4 @@
-import base64
 import re
-
-from odoo import fields
 
 from odoo.addons.base_rest import restapi
 from odoo.addons.base_rest_datamodel.restapi import Datamodel
@@ -40,7 +37,6 @@ class PmsPropertyService(Component):
             property_support_menu = prop.get_roomdoo_support_url()
             property_menus = prop.get_roomdoo_app_menu()
             state_name = False
-            ine_category = False
             privacy_policy = False
             tokens_to_replace = re.compile("<.*?>")
             if prop.company_id.privacy_policy:
@@ -53,13 +49,6 @@ class PmsPropertyService(Component):
                     .sudo()
                     .search([("id", "=", prop.state_id.id)])
                     .name
-                )
-            if prop.ine_category_id:
-                ine_category = (
-                    prop.ine_category_id.category
-                    + " ("
-                    + prop.ine_category_id.type
-                    + ")"
                 )
             result_properties.append(
                 PmsPropertyInfo(
@@ -91,14 +80,12 @@ class PmsPropertyService(Component):
                     zip=prop.zip if prop.zip else None,
                     city=prop.city if prop.city else None,
                     stateName=state_name if state_name else None,
-                    ineCategory=ine_category if ine_category else None,
+                    ineCategory=prop._get_api_ine_category() or None,
                     cardexWarning=prop.cardex_warning if prop.cardex_warning else None,
                     companyPrivacyPolicy=privacy_policy
                     if prop.company_id.privacy_policy
                     else None,
-                    canDownloadIneReport=True
-                    if (prop.ine_tourism_number and prop.ine_category_id)
-                    else False,
+                    canDownloadIneReport=prop._can_download_api_ine_report(),
                     companyName=prop.company_id.name,
                     maxAmountSimplifiedInvoice=prop.max_amount_simplified_invoice
                     if prop.max_amount_simplified_invoice
@@ -150,20 +137,12 @@ class PmsPropertyService(Component):
             property_support_menu = pms_property.get_roomdoo_support_url()
             property_menus = pms_property.get_roomdoo_app_menu()
             state_name = False
-            ine_category = False
             if pms_property.state_id:
                 state_name = (
                     self.env["res.country.state"]
                     .sudo()
                     .search([("id", "=", pms_property.state_id.id)])
                     .name
-                )
-            if pms_property.ine_category_id:
-                ine_category = (
-                    pms_property.ine_category_id.category
-                    + " ("
-                    + pms_property.ine_category_id.type
-                    + ")"
                 )
             tokens_to_replace = re.compile("<.*?>")
             privacy_policy = re.sub(
@@ -191,7 +170,7 @@ class PmsPropertyService(Component):
                 zip=pms_property.zip if pms_property.zip else None,
                 city=pms_property.city if pms_property.city else None,
                 stateName=state_name if state_name else None,
-                ineCategory=ine_category if ine_category else None,
+                ineCategory=pms_property._get_api_ine_category() or None,
                 cardexWarning=pms_property.cardex_warning
                 if pms_property.cardex_warning
                 else None,
@@ -199,9 +178,7 @@ class PmsPropertyService(Component):
                 if pms_property.company_id.privacy_policy
                 else None,
                 isUsedOCR=True if pms_property.ocr_checkin_supplier else False,
-                canDownloadIneReport=True
-                if (pms_property.ine_tourism_number and pms_property.ine_category_id)
-                else False,
+                canDownloadIneReport=pms_property._can_download_api_ine_report(),
                 maxAmountSimplifiedInvoice=pms_property.max_amount_simplified_invoice
                 if pms_property.max_amount_simplified_invoice
                 else None,
@@ -256,82 +233,3 @@ class PmsPropertyService(Component):
                 )
             )
         return result_users
-
-    @restapi.method(
-        [
-            (
-                [
-                    "/ine-report",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.report.search.param", is_list=False),
-        output_param=Datamodel("pms.report", is_list=False),
-        auth="jwt_api_pms",
-    )
-    def ine_report(self, pms_report_search_param):
-        pms_property_id = pms_report_search_param.pmsPropertyId
-        date_from = fields.Date.from_string(pms_report_search_param.dateFrom)
-        date_to = fields.Date.from_string(pms_report_search_param.dateTo)
-        pms_api_check_access(
-            user=self.env.user,
-            records=self.env["pms.property"]
-            .sudo()
-            .search([("id", "=", pms_property_id)]),
-        )
-        report_wizard = (
-            self.env["pms.ine.wizard"]
-            .sudo()
-            .create(
-                {
-                    "start_date": date_from,
-                    "end_date": date_to,
-                    "pms_property_id": pms_property_id,
-                }
-            )
-        )
-        report_wizard.ine_generate_xml()
-        # file_name is INE_<date_from_MONTH>_<date_from_YEAR>.xml
-        file_name = (
-            "INE_" + date_from.strftime("%m") + "_" + date_from.strftime("%Y") + ".xml"
-        )
-        PmsResponse = self.env.datamodels["pms.report"]
-        return PmsResponse(fileName=file_name, binary=report_wizard.txt_binary)
-
-    @restapi.method(
-        [
-            (
-                [
-                    "/traveller-report",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.report.search.param", is_list=False),
-        output_param=Datamodel("pms.report", is_list=False),
-        auth="jwt_api_pms",
-    )
-    def transactions_report(self, pms_report_search_param):
-        pms_property_id = pms_report_search_param.pmsPropertyId
-        pms_property = self.env["pms.property"].sudo().browse(pms_property_id)
-        pms_api_check_access(user=self.env.user, records=pms_property)
-        date_from = fields.Date.from_string(pms_report_search_param.dateFrom)
-        report_wizard = (
-            self.env["traveller.report.wizard"]
-            .sudo()
-            .create(
-                {
-                    "date_target": date_from,
-                    "pms_property_id": pms_property_id,
-                }
-            )
-        )
-        content = report_wizard.generate_checkin_list(
-            pms_property_id=pms_property_id,
-            date_target=date_from,
-        )
-        file_name = pms_property.institution_property_id + ".999"
-        base64EncodedStr = base64.b64encode(str.encode(content))
-        PmsResponse = self.env.datamodels["pms.report"]
-        return PmsResponse(fileName=file_name, binary=base64EncodedStr)

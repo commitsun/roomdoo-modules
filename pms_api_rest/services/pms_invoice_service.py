@@ -81,15 +81,12 @@ class PmsInvoiceService(Component):
                 subdomains = [
                     [("name", "ilike", search)],
                     [("partner_id.display_name", "ilike", search)],
-                    [("partner_id.vat", "ilike", search)],
-                    [
-                        (
-                            "partner_id.aeat_identification",
-                            "ilike",
-                            search,
-                        )
-                    ],
                     [("folio_ids.name", "ilike", search)],
+                ] + [
+                    [(f"partner_id.{field_name}", "ilike", search)]
+                    for field_name in self.env[
+                        "res.partner"
+                    ]._get_api_vat_search_fields()
                 ]
                 domain_filter.append(expression.OR(subdomains))
 
