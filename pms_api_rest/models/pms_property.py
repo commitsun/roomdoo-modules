@@ -477,6 +477,20 @@ class PmsProperty(models.Model):
             )
         return avail_data
 
+    # The REST API reports the tourism category of the property and whether
+    # its statistics report can be downloaded. Both come from a country's
+    # official statistics; localization modules such as pms_api_rest_l10n_es
+    # override these hooks.
+
+    def _get_api_ine_category(self):
+        """Return the tourism category of the property as a label."""
+        return ""
+
+    def _can_download_api_ine_report(self):
+        """Return whether the statistics report of the property can be
+        downloaded."""
+        return False
+
     def generate_restrictions_json(
         self, date_from, date_to, pms_property_id, room_type_id, client
     ):

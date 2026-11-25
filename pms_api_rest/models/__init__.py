@@ -10,6 +10,7 @@ from . import pms_api_log
 from . import pms_board_service_room_type
 from . import pms_folio
 from . import pms_checkin_partner
+from . import res_partner_id_number
 from . import pms_reservation
 from . import pms_availability
 from . import roomdoo_app_menu
