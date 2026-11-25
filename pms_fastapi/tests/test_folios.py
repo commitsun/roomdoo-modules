@@ -180,6 +180,8 @@ class TestFoliosEndpoints(CommonTestPmsApi):
         """partial = draft (some data filled)"""
         folio = self._create_folio_with_reservation(adults=1)
         cp = folio.reservation_ids[0].checkin_partner_ids[0]
+        if not cp._checkin_mandatory_fields():
+            self.skipTest("No checkin field is mandatory without a localization")
         cp.write({"firstname": "Jane"})
         self.assertEqual(cp.state, "draft")
         with self._create_test_client() as test_client:
@@ -191,6 +193,8 @@ class TestFoliosEndpoints(CommonTestPmsApi):
         """pending should NOT match folios whose only checkins are draft"""
         folio = self._create_folio_with_reservation(adults=1)
         cp = folio.reservation_ids[0].checkin_partner_ids[0]
+        if not cp._checkin_mandatory_fields():
+            self.skipTest("No checkin field is mandatory without a localization")
         cp.write({"firstname": "Jane"})
         self.assertEqual(cp.state, "draft")
         with self._create_test_client() as test_client:
@@ -258,6 +262,8 @@ class TestFoliosEndpoints(CommonTestPmsApi):
             adults=1,
         )
         cp = folio.reservation_ids[0].checkin_partner_ids[0]
+        if not cp._checkin_mandatory_fields():
+            self.skipTest("No checkin field is mandatory without a localization")
         cp.write({"firstname": "Jane"})
         self.assertEqual(cp.state, "draft")
         with self._create_test_client() as test_client:
