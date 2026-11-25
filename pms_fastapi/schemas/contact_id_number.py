@@ -56,7 +56,10 @@ class ContactIdNumberId(PmsBaseModel):
 class ContactIdNumberInsert(PmsBaseModel):
     name: str = Field(alias="name")
     category_id: int = Field(alias="category")
-    support_number: str = Field(alias="supportNumber")
+    # Only the identity documents of some countries have a support number:
+    # localization modules store it (see pms_api_rest_l10n_es), here it is
+    # ignored.
+    support_number: str = Field("", alias="supportNumber")
     country_id: int = Field(alias="country")
 
     def to_res_partner_id_number(self, partner_id: int = 0) -> dict:
@@ -87,7 +90,7 @@ class ContactIdNumberSummary(PmsBaseModel):
         res = {
             "id": id_number.id,
             "name": id_number.name or "",
-            "supportNumber": id_number.support_number or "",
+            "supportNumber": id_number._get_api_support_number() or "",
         }
         category = None
         if id_number.category_id:

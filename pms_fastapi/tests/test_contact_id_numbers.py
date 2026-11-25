@@ -40,7 +40,6 @@ class TestContactIdNumberEndpoints(CommonTestPmsApi):
         cls.id_number_1 = cls.env["res.partner.id_number"].create(
             {
                 "name": "12345678Z",
-                "support_number": "ABC-001",
                 "category_id": cls.category_all.id,
                 "country_id": cls.country_fr.id,
                 "partner_id": cls.test_partner.id,
@@ -100,7 +99,6 @@ class TestContactIdNumberEndpoints(CommonTestPmsApi):
         self.env["res.partner.id_number"].create(
             {
                 "name": "XK-0001",
-                "support_number": "SN-002",
                 "category_id": self.category_es.id,
                 "country_id": self.country_es.id,
                 "partner_id": self.test_partner.id,
@@ -121,7 +119,6 @@ class TestContactIdNumberEndpoints(CommonTestPmsApi):
             payload = {
                 "name": "ES-XYZ-777",
                 "category": self.category_es.id,
-                "supportNumber": "DOC-777",
                 "country": self.country_es.id,
             }
             response = test_client.post(
@@ -134,7 +131,7 @@ class TestContactIdNumberEndpoints(CommonTestPmsApi):
             data = response.json()
             self.assertIn("id", data)
             self.assertEqual(data.get("name"), "ES-XYZ-777")
-            self.assertEqual(data.get("supportNumber"), "DOC-777")
+            self.assertEqual(data.get("supportNumber"), "")
             self.assertIsNotNone(data.get("category"))
             self.assertIsNotNone(data.get("country"))
 
@@ -153,7 +150,6 @@ class TestContactIdNumberEndpoints(CommonTestPmsApi):
             payload = {
                 "name": "UPDATED-001",
                 "category": self.category_es.id,
-                "supportNumber": "SUP-999",
                 "country": self.country_es.id,
             }
             response = test_client.patch(
@@ -163,7 +159,6 @@ class TestContactIdNumberEndpoints(CommonTestPmsApi):
             self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
             data = response.json()
             self.assertEqual(data.get("name"), "UPDATED-001")
-            self.assertEqual(data.get("supportNumber"), "SUP-999")
 
             self.env.invalidate_all()
             self.assertEqual(rec.partner_id.id, self.test_partner.id)
@@ -177,7 +172,6 @@ class TestContactIdNumberEndpoints(CommonTestPmsApi):
         other_idnum = self.env["res.partner.id_number"].create(
             {
                 "name": "OTHER-001",
-                "support_number": "SUP-002",
                 "category_id": self.category_all.id,
                 "country_id": self.country_fr.id,
                 "partner_id": other_partner.id,
