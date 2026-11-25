@@ -1,0 +1,50 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pms_api_rest_l10n_es
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 16.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: pms_api_rest_l10n_es
+#. odoo-python
+#: code:addons/pms_api_rest_l10n_es/services/pms_reservation_service.py:0
+#, python-format
+msgid "Checkin partner not found"
+msgstr "No se ha encontrado el huésped"
+
+#. module: pms_api_rest_l10n_es
+#. odoo-python
+#: code:addons/pms_api_rest_l10n_es/services/pms_reservation_service.py:0
+#, python-format
+msgid "The authorization must be uploaded in the 'file' part"
+msgstr "La autorización tiene que subirse en la parte 'file'"
+
+#. module: pms_api_rest_l10n_es
+#. odoo-python
+#: code:addons/pms_api_rest_l10n_es/services/pms_reservation_service.py:0
+#, python-format
+msgid "The uploaded authorization is empty"
+msgstr "La autorización subida está vacía"
+
+#. module: pms_api_rest_l10n_es
+#. odoo-python
+#: code:addons/pms_api_rest_l10n_es/services/pms_reservation_service.py:0
+#, python-format
+msgid "The uploaded authorization is larger than %s MB"
+msgstr "La autorización subida ocupa más de %s MB"
+
+#. module: pms_api_rest_l10n_es
+#. odoo-python
+#: code:addons/pms_api_rest_l10n_es/services/pms_reservation_service.py:0
+#, python-format
+msgid "There is no authorization stored"
+msgstr "No hay ninguna autorización guardada"
