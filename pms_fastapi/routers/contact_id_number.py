@@ -212,13 +212,22 @@ class PmsApiContactIdNumberRouterHelper(models.AbstractModel):
         contact_id: int,
         data: ContactIdNumberInsert,
     ):
-        return data.to_res_partner_id_number(contact_id)
+        return self._map_support_number(data.to_res_partner_id_number(contact_id))
 
     def _prepare_update_id_number_vals(
         self,
         data: ContactIdNumberUpdate,
     ):
-        return data.to_res_partner_id_number()
+        return self._map_support_number(data.to_res_partner_id_number())
+
+    def _map_support_number(self, vals):
+        if "support_number" in vals:
+            vals.update(
+                self.env["res.partner.id_number"]._get_api_support_number_vals(
+                    vals.pop("support_number")
+                )
+            )
+        return vals
 
     def create_id_number(self, contact_id: int, data: ContactIdNumberInsert):
         vals = self._prepare_create_id_number_vals(contact_id, data)

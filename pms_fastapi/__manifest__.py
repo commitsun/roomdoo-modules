@@ -1,6 +1,6 @@
 {
     "name": "PMS FastAPI",
-    "version": "16.0.1.6.0",
+    "version": "16.0.1.7.0",
     "development_status": "Beta",
     "author": "Commit [Sun], Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/pms",
@@ -15,7 +15,7 @@
         "phone_validation",
         "account_payment_partner",
         "pms_api_rest",  # temporal
-        "pms_l10n_es",  # temporal
+        "pms_partner_identification",
         "partner_identification_unique",
         "pms_folio_report",
         "roomdoo_invoices_exporter",
