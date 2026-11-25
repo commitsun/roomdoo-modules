@@ -1,6 +1,6 @@
 {
     "name": "Roomdoo pms FastAPI customizations",
-    "version": "16.0.1.1.0",
+    "version": "16.0.1.1.1",
     "development_status": "Beta",
     "author": "Commit [Sun]",
     "website": "https://github.com/commitsun/roomdoo-modules",
