@@ -7,6 +7,8 @@ class PmsAgencySearchParam(Datamodel):
     _name = "pms.agency.search.param"
     name = fields.String(required=False, allow_none=True)
     otas = fields.Boolean(required=False, allow_none=True)
+    pmsPropertyId = fields.Integer(required=False, allow_none=True)
+    inventoryChannels = fields.Boolean(required=False, allow_none=True)
 
 
 class PmsAgencyInfo(Datamodel):

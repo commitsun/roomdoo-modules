@@ -1,5 +1,5 @@
 from odoo import _
-from odoo.exceptions import MissingError
+from odoo.exceptions import MissingError, ValidationError
 
 from odoo.addons.base_rest import restapi
 from odoo.addons.base_rest_datamodel.restapi import Datamodel
@@ -33,6 +33,16 @@ class PmsAgencyService(Component):
             domain.append(("sale_channel_id.is_on_line", "=", True))
         if agencies_search_param.name:
             domain.append(("name", "like", agencies_search_param.name))
+        if agencies_search_param.inventoryChannels:
+            domain.append(
+                (
+                    "id",
+                    "in",
+                    self._inventory_channel_agencies(
+                        agencies_search_param.pmsPropertyId
+                    ).ids,
+                )
+            )
         result_agencies = []
         PmsAgencyInfo = self.env.datamodels["pms.agency.info"]
         agencies = self.env["res.partner"].sudo().search(domain)
@@ -54,6 +64,23 @@ class PmsAgencyService(Component):
                 )
             )
         return result_agencies
+
+    def _inventory_channel_agencies(self, pms_property_id):
+        """Agencies whose own inventory rules reach the OTAs of the property."""
+        if not pms_property_id:
+            raise ValidationError(
+                _("A property is needed to know which agencies take inventory.")
+            )
+        pms_property = self.env["pms.property"].sudo().browse(pms_property_id)
+        if not pms_property.exists():
+            raise MissingError(_("Property not found"))
+        pms_api_check_access(user=self.env.user, records=pms_property)
+        # Defined in connector_pms, an optional module: with no channel manager
+        # installed, no agency takes inventory rules.
+        channel_agencies = getattr(pms_property, "_channel_inventory_agencies", None)
+        if channel_agencies is None:
+            return self.env["res.partner"]
+        return channel_agencies()
 
     @restapi.method(
         [
