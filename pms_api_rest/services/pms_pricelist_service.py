@@ -80,9 +80,45 @@ class PmsPricelistService(Component):
                     else None,
                     pmsPropertyIds=pricelist.pms_property_ids.ids,
                     saleChannelIds=pricelist.pms_sale_channel_ids.ids,
+                    derivation=self._get_pricelist_derivation(pricelist),
                 )
             )
         return result_pricelists
+
+    def _get_pricelist_derivation(self, pricelist):
+        """The rule a pricelist is computed with from another one, if any.
+
+        Only the simple, general case, which is what the price planning can
+        show as a formula: exactly one active formula item based on another
+        pricelist, for every product and every date. Anything else (several
+        rules, rules per room type or per date) is left out: the planning then
+        shows the prices the engine gives without a formula.
+        """
+        items = pricelist.item_ids.filtered(
+            lambda item: item.compute_price == "formula"
+            and item.base == "pricelist"
+            and item.base_pricelist_id
+            and item.applied_on in ("3_global", "2_product_category")
+            and not item.date_start
+            and not item.date_end
+            and not getattr(item, "date_start_consumption", False)
+            and not getattr(item, "date_end_consumption", False)
+        )
+        if len(items) != 1:
+            return None
+        item = items
+        PmsPricelistDerivationInfo = self.env.datamodels[
+            "pms.pricelist.derivation.info"
+        ]
+        return PmsPricelistDerivationInfo(
+            basePricelistId=item.base_pricelist_id.id,
+            # Odoo stores a discount: a negative one is an increase
+            percent=-item.price_discount,
+            amount=item.price_surcharge,
+            rounding=item.price_round or None,
+            minMargin=item.price_min_margin or None,
+            maxMargin=item.price_max_margin or None,
+        )
 
     @restapi.method(
         [
