@@ -363,6 +363,31 @@ class TestChannelInventoryService(TestPms):
 
     # -- agencies that take inventory ------------------------------------------
 
+    def test_reading_tells_the_rooms_the_agency_sells(self):
+        for number in range(3):
+            self.env["pms.room"].create(
+                {
+                    "pms_property_id": self.property_channel.id,
+                    "name": f"Channel room {number}",
+                    "room_type_id": self.room_type_channel.id,
+                    "capacity": 2,
+                }
+            )
+        self.room_type_channel.write({"default_quota": -1, "default_max_avail": -1})
+        self._apply(dateTo=self._day(1), quota=2)
+        self._apply(dateFrom=self._day(1), dateTo=self._day(1), maxAvailability=0)
+
+        param = self.env.datamodels["pms.channel.inventory.search.param"](partial=True)
+        param.pmsPropertyId = self.property_channel.id
+        param.dateFrom = self._day(0)
+        param.dateTo = self._day(1)
+        rooms = {
+            item.date: item.roomsOnSale
+            for item in self._service().get_channel_inventory(param)
+        }
+
+        self.assertEqual(rooms, {self._day(0): 2, self._day(1): 0})
+
     def test_agencies_with_inventory_are_those_the_property_names(self):
         property_class = type(self.env["pms.property"])
 

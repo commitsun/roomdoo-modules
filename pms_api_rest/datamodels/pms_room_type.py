@@ -27,6 +27,8 @@ class PmsRoomTypeInfo(Datamodel):
     priceBaseRoomTypeId = fields.Integer(required=False, allow_none=True)
     priceDerivationType = fields.String(required=False, allow_none=True)
     priceDerivationValue = fields.Float(required=False, allow_none=True)
+    # Multiple a price derived by a percentage is rounded to (0: currency)
+    priceDerivationRounding = fields.Float(required=False, allow_none=True)
     priceDerivationPricelistIds = fields.List(
         fields.Integer(), required=False, allow_none=True
     )

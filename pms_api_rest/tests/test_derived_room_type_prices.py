@@ -289,6 +289,7 @@ class TestDerivedRoomTypePrices(TestPms):
             "priceBaseRoomTypeId",
             "priceDerivationType",
             "priceDerivationValue",
+            "priceDerivationRounding",
             "priceDerivationPricelistIds",
         ):
             self.assertIn(key, double)
@@ -301,6 +302,7 @@ class TestDerivedRoomTypePrices(TestPms):
             {
                 "price_derivation_type": "percent",
                 "price_derivation_value": 12.5,
+                "price_derivation_rounding": 5.0,
                 "price_derivation_pricelist_ids": [(6, 0, pricelists.ids)],
             }
         )
@@ -310,9 +312,40 @@ class TestDerivedRoomTypePrices(TestPms):
         self.assertEqual(superior["priceBaseRoomTypeId"], self.double.id)
         self.assertEqual(superior["priceDerivationType"], "percent")
         self.assertEqual(superior["priceDerivationValue"], 12.5)
+        self.assertEqual(superior["priceDerivationRounding"], 5.0)
         self.assertEqual(
             superior["priceDerivationPricelistIds"], sorted(pricelists.ids)
         )
+
+    def test_rooms_on_sale_follow_the_inventory(self):
+        """Every night tells how many rooms the inventory lets sell: the free
+        ones within the quota and the maximum of the general scope."""
+        if "pms.inventory.rule" not in self.env:
+            raise unittest.SkipTest("The pms module has no inventory rules.")
+        triple = self._create_room_type(
+            "Triple", "DRV_TRP", rooms=3, default_quota=-1, default_max_avail=-1
+        )
+        rule = self.env["pms.inventory.rule"].create(
+            {
+                "pms_property_id": self.pms_property1.id,
+                "room_type_id": triple.id,
+                "date_from": self.date,
+                "date_to": self.date,
+                "quota": 2,
+                "max_avail": -1,
+            }
+        )
+        grid = self._grid(self.pricelist1.id)
+
+        self.assertEqual(grid[triple.id, self.date]["freeRooms"], 3)
+        self.assertEqual(grid[triple.id, self.date]["roomsOnSale"], 2)
+        self.assertEqual(grid[triple.id, self.date]["quotaSold"], 0)
+        self.assertEqual(grid[triple.id, self.next_date]["roomsOnSale"], 3)
+
+        rule.write({"quota": -1, "max_avail": 0})
+        grid = self._grid(self.pricelist1.id)
+
+        self.assertEqual(grid[triple.id, self.date]["roomsOnSale"], 0)
 
     def test_pricelists_of_the_derivation_as_stored(self):
         """The pricelists the price is derived in are listed as stored.

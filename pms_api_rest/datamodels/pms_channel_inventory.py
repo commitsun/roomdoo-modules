@@ -21,6 +21,10 @@ class PmsChannelInventoryInfo(Datamodel):
     saleChannelId = fields.Integer(required=False, allow_none=True)
     quota = fields.Integer(required=True, allow_none=False)
     maxAvailability = fields.Integer(required=True, allow_none=False)
+    # Rooms the channel can sell that night: free rooms within its limits and
+    # the general ones, with what it sold taken from its quota. Closing
+    # restrictions of the plan are not applied.
+    roomsOnSale = fields.Integer(required=False, allow_none=True)
 
 
 class PmsChannelInventoryChange(Datamodel):

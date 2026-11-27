@@ -63,14 +63,22 @@ class PmsChannelInventoryService(Component):
                 scopes.add(("sale_channel_id", rule.sale_channel_id.id))
         Info = self.env.datamodels["pms.channel.inventory.info"]
         result = []
+        free_rooms = self._get_free_rooms(pms_property, date_from, date_to)
         for field_name, scope_id in sorted(scopes):
             level = LEVEL_AGENCY if field_name == "agency_id" else LEVEL_SALE_CHANNEL
             winner = Rule._resolve_rules(
                 pms_property.id, date_from, date_to, **{field_name: scope_id}
             )
+            # What the scope can sell: its limits on top of the general ones,
+            # with what it has sold taken from its quota.
+            caps = Rule.get_inventory_caps(
+                pms_property.id, date_from, date_to, **{field_name: scope_id}
+            )
             for (rule_level, room_type_id, night), rule in sorted(winner.items()):
                 if rule_level != level:
                     continue
+                free = free_rooms.get((room_type_id, night), 0)
+                cap = caps.get((room_type_id, night))
                 result.append(
                     Info(
                         roomTypeId=room_type_id,
@@ -81,9 +89,47 @@ class PmsChannelInventoryService(Component):
                         ),
                         quota=rule.quota,
                         maxAvailability=rule.max_avail,
+                        roomsOnSale=free if cap is None else min(free, cap),
                     )
                 )
         return result
+
+    def _get_free_rooms(self, pms_property, date_from, date_to):
+        """Free rooms of every room type and night: the real availability
+        of pms, or all the active rooms of the type where it has no record
+        (nothing booked that night)."""
+        rooms = (
+            self.env["pms.room"]
+            .sudo()
+            .read_group(
+                [("pms_property_id", "=", pms_property.id)],
+                ["room_type_id"],
+                ["room_type_id"],
+            )
+        )
+        total = {
+            group["room_type_id"][0]: group["room_type_id_count"] for group in rooms
+        }
+        free = {}
+        night = date_from
+        while night <= date_to:
+            for room_type_id, count in total.items():
+                free[(room_type_id, night)] = count
+            night += datetime.timedelta(days=1)
+        availability = (
+            self.env["pms.availability"]
+            .sudo()
+            .search(
+                [
+                    ("pms_property_id", "=", pms_property.id),
+                    ("date", ">=", date_from),
+                    ("date", "<=", date_to),
+                ]
+            )
+        )
+        for record in availability:
+            free[(record.room_type_id.id, record.date)] = max(record.real_avail, 0)
+        return free
 
     @restapi.method(
         [(["/batch-changes"], "POST")],

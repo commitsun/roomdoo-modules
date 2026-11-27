@@ -130,12 +130,14 @@ class PmsRoomTypeService(Component):
                 "priceBaseRoomTypeId": None,
                 "priceDerivationType": None,
                 "priceDerivationValue": None,
+                "priceDerivationRounding": None,
                 "priceDerivationPricelistIds": None,
             }
         return {
             "priceBaseRoomTypeId": stored.price_base_room_type_id.id,
             "priceDerivationType": stored.price_derivation_type,
             "priceDerivationValue": stored.price_derivation_value,
+            "priceDerivationRounding": stored.price_derivation_rounding,
             "priceDerivationPricelistIds": sorted(
                 stored.price_derivation_pricelist_ids.ids
             ),
