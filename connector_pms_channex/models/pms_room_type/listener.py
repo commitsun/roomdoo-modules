@@ -8,6 +8,17 @@ from odoo.addons.component_event.components.event import skip_if
 #: is most nights of most room types.
 _INVENTORY_DEFAULT_FIELDS = {"default_quota", "default_max_avail"}
 
+#: How the price of a room type is derived from another one: a change moves its
+#: prices, and those of the room types priced from it, on every night they
+#: derive it, which no item change reports.
+_PRICE_DERIVATION_FIELDS = {
+    "price_base_room_type_id",
+    "price_derivation_type",
+    "price_derivation_value",
+    "price_derivation_rounding",
+    "price_derivation_pricelist_ids",
+}
+
 
 class ChannelChannexPmsRoomTypeListener(Component):
     """Keeps Channex in step with the life cycle of a room type, and with the
@@ -34,6 +45,9 @@ class ChannelChannexPmsRoomTypeListener(Component):
             # also decide whether an agency's cap is any stricter.
             record._channex_stage_availability()
             record._channex_stage_channel_caps()
+        if _PRICE_DERIVATION_FIELDS & set(fields):
+            room_types = record | record._channex_price_derivation_descendants()
+            room_types._channex_stage_restrictions()
         if "default_occupancy" in fields:
             # The price of the room type is given for it, and every other
             # number of adults is priced from it.
