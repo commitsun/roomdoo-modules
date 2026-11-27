@@ -17,6 +17,7 @@ import unittest
 from unittest.mock import patch
 
 from odoo import fields
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import tagged
 
 from odoo.addons.base_rest.controllers.main import _PseudoCollection
@@ -456,3 +457,99 @@ class TestDerivedRoomTypePrices(TestPms):
         self.assertEqual(superior["id"], self.superior.id)
         self.assertNotIn("priceBaseRoomTypeId", superior)
         self.assertNotIn("priceDerivationPricelistIds", superior)
+
+    # -- editing the derivation from the planning -----------------------------
+
+    def _derive(self, room_type, base, env=None, **values):
+        change = self.env.datamodels["pms.room.type.price.derivation.change"](
+            partial=True
+        )
+        change.pmsPropertyId = self.pms_property1.id
+        change.baseRoomTypeId = base.id if base else None
+        for name, value in values.items():
+            setattr(change, name, value)
+        return self._service("room-types", env).update_price_derivation(
+            room_type.id, change
+        )
+
+    def test_a_derivation_set_from_the_planning_is_stored(self):
+        info = self._derive(
+            self.superior, self.double, type="percent", value=12.5, rounding=5.0
+        )
+
+        self.assertEqual(self.superior.price_derivation_type, "percent")
+        self.assertEqual(self.superior.price_derivation_value, 12.5)
+        self.assertEqual(self.superior.price_derivation_rounding, 5.0)
+        self.assertEqual(info.priceDerivationRounding, 5.0)
+        cell = self._grid(self.pricelist1.id)[self.superior.id, self.date]
+        # 100 + 12.5 % = 112.5, rounded to a multiple of 5
+        self.assertAlmostEqual(cell["price"], 115.0, places=2)
+
+    def test_a_loop_is_refused(self):
+        with self.assertRaises(ValidationError):
+            self._derive(self.double, self.superior, type="amount", value=5)
+
+    def test_a_percentage_of_minus_100_is_refused(self):
+        with self.assertRaises(ValidationError):
+            self._derive(self.superior, self.double, type="percent", value=-100)
+
+    def test_unlinking_a_room_type_without_prices_of_its_own_is_refused(self):
+        self.pricelist1.is_pms_available = True
+
+        with self.assertRaises(ValidationError):
+            self._derive(self.superior, None)
+        self.assertEqual(self.superior.price_base_room_type_id, self.double)
+
+    def test_unlinking_a_room_type_priced_every_night_is_allowed(self):
+        self.pricelist1.is_pms_available = True
+        # Derived only in this pricelist: the others of the database do not count.
+        self.superior.price_derivation_pricelist_ids = self.pricelist1
+        today = fields.Date.today()
+        self.env["product.pricelist.item"].create(
+            {
+                "pricelist_id": self.pricelist1.id,
+                "applied_on": "0_product_variant",
+                "product_id": self.superior.product_id.id,
+                "compute_price": "fixed",
+                "fixed_price": 130.0,
+                "date_start_consumption": today,
+                "date_end_consumption": today + datetime.timedelta(days=400),
+                "pms_property_ids": [(6, 0, self.pms_property1.ids)],
+            }
+        )
+
+        self._derive(self.superior, None)
+
+        self.assertFalse(self.superior.price_base_room_type_id)
+
+    def test_only_who_may_change_room_types_changes_the_derivation(self):
+        user = self.env["res.users"].create(
+            {
+                "name": "Recepción",
+                "login": "reception-derivation@roomdoo.test",
+                "company_id": self.pms_property1.company_id.id,
+                "company_ids": [(6, 0, self.pms_property1.company_id.ids)],
+                "pms_property_ids": [(6, 0, self.pms_property1.ids)],
+                "pms_property_id": self.pms_property1.id,
+                "groups_id": [
+                    (
+                        6,
+                        0,
+                        [
+                            self.env.ref("base.group_user").id,
+                            self.env.ref("pms.group_pms_user").id,
+                        ],
+                    )
+                ],
+            }
+        )
+
+        with self.assertRaises(AccessError):
+            self._derive(
+                self.superior,
+                self.double,
+                env=self.env(user=user),
+                type="amount",
+                value=30,
+            )
+        self.assertEqual(self.superior.price_derivation_value, 10.0)
