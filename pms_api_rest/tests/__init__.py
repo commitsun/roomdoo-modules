@@ -32,3 +32,4 @@ from . import test_cors_origins
 from . import test_product_search_board_services
 from . import test_channel_inventory_service
 from . import test_pricelist_derivation
+from . import test_pricelist_item_remove
