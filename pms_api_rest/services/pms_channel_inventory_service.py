@@ -15,6 +15,9 @@ from odoo.addons.pms.models.pms_inventory_rule import (
 
 from ..pms_api_rest_utils import pms_api_check_access, pms_api_check_internal_user
 
+# Two years of nights per request: a planning or a batch change never needs more.
+MAX_RANGE_DAYS = 731
+
 UNLIMITED = (NO_LIMIT, NO_LIMIT)
 ONE_DAY = datetime.timedelta(days=1)
 
@@ -105,6 +108,8 @@ class PmsChannelInventoryService(Component):
         date_to = fields.Date.to_date(date_to)
         if date_to < date_from:
             raise ValidationError(_("The last night cannot be before the first one."))
+        if (date_to - date_from).days >= MAX_RANGE_DAYS:
+            raise ValidationError(_("At most %s nights at once.") % MAX_RANGE_DAYS)
         return date_from, date_to
 
     def _apply_change(self, pms_property, change):
@@ -130,17 +135,38 @@ class PmsChannelInventoryService(Component):
         nights = [
             night for night in nights if not weekdays or night.isoweekday() in weekdays
         ]
-        room_types = self.env["pms.room.type"].sudo().browse(change.roomTypeIds)
-        if not room_types or room_types.filtered(
-            lambda room_type: room_type.pms_property_ids
-            and pms_property not in room_type.pms_property_ids
+        # Only the agencies of a channel that takes inventory rules (Channex): a rule
+        # for any other agency would only limit what it sells in the PMS itself.
+        if change.agencyId and change.agencyId not in (
+            pms_property._channel_inventory_agencies().ids
+            if hasattr(pms_property, "_channel_inventory_agencies")
+            else []
+        ):
+            raise ValidationError(
+                _("This agency does not take inventory rules in this property.")
+            )
+        room_types = (
+            self.env["pms.room.type"]
+            .sudo()
+            .browse(set(change.roomTypeIds or []))
+            .exists()
+        )
+        if (
+            not room_types
+            or len(room_types) != len(set(change.roomTypeIds))
+            or room_types.filtered(
+                lambda room_type: (
+                    room_type.pms_property_ids
+                    and pms_property not in room_type.pms_property_ids
+                )
+            )
         ):
             raise ValidationError(_("The room types have to be of the property."))
         if change.agencyId:
             scope = {"agency_id": change.agencyId}
         else:
             scope = {"sale_channel_id": change.saleChannelId}
-        for room_type_id in change.roomTypeIds:
+        for room_type_id in room_types.ids:
             self._write_scope_nights(
                 pms_property,
                 room_type_id,

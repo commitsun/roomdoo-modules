@@ -48,21 +48,27 @@ class PmsPricelistService(Component):
             )
         if pms_search_param.pmsPropertyIds:
             pricelists = pricelists.filtered(
-                lambda p: not p.pms_property_ids
-                or all(
-                    item in p.pms_property_ids.ids
-                    for item in pms_search_param.pmsPropertyIds
+                lambda p: (
+                    not p.pms_property_ids
+                    or all(
+                        item in p.pms_property_ids.ids
+                        for item in pms_search_param.pmsPropertyIds
+                    )
                 )
             )
         if pms_search_param.pmsPropertyId:
             pricelists = pricelists.filtered(
-                lambda p: not p.pms_property_ids
-                or pms_search_param.pmsPropertyId in p.pms_property_ids.ids
+                lambda p: (
+                    not p.pms_property_ids
+                    or pms_search_param.pmsPropertyId in p.pms_property_ids.ids
+                )
             )
         if pms_search_param.saleChannelId:
             pricelists = pricelists.filtered(
-                lambda p: not p.pms_sale_channel_ids
-                or pms_search_param.saleChannelId in p.pms_sale_channel_ids.ids
+                lambda p: (
+                    not p.pms_sale_channel_ids
+                    or pms_search_param.saleChannelId in p.pms_sale_channel_ids.ids
+                )
             )
         pms_api_check_access(user=self.env.user, records=pricelists)
         PmsPricelistInfo = self.env.datamodels["pms.pricelist.info"]
@@ -80,12 +86,14 @@ class PmsPricelistService(Component):
                     else None,
                     pmsPropertyIds=pricelist.pms_property_ids.ids,
                     saleChannelIds=pricelist.pms_sale_channel_ids.ids,
-                    derivation=self._get_pricelist_derivation(pricelist),
+                    derivation=self._get_pricelist_derivation(
+                        pricelist, pms_search_param.pmsPropertyId
+                    ),
                 )
             )
         return result_pricelists
 
-    def _get_pricelist_derivation(self, pricelist):
+    def _get_pricelist_derivation(self, pricelist, pms_property_id=None):
         """The rule a pricelist is computed with from another one, if any.
 
         Only the simple, general case, which is what the price planning can
@@ -94,16 +102,30 @@ class PmsPricelistService(Component):
         rules, rules per room type or per date) is left out: the planning then
         shows the prices the engine gives without a formula.
         """
-        items = pricelist.item_ids.filtered(
-            lambda item: item.compute_price == "formula"
-            and item.base == "pricelist"
-            and item.base_pricelist_id
-            and item.applied_on in ("3_global", "2_product_category")
-            and not item.date_start
-            and not item.date_end
-            and not getattr(item, "date_start_consumption", False)
-            and not getattr(item, "date_end_consumption", False)
-        )
+        # A search, not item_ids: a daily pricelist holds one item per room type
+        # and night, and only its few formula items matter here.
+        Item = self.env["product.pricelist.item"].sudo()
+        domain = [
+            ("pricelist_id", "=", pricelist.id),
+            ("compute_price", "=", "formula"),
+            ("base", "=", "pricelist"),
+            ("base_pricelist_id", "!=", False),
+            ("applied_on", "in", ("3_global", "2_product_category")),
+            ("date_start", "=", False),
+            ("date_end", "=", False),
+        ]
+        for field in ("date_start_consumption", "date_end_consumption"):
+            if field in Item._fields:
+                domain.append((field, "=", False))
+        items = Item.search(domain)
+        # An item limited to other properties is not the rule of this one.
+        if pms_property_id and "pms_property_ids" in Item._fields:
+            items = items.filtered(
+                lambda item: (
+                    not item.pms_property_ids
+                    or pms_property_id in item.pms_property_ids.ids
+                )
+            )
         if len(items) != 1:
             return None
         item = items

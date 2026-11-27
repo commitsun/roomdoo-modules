@@ -64,6 +64,17 @@ class TestChannelInventoryService(TestPms):
         return fields.Date.to_string(self.night + datetime.timedelta(days=offset))
 
     def _apply(self, **values):
+        # The test agency stands for a Channex channel of the property.
+        property_class = type(self.env["pms.property"])
+        with patch.object(
+            property_class,
+            "_channel_inventory_agencies",
+            lambda record: self.booking,
+            create=True,
+        ):
+            self._apply_unpatched(**values)
+
+    def _apply_unpatched(self, **values):
         change = self.env.datamodels["pms.channel.inventory.change"](partial=True)
         change.agencyId = self.booking.id
         change.roomTypeIds = [self.room_type_channel.id]
@@ -334,6 +345,21 @@ class TestChannelInventoryService(TestPms):
         items = self._read(agencyIds=[self.booking.id])
 
         self.assertEqual(items, [(self._day(0), self.booking.id, None, -1, 0)])
+
+    def test_an_agency_without_a_channel_takes_no_rule(self):
+        with self.assertRaises(ValidationError):
+            self._apply_unpatched(maxAvailability=0)
+
+    def test_at_most_two_years_at_once(self):
+        far = fields.Date.to_string(self.night + datetime.timedelta(days=800))
+        with self.assertRaises(ValidationError):
+            self._apply(dateTo=far, maxAvailability=0)
+
+    def test_room_types_that_do_not_exist_are_refused(self):
+        with self.assertRaises(ValidationError):
+            self._apply(
+                roomTypeIds=[self.room_type_channel.id, 999999], maxAvailability=0
+            )
 
     # -- agencies that take inventory ------------------------------------------
 

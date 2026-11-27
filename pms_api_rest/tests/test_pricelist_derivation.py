@@ -6,6 +6,7 @@ so the price planning can show how its prices are made (read only).
 Only the simple case is told: one formula on another pricelist, for every
 product and date. Anything else stays without a rule, as before.
 """
+
 from odoo.tests import tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
@@ -63,3 +64,36 @@ class TestPricelistDerivation(TestPms, AccountTestInvoicingCommon):
         self._rule(self.derived, price_discount=-20)
 
         self.assertIsNone(self._service()._get_pricelist_derivation(self.derived))
+
+    def test_rule_on_the_rooms_category_counts(self):
+        rooms = self.env["product.category"].create({"name": "Rooms"})
+        self._rule(
+            self.derived,
+            applied_on="2_product_category",
+            categ_id=rooms.id,
+            price_discount=-15,
+        )
+
+        derivation = self._service()._get_pricelist_derivation(self.derived)
+
+        self.assertEqual(derivation.percent, 15)
+
+    def test_rule_of_another_property_is_not_this_ones(self):
+        self._rule(
+            self.derived,
+            price_discount=-26,
+            pms_property_ids=[(4, self.pms_property1.id)],
+        )
+        other = self.env["pms.property"].create(
+            {
+                "name": "Other property",
+                "company_id": self.company1.id,
+                "default_pricelist_id": self.base.id,
+            }
+        )
+
+        service = self._service()
+        self.assertIsNotNone(
+            service._get_pricelist_derivation(self.derived, self.pms_property1.id)
+        )
+        self.assertIsNone(service._get_pricelist_derivation(self.derived, other.id))
