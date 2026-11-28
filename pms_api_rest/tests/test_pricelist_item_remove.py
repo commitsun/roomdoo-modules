@@ -157,3 +157,11 @@ class TestPricelistItemRemove(TestPms):
 
         with self.assertRaises(ValidationError):
             self._service().remove_pricelist_items(self.pricelist.id, info)
+
+    def test_a_night_already_gone_keeps_its_price(self):
+        yesterday = fields.Date.today() - datetime.timedelta(days=1)
+        gone = self._price(self.suite, 150, day=yesterday)
+
+        self._remove(self.suite, day=yesterday)
+
+        self.assertTrue(gone.exists())

@@ -1,7 +1,7 @@
 from collections import defaultdict
 from datetime import datetime, timedelta
 
-from odoo import _
+from odoo import _, fields
 from odoo.exceptions import MissingError, ValidationError
 
 from odoo.addons.base_rest import restapi
@@ -444,7 +444,8 @@ class PmsPricelistService(Component):
         Only the price of one day is deleted (an item with one consumption
         date), never a rule or a price for a period, and only where a rule
         takes over: a room type priced only by hand cannot be left without
-        a price.
+        a price. Nights already gone keep their price: only today on goes
+        back to the rule.
         """
         pms_api_check_internal_user(self.env.user)
         items_info = list(pms_pricelist_item_info.pricelistItems)
@@ -476,6 +477,7 @@ class PmsPricelistService(Component):
         Item = self.env["product.pricelist.item"].sudo()
         to_remove = Item.browse()
         checked = {}
+        today = fields.Date.context_today(pricelist)
         for info in items_info:
             room_type = by_id.get(info.roomTypeId)
             if room_type is None or info.pmsPropertyId not in properties.ids:
@@ -495,6 +497,8 @@ class PmsPricelistService(Component):
                     )
                 )
             date = datetime.strptime(info.date, "%Y-%m-%d").date()
+            if date < today:
+                continue
             to_remove |= Item.search(
                 [
                     ("pricelist_id", "=", pricelist.id),
