@@ -8,3 +8,5 @@ class PmsAvailabilityPlanInfo(Datamodel):
     id = fields.Integer(required=False, allow_none=True)
     name = fields.String(required=False, allow_none=True)
     pmsPropertyIds = fields.List(fields.Integer(required=False, allow_none=True))
+    # The plan this one inherits the nights it does not configure from
+    parentId = fields.Integer(required=False, allow_none=True)

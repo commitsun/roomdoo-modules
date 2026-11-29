@@ -781,3 +781,50 @@ msgstr "Devuelto por Neobookings el"
 #: model_terms:ir.ui.view,arch_db:pms_api_rest.pms_neobookings_payment_sync_view_form
 msgid "Sent On"
 msgstr "Enviada el"
+
+#. module: pms_api_rest
+#: code:addons/pms_api_rest/services/pms_room_type_service.py:0
+#, python-format
+msgid ""
+"%(room_type)s has no price of its own on %(nights)s nights of %(pricelist)s "
+"in the next year: unlinked, it would sell them at its list price. Set its "
+"prices first, or keep it derived."
+msgstr ""
+"%(room_type)s no tiene precio propio en %(nights)s noches de %(pricelist)s "
+"en el próximo año: si deja de calcularse, las vendería a su precio de ficha. "
+"Ponle antes sus precios o déjala calculada."
+
+#. module: pms_api_rest
+#: code:addons/pms_api_rest/services/pms_room_type_service.py:0
+msgid "This pms does not derive room type prices."
+msgstr "Este PMS no calcula precios de unas categorías desde otras."
+
+#. module: pms_api_rest
+#: code:addons/pms_api_rest/services/pms_room_type_service.py:0
+msgid "The variation is an amount or a percentage."
+msgstr "La variación es un importe o un porcentaje."
+
+#. module: pms_api_rest
+#: code:addons/pms_api_rest/services/pms_room_type_service.py:0
+msgid "Room type not found"
+msgstr "Categoría no encontrada"
+
+#. module: pms_api_rest
+#: code:addons/pms_api_rest/services/pms_room_type_service.py:0
+msgid "Pricelist not found"
+msgstr "Tarifa no encontrada"
+
+#. module: pms_api_rest
+#: code:addons/pms_api_rest/services/pms_pricelist_service.py:0
+#, python-format
+msgid ""
+"%(room_type)s has no rule in %(pricelist)s to go back to: its price can be "
+"changed, not removed."
+msgstr ""
+"%(room_type)s no tiene regla en %(pricelist)s a la que volver: su precio se "
+"puede cambiar, pero no quitar."
+
+#. module: pms_api_rest
+#: code:addons/pms_api_rest/services/pms_pricelist_service.py:0
+msgid "You cannot remove pricelist items of different pricelists at once."
+msgstr "No se pueden quitar a la vez precios de tarifas distintas."

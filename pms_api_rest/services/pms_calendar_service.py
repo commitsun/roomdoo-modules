@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 from odoo.addons.base_rest import restapi
 from odoo.addons.base_rest_datamodel.restapi import Datamodel
 from odoo.addons.component.core import Component
+from odoo.addons.pms.models.pms_inventory_rule import LEVEL_GENERAL
 
 from ..pms_api_rest_utils import pms_api_check_access
 
@@ -469,6 +470,7 @@ class PmsCalendarService(Component):
         self._apply_derived_room_type_prices(
             result, calendar_search_param.pricelistId, pms_property.id
         )
+        self._apply_rooms_on_sale(result, pms_property.id, date_from, date_to)
         CalendarPricesRulesRenderInfo = self.env.datamodels[
             "pms.calendar.prices.rules.render.info"
         ]
@@ -481,6 +483,8 @@ class PmsCalendarService(Component):
                 "price": item["price"],
                 "priceDerived": item["price_derived"],
                 "priceBaseRoomTypeId": item["price_base_room_type_id"],
+                "roomsOnSale": item["rooms_on_sale"],
+                "quotaSold": item["quota_sold"],
                 #
                 "availabilityPlanRuleId": item["availability_plan_rule_id"],
                 "maxAvail": item["max_avail"],
@@ -504,6 +508,34 @@ class PmsCalendarService(Component):
             else:
                 response[-1].dates.append(date)
         return response
+
+    def _apply_rooms_on_sale(self, rows, pms_property_id, date_from, date_to):
+        """Tell every row how many rooms the inventory lets sell that night.
+
+        ``rooms_on_sale`` is the lowest of the free rooms, the maximum and
+        what is left of the quota, as ``pms.inventory.rule`` resolves them
+        for the general scope (the quota is a total to sell: every room night
+        sold uses it, cancelled ones included). Closing restrictions of the
+        plan (closed, arrival, stays) are not applied: the planning tells
+        them apart. ``quota_sold`` is what the general quota has used, for
+        the planning to preview an unsaved quota. Both are None when the
+        installed pms has no inventory rules.
+        """
+        Rule = self.env.get("pms.inventory.rule")
+        if Rule is None:
+            for row in rows:
+                row["rooms_on_sale"] = None
+                row["quota_sold"] = None
+            return
+        Rule = Rule.sudo()
+        caps = Rule.get_inventory_caps(pms_property_id, date_from, date_to)
+        consumption = Rule._get_quota_consumption(pms_property_id, date_from, date_to)
+        for row in rows:
+            key = (row["room_type_id"], row["date"])
+            cap = caps.get(key)
+            free_rooms = max(row["free_rooms"], 0)
+            row["rooms_on_sale"] = free_rooms if cap is None else min(free_rooms, cap)
+            row["quota_sold"] = consumption.get((LEVEL_GENERAL, *key), 0)
 
     def _apply_derived_room_type_prices(self, rows, pricelist_id, pms_property_id):
         """Price the rows of the room types deriving their price as sold.

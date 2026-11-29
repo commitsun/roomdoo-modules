@@ -1,7 +1,7 @@
 from collections import defaultdict
 from datetime import datetime, timedelta
 
-from odoo import _
+from odoo import _, fields
 from odoo.exceptions import MissingError, ValidationError
 
 from odoo.addons.base_rest import restapi
@@ -51,21 +51,27 @@ class PmsPricelistService(Component):
             )
         if pms_search_param.pmsPropertyIds:
             pricelists = pricelists.filtered(
-                lambda p: not p.pms_property_ids
-                or all(
-                    item in p.pms_property_ids.ids
-                    for item in pms_search_param.pmsPropertyIds
+                lambda p: (
+                    not p.pms_property_ids
+                    or all(
+                        item in p.pms_property_ids.ids
+                        for item in pms_search_param.pmsPropertyIds
+                    )
                 )
             )
         if pms_search_param.pmsPropertyId:
             pricelists = pricelists.filtered(
-                lambda p: not p.pms_property_ids
-                or pms_search_param.pmsPropertyId in p.pms_property_ids.ids
+                lambda p: (
+                    not p.pms_property_ids
+                    or pms_search_param.pmsPropertyId in p.pms_property_ids.ids
+                )
             )
         if pms_search_param.saleChannelId:
             pricelists = pricelists.filtered(
-                lambda p: not p.pms_sale_channel_ids
-                or pms_search_param.saleChannelId in p.pms_sale_channel_ids.ids
+                lambda p: (
+                    not p.pms_sale_channel_ids
+                    or pms_search_param.saleChannelId in p.pms_sale_channel_ids.ids
+                )
             )
         pms_api_check_access(user=self.env.user, records=pricelists)
         PmsPricelistInfo = self.env.datamodels["pms.pricelist.info"]
@@ -83,9 +89,61 @@ class PmsPricelistService(Component):
                     else None,
                     pmsPropertyIds=pricelist.pms_property_ids.ids,
                     saleChannelIds=pricelist.pms_sale_channel_ids.ids,
+                    derivation=self._get_pricelist_derivation(
+                        pricelist, pms_search_param.pmsPropertyId
+                    ),
                 )
             )
         return result_pricelists
+
+    def _get_pricelist_derivation(self, pricelist, pms_property_id=None):
+        """The rule a pricelist is computed with from another one, if any.
+
+        Only the simple, general case, which is what the price planning can
+        show as a formula: exactly one active formula item based on another
+        pricelist, for every product and every date. Anything else (several
+        rules, rules per room type or per date) is left out: the planning then
+        shows the prices the engine gives without a formula.
+        """
+        # A search, not item_ids: a daily pricelist holds one item per room type
+        # and night, and only its few formula items matter here.
+        Item = self.env["product.pricelist.item"].sudo()
+        domain = [
+            ("pricelist_id", "=", pricelist.id),
+            ("compute_price", "=", "formula"),
+            ("base", "=", "pricelist"),
+            ("base_pricelist_id", "!=", False),
+            ("applied_on", "in", ("3_global", "2_product_category")),
+            ("date_start", "=", False),
+            ("date_end", "=", False),
+        ]
+        for field in ("date_start_consumption", "date_end_consumption"):
+            if field in Item._fields:
+                domain.append((field, "=", False))
+        items = Item.search(domain)
+        # An item limited to other properties is not the rule of this one.
+        if pms_property_id and "pms_property_ids" in Item._fields:
+            items = items.filtered(
+                lambda item: (
+                    not item.pms_property_ids
+                    or pms_property_id in item.pms_property_ids.ids
+                )
+            )
+        if len(items) != 1:
+            return None
+        item = items
+        PmsPricelistDerivationInfo = self.env.datamodels[
+            "pms.pricelist.derivation.info"
+        ]
+        return PmsPricelistDerivationInfo(
+            basePricelistId=item.base_pricelist_id.id,
+            # Odoo stores a discount: a negative one is an increase
+            percent=-item.price_discount,
+            amount=item.price_surcharge,
+            rounding=item.price_round or None,
+            minMargin=item.price_min_margin or None,
+            maxMargin=item.price_max_margin or None,
+        )
 
     @restapi.method(
         [
@@ -363,6 +421,116 @@ class PmsPricelistService(Component):
             )
         else:
             self._create_or_update_pricelist_items(pms_pricelist_item_info)
+
+    def _has_rule_for(self, pricelist, room_type, pms_property_id):
+        """Whether something prices the room type in the pricelist once its
+        price of the day is gone: the cascade from its base room type, or a
+        formula of the pricelist (e.g. Booking = Estándar Directa - 26 %)."""
+        if room_type._get_price_derivation(pricelist):
+            return True
+        Item = self.env["product.pricelist.item"].sudo()
+        domain = [
+            ("pricelist_id", "=", pricelist.id),
+            ("compute_price", "=", "formula"),
+            ("applied_on", "in", ("3_global", "2_product_category")),
+        ]
+        items = Item.search(domain)
+        return any(
+            not item.pms_property_ids or pms_property_id in item.pms_property_ids.ids
+            for item in items
+        )
+
+    def _remove_pricelist_items(self, pricelist_id, pms_pricelist_item_info):
+        """Delete the prices of the day of the given room types and dates, so
+        the rule prices them again (back to the cascade or to the pricelist
+        formula). The connectors export the price that comes back.
+
+        Only the price of one day is deleted (an item with one consumption
+        date), never a rule or a price for a period, and only where a rule
+        takes over: a room type priced only by hand cannot be left without
+        a price. Nights already gone keep their price: only today on goes
+        back to the rule.
+        """
+        pms_api_check_internal_user(self.env.user)
+        items_info = list(pms_pricelist_item_info.pricelistItems)
+        if not items_info:
+            return
+        if any(item.pricelistId != pricelist_id for item in items_info):
+            raise ValidationError(
+                _("You cannot remove pricelist items of different pricelists at once.")
+            )
+        pricelist = self.env["product.pricelist"].sudo().browse(pricelist_id)
+        if not pricelist.exists():
+            raise MissingError(_("Pricelist not found"))
+        pms_api_check_access(user=self.env.user, records=pricelist)
+        room_types = (
+            self.env["pms.room.type"]
+            .sudo()
+            .browse(list({item.roomTypeId for item in items_info}))
+            .exists()
+        )
+        properties = (
+            self.env["pms.property"]
+            .sudo()
+            .browse(list({item.pmsPropertyId for item in items_info}))
+            .exists()
+        )
+        pms_api_check_access(user=self.env.user, records=room_types.product_id)
+        pms_api_check_access(user=self.env.user, records=properties)
+        by_id = {room_type.id: room_type for room_type in room_types}
+        Item = self.env["product.pricelist.item"].sudo()
+        to_remove = Item.browse()
+        checked = {}
+        today = fields.Date.context_today(pricelist)
+        for info in items_info:
+            room_type = by_id.get(info.roomTypeId)
+            if room_type is None or info.pmsPropertyId not in properties.ids:
+                raise MissingError(_("Room type or property not found"))
+            key = (room_type.id, info.pmsPropertyId)
+            if key not in checked:
+                checked[key] = self._has_rule_for(
+                    pricelist, room_type, info.pmsPropertyId
+                )
+            if not checked[key]:
+                raise ValidationError(
+                    _(
+                        "%(room_type)s has no rule in %(pricelist)s to go back "
+                        "to: its price can be changed, not removed.",
+                        room_type=room_type.name,
+                        pricelist=pricelist.name,
+                    )
+                )
+            date = datetime.strptime(info.date, "%Y-%m-%d").date()
+            if date < today:
+                continue
+            to_remove |= Item.search(
+                [
+                    ("pricelist_id", "=", pricelist.id),
+                    ("applied_on", "=", "0_product_variant"),
+                    ("product_id", "=", room_type.product_id.id),
+                    ("pms_property_ids", "in", [info.pmsPropertyId]),
+                    ("date_start_consumption", "=", date),
+                    ("date_end_consumption", "=", date),
+                ]
+            )
+        if to_remove:
+            pms_api_check_access(user=self.env.user, records=to_remove)
+            to_remove.unlink()
+
+    @restapi.method(
+        [
+            (
+                [
+                    "/<int:pricelist_id>/pricelist-items/remove",
+                ],
+                "POST",
+            )
+        ],
+        input_param=Datamodel("pms.pricelist.items.info", is_list=False),
+        auth="jwt_api_pms",
+    )
+    def remove_pricelist_items(self, pricelist_id, pms_pricelist_item_info):
+        self._remove_pricelist_items(pricelist_id, pms_pricelist_item_info)
 
     @restapi.method(
         [

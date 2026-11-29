@@ -24,3 +24,14 @@ class PmsProperty(models.Model):
         backends of every hotel."""
         self.ensure_one()
         return self
+
+    def _channel_inventory_agencies(self):
+        """Agencies whose own inventory rules reach the OTAs of this property.
+
+        An inventory rule of an agency only gets to an OTA through a channel
+        manager that publishes caps per agency. Wubook, for one, only takes the
+        availability of the property as a whole, so its OTAs are not here.
+        Each connector that does publish them adds its own agencies.
+        """
+        self.ensure_one()
+        return self.env["res.partner"]

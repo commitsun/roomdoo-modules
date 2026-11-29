@@ -84,6 +84,10 @@ class PmsAvailabilityPlanService(Component):
                     id=availability_plan.id,
                     name=availability_plan.name,
                     pmsPropertyIds=availability_plan.pms_property_ids.mapped("id"),
+                    # Plans inherit only where pms supports it
+                    parentId=availability_plan.parent_id.id or None
+                    if "parent_id" in availability_plan._fields
+                    else None,
                 )
             )
         return result_availabilities

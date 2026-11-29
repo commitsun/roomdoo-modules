@@ -27,8 +27,28 @@ class PmsRoomTypeInfo(Datamodel):
     priceBaseRoomTypeId = fields.Integer(required=False, allow_none=True)
     priceDerivationType = fields.String(required=False, allow_none=True)
     priceDerivationValue = fields.Float(required=False, allow_none=True)
+    # Multiple a price derived by a percentage is rounded to (0: currency)
+    priceDerivationRounding = fields.Float(required=False, allow_none=True)
     priceDerivationPricelistIds = fields.List(
         fields.Integer(), required=False, allow_none=True
     )
     maxOccupancy = fields.Integer(required=False, allow_none=True)
     defaultOccupancy = fields.Integer(required=False, allow_none=True)
+
+
+class PmsRoomTypePriceDerivationChange(Datamodel):
+    """How a room type takes its price from another one, as set from the
+    price planning. A null base stops deriving it."""
+
+    _name = "pms.room.type.price.derivation.change"
+    # The property the planning is in: unlinking checks the room type keeps a
+    # price of its own there.
+    pmsPropertyId = fields.Integer(required=True, allow_none=False)
+    baseRoomTypeId = fields.Integer(required=False, allow_none=True)
+    # "amount" or "percent"
+    type = fields.String(required=False, allow_none=True)
+    value = fields.Float(required=False, allow_none=True)
+    # Multiple a percentage is rounded to; 0 or null: to the currency
+    rounding = fields.Float(required=False, allow_none=True)
+    # Pricelists where it derives; empty or null: all of them
+    pricelistIds = fields.List(fields.Integer(), required=False, allow_none=True)
