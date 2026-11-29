@@ -828,3 +828,76 @@ msgstr ""
 #: code:addons/pms_api_rest/services/pms_pricelist_service.py:0
 msgid "You cannot remove pricelist items of different pricelists at once."
 msgstr "No se pueden quitar a la vez precios de tarifas distintas."
+
+#. module: pms_api_rest
+#. odoo-python
+#: code:addons/pms_api_rest/services/pms_channel_inventory_service.py:0
+msgid "Property not found"
+msgstr "Hotel no encontrado"
+
+#. module: pms_api_rest
+#. odoo-python
+#: code:addons/pms_api_rest/services/pms_channel_inventory_service.py:0
+msgid "The last night cannot be before the first one."
+msgstr "La última noche no puede ser anterior a la primera."
+
+#. module: pms_api_rest
+#. odoo-python
+#: code:addons/pms_api_rest/services/pms_channel_inventory_service.py:0
+#, python-format
+msgid "At most %s nights at once."
+msgstr "Como mucho, %s noches a la vez."
+
+#. module: pms_api_rest
+#. odoo-python
+#: code:addons/pms_api_rest/services/pms_channel_inventory_service.py:0
+msgid "A change applies to an agency or to a sale channel, not both."
+msgstr "Un cambio es para una agencia o para un canal de venta, no para los dos."
+
+#. module: pms_api_rest
+#. odoo-python
+#: code:addons/pms_api_rest/services/pms_channel_inventory_service.py:0
+msgid "A change has to set a quota or a maximum."
+msgstr "Un cambio tiene que poner un cupo o un máximo."
+
+#. module: pms_api_rest
+#. odoo-python
+#: code:addons/pms_api_rest/services/pms_channel_inventory_service.py:0
+msgid "Use -1 for no limit and 0 to close; lower values mean nothing."
+msgstr "Usa -1 para sin límite y 0 para cerrar; los valores menores no significan nada."
+
+#. module: pms_api_rest
+#. odoo-python
+#: code:addons/pms_api_rest/services/pms_channel_inventory_service.py:0
+msgid "Weekdays go from 1 (Monday) to 7 (Sunday)."
+msgstr "Los días de la semana van del 1 (lunes) al 7 (domingo)."
+
+#. module: pms_api_rest
+#. odoo-python
+#: code:addons/pms_api_rest/services/pms_channel_inventory_service.py:0
+msgid "This agency does not take inventory rules in this property."
+msgstr "Esta agencia no admite reglas de inventario en este hotel."
+
+#. module: pms_api_rest
+#. odoo-python
+#: code:addons/pms_api_rest/services/pms_channel_inventory_service.py:0
+msgid "Sale channel not found"
+msgstr "Canal de venta no encontrado"
+
+#. module: pms_api_rest
+#. odoo-python
+#: code:addons/pms_api_rest/services/pms_channel_inventory_service.py:0
+msgid "The room types have to be of the property."
+msgstr "Las categorías tienen que ser de este hotel."
+
+#. module: pms_api_rest
+#. odoo-python
+#: code:addons/pms_api_rest/services/pms_pricelist_service.py:0
+msgid "Room type or property not found"
+msgstr "Categoría u hotel no encontrados"
+
+#. module: pms_api_rest
+#. odoo-python
+#: code:addons/pms_api_rest/services/pms_agency_service.py:0
+msgid "A property is needed to know which agencies take inventory."
+msgstr "Hace falta el hotel para saber qué agencias admiten reglas de inventario."

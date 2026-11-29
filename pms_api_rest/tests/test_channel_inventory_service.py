@@ -4,7 +4,7 @@ import datetime
 from unittest.mock import patch
 
 from odoo import fields
-from odoo.exceptions import ValidationError
+from odoo.exceptions import MissingError, ValidationError
 from odoo.tests import tagged
 
 from odoo.addons.base_rest.controllers.main import _PseudoCollection
@@ -307,6 +307,16 @@ class TestChannelInventoryService(TestPms):
     def test_a_reversed_range_is_refused(self):
         with self.assertRaises(ValidationError):
             self._apply(dateFrom=self._day(3), dateTo=self._day(1), maxAvailability=0)
+
+    def test_an_unknown_sale_channel_is_refused_before_writing(self):
+        missing_id = (
+            self.env["pms.sale.channel"].search([], order="id desc", limit=1).id + 1000
+        )
+
+        with self.assertRaises(MissingError):
+            self._apply(agencyId=None, saleChannelId=missing_id, maxAvailability=0)
+
+        self.assertEqual(self._rules(), [])
 
     # -- reading ---------------------------------------------------------------
 

@@ -191,6 +191,16 @@ class PmsChannelInventoryService(Component):
             raise ValidationError(
                 _("This agency does not take inventory rules in this property.")
             )
+        # Checked here: a rule for a channel that does not exist only fails when
+        # written, as a foreign key error that tells the user nothing.
+        if (
+            change.saleChannelId
+            and not self.env["pms.sale.channel"]
+            .sudo()
+            .browse(change.saleChannelId)
+            .exists()
+        ):
+            raise MissingError(_("Sale channel not found"))
         room_types = (
             self.env["pms.room.type"]
             .sudo()
