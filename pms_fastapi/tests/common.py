@@ -11,6 +11,10 @@ from odoo import Command, fields
 from odoo.addons.extendable_fastapi.tests.common import FastAPITransactionCase
 from odoo.addons.fastapi.dependencies import fastapi_endpoint
 
+# Fields a guest needs to be complete in these tests, whichever localization
+# is installed: without one, pms asks for none and any data completes a guest.
+MANDATORY_FIELDS = ["firstname", "lastname", "document_type", "document_number"]
+
 
 class CommonTestPmsApi(FastAPITransactionCase):
     @classmethod

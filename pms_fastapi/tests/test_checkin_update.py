@@ -9,7 +9,7 @@ from PIL import Image
 from odoo.addons.pms.models.pms_checkin_partner import PmsCheckinPartner
 from odoo.addons.pms_fastapi.routers.checkin import PmsApiCheckinRouterHelper
 
-from .common import CommonTestCheckin
+from .common import MANDATORY_FIELDS, CommonTestCheckin
 
 
 def _png_base64():
@@ -192,7 +192,13 @@ class TestCheckinUpdateEndpoint(CommonTestCheckin):
 
     def test_state_is_recomputed_and_the_guest_is_never_boarded(self):
         self.assertEqual(self.guest.state, "dummy")
-        with mock.patch.object(PmsCheckinPartner, "action_on_board") as on_board:
+        with mock.patch.object(
+            PmsCheckinPartner, "action_on_board"
+        ) as on_board, mock.patch.object(
+            PmsCheckinPartner,
+            "_checkin_mandatory_fields",
+            return_value=MANDATORY_FIELDS,
+        ):
             response = self._patch({"firstname": "Ann"})
             self.assertEqual(
                 response.status_code, status.HTTP_204_NO_CONTENT, response.text
@@ -376,3 +382,100 @@ class TestCheckinUpdateEndpoint(CommonTestCheckin):
         self.assertEqual(field.type, "many2one")
         self.assertEqual(field.comodel_name, "pms.checkin.partner")
         self.assertTrue(field.store)
+
+
+class TestCheckinUpdateDocumentLink(CommonTestCheckin):
+    """Through the API, a guest is only linked by its document to a contact the
+    hotel of the folio may use: never to a contact of another company, of other
+    properties or of a staff member, whose data it would show and change."""
+
+    def _patch_document(self, number):
+        url = self._base_url(checkin_partner=self.guest)
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            return test_client.patch(
+                url,
+                json={
+                    "firstname": "Ann",
+                    "lastname": "Lee",
+                    "documentType": self.id_category.id,
+                    "documentNumber": number,
+                    "documentCountry": self.country_pt.id,
+                },
+            )
+
+    def _document_of(self, partner, number):
+        self.env["res.partner.id_number"].create(
+            {
+                "partner_id": partner.id,
+                "category_id": self.id_category.id,
+                "name": number,
+            }
+        )
+        return partner
+
+    def _known_contact(self, number, **vals):
+        partner = self.env["res.partner"].create(
+            dict({"name": "Known Guest", "email": "known@example.org"}, **vals)
+        )
+        return self._document_of(partner, number)
+
+    def _assert_not_linked(self, response, known):
+        self.assertEqual(
+            response.status_code, status.HTTP_204_NO_CONTENT, response.text
+        )
+        self.assertNotEqual(self.guest.partner_id, known)
+        self.assertNotEqual(self.guest.email, known.email)
+
+    def test_contact_of_the_hotel_is_linked(self):
+        known = self._known_contact("SHARED1")
+        response = self._patch_document("SHARED1")
+        self.assertEqual(
+            response.status_code, status.HTTP_204_NO_CONTENT, response.text
+        )
+        self.assertEqual(self.guest.partner_id, known)
+
+    def test_contact_of_another_company_is_not_linked(self):
+        other_company = self.env["res.company"].create({"name": "Other Company"})
+        known = self._known_contact("OTHER1", company_id=other_company.id)
+        self._assert_not_linked(self._patch_document("OTHER1"), known)
+        self.assertEqual(known.name, "Known Guest")
+
+    def test_contact_of_other_properties_is_not_linked(self):
+        other_property = self.env["pms.property"].create(
+            {
+                "name": "Other Property",
+                "company_id": self.test_company.id,
+                "default_pricelist_id": self.test_pricelist.id,
+            }
+        )
+        known = self._known_contact(
+            "OTHER2", pms_property_ids=[(6, 0, other_property.ids)]
+        )
+        self._assert_not_linked(self._patch_document("OTHER2"), known)
+
+    def test_contact_of_a_staff_member_is_not_linked(self):
+        staff = self.env["res.users"].create(
+            {
+                "name": "Staff Member",
+                "login": "staff.member@example.org",
+                "email": "staff.member@example.org",
+            }
+        )
+        known = self._document_of(staff.partner_id, "STAFF1")
+        self._assert_not_linked(self._patch_document("STAFF1"), known)
+
+    def test_contact_of_a_portal_user_is_not_linked(self):
+        # API and portal accounts are share users: their contact is not linked
+        # either, or the guest's data would rewrite that account's email
+        portal = self.env["res.users"].create(
+            {
+                "name": "Portal Account",
+                "login": "portal.account@example.org",
+                "email": "portal.account@example.org",
+                "groups_id": [(6, 0, [self.env.ref("base.group_portal").id])],
+            }
+        )
+        known = self._document_of(portal.partner_id, "PORTAL1")
+        self._assert_not_linked(self._patch_document("PORTAL1"), known)
+        self.assertEqual(portal.partner_id.email, "portal.account@example.org")
