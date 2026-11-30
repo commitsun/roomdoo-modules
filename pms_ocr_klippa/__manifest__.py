@@ -3,7 +3,7 @@
 
 {
     "name": "OCR Klippa",
-    "version": "16.0.0.2.0",
+    "version": "16.0.0.2.1",
     "author": "Commit [Sun], Odoo Community Association (OCA)",
     "license": "AGPL-3",
     "application": True,
