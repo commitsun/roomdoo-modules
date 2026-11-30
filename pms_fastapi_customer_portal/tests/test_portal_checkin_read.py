@@ -1,4 +1,9 @@
+from unittest import mock
+
 from fastapi import status
+
+from odoo.addons.pms.models.pms_checkin_partner import PmsCheckinPartner
+from odoo.addons.pms_fastapi.tests.common import MANDATORY_FIELDS
 
 from .common import CommonTestCustomerPortalApi
 
@@ -13,9 +18,16 @@ class TestPortalCheckinRead(CommonTestCustomerPortalApi):
         self.base = f"/portal/{self.folio.access_token}"
 
     def test_guests_are_grouped_by_room(self):
-        self.guest.write(
-            {"firstname": "Ann", "lastname": "Lee", "birthdate_date": "1990-05-17"}
-        )
+        with mock.patch.object(
+            PmsCheckinPartner,
+            "_checkin_mandatory_fields",
+            return_value=MANDATORY_FIELDS,
+        ):
+            self.guest.write(
+                {"firstname": "Ann", "lastname": "Lee", "birthdate_date": "1990-05-17"}
+            )
+            # The state is computed on flush: do it under these mandatory fields
+            self.env.flush_all()
         room = self.reservation.preferred_room_id
 
         response = self._get(f"{self.base}/checkin-guests")

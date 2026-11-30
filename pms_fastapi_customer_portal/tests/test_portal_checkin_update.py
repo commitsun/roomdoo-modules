@@ -1,13 +1,23 @@
+from unittest import mock
+
 from fastapi import status
 
-from odoo.addons.pms_fastapi.tests.common import CommonTestCheckin
+from odoo.addons.pms.models.pms_checkin_partner import PmsCheckinPartner
+from odoo.addons.pms_fastapi.tests.common import MANDATORY_FIELDS, CommonTestCheckin
 
 from .common import CommonTestPortalCheckinUpdate
 
 
 class TestPortalCheckinUpdate(CommonTestPortalCheckinUpdate):
     def test_merge_patch_writes_and_clears(self):
-        response = self._patch({"firstname": "Ann", "lastname": "Lee", "city": "Porto"})
+        with mock.patch.object(
+            PmsCheckinPartner,
+            "_checkin_mandatory_fields",
+            return_value=MANDATORY_FIELDS,
+        ):
+            response = self._patch(
+                {"firstname": "Ann", "lastname": "Lee", "city": "Porto"}
+            )
 
         self.assertEqual(
             response.status_code, status.HTTP_204_NO_CONTENT, response.text
