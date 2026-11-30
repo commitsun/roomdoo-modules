@@ -543,8 +543,23 @@ class PmsProperty(models.Model):
             response.raise_for_status()
             return response.json() if response.content else []
 
+    @staticmethod
+    def _has_field_path(records, path):
+        """Whether every field of ``path`` exists on ``records`` and its comodels:
+        some come from a localization (the support number of pms_l10n_es)."""
+        model = records
+        for name in path.split("."):
+            field = model._fields.get(name)
+            if not field:
+                return False
+            if field.relational:
+                model = model.env[field.comodel_name]
+        return True
+
     def _complete_mapped_from_partner(self, document, mapped_data):
         for key, field in CHECKIN_FIELDS.items():
+            if not self._has_field_path(document, field):
+                continue
             if (
                 not mapped_data.get(key, False)
                 and document.mapped(field)
