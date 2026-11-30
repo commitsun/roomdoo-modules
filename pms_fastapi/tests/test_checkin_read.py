@@ -1,6 +1,10 @@
+from unittest import mock
+
 from fastapi import status
 
-from .common import CommonTestCheckin
+from odoo.addons.pms.models.pms_checkin_partner import PmsCheckinPartner
+
+from .common import MANDATORY_FIELDS, CommonTestCheckin
 
 
 class TestCheckinReadEndpoints(CommonTestCheckin):
@@ -13,8 +17,15 @@ class TestCheckinReadEndpoints(CommonTestCheckin):
 
     def test_guests_group_by_reservation(self):
         reservation2 = self._create_reservation(self.folio, self.room2, adults=1)
-        self.guest.write({"firstname": "Ann", "lastname": "Lee"})
-        self.guest.write({"birthdate_date": "1990-05-17"})
+        with mock.patch.object(
+            PmsCheckinPartner,
+            "_checkin_mandatory_fields",
+            return_value=MANDATORY_FIELDS,
+        ):
+            self.guest.write({"firstname": "Ann", "lastname": "Lee"})
+            self.guest.write({"birthdate_date": "1990-05-17"})
+            # The state is computed on flush: do it under these mandatory fields
+            self.env.flush_all()
         response = self._get(f"/folios/{self.folio.id}/checkin-guests")
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
         rooms = response.json()["rooms"]

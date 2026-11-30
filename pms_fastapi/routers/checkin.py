@@ -11,6 +11,7 @@ from odoo.exceptions import UserError
 
 from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 from odoo.addons.pms_fastapi.models.fastapi_endpoint import pms_api_router
+from odoo.addons.pms_fastapi.models.pms_checkin_partner import CHECKIN_PROPERTY_SCOPE
 from odoo.addons.pms_fastapi.schemas.checkin import (
     CheckinContext,
     CheckinDocumentData,
@@ -365,9 +366,13 @@ class PmsApiCheckinRouterHelper(models.AbstractModel):
             return
         vals = self._prepare_update_vals(folio, cp, data)
         vals["origin_input_data"] = ORIGIN_INPUT_WIZARD
+        # Only link the guest to a contact the hotel of the folio may use
+        scoped_cp = cp.with_context(
+            **{CHECKIN_PROPERTY_SCOPE: folio.pms_property_id.id}
+        )
         try:
             with self.env.cr.savepoint():
-                cp.write(vals)
+                scoped_cp.write(vals)
         except UserError as err:
             _logger.warning(
                 "Check-in data of guest %s rejected: %s",
