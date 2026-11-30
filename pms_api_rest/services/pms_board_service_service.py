@@ -140,6 +140,11 @@ class PmsBoardServiceService(Component):
         auth="jwt_api_pms",
     )
     def get_board_service_lines(self, board_service_id, pms_search_param):
+        # The app asks for the lines of board service 0 when the room is
+        # booked without board ("room only"): it has none, as before board
+        # services became products
+        if not board_service_id:
+            return []
         board_service = self._get_board_service(board_service_id)
         if (
             pms_search_param.pmsPropertyId
