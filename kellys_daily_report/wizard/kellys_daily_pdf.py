@@ -177,13 +177,12 @@ class KellysWizard(models.TransientModel):
                             "habitacionid": room.id,
                             "tipo": tipos,
                             "notas": " / ".join(
-                                (
-                                    f"(🧑 {r.adults}"
-                                    f"{f' / 👶 {r.children}' if r.children else ''}) "
-                                    f"{r.partner_name}"
+                                note
+                                for note in map(
+                                    self._get_reservation_cleaning_notes,
+                                    reservations,
                                 )
-                                for r in reservations
-                                if r.partner_name
+                                if note
                             ),
                             "checkin": checkinhour,
                             # 'checkin': rooms[0].checkin[:10],
@@ -197,6 +196,29 @@ class KellysWizard(models.TransientModel):
                     ).id
                 )
         return self.env["kellysrooms"].search([("id", "in", listid)])
+
+    @api.model
+    def _get_reservation_cleaning_notes(self, reservation):
+        """What housekeeping needs to know about a reservation: who stays,
+        the extras that change the room (a cot, an extra bed...) and the
+        internal notes reception writes on the folio."""
+        parts = []
+        if reservation.partner_name:
+            children = f" / 👶 {reservation.children}" if reservation.children else ""
+            parts.append(
+                f"(🧑 {reservation.adults}{children}) {reservation.partner_name}"
+            )
+        extras = reservation.service_ids.filtered(
+            lambda s: not s.is_board_service
+            and not ("is_cancel_penalty" in s._fields and s.is_cancel_penalty)
+        )
+        extra_names = list(dict.fromkeys(extras.mapped("name")))
+        if extra_names:
+            parts.append(_("Extras: %s") % ", ".join(extra_names))
+        comment = " ".join((reservation.folio_id.internal_comment or "").split())
+        if comment:
+            parts.append(_("Notes: %s") % comment)
+        return ". ".join(parts)
 
     def _get_sorted_rooms(self):
         """Return the rooms to clean sorted by the cleaning order of the room.

@@ -31,3 +31,17 @@ msgstr ""
 "valores más bajos aparecen primero. Es independiente del orden de "
 "visualización (secuencia) del planning. Las habitaciones con el mismo valor "
 "se listan por nombre."
+
+#. module: kellys_daily_report
+#. odoo-python
+#: code:addons/kellys_daily_report/wizard/kellys_daily_pdf.py:0
+#, python-format
+msgid "Extras: %s"
+msgstr "Extras: %s"
+
+#. module: kellys_daily_report
+#. odoo-python
+#: code:addons/kellys_daily_report/wizard/kellys_daily_pdf.py:0
+#, python-format
+msgid "Notes: %s"
+msgstr "Notas: %s"
