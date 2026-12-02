@@ -1,5 +1,11 @@
+from contextlib import contextmanager
+from unittest.mock import patch
+
 from fastapi import status
 
+from odoo.addons.fastapi.context import odoo_env_ctx
+from odoo.addons.pms_fastapi.schemas.agency import AgencyIdImage
+from odoo.addons.pms_fastapi.schemas.contact import ContactDetail, ContactInsert
 from odoo.addons.pms_fastapi.tests.common import CommonTestPmsApi
 
 
@@ -113,3 +119,48 @@ class TestContactsEndpoints(CommonTestPmsApi):
             self.assertEqual(self.test_partner_aeat.vat, "ES87654321X")
             self.assertEqual(self.test_partner_aeat.aeat_identification_type, False)
             self.assertEqual(self.test_partner_aeat.aeat_identification, False)
+
+    @contextmanager
+    def _without_partner_fields(self, *names):
+        """Look like a database without the Spanish modules.
+
+        The extendable classes can be shared by every database of the process,
+        so these schemas also run where the Spanish fields do not exist.
+        """
+        partner_class = type(self.env["res.partner"])
+        fields = {
+            name: field
+            for name, field in partner_class._fields.items()
+            if name not in names
+        }
+        token = odoo_env_ctx.set(self.env)
+        try:
+            with patch.object(partner_class, "_fields", fields):
+                yield
+        finally:
+            odoo_env_ctx.reset(token)
+
+    def test_contact_detail_without_aeat_fields(self):
+        with self._without_partner_fields(
+            "aeat_identification_type", "aeat_identification"
+        ):
+            contact = ContactDetail.from_res_partner(self.test_partner_aeat)
+        self.assertNotEqual(contact.fiscalIdNumberType, "passport")
+        self.assertNotEqual(contact.fiscalIdNumber, "ABC123456")
+
+    def test_contact_trade_name_without_comercial_field(self):
+        contact = ContactInsert(
+            contactType="company", name="Acme", comercial="Acme Trade"
+        )
+        with self._without_partner_fields():
+            self.assertEqual(contact.to_res_partner().get("comercial"), "Acme Trade")
+        with self._without_partner_fields("comercial"):
+            self.assertNotIn("comercial", contact.to_res_partner())
+
+    def test_agency_name_without_comercial_field(self):
+        self.test_partner_vat.comercial = "Trade name"
+        data = AgencyIdImage.parse_common_fields(self.test_partner_vat)
+        self.assertEqual(data["name"], "Trade name")
+        with self._without_partner_fields("comercial"):
+            data = AgencyIdImage.parse_common_fields(self.test_partner_vat)
+        self.assertEqual(data["name"], self.test_partner_vat.name)
