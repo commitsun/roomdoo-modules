@@ -9,6 +9,9 @@ from odoo.tests.common import tagged
 from odoo.tools import mute_logger
 
 from odoo.addons.component.tests.common import TransactionComponentCase
+from odoo.addons.connector_pms_wubook.models.pms_availability.listener import (
+    buffer_property_exports,
+)
 from odoo.addons.queue_job.tests.common import trap_jobs
 
 
@@ -359,6 +362,20 @@ class TestMasterListeners(TransactionComponentCase):
             args=(self.backend, plan),
         )
 
+    def test_plan_no_export_binding_no_job(self):
+        plan = self.env["pms.availability.plan"].create({"name": "Test Plan no export"})
+        self.env["channel.wubook.pms.availability.plan"].create(
+            {
+                "odoo_id": plan.id,
+                "backend_id": self.backend.id,
+                "external_id": 5051,
+                "no_export": True,
+            }
+        )
+        with trap_jobs() as trap:
+            plan.name = "Renamed Plan"
+        trap.assert_jobs_count(0)
+
     def test_pricelist_item_write_triggers_only_item_listener(self):
         """Writing items via ``pricelist.write({"item_ids": [...]})`` must
         trigger the **item** listener (which enqueues one ``export_record``
@@ -493,6 +510,13 @@ class TestPlanRuleCoalescing(TransactionComponentCase):
                     "pms_property_id": self.pms_property.id,
                 }
             )
+            self.env.cr.precommit.run()
+        trap.assert_jobs_count(0)
+
+    def test_rule_with_no_export_plan_binding_no_job(self):
+        self.plan_binding.no_export = True
+        with trap_jobs() as trap:
+            self._create_rules(1)
             self.env.cr.precommit.run()
         trap.assert_jobs_count(0)
 
@@ -1163,6 +1187,23 @@ class TestRoomTypeConnectTriggersDependents(TransactionComponentCase):
             self.env.cr.precommit.run()
         trap.assert_jobs_count(0)
 
+    def test_manual_connect_skips_no_export_dependents(self):
+        self.pricelist_binding.no_export = True
+        self.plan_binding.no_export = True
+        wiz = self.env["channel.connect.wizard"].create(
+            {
+                "res_model": "pms.room.type",
+                "res_id": self.room_type_a.id,
+                "backend_id": self.backend.parent_id.id,
+                "mode": "manual",
+                "manual_external_id": "5050",
+            }
+        )
+        with trap_jobs() as trap:
+            wiz.action_connect()
+            self.env.cr.precommit.run()
+        trap.assert_jobs_count(0)
+
 
 @tagged("post_install", "-at_install")
 class TestHotfixNameUpdates(TransactionComponentCase):
@@ -1501,6 +1542,27 @@ class TestAvailabilityListener(TransactionComponentCase):
             self.property_avail_binding.export_record,
             args=(self.backend, self.pms_property),
         )
+
+    def test_no_export_property_binding_no_enqueue(self):
+        self.property_avail_binding.no_export = True
+        with trap_jobs() as trap:
+            self._make_avail()
+            self.env.cr.precommit.run()
+        trap.assert_jobs_count(0)
+
+    def test_no_export_room_type_binding_no_enqueue(self):
+        self.room_type_a_binding.no_export = True
+        with trap_jobs() as trap:
+            self._make_avail()
+            self.env.cr.precommit.run()
+        trap.assert_jobs_count(0)
+
+    def test_buffer_property_exports_skips_no_export_binding(self):
+        self.property_avail_binding.no_export = True
+        with trap_jobs() as trap:
+            buffer_property_exports(self.env, self.pms_property)
+            self.env.cr.precommit.run()
+        trap.assert_jobs_count(0)
 
 
 @tagged("post_install", "-at_install")
