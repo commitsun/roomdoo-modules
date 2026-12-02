@@ -35,7 +35,7 @@ class ChannelWubookPmsRoomTypeListener(Component):
 
     Filters by relevant fields so an unrelated write (e.g. a Many2many
     update on a side field) does not generate noise on Wubook. Bindings
-    without ``external_id`` are skipped.
+    without ``external_id`` or set to ``no_export`` are skipped.
     """
 
     _name = "channel.wubook.pms.room.type.listener"
@@ -47,6 +47,6 @@ class ChannelWubookPmsRoomTypeListener(Component):
         if not fields or not (set(fields) & _ROOM_TYPE_RELEVANT_FIELDS):
             return
         for binding in record.channel_wubook_bind_ids:
-            if not binding.external_id:
+            if not binding.external_id or binding.no_export:
                 continue
             binding.with_delay().export_record(binding.backend_id, record)

@@ -310,6 +310,19 @@ class TestMasterListeners(TransactionComponentCase):
             args=(self.backend, self.room_type_a),
         )
 
+    def test_room_type_no_export_binding_no_job(self):
+        self.env["channel.wubook.pms.room.type"].create(
+            {
+                "odoo_id": self.room_type_a.id,
+                "backend_id": self.backend.id,
+                "external_id": 111,
+                "no_export": True,
+            }
+        )
+        with trap_jobs() as trap:
+            self.room_type_a.list_price = 200.0
+        trap.assert_jobs_count(0)
+
     def test_pricelist_with_binding_enqueues_export_on_metadata_change(self):
         pricelist = self.env["product.pricelist"].create(
             {"name": "Test PL listener", "company_id": self.company.id}
