@@ -82,6 +82,7 @@ class ChannelWubookProductPricelistExporter(Component):
             .search(
                 [
                     ("backend_id", "=", backend.id),
+                    ("no_export", "=", False),
                     ("odoo_id", "in", records.ids),
                 ]
             )
@@ -103,6 +104,6 @@ class ChannelWubookProductPricelistExporter(Component):
         if self.binding:
             current_name = self.binding.name
             if self.binding.wubook_last_synced_name != current_name:
-                self.binding.with_context(
-                    connector_no_export=True
-                ).write({"wubook_last_synced_name": current_name})
+                self.binding.with_context(connector_no_export=True).write(
+                    {"wubook_last_synced_name": current_name}
+                )

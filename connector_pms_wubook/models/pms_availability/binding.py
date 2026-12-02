@@ -67,7 +67,9 @@ class ChannelWubookPmsAvailabilityBinding(models.Model):
                 # pick one rule deterministically and never write back.
                 rules = record.avail_rule_ids.filtered(
                     lambda x, backend=backend: backend
-                    in x.availability_plan_id.channel_wubook_bind_ids.backend_id
+                    in x.availability_plan_id.channel_wubook_bind_ids.filtered(
+                        lambda b: not b.no_export
+                    ).backend_id
                 ).sorted(key=lambda r: r.availability_plan_id.id)
             if not rules:
                 with backend.work_on("channel.wubook.pms.room.type") as work:
@@ -167,9 +169,10 @@ class ChannelWubookPmsAvailabilityBinding(models.Model):
     def _write(self, vals):
         cr = self._cr
         if any([field in vals for field in AUTO_EXPORT_FIELDS]):
-            query = 'UPDATE "%s" SET "actual_write_date"=%s WHERE id IN %%s' % (
-                self._table,
-                AsIs("(now() at time zone 'UTC')"),
+            now_utc = AsIs("(now() at time zone 'UTC')")
+            query = (
+                f'UPDATE "{self._table}" SET "actual_write_date"={now_utc} '
+                "WHERE id IN %s"
             )
             for sub_ids in cr.split_for_in_conditions(
                 set(self.filtered(lambda i: i.date >= fields.Date.today()).ids)

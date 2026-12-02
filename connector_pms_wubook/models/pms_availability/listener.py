@@ -61,8 +61,9 @@ def buffer_property_exports(env, pms_property):
     if not pms_property:
         return
     for property_binding in pms_property.channel_wubook_bind_ids:
-        if not property_binding.external_id:
-            # Property not yet connected on this backend.
+        if not property_binding.external_id or property_binding.no_export:
+            # Property not yet connected on this backend, or not exported
+            # to it.
             continue
         buffer_property_export(env, property_binding)
 
@@ -77,13 +78,14 @@ def buffer_property_exports_for_rooms(env, pms_property, room_types):
     if not pms_property or not room_types:
         return
     for property_binding in pms_property.channel_wubook_bind_ids:
-        if not property_binding.external_id:
-            # Property not yet connected on this backend.
+        if not property_binding.external_id or property_binding.no_export:
+            # Property not yet connected on this backend, or not exported
+            # to it.
             continue
         backend = property_binding.backend_id
         bound = room_types.filtered(
             lambda rt, backend=backend: any(
-                b.backend_id == backend and b.external_id
+                b.backend_id == backend and b.external_id and not b.no_export
                 for b in rt.channel_wubook_bind_ids
             )
         )

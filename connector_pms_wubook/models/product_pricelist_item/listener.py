@@ -147,7 +147,7 @@ def _dispatch_own_bindings(env, pricelist, in_scope):
     Wubook bindings."""
     is_flatten = pricelist.wubook_flatten_to_daily
     for binding in pricelist.channel_wubook_bind_ids:
-        if not binding.external_id:
+        if not binding.external_id or binding.no_export:
             continue
         if not in_scope(binding):
             continue
@@ -171,7 +171,7 @@ def _dispatch_flatten_descendants(env, pricelist, entry, in_scope):
     specific_rt_ids = [rid for rid in room_type_ids if rid is not _ALL_ROOM_TYPES]
     for descendant in descendants:
         for binding in descendant.channel_wubook_bind_ids:
-            if not binding.external_id:
+            if not binding.external_id or binding.no_export:
                 continue
             if not in_scope(binding):
                 continue
@@ -240,8 +240,8 @@ class ChannelWubookProductPricelistItemListener(Component):
        populated by the precommit flush above. One entry per Wubook
        binding. Flushed last, emit a single queue job per binding.
 
-    Bindings without ``external_id`` are skipped (the wizard's connect
-    flow is still in progress).
+    Bindings without ``external_id`` (the wizard's connect flow is still
+    in progress) or set to ``no_export`` are skipped.
     """
 
     _name = "channel.wubook.product.pricelist.item.listener"

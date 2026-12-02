@@ -42,13 +42,14 @@ class ChannelWubookPmsAvailabilityPlanBinding(models.Model):
             return False
         wubook_date_valid = fields.Date.today() - relativedelta(days=2)
         room_types_ids = (
-            self.env["pms.room.type"]
+            self.env["channel.wubook.pms.room.type"]
             .search(
                 [
-                    ("channel_wubook_bind_ids.backend_id", "=", self.backend_id.id),
+                    ("backend_id", "=", self.backend_id.id),
+                    ("no_export", "=", False),
                 ]
             )
-            .ids
+            .odoo_id.ids
         )
         self.env.cr.execute(
             """
@@ -133,7 +134,8 @@ class ChannelWubookPmsAvailabilityPlanBinding(models.Model):
                 if not binding or not binding.external_id:
                     raise NotImplementedError(
                         _(
-                            "The Availability Plan %s has no binding. Import of Odoo records "
+                            "The Availability Plan %s has no binding. "
+                            "Import of Odoo records "
                             "without binding is not supported yet"
                         )
                         % plan.name
@@ -148,7 +150,16 @@ class ChannelWubookPmsAvailabilityPlanBinding(models.Model):
     def export_data(self, backend_record=None):
         """Prepare the batch export of Availability Plan to Channel"""
         domain = [
-            ("channel_wubook_bind_ids.backend_id", "in", backend_record.ids),
+            (
+                "channel_wubook_bind_ids",
+                "in",
+                self.search(
+                    [
+                        ("backend_id", "in", backend_record.ids),
+                        ("no_export", "=", False),
+                    ]
+                ).ids,
+            ),
             "|",
             ("pms_property_ids", "=", False),
             ("pms_property_ids", "in", backend_record.pms_property_id.ids),

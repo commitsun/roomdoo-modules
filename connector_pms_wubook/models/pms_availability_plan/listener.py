@@ -27,6 +27,6 @@ class ChannelWubookPmsAvailabilityPlanListener(Component):
         if not fields or not (set(fields) & _PLAN_RELEVANT_FIELDS):
             return
         for binding in record.channel_wubook_bind_ids:
-            if not binding.external_id:
+            if not binding.external_id or binding.no_export:
                 continue
             binding.with_delay().export_record(binding.backend_id, record)

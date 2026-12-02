@@ -104,8 +104,9 @@ def _flush_pending_plan_rules(env):
         if not plan:
             continue
         for binding in plan.channel_wubook_bind_ids:
-            if not binding.external_id:
-                # The plan has not been connected yet on this backend.
+            if not binding.external_id or binding.no_export:
+                # The plan is not connected yet on this backend, or is not
+                # exported to it.
                 continue
             # The plan can be global (shared by N properties) and own
             # one binding per backend. A rule belongs to a single

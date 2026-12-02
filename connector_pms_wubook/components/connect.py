@@ -30,6 +30,7 @@ class ChannelWubookConnectHooks(Component):
                 [
                     ("backend_id", "=", backend.id),
                     ("external_id", "!=", 0),
+                    ("no_export", "=", False),
                     ("odoo_id.item_ids.product_id", "in", product_ids),
                 ]
             )
@@ -40,6 +41,7 @@ class ChannelWubookConnectHooks(Component):
             [
                 ("backend_id", "=", backend.id),
                 ("external_id", "!=", 0),
+                ("no_export", "=", False),
                 ("odoo_id.rule_ids.room_type_id", "=", record.id),
             ]
         )

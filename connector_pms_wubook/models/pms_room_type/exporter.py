@@ -32,7 +32,7 @@ class ChannelWubookPmsRoomTypeExporter(Component):
         for board_service in self.binding.board_service_room_type_ids.filtered(
             lambda b: b.pms_property_id == self.binding.backend_id.pms_property_id
             and b.pms_board_service_id.channel_wubook_bind_ids.filtered(
-                lambda c: c.backend_id == self.binding.backend_id
+                lambda c: c.backend_id == self.binding.backend_id and not c.no_export
             )
         ).mapped("pms_board_service_id"):
             self._export_dependency(board_service, "channel.wubook.pms.board.service")
@@ -42,7 +42,7 @@ class ChannelWubookPmsRoomTypeExporter(Component):
         return any(
             [
                 self.binding.class_id.default_code
-                in self.backend_record.backend_type_id.child_id.room_type_class_ids.get_nosync_shortnames(),
+                in self.backend_record.backend_type_id.child_id.room_type_class_ids.get_nosync_shortnames(),  # noqa: E501
             ]
         )
 
