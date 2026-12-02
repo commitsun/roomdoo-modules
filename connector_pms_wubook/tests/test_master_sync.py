@@ -1896,3 +1896,107 @@ class TestRoomReassignmentAvailabilityExport(TransactionComponentCase):
             reservation.preferred_room_id = self.room_a2.id
             self.env.cr.precommit.run()
         trap.assert_jobs_count(0)
+
+
+@tagged("post_install", "-at_install")
+class TestNoExportBatchExport(TransactionComponentCase):
+    """The batch exports and the legacy schedulers leave out the records
+    whose binding is set to ``no_export``."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        _make_backend_environment(cls)
+        cls.pricelist = cls.env["product.pricelist"].create(
+            {"name": "PL batch", "company_id": cls.company.id}
+        )
+        cls.plan = cls.env["pms.availability.plan"].create({"name": "Plan batch"})
+        cls.room_type_binding = cls.env["channel.wubook.pms.room.type"].create(
+            {
+                "odoo_id": cls.room_type_a.id,
+                "backend_id": cls.backend.id,
+                "external_id": 111,
+            }
+        )
+        cls.pricelist_binding = cls.env["channel.wubook.product.pricelist"].create(
+            {
+                "odoo_id": cls.pricelist.id,
+                "backend_id": cls.backend.id,
+                "external_id": 4040,
+            }
+        )
+        cls.plan_binding = cls.env["channel.wubook.pms.availability.plan"].create(
+            {
+                "odoo_id": cls.plan.id,
+                "backend_id": cls.backend.id,
+                "external_id": 5050,
+            }
+        )
+        cls.property_avail_binding = cls.env[
+            "channel.wubook.pms.property.availability"
+        ].create(
+            {
+                "odoo_id": cls.pms_property.id,
+                "backend_id": cls.backend.id,
+                "external_id": cls.pms_property.id,
+            }
+        )
+
+    def _assert_left_out(self, export, record, binding):
+        """``record`` is exported while its binding is exported, and left
+        out once the binding is set to ``no_export``."""
+        with trap_jobs() as trap:
+            export()
+        self.assertTrue([job for job in trap.enqueued_jobs if record in job.args])
+        binding.no_export = True
+        with trap_jobs() as trap:
+            export()
+        self.assertFalse([job for job in trap.enqueued_jobs if record in job.args])
+
+    def test_room_type_export_data(self):
+        self._assert_left_out(
+            lambda: self.env["channel.wubook.pms.room.type"].export_data(
+                backend_record=self.backend
+            ),
+            self.room_type_a,
+            self.room_type_binding,
+        )
+
+    def test_pricelist_export_data(self):
+        self._assert_left_out(
+            lambda: self.env["channel.wubook.product.pricelist"].export_data(
+                backend_record=self.backend
+            ),
+            self.pricelist,
+            self.pricelist_binding,
+        )
+
+    def test_plan_export_data(self):
+        self._assert_left_out(
+            lambda: self.env["channel.wubook.pms.availability.plan"].export_data(
+                backend_record=self.backend
+            ),
+            self.plan,
+            self.plan_binding,
+        )
+
+    def test_scheduler_export_pricelist_items(self):
+        self._assert_left_out(
+            self.env["channel.wubook.backend"]._scheduler_export_pricelist_items,
+            self.pricelist,
+            self.pricelist_binding,
+        )
+
+    def test_scheduler_export_rules(self):
+        self._assert_left_out(
+            self.env["channel.wubook.backend"]._scheduler_export_rules,
+            self.plan,
+            self.plan_binding,
+        )
+
+    def test_scheduler_export_avail(self):
+        self._assert_left_out(
+            self.env["channel.wubook.backend"]._scheduler_export_avail,
+            self.pms_property,
+            self.property_avail_binding,
+        )

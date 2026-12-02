@@ -335,7 +335,7 @@ class ChannelWubookBackend(models.Model):
     def _scheduler_export_avail(self):
         for binding in (
             self.env["channel.wubook.pms.property.availability"]
-            .search([])
+            .search([("no_export", "=", False)])
             .filtered(lambda x: not x._is_synced_export())
         ):
             backend = binding.backend_id
@@ -349,7 +349,7 @@ class ChannelWubookBackend(models.Model):
     def _scheduler_export_rules(self):
         for binding in (
             self.env["channel.wubook.pms.availability.plan"]
-            .search([])
+            .search([("no_export", "=", False)])
             .filtered(lambda x: not x._is_synced_export())
         ):
             backend = binding.backend_id
@@ -375,7 +375,7 @@ class ChannelWubookBackend(models.Model):
     def _scheduler_export_pricelist_items(self):
         for binding in (
             self.env["channel.wubook.product.pricelist"]
-            .search([])
+            .search([("no_export", "=", False)])
             .filtered(lambda x: not x._is_synced_export())
         ):
             backend = binding.backend_id
