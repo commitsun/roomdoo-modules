@@ -947,6 +947,77 @@ class TestExportDependencies(TransactionComponentCase):
             exporter._export_dependencies()
         mocked_dep.assert_not_called()
 
+    def test_pricelist_exporter_skips_no_export_room_types(self):
+        pricelist = self._make_pricelist_with_item()
+        self.env["channel.wubook.pms.room.type"].create(
+            {
+                "odoo_id": self.room_type_a.id,
+                "backend_id": self.backend.id,
+                "external_id": 9999,
+                "no_export": True,
+            }
+        )
+        exporter = self._build_pricelist_exporter(pricelist)
+        with mock.patch.object(exporter, "_export_dependency") as mocked_dep:
+            exporter._export_dependencies()
+        mocked_dep.assert_not_called()
+
+    def test_plan_exporter_skips_no_export_room_types(self):
+        plan = self.env["pms.availability.plan"].create({"name": "Plan deps"})
+        self.env["pms.availability.plan.rule"].create(
+            {
+                "availability_plan_id": plan.id,
+                "room_type_id": self.room_type_a.id,
+                "date": date.today() + timedelta(days=2),
+                "pms_property_id": self.pms_property.id,
+            }
+        )
+        self.env["channel.wubook.pms.room.type"].create(
+            {
+                "odoo_id": self.room_type_a.id,
+                "backend_id": self.backend.id,
+                "external_id": 9999,
+                "no_export": True,
+            }
+        )
+        with self.backend.work_on("channel.wubook.pms.availability.plan") as work:
+            exporter = work.component(usage="direct.record.exporter")
+        exporter.binding = self.env["channel.wubook.pms.availability.plan"].create(
+            {"odoo_id": plan.id, "backend_id": self.backend.id}
+        )
+        with mock.patch.object(exporter, "_export_dependency") as mocked_dep:
+            exporter._export_dependencies()
+        mocked_dep.assert_not_called()
+
+    def test_room_type_exporter_skips_no_export_board_services(self):
+        board_service = self.env["pms.board.service"].create(
+            {"name": "BS deps", "default_code": "BSD"}
+        )
+        self.env["pms.board.service.room.type"].create(
+            {
+                "pms_board_service_id": board_service.id,
+                "pms_room_type_id": self.room_type_a.id,
+                "pms_property_id": self.pms_property.id,
+            }
+        )
+        self.env["channel.wubook.pms.board.service"].create(
+            {
+                "odoo_id": board_service.id,
+                "backend_id": self.backend.id,
+                "external_id": "BSD",
+                "no_export": True,
+            }
+        )
+        with self.backend.work_on("channel.wubook.pms.room.type") as work:
+            exporter = work.component(usage="direct.record.exporter")
+        exporter.binding = self.env["channel.wubook.pms.room.type"].create(
+            {"odoo_id": self.room_type_a.id, "backend_id": self.backend.id}
+        )
+        with mock.patch.object(exporter, "_export_dependency") as mocked_dep:
+            exporter._export_dependencies()
+        called_models = [c.args[1] for c in mocked_dep.call_args_list]
+        self.assertNotIn("channel.wubook.pms.board.service", called_models)
+
 
 @tagged("post_install", "-at_install")
 class TestWubookDateValid(TransactionComponentCase):

@@ -63,6 +63,7 @@ class ChannelWubookPmsAvailabilityPlanExporter(Component):
             .search(
                 [
                     ("backend_id", "=", backend.id),
+                    ("no_export", "=", False),
                     ("odoo_id", "in", ref_room_type_ids),
                 ]
             )
