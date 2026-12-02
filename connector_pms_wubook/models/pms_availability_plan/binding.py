@@ -42,13 +42,14 @@ class ChannelWubookPmsAvailabilityPlanBinding(models.Model):
             return False
         wubook_date_valid = fields.Date.today() - relativedelta(days=2)
         room_types_ids = (
-            self.env["pms.room.type"]
+            self.env["channel.wubook.pms.room.type"]
             .search(
                 [
-                    ("channel_wubook_bind_ids.backend_id", "=", self.backend_id.id),
+                    ("backend_id", "=", self.backend_id.id),
+                    ("no_export", "=", False),
                 ]
             )
-            .ids
+            .odoo_id.ids
         )
         self.env.cr.execute(
             """

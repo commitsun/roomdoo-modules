@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
 from datetime import date, timedelta
+from types import SimpleNamespace
 from unittest import mock
 
 from odoo.exceptions import UserError
@@ -2071,3 +2072,261 @@ class TestNoExportBatchExport(TransactionComponentCase):
             self.pms_property,
             self.property_avail_binding,
         )
+
+
+@tagged("post_install", "-at_install")
+class TestNoExportLeftOutOfPayloads(TransactionComponentCase):
+    """A record whose binding is set to ``no_export`` is left out of the
+    payloads and of the pending checks, as the binder already leaves it out
+    of the external ids."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        _make_backend_environment(cls)
+        cls.room_type_binding = cls.env["channel.wubook.pms.room.type"].create(
+            {
+                "odoo_id": cls.room_type_a.id,
+                "backend_id": cls.backend.id,
+                "external_id": 111,
+            }
+        )
+        cls.day = date.today() + timedelta(days=3)
+
+    def _assert_skipped_when_no_export(self, model, map_record, binding=None):
+        with self.backend.work_on(model) as work:
+            child_mapper = work.component(usage="export.map.child")
+        self.assertFalse(child_mapper.skip_item(map_record))
+        (binding or self.room_type_binding).no_export = True
+        self.assertTrue(child_mapper.skip_item(map_record))
+
+    def _mark_synced(self, binding):
+        """Leave the binding synced by date, so that only its pending
+        records decide."""
+        self.env.cr.execute(
+            f"UPDATE {binding._table} "
+            "SET sync_date_export = now() + interval '1 day' WHERE id = %s",
+            (binding.id,),
+        )
+        binding.invalidate_recordset()
+
+    def _make_pricelist(self, **item_values):
+        return self.env["product.pricelist"].create(
+            {
+                "name": "PL no export room type",
+                "company_id": self.company.id,
+                "item_ids": [
+                    (
+                        0,
+                        0,
+                        dict(
+                            {
+                                "applied_on": "0_product_variant",
+                                "compute_price": "fixed",
+                                "product_id": self.product_a.id,
+                                "fixed_price": 50.0,
+                                "date_start_consumption": self.day,
+                                "date_end_consumption": self.day,
+                            },
+                            **item_values,
+                        ),
+                    )
+                ],
+            }
+        )
+
+    def _bind(self, model, record, **values):
+        return self.env[model].create(
+            dict({"odoo_id": record.id, "backend_id": self.backend.id}, **values)
+        )
+
+    def test_pricelist_item_skipped(self):
+        pricelist = self._make_pricelist()
+        pricelist_binding = self._bind(
+            "channel.wubook.product.pricelist", pricelist, external_id=4040
+        )
+        item_binding = self._bind(
+            "channel.wubook.product.pricelist.item", pricelist.item_ids
+        )
+        self._assert_skipped_when_no_export(
+            "channel.wubook.product.pricelist.item",
+            SimpleNamespace(
+                source=item_binding, parent=SimpleNamespace(source=pricelist_binding)
+            ),
+        )
+
+    def test_plan_rule_skipped(self):
+        plan = self.env["pms.availability.plan"].create({"name": "Plan skip"})
+        rule = self.env["pms.availability.plan.rule"].create(
+            {
+                "availability_plan_id": plan.id,
+                "room_type_id": self.room_type_a.id,
+                "date": self.day,
+                "pms_property_id": self.pms_property.id,
+            }
+        )
+        plan_binding = self._bind(
+            "channel.wubook.pms.availability.plan", plan, external_id=5050
+        )
+        rule_binding = self._bind(
+            "channel.wubook.pms.availability.plan.rule",
+            rule,
+            channel_wubook_availability_plan_id=plan_binding.id,
+        )
+        self._assert_skipped_when_no_export(
+            "channel.wubook.pms.availability.plan.rule",
+            SimpleNamespace(source=rule_binding),
+        )
+
+    def test_availability_skipped(self):
+        avail = self.env["pms.availability"].create(
+            {
+                "room_type_id": self.room_type_a.id,
+                "pms_property_id": self.pms_property.id,
+                "date": self.day,
+            }
+        )
+        property_binding = self._bind(
+            "channel.wubook.pms.property.availability",
+            self.pms_property,
+            external_id=self.pms_property.id,
+        )
+        avail_binding = self._bind(
+            "channel.wubook.pms.availability",
+            avail,
+            channel_wubook_property_availability_id=property_binding.id,
+        )
+        self._assert_skipped_when_no_export(
+            "channel.wubook.pms.availability", SimpleNamespace(source=avail_binding)
+        )
+
+    def test_room_type_board_service_skipped(self):
+        board_service = self.env["pms.board.service"].create(
+            {"name": "BS skip", "default_code": "BSS"}
+        )
+        board_line = self.env["pms.board.service.room.type"].create(
+            {
+                "pms_board_service_id": board_service.id,
+                "pms_room_type_id": self.room_type_a.id,
+                "pms_property_id": self.pms_property.id,
+            }
+        )
+        board_binding = self._bind(
+            "channel.wubook.pms.board.service", board_service, external_id="BSS"
+        )
+        self._assert_skipped_when_no_export(
+            "channel.wubook.pms.room.type.board.service",
+            SimpleNamespace(source=board_line),
+            board_binding,
+        )
+
+    def test_pricelist_pending_items(self):
+        pricelist = self._make_pricelist(
+            pms_property_ids=[(6, 0, self.pms_property.ids)]
+        )
+        binding = self._bind(
+            "channel.wubook.product.pricelist", pricelist, external_id=4040
+        )
+        self._mark_synced(binding)
+        self.assertFalse(binding._is_synced_export())
+        self.room_type_binding.no_export = True
+        self.assertTrue(binding._is_synced_export())
+
+    def test_plan_pending_rules(self):
+        plan = self.env["pms.availability.plan"].create({"name": "Plan pending"})
+        self.env["pms.availability.plan.rule"].create(
+            {
+                "availability_plan_id": plan.id,
+                "room_type_id": self.room_type_a.id,
+                "date": self.day,
+                "pms_property_id": self.pms_property.id,
+            }
+        )
+        binding = self._bind(
+            "channel.wubook.pms.availability.plan", plan, external_id=5050
+        )
+        self._mark_synced(binding)
+        self.assertFalse(binding._is_synced_export())
+        self.room_type_binding.no_export = True
+        self.assertTrue(binding._is_synced_export())
+
+    def test_property_availability_pending_avails(self):
+        self.env["pms.availability"].create(
+            {
+                "room_type_id": self.room_type_a.id,
+                "pms_property_id": self.pms_property.id,
+                "date": self.day,
+            }
+        )
+        binding = self._bind(
+            "channel.wubook.pms.property.availability",
+            self.pms_property,
+            external_id=self.pms_property.id,
+        )
+        self._mark_synced(binding)
+        self.assertFalse(binding._is_synced_export())
+        self.room_type_binding.no_export = True
+        self.assertTrue(binding._is_synced_export())
+
+    def test_flatten_room_types(self):
+        pricelist = self._make_pricelist()
+        binding = self._bind(
+            "channel.wubook.product.pricelist", pricelist, external_id=4040
+        )
+        self.assertIn(self.room_type_a, binding._get_flatten_export_room_types())
+        self.room_type_binding.no_export = True
+        self.assertNotIn(self.room_type_a, binding._get_flatten_export_room_types())
+
+    def test_availability_fallback_plan(self):
+        """Without a parity plan, the availability comes from the plans
+        bound to the backend, leaving out the ones set to ``no_export``."""
+        self.room_type_binding.default_availability = 0
+        self.env["pms.room"].create(
+            {
+                "name": "Room fallback",
+                "room_type_id": self.room_type_a.id,
+                "pms_property_id": self.pms_property.id,
+                "capacity": 2,
+            }
+        )
+        plan = self.env["pms.availability.plan"].create({"name": "Plan fallback"})
+        plan_binding = self._bind(
+            "channel.wubook.pms.availability.plan", plan, external_id=5050
+        )
+        self.env["pms.availability.plan.rule"].create(
+            {
+                "availability_plan_id": plan.id,
+                "room_type_id": self.room_type_a.id,
+                "date": self.day,
+                "pms_property_id": self.pms_property.id,
+                "quota": 5,
+            }
+        )
+        Availability = self.env["pms.availability"]
+        domain = [
+            ("room_type_id", "=", self.room_type_a.id),
+            ("pms_property_id", "=", self.pms_property.id),
+            ("date", "=", self.day),
+        ]
+        avail = Availability.search(domain) or Availability.create(
+            {
+                "room_type_id": self.room_type_a.id,
+                "pms_property_id": self.pms_property.id,
+                "date": self.day,
+            }
+        )
+        property_binding = self._bind(
+            "channel.wubook.pms.property.availability",
+            self.pms_property,
+            external_id=self.pms_property.id,
+        )
+        avail_binding = self._bind(
+            "channel.wubook.pms.availability",
+            avail,
+            channel_wubook_property_availability_id=property_binding.id,
+        )
+        avail_binding._compute_sale_avail()
+        self.assertEqual(avail_binding.sale_avail, 1)
+        plan_binding.no_export = True
+        avail_binding._compute_sale_avail()
+        self.assertEqual(avail_binding.sale_avail, 0)

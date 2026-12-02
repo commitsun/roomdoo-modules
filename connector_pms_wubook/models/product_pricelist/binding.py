@@ -46,13 +46,14 @@ class ChannelWubookProductPriceBinding(models.Model):
             return False
         wubook_date_valid = fields.Date.today() - relativedelta(days=2)
         room_product_ids = (
-            self.env["pms.room.type"]
+            self.env["channel.wubook.pms.room.type"]
             .search(
                 [
-                    ("channel_wubook_bind_ids.backend_id", "=", self.backend_id.id),
+                    ("backend_id", "=", self.backend_id.id),
+                    ("no_export", "=", False),
                 ]
             )
-            .mapped("product_id.id")
+            .odoo_id.mapped("product_id.id")
         )
         self.env.cr.execute(
             """
@@ -182,13 +183,15 @@ class ChannelWubookProductPriceBinding(models.Model):
     def _get_flatten_export_room_types(self):
         """Return the room types eligible for flatten export on this backend.
 
-        Includes only room types that already have a binding in the same
-        backend, since Wubook requires the external id (``rid``) to be set.
+        Includes only room types that already have an exported binding in
+        the same backend, since Wubook requires the external id (``rid``)
+        to be set.
         """
         self.ensure_one()
-        return self.env["pms.room.type"].search(
-            [("channel_wubook_bind_ids.backend_id", "=", self.backend_id.id)]
+        bindings = self.env["channel.wubook.pms.room.type"].search(
+            [("backend_id", "=", self.backend_id.id), ("no_export", "=", False)]
         )
+        return self.env["pms.room.type"].search([("id", "in", bindings.odoo_id.ids)])
 
     def _get_flatten_default_window(self):
         """Default forward window for a flatten export, derived from the

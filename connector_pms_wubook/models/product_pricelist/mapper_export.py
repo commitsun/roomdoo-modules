@@ -90,7 +90,7 @@ class ChannelWubookProductPricelistChildBinderMapperExport(Component):
                 and not map_record.source.odoo_id.wubook_date_valid(),
                 map_record.source.wubook_item_type == "standard"
                 and not map_record.source.product_id.room_type_id.channel_wubook_bind_ids.filtered(  # noqa: E501
-                    lambda x: x.backend_id == self.backend_record
+                    lambda x: x.backend_id == self.backend_record and not x.no_export
                 ),
             ]
         )

@@ -32,11 +32,11 @@ class ChannelWubookPmsPropertyAvailabilityChildBinderMapperExport(Component):
         return any(
             [
                 map_record.source.room_type_id.class_id.default_code
-                in self.backend_record.backend_type_id.child_id.room_type_class_ids.get_nosync_shortnames(),
+                in self.backend_record.backend_type_id.child_id.room_type_class_ids.get_nosync_shortnames(),  # noqa: E501
                 map_record.source.synced_export,
                 not map_record.source.odoo_id.wubook_date_valid(),
                 not map_record.source.room_type_id.channel_wubook_bind_ids.filtered(
-                    lambda x: x.backend_id == self.backend_record
+                    lambda x: x.backend_id == self.backend_record and not x.no_export
                 ),
             ]
         )
