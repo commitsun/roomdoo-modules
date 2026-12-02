@@ -297,6 +297,124 @@ class TestPricelistItemConnectorNoExport(TransactionComponentCase):
 
 
 @tagged("post_install", "-at_install")
+class TestPricelistNoExportBinding(TransactionComponentCase):
+    """A pricelist binding set to ``no_export`` gets no job: only the
+    other bindings of the pricelist are exported.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        _make_backend_environment(cls)
+        _make_second_backend(cls)
+        cls.pricelist = cls.env["product.pricelist"].create(
+            {"name": "PL no export", "company_id": cls.company.id}
+        )
+        cls.binding_no_export, cls.binding = cls._bind(cls.pricelist, 7777, 8888)
+
+    @classmethod
+    def _bind(cls, pricelist, no_export_id, export_id):
+        """Bind the pricelist to the first backend set to ``no_export``
+        and to the second one exported."""
+        Binding = cls.env["channel.wubook.product.pricelist"]
+        binding_no_export = Binding.create(
+            {
+                "odoo_id": pricelist.id,
+                "backend_id": cls.backend.id,
+                "external_id": no_export_id,
+                "no_export": True,
+            }
+        )
+        binding = Binding.create(
+            {
+                "odoo_id": pricelist.id,
+                "backend_id": cls.backend_b.id,
+                "external_id": export_id,
+            }
+        )
+        return binding_no_export, binding
+
+    def _add_item(self, pricelist):
+        return self.env["product.pricelist.item"].create(
+            {
+                "pricelist_id": pricelist.id,
+                "applied_on": "0_product_variant",
+                "compute_price": "fixed",
+                "product_id": self.product_a.id,
+                "fixed_price": 50.0,
+                "date_start_consumption": date.today() + timedelta(days=1),
+                "date_end_consumption": date.today() + timedelta(days=1),
+            }
+        )
+
+    def _assert_only_exported_binding(self, trap):
+        trap.assert_jobs_count(1)
+        trap.assert_enqueued_job(
+            self.binding.export_record,
+            args=(self.backend_b, self.pricelist),
+        )
+
+    def test_item_create_skips_no_export_binding(self):
+        with trap_jobs() as trap:
+            self._add_item(self.pricelist)
+            self.env.cr.precommit.run()
+        self._assert_only_exported_binding(trap)
+
+    def test_item_write_skips_no_export_binding(self):
+        item = self._add_item(self.pricelist)
+        self.env.cr.precommit.run()
+        with trap_jobs() as trap:
+            item.fixed_price = 60.0
+            self.env.cr.precommit.run()
+        self._assert_only_exported_binding(trap)
+
+    def test_item_unlink_skips_no_export_binding(self):
+        item = self._add_item(self.pricelist)
+        self.env.cr.precommit.run()
+        with trap_jobs() as trap:
+            item.unlink()
+            self.env.cr.precommit.run()
+        self._assert_only_exported_binding(trap)
+
+    def test_rename_skips_no_export_binding(self):
+        with trap_jobs() as trap:
+            self.pricelist.name = "PL no export renamed"
+        self._assert_only_exported_binding(trap)
+
+    def test_flatten_descendant_skips_no_export_binding(self):
+        parent = self.env["product.pricelist"].create(
+            {"name": "PL parent", "company_id": self.company.id}
+        )
+        descendant = self.env["product.pricelist"].create(
+            {
+                "name": "PL flatten",
+                "company_id": self.company.id,
+                "wubook_flatten_to_daily": True,
+                "item_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "applied_on": "3_global",
+                            "compute_price": "formula",
+                            "base": "pricelist",
+                            "base_pricelist_id": parent.id,
+                            "price_discount": -15.0,
+                        },
+                    )
+                ],
+            }
+        )
+        _binding_no_export, binding = self._bind(descendant, 5001, 5002)
+        self.env.cr.precommit.run()
+        with trap_jobs() as trap:
+            self._add_item(parent)
+            self.env.cr.precommit.run()
+        trap.assert_jobs_count(1)
+        trap.assert_jobs_count(1, only=binding.export_flattened)
+
+
+@tagged("post_install", "-at_install")
 class TestPlanRulePerPlanPropertyBatching(TransactionComponentCase):
     """The plan-rule listener stages contributions per (plan, property)
     pair and resolves bindings once at precommit. The job count is

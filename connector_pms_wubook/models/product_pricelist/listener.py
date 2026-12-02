@@ -44,7 +44,8 @@ class ChannelWubookProductPricelistListener(Component):
       coarse ``identity_key`` so concurrent writes collapse to a single
       PENDING job per binding.
 
-    Always async. Bindings without ``external_id`` are skipped.
+    Always async. Bindings without ``external_id`` or set to ``no_export``
+    are skipped.
     """
 
     _name = "channel.wubook.product.pricelist.listener"
@@ -60,12 +61,11 @@ class ChannelWubookProductPricelistListener(Component):
             and record.wubook_flatten_to_daily
         )
         for binding in record.channel_wubook_bind_ids:
-            if not binding.external_id:
+            if not binding.external_id or binding.no_export:
                 continue
             if needs_flatten_prices:
                 binding.with_delay().export_flattened()
             else:
                 binding.with_delay(
-                    identity_key="wubook_export_record:%s:%s"
-                    % (binding._name, binding.id)
+                    identity_key=f"wubook_export_record:{binding._name}:{binding.id}"
                 ).export_record(binding.backend_id, record)
