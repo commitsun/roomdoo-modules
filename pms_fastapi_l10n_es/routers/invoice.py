@@ -49,17 +49,27 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
         return errors
 
     def _is_spanish_passport(self, partner) -> bool:
-        """Return True if the partner's passport document was issued by Spain."""
-        passport_categories = self.env["res.partner.id_category"].search(
-            [
-                (
-                    "partner_map_field",
-                    "=",
-                    AEAT_TYPES_ID_CATEGORY_MAP[_PASSPORT_AEAT_TYPE],
-                )
-            ]
+        """Return True if the partner's passport document was issued by Spain.
+
+        Read as superuser: hotel receptionists are portal users, and portal
+        users have no access to res.partner.id_category nor
+        res.partner.id_number. This is a technical lookup to apply an
+        invoicing rule, so it must not depend on the caller's permissions.
+        """
+        passport_categories = (
+            self.env["res.partner.id_category"]
+            .sudo()
+            .search(
+                [
+                    (
+                        "partner_map_field",
+                        "=",
+                        AEAT_TYPES_ID_CATEGORY_MAP[_PASSPORT_AEAT_TYPE],
+                    )
+                ]
+            )
         )
-        passport_id_number = partner.id_numbers.filtered(
+        passport_id_number = partner.sudo().id_numbers.filtered(
             lambda n: n.category_id in passport_categories
         )
         spain = self.env.ref("base.es")
