@@ -1,4 +1,8 @@
+from types import SimpleNamespace
+
 from fastapi import status
+
+from odoo.exceptions import AccessError
 
 from odoo.addons.pms_fastapi.tests.common import CommonTestPmsApi
 
@@ -137,3 +141,53 @@ class TestInvoiceContactValidationL10nEs(CommonTestPmsApi):
             set(self._error_types(response)),
             {"/errors/missing-fiscal-id", "/errors/invalid-id-type-for-country"},
         )
+
+
+class TestInvoiceContactValidationL10nEsPortalUser(TestInvoiceContactValidationL10nEs):
+    """Same Spanish invoicing rules when the caller is a hotel receptionist.
+
+    Receptionists are portal users with an API role. Portal users cannot read
+    res.partner.id_category nor res.partner.id_number, so checking the passport
+    must not depend on the caller's permissions (it raised AccessError, a 403).
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.test_user.write(
+            {
+                "groups_id": [(6, 0, [cls.env.ref("base.group_portal").id])],
+                "pms_api_user_role": "receptionist",
+            }
+        )
+
+    def _passport_partner(self, country, name):
+        partner = self.env["res.partner"].create(
+            {
+                "firstname": "Pass",
+                "lastname": name,
+                "aeat_identification_type": "03",
+                "aeat_identification": f"{name}-ID",
+            }
+        )
+        self._add_passport_id_number(partner, country, f"{name}-PASS")
+        return partner
+
+    def test_receptionist_is_a_portal_user(self):
+        self.assertTrue(self.test_user.share)
+        with self.assertRaises(AccessError):
+            self.env["res.partner.id_category"].with_user(self.test_user).search([])
+
+    def test_portal_foreign_passport_resolves_the_invoice_customer(self):
+        # Invoice creation runs the same contact validation through the folio
+        # helper: it must accept the customer instead of failing with a 403.
+        partner = self._passport_partner(self.country_fr, "PortalResolveFr")
+        helper = (
+            self.env["pms_api_folio.folio_router.helper"]
+            .with_user(self.test_user)
+            .new()
+        )
+        resolved = helper._resolve_invoice_partner(
+            SimpleNamespace(customerId=partner.id), self.test_property.sudo()
+        )
+        self.assertEqual(resolved, partner)
