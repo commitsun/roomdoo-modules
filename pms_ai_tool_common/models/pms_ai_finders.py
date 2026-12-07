@@ -575,13 +575,15 @@ class PmsAiTools(models.AbstractModel):
 
     @api.model
     def _ai_find_products(self, text, property_ids, warnings):
-        # The room types are products too: leave them to their own search.
+        # The room types and the board services are products too: leave them
+        # to their own searches.
         room_type_products = self.env["pms.room.type"].sudo().search([]).product_id
         domain = expression.AND(
             [
                 [
                     ("type", "=", "service"),
                     ("is_pms_available", "=", True),
+                    ("is_board_service", "=", False),
                     ("id", "not in", room_type_products.ids),
                     "|",
                     ("pms_property_ids", "=", False),

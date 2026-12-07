@@ -492,14 +492,21 @@ class TestFinders(TransactionCase):
                 "pms_property_ids": [(6, 0, self.prop_c.ids)],
             }
         )
-        Board = self.env["pms.board.service"]
+        Board = self.env["product.template"]
         self.board = Board.create(
-            {"name": "AI Find Half Board", "default_code": "AIHB"}
+            {
+                "name": "AI Find Half Board",
+                "default_code": "AIHB",
+                "type": "service",
+                "is_board_service": True,
+            }
         )
         Board.create(
             {
                 "name": "AI Find Hidden Board",
                 "default_code": "AIHH",
+                "type": "service",
+                "is_board_service": True,
                 "pms_property_ids": [(6, 0, self.prop_c.ids)],
             }
         )
