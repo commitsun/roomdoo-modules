@@ -1,15 +1,16 @@
 # Copyright 2021 Eric Antones <eantones@nuobit.com>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+import logging
 from collections import defaultdict
 
-from psycopg2.extensions import AsIs
-
-from odoo import _, fields
+from odoo import _
 from odoo.tools.misc import formatLang
 
 from odoo.addons.component.core import Component
 
-from ..pms_availability.listener import buffer_property_exports_for_rooms
+from .retryable import RETRYABLE_ERRORS
+
+_logger = logging.getLogger(__name__)
 
 
 class ChannelWubookPmsFolioDelayedBatchImporter(Component):
@@ -60,8 +61,29 @@ class ChannelWubookPmsFolioImporter(Component):
             "channel.wubook.pms.folio",
         )
 
+    def _price_board_services(self, folio):
+        """Each board service of a stay at the amount the backend sets for it,
+        which is what was taken off the price of the room"""
+        for reservation in folio.reservation_ids.filtered(
+            lambda r: r.state != "cancel"
+        ):
+            backend_board = self.backend_record.board_service_ids.filtered(
+                lambda b, r=reservation: b.room_type_id == r.room_type_id
+                and b.board_service_id == r.board_service_id
+            )
+            if not backend_board:
+                continue
+            reservation.service_ids.filtered(
+                lambda s: s.is_board_service and s.board_guest_type
+            ).service_line_ids.price_unit = backend_board.amount
+
     def _after_import(self, binding):
         folio = binding.odoo_id
+        self._price_board_services(folio)
+        # Whether this import cancels the folio (the block below changes it)
+        cancelled_now = (
+            binding.wubook_status in ("3", "5", "6") and binding.state != "cancel"
+        )
         # If Wubook status is 7 (Wubook modification) the folio state is not changed
         if binding.wubook_status in ("3", "5", "6") and binding.state != "cancel":
             # If folio has draft invoice, cancel invoices:
@@ -73,8 +95,12 @@ class ChannelWubookPmsFolioImporter(Component):
         elif binding.wubook_status in ("1", "2", "4") and binding.state == "cancel":
             folio.with_context(confirm_all_reservations=True).action_confirm()
 
+        self._import_channel_extras(binding, folio)
+
         # TODO: move get_all_items action_cancel here
-        # binding.reservation_ids.filtered(lambda x: x['wubook_status'] == '5').action_cancel()
+        # binding.reservation_ids.filtered(
+        #     lambda x: x['wubook_status'] == '5'
+        # ).action_cancel()
 
         # Before the OTA payment below, which is capped at the folio total
         if getattr(self, "_tourist_tax_included", False):
@@ -161,6 +187,7 @@ class ChannelWubookPmsFolioImporter(Component):
                     partner=folio.partner_id,
                 )
 
+        self._import_channel_payments(binding, folio, cancelled_now)
         self._refresh_availability_export(binding)
 
     def _deduct_included_tourist_tax(self, folio, reservations):
@@ -204,56 +231,73 @@ class ChannelWubookPmsFolioImporter(Component):
                 or folio.pms_property_id.email_formatted,
             )
 
+    def _import_channel_extras(self, binding, folio):
+        """Add the extras sold with the booking to the folio as services.
+
+        Only for the channels and hotels that import them, and it never fails
+        the import (see ``channel.wubook.pms.folio._sync_channel_extras``).
+        It runs before the prepayment, which is capped to the folio total.
+        """
+        if binding._channel_extras_to_sync(folio):
+            binding._sync_channel_extras_safe(folio)
+
+    def _import_channel_payments(self, binding, folio, cancelled_now):
+        """Register on the folio what the channel reports as paid online.
+
+        Opt-in per channel: nothing happens unless the OTA payment mapping of
+        the folio agency has "Register Channel Payments" set. Whatever fails
+        in the sync must not make the import of the booking fail: its work is
+        rolled back, logged and noted on the folio. Concurrency errors are
+        raised so that queue_job retries the import.
+        """
+        # cheap checks first: most bookings carry no payment information
+        if not binding._has_channel_payment_info():
+            return
+        if not binding._get_channel_payment_mapping(folio):
+            return
+        # Flush the work the import left pending (ORM writes and precommit
+        # hooks) outside of the try: the savepoint would flush it inside, and
+        # its failures would be taken for failures of the sync instead of
+        # failing the import as they always did.
+        self.env.cr.flush()
+        try:
+            with self.env.cr.savepoint():
+                binding._sync_channel_payments(folio, cancelled_now)
+        except RETRYABLE_ERRORS:
+            raise
+        except Exception as error:
+            _logger.exception(
+                "Folio %s: the payment reported by the channel could not be "
+                "registered",
+                folio.id,
+            )
+            try:
+                with self.env.cr.savepoint():
+                    binding._notify_channel_payment_error(folio, error)
+            except RETRYABLE_ERRORS:
+                raise
+            except Exception:
+                _logger.exception(
+                    "Folio %s: the channel payment error could not be noted",
+                    folio.id,
+                )
+
     def _refresh_availability_export(self, binding):
         """Re-publish the availability the imported folio just moved.
 
-        Two halves, and only the first one used to be here:
+        The whole import runs under ``connector_no_export=True``
+        (``connector_pms``'s importer sets it on every record it creates or
+        writes), which is exactly the flag every availability listener
+        checks before staging a push — so an imported folio consumed or
+        freed rooms and nothing ever told Wubook, and the channel kept
+        selling a room the PMS no longer had. Wubook moves availability on
+        its own side too, so our value has to win.
 
-        * mark the affected ``channel.wubook.pms.availability`` bindings
-          dirty, so the exporter picks them up (Wubook adds / deletes avail
-          by itself on the channel side, so our value has to win);
-        * actually schedule that export. The whole import runs under
-          ``connector_no_export=True`` (``connector_pms``'s importer sets
-          it on every record it creates or writes), which is exactly the
-          flag every availability listener checks
-          before staging a push — so an imported folio consumed or freed
-          rooms and nothing ever told Wubook. The dirty bindings then sat
-          there until an unrelated event happened to enqueue a job, and
-          the channel kept selling a room the PMS no longer had.
-
-        Staging goes through the same precommit buffer as the listeners,
-        so a burst of imports still collapses to one job per
-        (backend × property) pair.
+        That flag silences the listeners of every other channel manager of
+        the property as well, so the push goes through the generic hook and
+        reaches all of them, not only Wubook.
         """
-        folio = binding.odoo_id
-        dates = folio.mapped("reservation_ids.reservation_line_ids.date")
-        if not dates:
-            return
-        # A reservation can sit in a room of a different type than the one
-        # booked (cross-type relocation) and it is the ASSIGNED room that
-        # moves availability, so both sides have to be refreshed.
-        room_types = folio.mapped("reservation_ids.room_type_id") | folio.mapped(
-            "reservation_ids.reservation_line_ids.room_id.room_type_id"
-        )
-        avails = self.env["channel.wubook.pms.availability"].search(
-            [
-                ("backend_id", "=", binding.backend_id.id),
-                ("date", ">=", min(dates)),
-                ("date", "<=", max(dates)),
-                ("room_type_id", "in", room_types.ids),
-            ]
-        )
-        query = (
-            'UPDATE "channel_wubook_pms_availability" '
-            'SET "actual_write_date"=%s WHERE id IN %%s'
-            % (AsIs("(now() at time zone 'UTC')"),)
-        )
-        cr = self.env.cr
-        for sub_ids in cr.split_for_in_conditions(
-            set(avails.filtered(lambda i: i.date >= fields.Date.today()).ids)
-        ):
-            cr.execute(query, [sub_ids])
-        buffer_property_exports_for_rooms(self.env, folio.pms_property_id, room_types)
+        binding.odoo_id.reservation_ids._connector_publish_availability()
 
     def _create(self, model, values):
         """Create the Internal record"""

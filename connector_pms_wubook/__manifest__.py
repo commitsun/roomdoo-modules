@@ -4,7 +4,7 @@
 {
     "name": "PMS Connector Wubook",
     "summary": "Channel PMS connector Wubook",
-    "version": "16.0.1.5.0",
+    "version": "16.0.1.7.2",
     "license": "AGPL-3",
     "development_status": "Alpha",
     "category": "Connector",
@@ -19,6 +19,7 @@
         "data/queue_job_function_data.xml",
         "data/pms_data.xml",
         "security/ir.model.access.csv",
+        "security/channel_wubook_backend_extra_security.xml",
         "views/channel_wubook_backend_views.xml",
         "views/channel_wubook_backend_type_views.xml",
         "views/pms_room_type_views.xml",
@@ -29,8 +30,9 @@
         "views/product_pricelist_views.xml",
         "views/product_pricelist_item_views.xml",
         "views/pms_availability_plan_views.xml",
-        "views/pms_availability_plan_rule_views.xml",
         "views/pms_reservation_views.xml",
+        "views/channel_wubook_backend_extra_views.xml",
+        "views/pms_service_views.xml",
     ],
     "demo": [],
 }

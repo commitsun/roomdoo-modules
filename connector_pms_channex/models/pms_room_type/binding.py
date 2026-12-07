@@ -14,7 +14,7 @@ class ChannelChannexPmsRoomType(models.Model):
     """
 
     _name = "channel.channex.pms.room.type"
-    _inherit = "channel.channex.binding"
+    _inherit = ["channel.channex.binding", "channel.channex.ari.mixin"]
     _inherits = {"pms.room.type": "odoo_id"}
     _description = "Channel Channex PMS Room Type"
 
@@ -42,7 +42,15 @@ class ChannelChannexPmsRoomType(models.Model):
         store=True,
         readonly=False,
     )
-    occ_children = fields.Integer(string="Children")
+    occ_children = fields.Integer(
+        string="Children",
+        compute="_compute_occ_children",
+        store=True,
+        readonly=False,
+        help="Places where only children can sleep, such as child bunk beds: "
+        "children also sleep in the places of adults. Defaults to the smallest "
+        "number of them among the rooms of this type.",
+    )
     occ_infants = fields.Integer(string="Infants")
     room_kind = fields.Selection(
         selection=[
@@ -63,13 +71,22 @@ class ChannelChannexPmsRoomType(models.Model):
     )
 
     def _backend_rooms(self):
-        """Rooms of this type in the property this backend serves."""
+        """Rooms of this type in the property this backend serves.
+
+        Only the active ones, whatever the context: the full sync reads the
+        bindings with the archived ones included, and a room taken out of
+        service is not a room to sell.
+        """
         self.ensure_one()
-        return self.env["pms.room"].search(
-            [
-                ("room_type_id", "=", self.odoo_id.id),
-                ("pms_property_id", "=", self.backend_id.pms_property_id.id),
-            ]
+        return (
+            self.env["pms.room"]
+            .with_context(active_test=True)
+            .search(
+                [
+                    ("room_type_id", "=", self.odoo_id.id),
+                    ("pms_property_id", "=", self.backend_id.pms_property_id.id),
+                ]
+            )
         )
 
     @api.depends(
@@ -93,6 +110,23 @@ class ChannelChannexPmsRoomType(models.Model):
             # causes an overbooking, while underselling only loses inventory.
             rec.occ_adults = min(capacities) if capacities else 0
             rec.default_occupancy = rec.occ_adults
+
+    @api.depends(
+        "odoo_id",
+        "backend_id",
+        "backend_id.pms_property_id",
+        "odoo_id.room_ids",
+        "odoo_id.room_ids.active",
+        "odoo_id.room_ids.children_capacity",
+        "odoo_id.room_ids.pms_property_id",
+    )
+    def _compute_occ_children(self):
+        for rec in self:
+            # A room with no places of this kind counts: the smallest is the
+            # one every room of the type has.
+            rec.occ_children = min(
+                rec._backend_rooms().mapped("children_capacity"), default=0
+            )
 
     @api.depends("odoo_id", "backend_id")
     def _compute_room_kind(self):
@@ -124,3 +158,20 @@ class ChannelChannexPmsRoomType(models.Model):
         return self.backend_id.backend_type_id.child_id._is_excluded_class(
             self.odoo_id.class_id
         )
+
+    @api.model
+    def _channex_ari_resolve(self, entries):
+        """Availability is noted per ``(property_id, room_type_id)``, either of
+        them ``None`` to mean every one. Only room types already on Channex
+        count: one that is not there yet publishes its whole window the moment
+        it gets there."""
+        resolved = {}
+        for (property_id, room_type_id), ranges in entries.items():
+            domain = [("external_id", "!=", False)]
+            if property_id:
+                domain.append(("backend_id.pms_property_id", "=", property_id))
+            if room_type_id:
+                domain.append(("odoo_id", "=", room_type_id))
+            for binding in self.search(domain):
+                resolved.setdefault(binding, []).extend(ranges)
+        return resolved

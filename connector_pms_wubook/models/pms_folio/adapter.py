@@ -11,6 +11,20 @@ from odoo.addons.connector_pms.components.adapter import ChannelAdapterError
 from ...models.pms_reservation.mapper_import import get_room_type
 
 
+def roomdays_board(room):
+    """Board of the room when every night carries the same one.
+
+    Some channels send the board on each night instead of on the room. Nights
+    with no board are ignored, and ``nb`` is no board at all.
+    """
+    codes = {day.get("board_code") for day in room.get("roomdays") or []}
+    codes.discard(None)
+    if len(codes) != 1:
+        return None
+    code = codes.pop()
+    return code if code != "nb" else None
+
+
 class ChannelWubookPmsFolioAdapter(Component):
     _name = "channel.wubook.pms.folio"
     _inherit = "channel.wubook.adapter"
@@ -269,12 +283,6 @@ class ChannelWubookPmsFolioAdapter(Component):
 
             for room in value.pop("booked_rooms"):
                 room_id = room["room_id"]
-                # If not occupancies in values set the default occupancy
-                # with the min occupancy of the room type
-                if not occupancies_d:
-                    import_mapper = self.component(usage="import.mapper")
-                    room_type = get_room_type(import_mapper, room_id)
-                    occupancies_d[room_id] = min(room_type.room_ids.mapped("capacity"))
                 # TODO: move the following code to method and
                 #  remove boards_d
                 board = boards_d.get(room_id)
@@ -301,6 +309,11 @@ class ChannelWubookPmsFolioAdapter(Component):
                     guests_children = room.get("ancillary", {}).get("guests_children")
                     if guests_children:
                         children = guests_children
+                if not board:
+                    # Mirai and other channels send the board of each night
+                    board = roomdays_board(room)
+                if not occupancy:
+                    occupancy = self._get_default_occupancy(room_id)
                 if id_channel == 43:  # AirBnb
                     # Add commission in price
                     self.apply_gross_prices_airbnb(
@@ -360,6 +373,17 @@ class ChannelWubookPmsFolioAdapter(Component):
                 )
             value["reservations"] = reservations
         return values
+
+    def _get_default_occupancy(self, room_id):
+        """The adults of a room the channel did not say who stays in.
+
+        The price of a room type is given for its default occupancy, so that
+        is who the channel sold the room for. Room types priced regardless of
+        their occupancy fall back to the one their rooms guarantee.
+        """
+        import_mapper = self.component(usage="import.mapper")
+        room_type = get_room_type(import_mapper, room_id)
+        return room_type.default_occupancy or room_type.max_occupancy
 
     def apply_gross_prices_airbnb(self, room, commission):
         """
