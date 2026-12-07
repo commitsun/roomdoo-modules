@@ -67,7 +67,11 @@ class ChannelWubookPmsPropertyAvailabilityApiClientExporter(Component):
         if push:
             pms_property, window, room_type_ids = push
             pms_property.pms_api_push_window(
-                "availability", window[0], window[1], room_type_ids=room_type_ids
+                "availability",
+                window[0],
+                window[1],
+                room_type_ids=room_type_ids,
+                retry=True,
             )
         return res
 
@@ -92,5 +96,6 @@ class ChannelWubookPmsAvailabilityPlanApiClientExporter(Component):
                 window[1],
                 room_type_ids=room_type_ids,
                 availability_plan_id=plan.id,
+                retry=True,
             )
         return res
