@@ -472,6 +472,11 @@ class PmsProperty(models.Model):
                     'closed_departure': false
                 }
             ]
+
+        The sale restrictions are date ranges a plan can inherit from its
+        parent, so the rule of a night is the one the main plan of the client
+        resolves for it. Nights no rule covers are not sent, as before, and the
+        last run of nights is sent too.
         """
         property_client_conf = self.env["ota.property.settings"].search(
             [
@@ -479,69 +484,55 @@ class PmsProperty(models.Model):
                 ("agency_id", "=", client.partner_id.id),
             ]
         )
-        rules_records = self.env["pms.availability.plan.rule"].search(
-            [
-                ("date", ">=", date_from),
-                ("date", "<=", date_to),
-                ("pms_property_id", "=", pms_property_id),
-                ("room_type_id", "=", room_type_id),
-                (
-                    "availability_plan_id",
-                    "=",
-                    property_client_conf.main_avail_plan_id.id,
-                ),
-            ],
-            order="date",
+        availability_plan = property_client_conf.main_avail_plan_id
+        if not availability_plan:
+            return []
+        winner = self.env["pms.availability.plan.rule"]._resolve_rules(
+            availability_plan.id,
+            pms_property_id,
+            date_from,
+            date_to,
+            room_type_ids=[room_type_id],
         )
         rules_data = []
-        current_rule = None
-        current_date_from = None
-        current_date_to = None
-        all_dates = [
-            date_from + datetime.timedelta(days=x)
-            for x in range((date_to - date_from).days + 1)
-        ]
-        for date in all_dates:
-            rules_record = rules_records.filtered(lambda r, d=date: r.date == d)
-            if rules_record:
-                rule = rules_record[0]
-            else:
-                rule = None
-            if current_rule is None:
-                current_rule = rule
-                current_date_from = date
-                current_date_to = date
-            elif (
-                rule
-                and current_rule.min_stay == rule.min_stay
-                and current_rule.max_stay == rule.max_stay
-                and current_rule.closed == rule.closed
-                and current_rule.closed_arrival == rule.closed_arrival
-                and current_rule.closed_departure == rule.closed_departure
-            ):
-                current_date_to = date
-            else:
-                if current_rule:
-                    rules_data.append(
-                        {
-                            "date_from": datetime.datetime.strftime(
-                                current_date_from, "%Y-%m-%d"
-                            ),
-                            "date_to": datetime.datetime.strftime(
-                                current_date_to, "%Y-%m-%d"
-                            ),
-                            "roomTypeId": room_type_id,
-                            "min_stay": current_rule.min_stay,
-                            "max_stay": current_rule.max_stay,
-                            "closed": current_rule.closed,
-                            "closed_arrival": current_rule.closed_arrival,
-                            "closed_departure": current_rule.closed_departure,
-                        }
-                    )
-                current_rule = rule
-                current_date_from = date
-                current_date_to = date
+        run = None
+        for offset in range((date_to - date_from).days + 1):
+            date = date_from + datetime.timedelta(days=offset)
+            rule = winner.get((room_type_id, date))
+            values = (
+                (
+                    rule.min_stay,
+                    rule.max_stay,
+                    rule.closed,
+                    rule.closed_arrival,
+                    rule.closed_departure,
+                )
+                if rule
+                else None
+            )
+            if run and run["values"] == values:
+                run["date_to"] = date
+                continue
+            if run and run["values"] is not None:
+                rules_data.append(self._restriction_run_json(run, room_type_id))
+            run = {"values": values, "date_from": date, "date_to": date}
+        if run and run["values"] is not None:
+            rules_data.append(self._restriction_run_json(run, room_type_id))
         return rules_data
+
+    @api.model
+    def _restriction_run_json(self, run, room_type_id):
+        min_stay, max_stay, closed, closed_arrival, closed_departure = run["values"]
+        return {
+            "date_from": datetime.datetime.strftime(run["date_from"], "%Y-%m-%d"),
+            "date_to": datetime.datetime.strftime(run["date_to"], "%Y-%m-%d"),
+            "roomTypeId": room_type_id,
+            "min_stay": min_stay,
+            "max_stay": max_stay,
+            "closed": closed,
+            "closed_arrival": closed_arrival,
+            "closed_departure": closed_departure,
+        }
 
     def generate_prices_json(
         self, date_from, date_to, pms_property_id, room_type_id, client
