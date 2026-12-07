@@ -190,6 +190,9 @@ class RoomdooReportRouterHelper(models.AbstractModel):
 
     def generate_ine_report(self, pms_property_id, date_from, date_to):
         self._check_property_access(pms_property_id)
+        # The INE report belongs to the Spanish localization (pms_l10n_es)
+        if "pms.ine.wizard" not in self.env:
+            raise MissingError(_("The INE report is not available"))
         report_wizard = (
             self.env["pms.ine.wizard"]
             .sudo()

@@ -304,3 +304,10 @@ msgstr ""
 #: model:ir.model,name:roomdoo_fastapi.model_pms_fastapi_login_endpoint
 msgid "login endpoint helper"
 msgstr "Ayudante del endpoint de inicio de sesión"
+
+#. module: roomdoo_fastapi
+#. odoo-python
+#: code:addons/roomdoo_fastapi/routers/reports.py:0
+#, python-format
+msgid "The INE report is not available"
+msgstr "El informe del INE no está disponible"
