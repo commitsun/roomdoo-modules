@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="ai_tool_pms_folios_pending_invoice" model="ai.tool">
+        <field name="name">pms_folios_pending_invoice</field>
+        <field
+      name="description"
+    >Folios whose stay is finished (every reservation checked out) with a checkout date in a period (at most 93 days) that still have an amount to invoice, by property: number of folios and untaxed amount, how many lack customer data, have pending payments or are already partly invoiced, and the largest ones with their reason hints. Folios with reservations not checked out are reported apart. Read only; no guest data.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_pms_folios_pending_invoice</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_pms_customer_overdue" model="ai.tool">
+        <field name="name">pms_customer_overdue</field>
+        <field
+      name="description"
+    >SENSITIVE (accounting data). Overdue customer invoices (posted, with an open amount and a due date before the reference date) in aging buckets of 1-30, 31-60, 61-90 and over 90 days, by property, plus the 20 largest debtors; it can be limited to agencies or to companies. Read only; needs accounting access.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_pms_customer_overdue</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_pms_cash_session_differences" model="ai.tool">
+        <field name="name">pms_cash_session_differences</field>
+        <field
+      name="description"
+    >Cash differences recorded when closing (or opening) the cash sessions of the hotels in a period (at most 93 days): property, cash journal, date, amount (negative: cash missing; positive: surplus) and the user who recorded it. Cash sessions are the statements of the cash journals and a difference is the line posted to the journal's loss or profit account. Read only.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_pms_cash_session_differences</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_pms_invoice_lines" model="ai.tool">
+        <field name="name">pms_invoice_lines</field>
+        <field
+      name="description"
+    >SENSITIVE (accounting data). Lines of an invoice or credit note given its number or id: description, untaxed amount, tax and total of each line; the invoice a credit note reverses and the credit notes of an invoice; and the payments, bank statement lines, down payments or credit notes applied to it with their dates. Read only; needs accounting access.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_pms_invoice_lines</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_acc_supplier_bills_pending" model="ai.tool">
+        <field name="name">acc_supplier_bills_pending</field>
+        <field
+      name="description"
+    >SENSITIVE (accounting data). Vendor bills pending payment at a cutoff date: posted bills with an accounting date up to the cutoff and the amount still pending on that date according to the dates of the payments (partial payments count by their own date), by company, property and supplier (the max_suppliers with the most pending, default 30), with the bill list (supplier id and VAT, payable account, journal, due date, total, paid and pending at the cutoff, date of the last payment) and a summary of the bills still in draft. Filters: company_ids, property_ids, supplier (partner id or VAT) and min_pending. The bill list comes in pages (offset and limit, at most the row limit of the AI tools): page gives the total number of bills and next_offset while there are more; for the whole list as an XLSX or CSV file use acc_supplier_bills_pending_export. Warns that the list is incomplete when more than 10000 bills may be pending. Read only; needs accounting access.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_acc_supplier_bills_pending</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_acc_supplier_bills_pending_export" model="ai.tool">
+        <field name="name">acc_supplier_bills_pending_export</field>
+        <field
+      name="description"
+    >SENSITIVE (accounting data). The complete list of vendor bills pending payment at a cutoff date, computed as acc_supplier_bills_pending does and with the same filters (company_ids, property_ids, supplier, min_pending), saved as a file instead of returned in the chat: XLSX (default; typed numbers and dates and a totals row) or CSV (semicolons, decimal comma, UTF-8 with BOM, as a Spanish Excel opens it). One row per bill, the most pending first: bill, supplier reference, dates, company, property, journal, supplier id, name and VAT, payable account, total, paid and pending at the cutoff, overdue flag, number of payments and date of the last payment. The preview shows the number of bills, the total pending, the columns, the file name and the first 10 rows; the confirmation is refused if the bills or their pending amounts changed since the preview. The file is saved as an attachment that only the user who exports it (and the administrators) can open; the result gives its download link, which needs that user's Odoo session. Needs accounting access. Two steps: confirm=false previews; only after the user's approval, confirm=true with the token.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field
+      name="function_name"
+    >_ai_acc_supplier_bills_pending_export</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_acc_supplier_invoices" model="ai.tool">
+        <field name="name">acc_supplier_invoices</field>
+        <field
+      name="description"
+    >SENSITIVE (accounting data). Posted vendor bills of the user's properties in a period (at most 93 days), filtered by account code prefixes (601, 62...), supplier, amount or text; the posted lines (account, label, untaxed, tax) grouped by supplier, account, month or property; and a payment analysis (real method and journal, payment dates, split payments, paid and pending, days from bill date to payment and delay against the due date, weighted average real days and share paid late) grouped by supplier, property, method, account or month. Bills reconciled directly with a bank statement line are flagged: only the journal type is known. Read only; needs accounting access.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_acc_supplier_invoices</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_acc_purchase_bill_mismatch" model="ai.tool">
+        <field name="name">acc_purchase_bill_mismatch</field>
+        <field
+      name="description"
+    >SENSITIVE (accounting data). Differences above a threshold (default 0.05) between the total of a purchase order and the total of its posted vendor bills, for the bills of a period (at most 93 days): company, property, supplier, bills, order and bills totals and the difference, plus a summary of the vendor bills pending validation (draft) or payment by company. Needs the purchase module; read only; needs accounting access.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_acc_purchase_bill_mismatch</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_pos_cash_audit" model="ai.tool">
+        <field name="name">pos_cash_audit</field>
+        <field
+      name="description"
+    >Audit of the point of sale (for example a hotel cafeteria) sessions opened in a period (at most 93 days): open and closed sessions with opening and closing balance, closing differences per session and employee, sales, refunds and cancelled orders, payments by method (cash, card terminal), card payments booked and not yet reconciled with the bank, closed sessions without a posted accounting entry and the balance of the cash journals. Needs the point of sale module; read only; needs accounting access.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_pos_cash_audit</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_pms_folio_invoice" model="ai.tool">
+        <field name="name">pms_folio_invoice</field>
+        <field
+      name="description"
+    >SENSITIVE (accounting data). Create the invoice of a folio, given its code or id, exactly as its Create invoice button does: the folio's own invoicing chooses the journal (simplified invoice for the anonymous customer, full invoice otherwise), the taxes and the down payment deductions. Options: only some sale lines (at most 50), another customer to invoice, and post the invoices or leave them in draft (default). The preview lists the invoices, their lines and amounts, the customer and the type of invoice, and warns about missing customer data. Needs accounting access. Two steps: confirm=false previews; only after the user's approval, confirm=true with the token.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_pms_folio_invoice</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_pms_folio_payment_move" model="ai.tool">
+        <field name="name">pms_folio_payment_move</field>
+        <field
+      name="description"
+    >SENSITIVE (accounting data). Move a payment registered on the wrong folio to the right one, given both folio codes or ids (and the payment id when the first folio has several payments). It changes the folio of the payment as its form does, so the accounting entry and the pending amounts of both folios follow. Only posted customer payments of a single folio that are not reconciled can be moved. The preview shows the payment and the pending amount of both folios before and after. Needs accounting access. Two steps: confirm=false previews; only after the user's approval, confirm=true with the token.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_pms_folio_payment_move</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_acc_admin_daily_brief" model="ai.tool">
+        <field name="name">acc_admin_daily_brief</field>
+        <field
+      name="description"
+    >SENSITIVE (accounting data). Administration worklist of the day for the user's companies and properties, optionally one company or some properties: draft vendor bills (count, age of the oldest, the oldest ones), vendor bills flagged to check or drafts missing partner, bill date, account or taxes, probable duplicate vendor bills (same supplier and reference, or same supplier, total and bill date), vendor bills overdue and due in the next 7 days with the pending amounts, overdue customer invoices, posted payments and collections not applied yet and, if the module is installed, draft payment orders. Each section gives counts, at most 10 items and the tools to act on it next. Read only; needs accounting access.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_acc_admin_daily_brief</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_acc_record_edit" model="ai.tool">
+        <field name="name">acc_record_edit</field>
+        <field
+      name="description"
+    >SENSITIVE (accounting data). Small corrections on up to 20 records of one model, with the old and new value of each field in the preview. Closed list: draft invoices and bills (account.move: partner_id, ref, payment_reference, invoice_date, date, invoice_date_due, partner_bank_id, narration, to_check, payment_mode_id), draft payments (account.payment: date, ref, partner_id, partner_bank_id), partners (res.partner: name, vat, email, phone, mobile, street, street2, zip, city, state_id, country_id, property_payment_term_id, property_supplier_payment_term_id) and bank accounts (res.partner.bank: acc_number, bank_id). fields and values are parallel lists; values are text: dates YYYY-MM-DD, true or false, a related record by id or exact name. Refuses other models or fields, posted records and records outside the user's companies and properties; never creates or deletes. Changes data as the user: needs an explicit list of allowed users. Two steps: confirm=false previews; only after the user's approval, confirm=true with the token.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_acc_record_edit</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_acc_vendor_bill_edit" model="ai.tool">
+        <field name="name">acc_vendor_bill_edit</field>
+        <field
+      name="description"
+    >SENSITIVE (accounting data). Edit ONE draft vendor bill or vendor credit note of the user's companies and properties, given by id or by its number or supplier reference. Header: partner (id or VAT), supplier reference, payment reference, invoice date, accounting date, due date (not when a payment term computes it), bank account (one of the partner's), payment mode and the "to check" flag. Lines: give up to 20 line ids plus the change for all of them: account code, purchase taxes (replace the current ones) or label; quantity and unit price only for a single line. Changing the partner also brings its payment term, payment mode and bank account, as Odoo does. The preview shows old and new values and the new totals; the change is saved with the user's rights and aborted if the result differs from the preview. Posted bills are refused. Two steps: confirm=false previews; only after the user's approval, confirm=true with the token.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_acc_vendor_bill_edit</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_acc_vendor_bills_post" model="ai.tool">
+        <field name="name">acc_vendor_bills_post</field>
+        <field
+      name="description"
+    >SENSITIVE (accounting data). Post (validate) up to 50 draft vendor bills or vendor credit notes of the user's companies and properties, given by ids, by numbers or supplier references, or by properties and an accounting date range (at most 93 days). The preview lists the bills ready to post and the others with their reasons: missing partner or invoice date, lines without account or taxes, total not positive, flagged to check, or a probable duplicate (a posted bill of the same supplier with the same supplier reference, or the same total and invoice date). Only the ready bills are posted, one by one with the user's rights; the result lists the posted bills and those that failed with the error. Two steps: confirm=false previews; only after the user's approval, confirm=true with the token.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_acc_vendor_bills_post</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_acc_reconcile_suggest" model="ai.tool">
+        <field name="name">acc_reconcile_suggest</field>
+        <field
+      name="description"
+    >SENSITIVE (accounting data). Reconciliation proposals for a customer or supplier (numeric id or VAT) or for one invoice, bill or credit note (number or id): the open posted receivable and payable journal items of the user's companies and properties, split into invoices and bills on one side and payments, advances and credit notes on the other, with their journal item id (move_line_id), date, due date, account, amount and open amount; and proposals of items that settle each other exactly: one against one, or combinations of up to 4 items with the same partner, account and currency (at most 20 proposals). Pass the move_line_ids of a proposal to acc_reconcile. Read only; needs accounting access.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_acc_reconcile_suggest</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_acc_reconcile" model="ai.tool">
+        <field name="name">acc_reconcile</field>
+        <field
+      name="description"
+    >SENSITIVE (accounting data). Reconciles 2 to 20 journal items (move_line_id from acc_reconcile_suggest) as the Reconcile action of Odoo does. They must be posted, not reconciled yet, receivable or payable, of the same company, commercial partner, account and currency, with items on both sides. The preview shows what each invoice, bill or payment becomes (paid or partially paid, with its open amount) and which items stay open; the change is refused if Odoo would leave other amounts. Needs accounting access. Two steps: confirm=false previews; only after the user's approval, confirm=true with the token.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_acc_reconcile</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_acc_unreconcile" model="ai.tool">
+        <field name="name">acc_unreconcile</field>
+        <field
+      name="description"
+    >SENSITIVE (accounting data). Undoes the reconciliations of one posted invoice, bill, credit note or payment entry (number or id), as the Unreconcile action of Odoo does: all of them, or only the ones given in partial_ids (at most 20). The preview lists each reconciliation with its id, counterpart entry, amount and date, and warns when the counterpart is a bank statement line (it becomes pending to reconcile again) or when an exchange difference entry will be reversed. Refused when a counterpart is outside the user's companies and properties. Needs accounting access. Two steps: confirm=false previews; only after the user's approval, confirm=true with the token.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_acc_unreconcile</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_acc_payment_register" model="ai.tool">
+        <field name="name">acc_payment_register</field>
+        <field
+      name="description"
+    >SENSITIVE (accounting data). Registers one payment (vendor bills) or collection (customer invoices) for 1 to 20 posted invoices of the same partner, type, company and currency, through the Register Payment wizard of Odoo with Group Payments: one posted payment in a bank or cash journal (by its code) on the payment date (default today), reconciled with the invoices. The amount defaults to the whole open amount; a smaller amount is allowed only for a single invoice, which stays partially paid. Refused for paid invoices, credit notes and journals of other companies. The preview shows the payment and the open amount of each invoice before and after. Needs accounting access. Two steps: confirm=false previews; only after the user's approval, confirm=true with the token.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_acc_payment_register</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_acc_invoice_reverse" model="ai.tool">
+        <field name="name">acc_invoice_reverse</field>
+        <field
+      name="description"
+    >SENSITIVE (accounting data). Credit note for one posted customer invoice or vendor bill of the user's companies and properties (by number or id), always through the standard credit note wizard of Odoo. Modes: refund (a draft credit note to adjust), cancel (a full credit note, posted and reconciled with the invoice) and modify (a full credit note plus a new draft copy of the invoice; with new_partner_id this is the correct way to change the customer of an invoice). Takes a reason and a date (default today, never in the future). The preview shows what will be created, posted and reconciled, the amounts, the fields added by localization modules and warnings, such as fiscal modules that may report the credit note to the tax authority. Needs accounting access. Two steps: confirm=false previews; only after the user's approval, confirm=true with the token.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_acc_invoice_reverse</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_acc_payment_order_prepare" model="ai.tool">
+        <field name="name">acc_payment_order_prepare</field>
+        <field
+      name="description"
+    >SENSITIVE (accounting data). Prepare a supplier payment order (needs the payment orders module): either create an outbound payment order for a payment mode (by name) with the open posted vendor bills of the user's companies and properties due up to a date (optionally filtered by company, properties or suppliers), or add given vendor bills (at most 50 ids) to an existing draft order. Optionally confirm the order; the bank file is never generated nor uploaded. The preview lists the order lines (bill, supplier, amount, due date, last digits of the bank account) and the bills left out with the reason (no bank account, already in an order, not due, blocked...). Needs payment order access. Two steps: confirm=false previews; only after the user's approval, confirm=true with the token.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_acc_payment_order_prepare</field>
+        <field name="kind">generic</field>
+    </record>
+</odoo>

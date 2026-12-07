@@ -1,0 +1,2230 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pms_ai_tool_admin
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 16.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_cash_session_differences.py:0
+#, python-format
+msgid "%(count)s cash differences from %(from)s to %(to)s: %(losses)s missing and %(profits)s in surplus."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_cash_session_differences.py:0
+msgid "Cash session (shift): a statement of a cash journal, opened and closed from the PMS (the legacy API and the FastAPI one work on the same statements). Closing it compares the cash counted with the theoretical balance (opening balance plus the cash payments of the shift)."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_cash_session_differences.py:0
+msgid "Difference: the statement line posted to the loss account of the cash journal (negative: cash missing) or to its profit account (positive: surplus) when the counted cash does not match. A difference found when opening a session with a forced base is recorded the same way: concept shows which."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_cash_session_differences.py:0
+msgid "date: accounting date of the difference line. closed_by: the user who recorded it, which is the user closing the session (or opening it, for a difference found when opening)."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_cash_session_differences.py:0
+msgid "Only cash journals of the hotels in scope. The listed differences are the largest in absolute value; the figures by property cover all of them."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_cash_session_differences.py:0
+msgid "Sensitive: it names the employees who closed the cash."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_customer_overdue.py:0
+#, python-format
+msgid "%(invoices)s overdue invoices for %(amount)s on %(date)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_customer_overdue.py:0
+msgid "Overdue invoice: posted customer invoice (credit notes are not counted) with an open amount and a due date before as_of. The amount is what is still open, in the company currency, without netting payments or credit notes of the same customer that were not applied to the invoice."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_customer_overdue.py:0
+msgid "Aging: days between the due date and as_of, in the buckets 1_30, 31_60, 61_90 and over_90. An invoice with several due dates is aged by its last one."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_customer_overdue.py:0
+msgid "Property: the property of the invoice; invoices without property are grouped apart. partner_kind filters by the commercial partner of the invoice: agency (marked as agency), company (a company that is not an agency) or all."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_customer_overdue.py:0
+msgid "Sensitive: accounting data of customers."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_customer_overdue.py:0
+#, python-format
+msgid "top_debtors: the %s customers with the largest open amount. anonymous_customer marks the shared customer of simplified invoices."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_customer_overdue.py:0
+msgid "No property"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folios_pending_invoice.py:0
+#, python-format
+msgid "%(folios)s finished folios still to invoice (%(amount)s without taxes) with checkout from %(from)s to %(to)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folios_pending_invoice.py:0
+msgid "Finished folio: normal folio with at least one reservation that is not cancelled and all of them checked out (state Out). Checkout: the latest checkout date of its reservations that are not cancelled."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folios_pending_invoice.py:0
+msgid "Still to invoice: the PMS flags the folio as To invoice and its amount to invoice is above 0. amount_to_invoice_untaxed is that PMS amount, without taxes and without down payments, in the folio currency. A folio whose whole amount is already in a draft invoice is not counted."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folios_pending_invoice.py:0
+msgid "Reason hints, not exclusive: no_customer (the folio has no customer or it is the anonymous one), no_vat (the customer has no tax id), payment_pending (the folio still has an amount to be paid), partial_invoice (some nights or services are already in an invoice, posted or draft). A folio without hints has simply not been invoiced yet."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folios_pending_invoice.py:0
+msgid "The listed folios are the ones with the largest amounts; the figures by property cover all of them."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folios_pending_invoice.py:0
+#, python-format
+msgid "%(folios)s folios with an amount to invoice (%(amount)s without taxes) have their last checkout in the period but reservations not checked out in the PMS (for example no-shows or delayed departures), so they are not counted until the hotel closes them."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_invoice_lines.py:0
+msgid "Give the number or the id of the invoice."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_invoice_lines.py:0
+msgid "No invoice or credit note found for that number."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_invoice_lines.py:0
+#, python-format
+msgid "%(number)s: %(lines)s lines, total %(total)s, state %(state)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_invoice_lines.py:0
+msgid "Lines: the product lines of the document, with the untaxed amount, the tax and the total of each one. Section and note lines are not listed."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_invoice_lines.py:0
+msgid "reverses: the invoice a credit note was created from. reversed_by: the credit notes created from an invoice."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_invoice_lines.py:0
+msgid "applied_payments: the reconciliations of the document, dated by the accounting date of the counterpart entry. kind says what was applied: a payment, a bank statement line, a down payment invoice, a credit note or another entry."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_invoice_lines.py:0
+msgid "Sensitive: accounting data."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_invoice_lines.py:0
+#, python-format
+msgid "Several documents share that number: only %s are shown."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_bills_pending.py:0
+#, python-format
+msgid "%(bills)s vendor bills with %(pending)s pending payment on %(cutoff)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_bills_pending.py:0
+msgid "Pending bill: posted vendor bill (credit notes are not counted) with an accounting date on or before the cutoff and an amount not yet settled on that date."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_bills_pending.py:0
+msgid "paid_at_cutoff: sum of the reconciliations of the bill whose counterpart entry (payment, bank statement line or credit note) is dated on or before the cutoff, so partial payments count by their own date. pending_at_cutoff: the bill total minus that amount, in the company currency."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_bills_pending.py:0
+msgid "The state of the bill is the current one: a bill posted or a reconciliation undone after the cutoff is not reconstructed. Property: the property of the bill; bills without property are grouped apart."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_bills_pending.py:0
+#, python-format
+msgid "You have no access to the companies %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_bills_pending.py:0
+#, python-format
+msgid "INCOMPLETE LIST: more than %(limit)s posted vendor bills may be pending at the cutoff and only the oldest %(limit)s were analysed, so the bills, totals and summaries miss the rest. Narrow it with company_ids, property_ids or supplier."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_bills_pending.py:0
+msgid "last_payment_date: date of the last of those reconciliations, empty when nothing was paid by the cutoff. supplier_id, supplier and supplier_vat: the commercial partner of the bill (the company, not its contact). payable_account: code of the payable account of the bill. journal: code of its journal."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_bills_pending.py:0
+msgid "Filters: company_ids, property_ids, supplier (the bills of its commercial partner) and min_pending (the bills with at least that amount pending at the cutoff). drafts: vendor bills still in draft (pending validation) dated up to the cutoff, by company, with the same filters except min_pending."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_bills_pending.py:0
+#, python-format
+msgid "Bills %(first)s to %(last)s of %(total)s are listed: call again with offset=%(next)s for the next ones, or export the whole list to a file with acc_supplier_bills_pending_export."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_bills_pending.py:0
+#, python-format
+msgid "offset %(offset)s is past the last bill (%(total)s bills)."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_bills_pending.py:0
+#, python-format
+msgid "Only the %(shown)s of %(total)s suppliers with the most pending are listed (max_suppliers, at most %(limit)s)."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_bills_pending.py:0
+msgid "bills: one page of the pending bills, the most pending first; page gives its offset, the total number of bills and next_offset while there are more. totals, by_company, by_property and by_supplier cover every bill that passes the filters. complete: false when the list is cut (see the warnings)."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_export.py:0
+#, python-format
+msgid "Unknown file format %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_export.py:0
+msgid "XLSX files cannot be created here: use csv."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_export.py:0
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "Total"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_export.py:0
+msgid "Yes"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_export.py:0
+msgid "No"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "Bill id"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "Bill"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "Supplier reference"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "Accounting date"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "Due date"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "Company"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "Property"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "Journal"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "Supplier id"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "Supplier"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "Supplier VAT"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "Payable account"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "Paid at cutoff"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "Pending at cutoff"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "Overdue at cutoff"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "Payments at cutoff"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "Last payment date"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+#, python-format
+msgid "No vendor bill is pending payment on %s with these filters: there is nothing to export."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "supplier_bills_pending"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+#, python-format
+msgid "Export %(rows)s vendor bills with %(pending)s pending payment on %(cutoff)s to the file %(file)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "The file has a row per pending bill, the most pending first, with the columns listed; sample shows its first rows. It is saved as an attachment that only you (and the administrators) can open: the link needs your Odoo session. The confirmation is refused if the bills or their pending amounts change in the meantime."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "The data changed since the preview: preview the export again."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+#, python-format
+msgid "Exported by the AI tool acc_supplier_bills_pending_export: vendor bills pending payment on %(cutoff)s, %(rows)s bills, %(pending)s pending. Filters: %(filters)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+msgid "none"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_supplier_bills_pending_export.py:0
+#, python-format
+msgid "%(rows)s vendor bills with %(pending)s pending payment on %(cutoff)s exported to %(file)s (attachment %(id)s)."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_bills_pending.py:0
+msgid "Sensitive: accounting data of suppliers."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_invoices.py:0
+msgid "Account prefixes must be alphanumeric."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_invoices.py:0
+#, python-format
+msgid "%(bills)s posted vendor bills from %(from)s to %(to)s, %(untaxed)s untaxed in the analysed lines."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_invoices.py:0
+msgid "Bills: posted vendor bills (credit notes are not included) with an accounting date in the period, of the properties in scope; bills without property are included. When account prefixes are given, only the lines on those accounts are analysed, but the bill totals are the whole bill."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_invoices.py:0
+msgid "Lines: the product lines of the bills, with untaxed amount and tax, grouped by supplier, account, month or property."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_invoices.py:0
+msgid "Payments: the reconciliations of the bill, dated by the accounting date of the payment. The real method is the payment method and journal type of the payment. When the bill was reconciled directly with a bank statement line there is no payment record: only the journal type is known and the method is reported as not identified."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_invoices.py:0
+msgid "real_days: days from the bill date to the payment date, weighted by the amount of each payment. late_pct: share of the paid amount settled after the due date. delay_days of a payment: its date minus the due date (negative: early). Credit notes applied to a bill are shown apart and are not payments. Account of a bill in the payment analysis: the account of its largest analysed line."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_invoices.py:0
+msgid "paid and pending are as of today, not at the end of the period. Attachments (PDF) are not read."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_invoices.py:0
+msgid "No account"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_invoices.py:0
+#, python-format
+msgid "Only the first %s bills of the period were analysed."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_supplier_invoices.py:0
+msgid "Not paid"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_purchase_bill_mismatch.py:0
+msgid "The purchase module is not installed."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_purchase_bill_mismatch.py:0
+#, python-format
+msgid "%(count)s purchase orders differ from their vendor bills by more than %(limit)s from %(from)s to %(to)s (net %(net)s)."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_purchase_bill_mismatch.py:0
+msgid "Compared: purchase orders (confirmed) that have a posted vendor bill dated in the period. billed_total: the posted vendor bills of the order (credit notes subtract), in the order currency, including bills outside the period. difference: billed_total minus order_total."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_purchase_bill_mismatch.py:0
+msgid "By default only the orders Odoo considers fully billed are compared, because a partly billed order differs from its bills on purpose. A bill shared by several orders counts through its lines linked to each order (shared_bills)."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_purchase_bill_mismatch.py:0
+msgid "Property: the property of the bills in the period. bills_by_state: vendor bills in draft (pending validation) and posted bills not yet paid or partly paid, up to the end of the period, by company."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_pos_cash_audit.py:0
+msgid "The point of sale module is not installed."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_pos_cash_audit.py:0
+msgid "This tool needs accounting access."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_pos_cash_audit.py:0
+#, python-format
+msgid "%(sessions)s POS sessions from %(from)s to %(to)s: sales %(sales)s, closing differences %(difference)s, %(unposted)s closed without a posted entry."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_pos_cash_audit.py:0
+msgid "Sessions: point of sale sessions opened in the period. The point of sale has no property: it is taken from its cash journal or, failing that, sales journal; sessions whose journals have no property are listed without one."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_pos_cash_audit.py:0
+msgid "closing_difference: counted cash minus expected cash of a closed session (negative: cash missing). The employee is the user responsible for the session."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_pos_cash_audit.py:0
+msgid "sales: paid, posted or invoiced orders (refunds are negative orders and are also shown apart). Cancelled orders are counted apart."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_pos_cash_audit.py:0
+msgid "Payments by method: net amounts of the order payments. card_payments_booked: bank payments created when the session was closed; unreconciled: those not yet matched with a bank statement line."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_pos_cash_audit.py:0
+msgid "entry_not_posted: closed session whose accounting entry is missing or not posted. cash_journals: current balance of the cash journals of the point of sale (cash waiting to be deposited)."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_pos_cash_audit.py:0
+#, python-format
+msgid "Only the first %s sessions of the period were analysed."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing.py:0
+#, python-format
+msgid "Create and post %(count)s invoice(s) of the folio %(folio)s for a total of %(total)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing.py:0
+#, python-format
+msgid "Create %(count)s draft invoice(s) of the folio %(folio)s for a total of %(total)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing.py:0
+msgid "The invoices are created by the invoicing of the folio itself (its Create invoice button): its lines, taxes, journal, fiscal position and down payment deductions. The anonymous customer gets a simplified invoice; any other customer, a full invoice. A negative total becomes a credit note."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing.py:0
+msgid "Amounts are computed from the taxes of each line; the invoice keeps the rounding of the accounting."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing.py:0
+msgid "No invoice was created: you cannot create invoices."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing.py:0
+#, python-format
+msgid "%(count)s invoice(s) of the folio %(folio)s created."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing.py:0
+msgid "The invoices do not match the preview; nothing was saved. Preview the change again."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing.py:0
+#, python-format
+msgid "No folio found with the id or code %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing.py:0
+#, python-format
+msgid "Several folios have the code %s: use the id of the folio."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing.py:0
+#, python-format
+msgid "No customer found with the id %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing.py:0
+#, python-format
+msgid "The lines %(lines)s are not lines of the folio %(folio)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing.py:0
+#, python-format
+msgid "The lines %s have nothing to invoice."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing.py:0
+msgid "Leave the invoice in draft (post=false) or fix it first."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing.py:0
+#, python-format
+msgid "The folio %s has nothing to invoice."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing.py:0
+#, python-format
+msgid "The invoice for %s would have no lines: choose the lines or the customer to invoice."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing.py:0
+#, python-format
+msgid "%s lacks the tax id or the address that a full invoice needs: the invoice can be created as a draft, but it cannot be posted until the customer data is completed."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing.py:0
+#, python-format
+msgid "The simplified invoice exceeds the maximum of %s for simplified invoices of the property: it cannot be posted; invoice an identified customer instead."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing.py:0
+#, python-format
+msgid "%s has no VAT number."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing_payment.py:0
+msgid "Only payments received from customers can be moved."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing_payment.py:0
+msgid "The payment and the folios must have the same currency."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing_payment.py:0
+#, python-format
+msgid "Move the payment %(payment)s of %(amount)s from the folio %(source)s to the folio %(target)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing_payment.py:0
+msgid "The folio of the payment is changed as in the payment form: the payment, its accounting entry and the pending amounts of both folios follow. Only posted customer payments of a single folio that are not reconciled can be moved."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing_payment.py:0
+msgid "The payment changed since the preview; nothing was saved. Preview the change again."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing_payment.py:0
+msgid "The pending amounts of the folios do not match the preview; nothing was saved. Preview the change again."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing_payment.py:0
+#, python-format
+msgid "Payment %(payment)s moved to the folio %(folio)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing_payment.py:0
+#, python-format
+msgid "The folio %s has no posted payments."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing_payment.py:0
+#, python-format
+msgid "The folio %(folio)s has several payments; choose one with payment_id: %(payments)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing_payment.py:0
+#, python-format
+msgid "The payment is already on the folio %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing_payment.py:0
+#, python-format
+msgid "The payment %s is shared by several folios: it cannot be moved."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing_payment.py:0
+#, python-format
+msgid "The payment %s is already reconciled (for example with an invoice): undo the reconciliation in the accounting first."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing_payment.py:0
+#, python-format
+msgid "The folio %s belongs to another company than the payment."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing_payment.py:0
+#, python-format
+msgid "The payer is not the customer of the folio %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing_payment.py:0
+#, python-format
+msgid "The folio %(folio)s will be overpaid by %(amount)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/pms_folio_billing_payment.py:0
+#, python-format
+msgid "The payment %(payment)s is not a posted payment of the folio %(folio)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_admin_daily_brief.py:0
+#, python-format
+msgid "You have no access to the company %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_admin_daily_brief.py:0
+#, python-format
+msgid "Administration brief of %(date)s: %(drafts)s draft vendor bills (oldest %(oldest)s days), %(review)s to review, %(duplicates)s groups of probable duplicates, %(overdue)s vendor bills overdue (%(overdue_amount)s) and %(due_soon)s due in %(days)s days (%(due_soon_amount)s), %(customer)s customer invoices overdue (%(customer_amount)s), %(payments)s payments not applied (%(payments_amount)s)."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_admin_daily_brief.py:0
+#, python-format
+msgid "%s draft payment orders."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_admin_daily_brief.py:0
+#, python-format
+msgid "Scope: documents of the user's companies and properties, plus the ones without property when no property is requested. Each section gives its counts, at most %s items and next_tools, the tools to act on it; worklist lists the sections with something pending."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_admin_daily_brief.py:0
+msgid "draft_vendor_bills: vendor bills and refunds in draft; age_days counts from the day they were created, oldest first."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_admin_daily_brief.py:0
+msgid "vendor_bills_to_review: vendor bills flagged to check (draft or posted) and draft ones missing the partner, the bill date, the account or the taxes of a line, or without lines."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_admin_daily_brief.py:0
+#, python-format
+msgid "duplicate_vendor_bills: groups of draft or posted vendor bills of the same supplier with the same supplier reference, or with the same total and bill date; drafts and the bills posted in the last %s days are compared, groups with a draft first."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_admin_daily_brief.py:0
+#, python-format
+msgid "vendor_bills_to_pay: posted vendor bills (not refunds) with an amount pending, overdue (due before today) or due in the next %s days, by due date."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_admin_daily_brief.py:0
+msgid "customer_invoices_overdue: posted customer invoices with an amount pending and due before today, largest first; individuals (guests) are not named."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_admin_daily_brief.py:0
+msgid "unapplied_payments: posted payments and collections whose receivable or payable line is still open, not applied to invoices (down payments of future stays included), oldest first. Internal transfers are left out."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_admin_daily_brief.py:0
+msgid "draft_payment_orders: only when the payment order module is installed; filtered by company only."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+#, python-format
+msgid "The model %(model)s cannot be changed. Allowed: %(allowed)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+msgid "Each field can appear only once."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+#, python-format
+msgid "These fields cannot be changed on %(model)s: %(refused)s. Allowed: %(allowed)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+msgid "another company"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+msgid "another property"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+msgid "not in draft"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+msgid "entry of a payment or bank statement line"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+msgid "not an invoice or bill"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+msgid "has payment terms, which set the due date"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+msgid "partner of a company of the database"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+msgid "partner of a user"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+#, python-format
+msgid "Records of %(model)s not found: %(ids)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+#, python-format
+msgid "These %(model)s records cannot be changed: %(refused)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+#, python-format
+msgid "Several %(model)s records are named %(value)s: give the id."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+#, python-format
+msgid "No %(model)s record found with the id or name %(value)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+#, python-format
+msgid "The field %s cannot be emptied."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+#, python-format
+msgid "%s must be a date in YYYY-MM-DD format."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+#, python-format
+msgid "%s must be true or false."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+#, python-format
+msgid "%s must be a number with a dot as decimal separator."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+#, python-format
+msgid "%(field)s must be one of: %(keys)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+#, python-format
+msgid "The field %s cannot be changed."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+msgid "As in the form, Odoo recomputes what depends on the changed fields: the partner sets the fiscal position, the payment terms and the bank account; the bill date sets the accounting date and the due date. The confirmation lists any other field that changed."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+#, python-format
+msgid "%(fields)s are kept per company: the value is set for the company %(company)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+msgid "fields and values must have the same length."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+msgid "Nothing to change: the records already have these values."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+#, python-format
+msgid "%(count)s %(model)s records will change: %(fields)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+msgid "Each record shows the current value (old) and the new one of every field; only the fields that change are written, as the user and in one transaction."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+msgid "Only draft invoices, bills and payments of the user's companies and properties, and partners and bank accounts of those companies, can be changed, on a closed list of fields. Partners of users or of companies of the database are refused."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+msgid "To undo it, run the tool again with the old values."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+msgid "The confirmation does not match the model."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+msgid "The confirmation does not match the records."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+msgid "The confirmation does not match the fields."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+#, python-format
+msgid "Odoo did not keep the value of %(field)s on the record %(id)s; nothing was saved."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+#, python-format
+msgid "%(count)s %(model)s records changed."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_record_edit.py:0
+#, python-format
+msgid "%(value)s belongs to another company than %(company)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_common.py:0
+#, python-format
+msgid "Several vendor bills match %(bill)s: %(matches)s. Call again with the id of the right one."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+msgid "Give the bill to edit: bill_id, or bill with its number or supplier reference."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+#, python-format
+msgid "No vendor bill or vendor credit note %s was found within your companies and properties."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+#, python-format
+msgid "The bill %(bill)s is not in draft (state: %(state)s); only draft bills can be edited."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+msgid "Give partner_id or partner_vat, not both."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+#, python-format
+msgid "No active partner %s was found for the company of the bill."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+#, python-format
+msgid "Several partners match %(vat)s: %(matches)s. Use partner_id."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+#, python-format
+msgid "The bank account %(number)s is not one of the accounts of %(partner)s. Their accounts: %(accounts)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+msgid "Payment modes are not installed in this database (module account_payment_partner): payment_mode cannot be changed."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+#, python-format
+msgid "The payment mode %(name)s must match exactly one: %(matches)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+#, python-format
+msgid "The payment mode %(name)s is not for %(type)s payments."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+#, python-format
+msgid "No active account with code %s exists in the company of the bill."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+#, python-format
+msgid "The account %s cannot be used on the lines of a vendor bill."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+#, python-format
+msgid "The purchase tax %(name)s must match exactly one tax of the company of the bill: %(matches)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+#, python-format
+msgid "Give the lines to change (lines). The lines of this bill are: %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+#, python-format
+msgid "The lines %(lines)s are not product lines of the bill %(bill)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+#, python-format
+msgid "The new partner would normally use the fiscal position %(new)s; the bill keeps %(old)s and its taxes are not remapped: review them."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+#, python-format
+msgid "The bill has the payment term %s: its due date is computed from it and cannot be set."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+msgid "Give the change for the lines: account, taxes, label, quantity or price_unit."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+msgid "quantity and price_unit can only be changed on a single line."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+msgid "Nothing to change: the bill already has these values."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+#, python-format
+msgid "The bank account %s is not trusted for outgoing payments."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+msgid "After the change the total is not positive."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+#, python-format
+msgid "Bill %(bill)s: %(header)s header changes and %(lines)s changed lines; total %(old)s -> %(new)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+msgid "Only draft vendor bills and vendor credit notes of your companies and properties can be edited. The change is saved with your user, so Odoo's access rules and lock dates apply."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+msgid "When the partner changes, the bill takes the partner's supplier payment term, payment mode and first trusted bank account, as in Odoo; the due date follows the payment term and the accounting date follows the invoice date."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+msgid "totals_after is computed from the new line values without saving; if the saved result differs from this preview, nothing is saved."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+msgid "The bill is no longer in draft; nothing was changed."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+#, python-format
+msgid "Nothing was saved: once applied, the bill would differ from the preview in %s. Review it in Odoo."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bill_edit.py:0
+#, python-format
+msgid "Bill %(bill)s changed; total %(old)s -> %(new)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+msgid "Give either bill_ids or bills, or a date range, not both."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+msgid "Give the bills to post (bill_ids or bills) or an accounting date range (date_from and date_to)."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+#, python-format
+msgid "%(count)s draft bills match; at most %(limit)s can be posted at once. Narrow the dates or the properties."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+#, python-format
+msgid "These bills were not found within your companies and properties: %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+#, python-format
+msgid "At most %s bills can be posted at once."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+#, python-format
+msgid "not in draft (%s)"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+msgid "no partner"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+msgid "no invoice date"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+msgid "no lines"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+msgid "lines without account"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+msgid "lines without taxes"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+msgid "total is not positive"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+msgid "flagged to check"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+#, python-format
+msgid "probable duplicate of %s"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+msgid "No draft vendor bill matches."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+#, python-format
+msgid "probable duplicate of the bill %s in this selection"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+#, python-format
+msgid "%(ready)s of %(count)s bills are ready to post (total %(total)s); %(not_ready)s are not."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+msgid "Ready: a draft vendor bill or credit note with partner, invoice date, an account and at least one tax on every line, a positive total, not flagged to check and not a probable duplicate."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+msgid "Probable duplicate: another posted bill of the same supplier with the same supplier reference, or with the same total and invoice date (also within the selection)."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+msgid "Only the ready bills are posted, each on its own and with your user; a bill that fails is reported with its error and the others are still posted."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+msgid "No bill is ready: confirming would post nothing."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+msgid "Internal error; it has been logged."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+#, python-format
+msgid "%(posted)s bills posted, %(failed)s failed."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_vendor_bills_post.py:0
+#, python-format
+msgid "Bill %(bill)s was not posted: %(error)s"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "No posted entry found with the id or number %s in your companies and properties."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "Several entries have the number %s: use the id."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "The VAT %s is too short."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "No partner found with the id or VAT %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+msgid "Give either a partner or an invoice, not both."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "The entry %s has nothing open to reconcile."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "The entry %s has no partner."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "Only the %s oldest open items were analysed."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "Only the first %s proposals are shown."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "%(partner)s: %(documents)s open invoices or bills, %(credits)s open payments or credit notes and %(proposals)s proposals."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+msgid "Open items: posted receivable or payable journal items with an open amount in your companies and properties. documents: invoices and bills; credits: payments, advances and credit notes. Amounts and residuals in the currency of the item."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+msgid "Proposals: one invoice or bill matching one payment or credit note exactly, or up to 4 items adding up exactly, with the same partner, account and currency. Proposals may share items: pick one per item. Pass its move_line_ids to acc_reconcile."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+msgid "Give at least two journal items to reconcile."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "Journal items not found in your companies and properties: %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "%s is not posted."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "%s is not a receivable or payable item."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "%s is already reconciled."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "%s has no partner."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+msgid "The journal items belong to different companies."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+msgid "The journal items belong to different partners."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+msgid "The journal items are on different accounts."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+msgid "The journal items are in different currencies: reconcile them in Odoo."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+msgid "Nothing to reconcile: give items on both sides (an invoice or bill and a payment or credit note)."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "Reconcile %(count)s journal items of %(partner)s on the account %(account)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+msgid "entries: each invoice, bill, payment or credit note involved with its open amount before and after (paid or partially paid). left_open: items that keep an open amount. Amounts in the currency of the items."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+msgid "The journal items changed since the preview: preview again."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+msgid "Odoo would leave different open amounts than the preview; nothing was changed. Reconcile these items in Odoo."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "%s journal items reconciled."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "The entry %s has no reconciliations."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "The reconciliations %(ids)s are not of the entry %(move)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+msgid "Some counterparts are outside your companies and properties: you cannot undo these reconciliations."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "%s is a bank statement line: it becomes pending to reconcile again."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "The exchange difference entry %s will be reversed."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "Undo %(count)s reconciliations of %(move)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+msgid "reconciliations: each partial reconciliation that will be removed, with its counterpart entry, the amount in the company currency and its date. The open amounts of both sides grow back by that amount."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+msgid "The reconciliations changed since the preview: preview again."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "%(count)s reconciliations of %(move)s undone."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+msgid "Some invoices are given twice."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+msgid "Give only customer invoices or only vendor bills (no credit notes or other entries)."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+msgid "The invoices belong to different partners."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+msgid "The invoices belong to different companies."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+msgid "The invoices are in different currencies."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+#, python-format
+msgid "Already paid: %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+msgid "The invoices use different accounts or bank accounts: register their payments separately."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+#, python-format
+msgid "No single bank or cash journal with the code %(code)s in the company %(company)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+#, python-format
+msgid "The journal %s is not one of your properties."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+#, python-format
+msgid "The journal %s has no payment method for this kind of payment."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+msgid "The amount must be greater than zero."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+#, python-format
+msgid "Several invoices are paid for their whole open amount (%s): a different amount needs a single invoice."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+#, python-format
+msgid "The amount is greater than the open amount (%s)."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+msgid "The payment date is in the future."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+msgid "collection"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+msgid "payment"
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+#, python-format
+msgid "Register a %(kind)s of %(amount)s %(currency)s from %(partner)s in the journal %(journal)s on %(date)s for %(count)s invoices."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+msgid "One posted payment is created for all the invoices, as the Register Payment button does with Group Payments, and reconciled with them. invoices: open amount before and after the payment, in the currency of the invoices."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+msgid "The invoices changed since the preview: preview again."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+msgid "Odoo would register a different payment than the preview; nothing was changed. Register it in Odoo."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+#, python-format
+msgid "Payment %(payment)s registered for %(count)s invoices."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_register.py:0
+#, python-format
+msgid "The payment date must be after the lock date %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+msgid "The items are in a foreign currency: Odoo may post an exchange difference entry."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "%s is the id of an entry and the number of another one."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_reconcile.py:0
+#, python-format
+msgid "Several partners match %s: use the id of the partner."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+#, python-format
+msgid "No customer invoice or vendor bill found with the id or number %s in your companies and properties."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+#, python-format
+msgid "Several invoices have the number %s: use the id of the invoice."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+msgid "The Spanish SII module needs the number of the supplier's credit note: give supplier_refund_number."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+msgid "supplier_refund_number is only used by the Spanish SII module, which is not installed."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+#, python-format
+msgid "The credit note wizard requires fields this tool does not fill (%s): make this credit note in Odoo."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+msgid "Give the reason of the credit note."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+#, python-format
+msgid "The invoice %(number)s is not posted (state: %(state)s): only posted invoices can be credited."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+msgid "The date of the credit note cannot be in the future."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+msgid "The date of the credit note is earlier than the invoice date."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+#, python-format
+msgid "The date %(date)s is in a locked period (locked up to %(lock)s)."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+#, python-format
+msgid "The invoice %s is already paid or credited: only mode=refund (a draft credit note) is possible."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+msgid "new_partner_id is only accepted with mode=modify."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+#, python-format
+msgid "Partner %s not found."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+msgid "supplier_refund_number is only accepted for vendor bills."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+#, python-format
+msgid "The invoice is partly paid: the credit note settles the pending %(pending)s and keeps %(paid)s open in favour of the partner (to refund or to offset)."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+#, python-format
+msgid "The invoice already has credit notes: %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+#, python-format
+msgid "Fiscal modules are installed (%s): once posted, the credit note may be reported to the tax authority and cannot be silently undone."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+msgid "The new partner has another fiscal position: review the taxes of the new draft invoice before posting it."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+#, python-format
+msgid "Create a draft credit note for the invoice %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+#, python-format
+msgid "Create, post and reconcile a full credit note for the invoice %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+#, python-format
+msgid "Create, post and reconcile a full credit note for the invoice %s and a new draft copy of it."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+msgid "Made with the standard credit note wizard of Odoo, as the user. refund: the credit note stays in draft for the whole amount; edit its lines and post it in Odoo. cancel and modify: the credit note is posted and reconciled with the invoice, which is left with nothing pending."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+msgid "modify: the new draft invoice copies the lines of the original; it is not posted. fiscal_fields: values of the fields added to the wizard by localization modules."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+msgid "The invoice is no longer posted; nothing was done."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+msgid "The credit note did not come out as previewed; nothing was saved. Check the invoice in Odoo."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+#, python-format
+msgid "Credit note %(credit)s created for the invoice %(invoice)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_invoice_reverse.py:0
+msgid "The journal of the invoice is archived: make this credit note in Odoo."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+#, python-format
+msgid "No outbound payment mode with payment orders named %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+#, python-format
+msgid "Several payment modes are named %s: give the company_id."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+#, python-format
+msgid "No single outbound payment order found with the number or id %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+#, python-format
+msgid "The payment order %(order)s is not in draft (state: %(state)s): bills can only be added to draft orders."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+msgid "The order has no bank journal, so it cannot be confirmed here: choose the journal and confirm it in Odoo."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+#, python-format
+msgid "The bank journal %s has no bank account: it cannot be confirmed."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+msgid "Payment orders are not available: the module account_payment_order is not installed."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+msgid "This tool needs access to payment orders."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+msgid "With order, give only bill_ids: payment_mode, due_date, company_id, property_ids and partner_ids build a new order."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+msgid "Give the bill_ids to add to the order."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+#, python-format
+msgid "These ids are not vendor bills of the company of the order in your properties: %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+#, python-format
+msgid "These bills are not posted: %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+#, python-format
+msgid "Nothing is pending on these bills: %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+msgid "Give payment_mode and due_date for a new order, or order and bill_ids to add bills to a draft order."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+msgid "bill_ids are only accepted with order."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+#, python-format
+msgid "No bill can be added to the order. Left out: %s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+msgid "Some of the given bills cannot be added: see left_out."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+msgid "The bills are in several currencies: amounts are in the company currency."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+#, python-format
+msgid "Add %(count)s bills (%(total)s) to the payment order %(order)s."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+#, python-format
+msgid "Create a payment order with %(count)s bills (%(total)s)."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+msgid "Then confirm it."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+msgid "Done as the wizard of payment orders does it, as the user: one payment line per open payable line of each vendor bill, for the amount still pending. Bills already in a draft, confirmed or generated order, blocked or not due are left out, and so are bills without a supplier bank account when the payment method needs one."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+msgid "Confirming creates the payments of the order but never generates nor uploads the bank file. bank_account shows only the last 4 characters."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+msgid "The order is no longer in draft; nothing was done."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+msgid "The payment lines did not come out as previewed; nothing was saved."
+msgstr ""
+
+#. module: pms_ai_tool_admin
+#. odoo-python
+#: code:addons/pms_ai_tool_admin/models/acc_payment_order_prepare.py:0
+#, python-format
+msgid "Payment order %(order)s: %(count)s bills added, state %(state)s."
+msgstr ""
