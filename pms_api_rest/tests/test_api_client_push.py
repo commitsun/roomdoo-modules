@@ -287,3 +287,19 @@ class TestApiClientPush(TestPms):
             )
         self.assertEqual(post.call_count, 1)
         self.assertEqual(self._push_logs(self.client_a).target_date_from, today)
+
+    def test_push_batch_logs_a_client_with_nothing_to_push(self):
+        for client in (self.client_a, self.client_b):
+            self._conf(client).excluded_room_type_ids = [(6, 0, self.room_type.ids)]
+        today = fields.Date.today()
+        with mock.patch(REQUESTS_POST, side_effect=ok_response) as post:
+            self.env["pms.property"].pms_api_push_batch(
+                "availability",
+                date_from=fields.Date.to_string(today),
+                date_to=fields.Date.to_string(today + timedelta(days=2)),
+            )
+        self.assertFalse(post.called)
+        for client in (self.client_a, self.client_b):
+            log = self._push_logs(client)
+            self.assertEqual(log.status, "success")
+            self.assertEqual(log.response, "empty payload - nothing to push")
