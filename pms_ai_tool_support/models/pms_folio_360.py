@@ -51,7 +51,7 @@ class PmsAiTools(models.AbstractModel):
 
     @api.model
     def _support_reservation_row(self, reservation, labels):
-        board = reservation.board_service_room_id.pms_board_service_id
+        board = reservation.board_service_id
         return {
             "id": reservation.id,
             "code": reservation.name,
