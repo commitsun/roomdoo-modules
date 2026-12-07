@@ -35,3 +35,4 @@ from . import test_two_factor_setup
 from . import test_contact_user_email
 from . import test_api_access_hotel_users
 from . import test_services
+from . import test_cors_origins
