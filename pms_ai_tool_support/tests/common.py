@@ -159,19 +159,17 @@ class SupportToolsCase(TransactionCase):
         cls.res3.action_cancel()
         cls.res1.action_confirm()
         cls.res2.action_confirm()
-        board_service = cls.env["pms.board.service"].create(
+        board_service = cls.env["product.template"].create(
             {
                 "name": "AI breakfast",
                 "default_code": "AIB",
+                "type": "service",
+                "is_board_service": True,
                 "pms_property_ids": [(6, 0, cls.prop.ids)],
             }
         )
-        cls.res2.board_service_room_id = cls.env["pms.board.service.room.type"].create(
-            {
-                "pms_room_type_id": cls.room_type.id,
-                "pms_board_service_id": board_service.id,
-                "pms_property_id": cls.prop.id,
-            }
+        cls.res2.write(
+            {"board_service_id": board_service.id, "board_service_manual": True}
         )
         cls.other_folio = cls._reservation(cls.other_prop, [(22, 90)]).folio_id
         # Each property numbers its folios on its own: tell the two apart.
