@@ -493,6 +493,11 @@ class PmsProperty(models.Model):
                     'closed_departure': false
                 }
             ]
+
+        The sale restrictions are date ranges a plan can inherit from its
+        parent, so the rule of a night is the one the main plan of the client
+        resolves for it. Nights no rule covers are not sent, as before, and the
+        last run of nights is sent too.
         """
         property_client_conf = self.env["ota.property.settings"].search(
             [
@@ -500,69 +505,55 @@ class PmsProperty(models.Model):
                 ("agency_id", "=", client.partner_id.id),
             ]
         )
-        rules_records = self.env["pms.availability.plan.rule"].search(
-            [
-                ("date", ">=", date_from),
-                ("date", "<=", date_to),
-                ("pms_property_id", "=", pms_property_id),
-                ("room_type_id", "=", room_type_id),
-                (
-                    "availability_plan_id",
-                    "=",
-                    property_client_conf.main_avail_plan_id.id,
-                ),
-            ],
-            order="date",
+        availability_plan = property_client_conf.main_avail_plan_id
+        if not availability_plan:
+            return []
+        winner = self.env["pms.availability.plan.rule"]._resolve_rules(
+            availability_plan.id,
+            pms_property_id,
+            date_from,
+            date_to,
+            room_type_ids=[room_type_id],
         )
         rules_data = []
-        current_rule = None
-        current_date_from = None
-        current_date_to = None
-        all_dates = [
-            date_from + datetime.timedelta(days=x)
-            for x in range((date_to - date_from).days + 1)
-        ]
-        for date in all_dates:
-            rules_record = rules_records.filtered(lambda r, d=date: r.date == d)
-            if rules_record:
-                rule = rules_record[0]
-            else:
-                rule = None
-            if current_rule is None:
-                current_rule = rule
-                current_date_from = date
-                current_date_to = date
-            elif (
-                rule
-                and current_rule.min_stay == rule.min_stay
-                and current_rule.max_stay == rule.max_stay
-                and current_rule.closed == rule.closed
-                and current_rule.closed_arrival == rule.closed_arrival
-                and current_rule.closed_departure == rule.closed_departure
-            ):
-                current_date_to = date
-            else:
-                if current_rule:
-                    rules_data.append(
-                        {
-                            "date_from": datetime.datetime.strftime(
-                                current_date_from, "%Y-%m-%d"
-                            ),
-                            "date_to": datetime.datetime.strftime(
-                                current_date_to, "%Y-%m-%d"
-                            ),
-                            "roomTypeId": room_type_id,
-                            "min_stay": current_rule.min_stay,
-                            "max_stay": current_rule.max_stay,
-                            "closed": current_rule.closed,
-                            "closed_arrival": current_rule.closed_arrival,
-                            "closed_departure": current_rule.closed_departure,
-                        }
-                    )
-                current_rule = rule
-                current_date_from = date
-                current_date_to = date
+        run = None
+        for offset in range((date_to - date_from).days + 1):
+            date = date_from + datetime.timedelta(days=offset)
+            rule = winner.get((room_type_id, date))
+            values = (
+                (
+                    rule.min_stay,
+                    rule.max_stay,
+                    rule.closed,
+                    rule.closed_arrival,
+                    rule.closed_departure,
+                )
+                if rule
+                else None
+            )
+            if run and run["values"] == values:
+                run["date_to"] = date
+                continue
+            if run and run["values"] is not None:
+                rules_data.append(self._restriction_run_json(run, room_type_id))
+            run = {"values": values, "date_from": date, "date_to": date}
+        if run and run["values"] is not None:
+            rules_data.append(self._restriction_run_json(run, room_type_id))
         return rules_data
+
+    @api.model
+    def _restriction_run_json(self, run, room_type_id):
+        min_stay, max_stay, closed, closed_arrival, closed_departure = run["values"]
+        return {
+            "date_from": datetime.datetime.strftime(run["date_from"], "%Y-%m-%d"),
+            "date_to": datetime.datetime.strftime(run["date_to"], "%Y-%m-%d"),
+            "roomTypeId": room_type_id,
+            "min_stay": min_stay,
+            "max_stay": max_stay,
+            "closed": closed,
+            "closed_arrival": closed_arrival,
+            "closed_departure": closed_departure,
+        }
 
     def generate_prices_json(
         self, date_from, date_to, pms_property_id, room_type_id, client
@@ -655,6 +646,137 @@ class PmsProperty(models.Model):
         return prices_data
 
     @api.model
+    def pms_api_push_window(
+        self,
+        call_type,
+        date_from,
+        date_to,
+        room_type_ids=None,
+        availability_plan_id=None,
+    ):
+        """Push a window of availability or restrictions to the API clients.
+
+        What the channel connector exports in real time goes to the API clients
+        of the property too (Neobookings), as the per-night bindings did before
+        availability and restrictions were exported by window. A client gets it
+        when it has the endpoint of the call type and an OTA configuration for
+        the property, and the restrictions only when the plan exported is its
+        main plan. A network failure raises a retryable error, so the job that
+        exported the window runs again and the change is not lost.
+        """
+        self.ensure_one()
+        endpoint_field = PMS_API_ENDPOINT_FIELDS[call_type]
+        if call_type == "availability":
+            builder, key_data = self.generate_availability_json, "avails"
+        elif call_type == "restrictions":
+            builder, key_data = self.generate_restrictions_json, "rules"
+        else:
+            raise ValidationError(_("Invalid call type"))
+        date_from = max(date_from, fields.Date.context_today(self))
+        if date_to < date_from:
+            return
+        clients = (
+            self.env["res.users"]
+            .sudo()
+            .search(
+                [("pms_api_client", "=", True), ("pms_property_ids", "in", self.id)]
+            )
+            .filtered(endpoint_field)
+        )
+        for client in clients:
+            conf = (
+                self.env["ota.property.settings"]
+                .sudo()
+                .search(
+                    [
+                        ("pms_property_id", "=", self.id),
+                        ("agency_id", "=", client.partner_id.id),
+                    ],
+                    limit=1,
+                )
+            )
+            if not conf:
+                continue
+            if (
+                call_type == "restrictions"
+                and availability_plan_id
+                and conf.main_avail_plan_id.id != availability_plan_id
+            ):
+                continue
+            if room_type_ids is None:
+                client_room_type_ids = (
+                    self.env["pms.room"]
+                    .search([("pms_property_id", "=", self.id)])
+                    .mapped("room_type_id")
+                    .ids
+                )
+            else:
+                client_room_type_ids = list(room_type_ids)
+            excluded = set(conf.excluded_room_type_ids.ids)
+            client_room_type_ids = [
+                rid for rid in client_room_type_ids if rid not in excluded
+            ]
+            if not client_room_type_ids:
+                continue
+            endpoint = client[endpoint_field]
+            # The client cannot process a long range in one message (see
+            # pms_api_push_batch): windows of at most one month.
+            window_from = date_from
+            while window_from <= date_to:
+                window_to = min(window_from + timedelta(days=29), date_to)
+                data = []
+                for room_type_id in client_room_type_ids:
+                    data.extend(
+                        builder(
+                            date_from=window_from,
+                            date_to=window_to,
+                            pms_property_id=self.id,
+                            room_type_id=room_type_id,
+                            client=client,
+                        )
+                    )
+                for batch_start in range(0, len(data), 100):
+                    payload = {
+                        "pmsPropertyId": self.id,
+                        key_data: data[batch_start : batch_start + 100],
+                    }
+                    try:
+                        response = self.pms_api_push_payload(
+                            payload=payload, endpoint=endpoint, client=client
+                        )
+                    except (
+                        requests.exceptions.ConnectionError,
+                        requests.exceptions.Timeout,
+                    ) as err:
+                        try:
+                            from odoo.addons.queue_job.exception import (
+                                RetryableJobError,
+                            )
+                        except ImportError:
+                            raise err from None
+                        raise RetryableJobError(
+                            "PMS API client %s unreachable (%s), "
+                            "job will be retried" % (client.login, err),
+                            seconds=300,
+                        ) from err
+                    self.env["pms.api.log"].sudo().create(
+                        {
+                            "pms_property_id": self.id,
+                            "client_id": client.id,
+                            "request": payload,
+                            "response": str(response),
+                            "status": "success" if response.ok else "error",
+                            "request_date": fields.Datetime.now(),
+                            "method": "PUSH",
+                            "endpoint": endpoint,
+                            "target_date_from": window_from,
+                            "target_date_to": window_to,
+                            "request_type": call_type,
+                            "room_type_ids": [(6, 0, client_room_type_ids)],
+                        }
+                    )
+                window_from = window_to + timedelta(days=1)
+
     def pms_api_push_batch(  # noqa: C901
         self,
         call_type,
@@ -867,6 +989,11 @@ class PmsProperty(models.Model):
 
     @api.model
     def pms_cron_rule_push(self):
+        """Push the restrictions changed in the last minutes to the API clients.
+
+        The rules are date ranges, so what goes out is the window each changed
+        range covers from today on, as the main plan of the client resolves it.
+        """
         api_clients = (
             self.env["res.users"]
             .search([("pms_api_client", "=", True)])
@@ -874,61 +1001,26 @@ class PmsProperty(models.Model):
         )
         if not api_clients:
             return
-        allowed_property_ids = api_clients.mapped("pms_property_ids").ids
+        today = fields.Date.today()
         rules_to_export = self.env["pms.availability.plan.rule"].search(
             [
-                ("date", ">=", fields.Date.today()),
-                ("pms_property_id", "in", allowed_property_ids),
+                ("date_to", ">=", today),
+                ("pms_property_id", "in", api_clients.mapped("pms_property_ids").ids),
                 ("write_date", ">", fields.Datetime.now() - timedelta(minutes=10)),
             ]
         )
-        if not rules_to_export:
-            return
-        for client in api_clients:
-            client_properties = rules_to_export.mapped("pms_property_id").filtered(
-                lambda p, _c=client: p in _c.pms_property_ids
+        for pms_property in rules_to_export.mapped("pms_property_id"):
+            property_rules = rules_to_export.filtered(
+                lambda r, _p=pms_property: r.pms_property_id == _p
             )
-            for pms_property in client_properties:
-                ota_settings = pms_property.ota_property_settings_ids.filtered(
-                    lambda r, _c=client: r.agency_id == _c.partner_id
+            for plan in property_rules.mapped("availability_plan_id"):
+                plan_rules = property_rules.filtered(
+                    lambda r, _plan=plan: r.availability_plan_id == _plan
                 )
-                if not ota_settings or not ota_settings.main_avail_plan_id:
-                    continue
-                availability_plan_id = ota_settings.main_avail_plan_id.id
-                items_to_upload = rules_to_export.filtered(
-                    lambda r, _ppid=pms_property.id, _apid=availability_plan_id: (
-                        r.pms_property_id.id == _ppid
-                        and r.availability_plan_id.id == _apid
-                    )
-                )
-                if not items_to_upload:
-                    continue
-                payload, endpoint = pms_property.get_payload_rules(
-                    rules=items_to_upload, client=client
-                )
-                if not payload:
-                    continue
-                try:
-                    response = pms_property.pms_api_push_payload(
-                        payload=payload, endpoint=endpoint, client=client
-                    )
-                    response_str = str(response)
-                    status = "success" if response.ok else "error"
-                except requests.exceptions.RequestException as e:
-                    # Log it and go on: one failing client must not stop the
-                    # push to the other clients and properties
-                    _logger.error("PMS API rule push error to %s: %s", endpoint, e)
-                    response_str = str(e)
-                    status = "error"
-                self.env["pms.api.log"].sudo().create(
-                    {
-                        "pms_property_id": pms_property.id,
-                        "client_id": client.id,
-                        "request": payload,
-                        "response": response_str,
-                        "status": status,
-                        "request_date": fields.Datetime.now(),
-                        "method": "PUSH",
-                        "endpoint": endpoint,
-                    }
+                pms_property.pms_api_push_window(
+                    "restrictions",
+                    max(min(plan_rules.mapped("date_from")), today),
+                    max(plan_rules.mapped("date_to")),
+                    room_type_ids=plan_rules.mapped("room_type_id").ids,
+                    availability_plan_id=plan.id,
                 )
