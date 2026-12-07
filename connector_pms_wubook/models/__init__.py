@@ -21,3 +21,4 @@ from . import pms_service
 
 from . import queue_job
 from . import pms_api_client_push
+from . import pms_availability_plan_inventory

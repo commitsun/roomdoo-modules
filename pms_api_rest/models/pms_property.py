@@ -212,7 +212,11 @@ class PmsProperty(models.Model):
         # property put a different number of rooms on sale per OTA.
         avail_dates = avails.mapped("date")
         caps = (
-            self.env["pms.inventory.rule"].get_inventory_caps(
+            self.env["pms.inventory.rule"]
+            .with_context(
+                legacy_availability_plan_id=property_client_conf.main_avail_plan_id.id
+            )
+            .get_inventory_caps(
                 pms_property_id,
                 min(avail_dates),
                 max(avail_dates),
@@ -399,6 +403,21 @@ class PmsProperty(models.Model):
         )
         return response
 
+    @api.model
+    def _api_client_main_plan_id(self, pms_property_id, client):
+        return (
+            self.env["ota.property.settings"]
+            .sudo()
+            .search(
+                [
+                    ("pms_property_id", "=", pms_property_id),
+                    ("agency_id", "=", client.partner_id.id),
+                ],
+                limit=1,
+            )
+            .main_avail_plan_id.id
+        )
+
     def generate_availability_json(
         self, date_from, date_to, pms_property_id, room_type_id, client
     ):
@@ -411,13 +430,22 @@ class PmsProperty(models.Model):
             for x in range((date_to - date_from).days + 1)
         ]
         # Resolved at the agency scope: the payload is per client and a
-        # client IS an agency.
-        caps = self.env["pms.inventory.rule"].get_inventory_caps(
-            pms_property_id,
-            date_from,
-            date_to,
-            room_type_ids=[room_type_id],
-            agency_id=client.partner_id.id,
+        # client IS an agency. A property that works per plan publishes the
+        # main plan of the client, as it did before.
+        caps = (
+            self.env["pms.inventory.rule"]
+            .with_context(
+                legacy_availability_plan_id=self._api_client_main_plan_id(
+                    pms_property_id, client
+                )
+            )
+            .get_inventory_caps(
+                pms_property_id,
+                date_from,
+                date_to,
+                room_type_ids=[room_type_id],
+                agency_id=client.partner_id.id,
+            )
         )
         real_avail_map = self.env["pms.availability"].get_real_avail_map(
             pms_property_id, date_from, date_to, room_type_ids=[room_type_id]
