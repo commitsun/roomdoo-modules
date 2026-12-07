@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="ai_tool_explorer_schema" model="ai.tool">
+        <field name="name">explorer_schema</field>
+        <field
+      name="description"
+    >Where the data is in the database of the PMS. search finds tables and columns by a word of their name or label; table lists the columns of a table with their meaning, their foreign keys and which ones explorer_sql can read; model describes an Odoo model (fields, modules that define it, action methods); modules lists the installed modules. Use it before writing SQL. Always pass purpose with the question of the person.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_explorer_schema</field>
+        <field name="kind">generic</field>
+    </record>
+
+    <record id="ai_tool_explorer_code" model="ai.tool">
+        <field name="name">explorer_code</field>
+        <field
+      name="description"
+    >The code that runs in this installation of Odoo, for every installed module. search finds a text in the code (optionally in one module or in the modules of a model); read returns lines of a file of a module; method returns every definition of a method of a model, in the order they run, to understand how something is computed. Read only. Always pass purpose with the question of the person.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_explorer_code</field>
+        <field name="kind">generic</field>
+    </record>
+
+    <record id="ai_tool_explorer_sql" model="ai.tool">
+        <field name="name">explorer_sql</field>
+        <field
+      name="description"
+    >Runs one PostgreSQL SELECT on the database of the PMS, read only, and returns the rows (500 at most; export=csv for up to 100,000 in a file). It sees every hotel and company, without the record rules of Odoo; secrets, identity documents and bank accounts are hidden. Find the tables and columns with explorer_schema first. Always pass purpose with the question of the person.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_explorer_sql</field>
+        <field name="kind">generic</field>
+    </record>
+
+    <record id="ai_tool_explorer_usage" model="ai.tool">
+        <field name="name">explorer_usage</field>
+        <field
+      name="description"
+    >For the administrators of the explorer: what the team asked in a period, grouped into patterns (calls that only differ in their values), with the questions of the people, the tables used, how often and by whom. Patterns asked by several people or for several weeks are candidates for a specific tool.</field>
+        <field name="model_id" ref="pms_ai_tool.model_pms_ai_tools" />
+        <field name="function_name">_ai_explorer_usage</field>
+        <field name="kind">generic</field>
+    </record>
+</odoo>

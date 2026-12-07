@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pms_ai_explorer_log_read,pms.ai.explorer.log read,model_pms_ai_explorer_log,group_explorer_read,1,0,0,0
+access_pms_ai_explorer_log_system,pms.ai.explorer.log system,model_pms_ai_explorer_log,base.group_system,1,0,0,1
+access_pms_ai_explorer_exclusion_admin,pms.ai.explorer.exclusion admin,model_pms_ai_explorer_exclusion,group_explorer_admin,1,0,0,0
+access_pms_ai_explorer_exclusion_system,pms.ai.explorer.exclusion system,model_pms_ai_explorer_exclusion,base.group_system,1,0,0,0

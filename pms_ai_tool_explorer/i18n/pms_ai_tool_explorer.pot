@@ -1,0 +1,922 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pms_ai_tool_explorer
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 16.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-05 15:30+0000\n"
+"PO-Revision-Date: 2026-12-05 15:30+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_usage.py:0
+#, python-format
+msgid "%(calls)s calls in %(patterns)s patterns."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_explorer_grants.py:0
+#, python-format
+msgid ""
+"%(columns)s columns of %(tables)s tables readable; %(hidden)s tables or "
+"columns hidden."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_schema.py:0
+#, python-format
+msgid "%(count)s installed modules match %(term)s."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid "%(count)s rows exported to CSV; the first %(shown)s are shown."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#, python-format
+msgid "%(hits)s matches in %(files)s files."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#, python-format
+msgid ""
+"%(method)s of %(model)s is defined %(count)s times; the first one runs first"
+" and each super() goes to the next one."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#, python-format
+msgid "%(path)s of %(module)s, lines %(first)s to %(last)s."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_schema.py:0
+#, python-format
+msgid "%(tables)s tables and %(columns)s columns match %(term)s."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_schema.py:0
+#, python-format
+msgid "%s installed modules."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid "%s rows."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_usage.py:0
+#, python-format
+msgid ""
+"A pattern groups the calls that only differ in their values (another hotel, "
+"another month). Patterns asked by several people, or for several weeks, are "
+"candidates for a specific tool."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.module.category,name:pms_ai_tool_explorer.module_category_explorer
+msgid "AI explorer"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model,name:pms_ai_tool_explorer.model_pms_ai_explorer_log
+msgid "AI explorer call"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.actions.server,name:pms_ai_tool_explorer.ir_cron_explorer_purge_ir_actions_server
+#: model:ir.cron,cron_name:pms_ai_tool_explorer.ir_cron_explorer_purge
+msgid "AI explorer: purge old calls and exports"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.actions.server,name:pms_ai_tool_explorer.ir_cron_explorer_sync_grants_ir_actions_server
+#: model:ir.cron,cron_name:pms_ai_tool_explorer.ir_cron_explorer_sync_grants
+msgid "AI explorer: synchronise the read permissions"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields.selection,name:pms_ai_tool_explorer.selection__pms_ai_explorer_exclusion__reason__parameter
+msgid "Added by a system parameter"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:res.groups,name:pms_ai_tool_explorer.group_explorer_admin
+msgid "Administrator"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.ui.menu,name:pms_ai_tool_explorer.menu_explorer_log
+msgid "Calls"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields.selection,name:pms_ai_tool_explorer.selection__pms_ai_explorer_log__tool__code
+#: model_terms:ir.ui.view,arch_db:pms_ai_tool_explorer.pms_ai_explorer_log_search_view
+msgid "Code"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_exclusion__column
+msgid "Column"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,help:pms_ai_tool_explorer.field_pms_ai_explorer_log__plan_cost
+msgid "Cost estimated by PostgreSQL."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_exclusion__create_uid
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_log__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_exclusion__create_date
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_log__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model_terms:ir.ui.view,arch_db:pms_ai_tool_explorer.pms_ai_explorer_log_form_view
+#: model_terms:ir.ui.view,arch_db:pms_ai_tool_explorer.pms_ai_explorer_log_tree_view
+msgid "Date"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid ""
+"Datetime columns are in UTC, without time zone: use col AT TIME ZONE 'UTC' "
+"AT TIME ZONE '%s' to see them in local time. Date columns are already local."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_exclusion__display_name
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_log__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields.selection,name:pms_ai_tool_explorer.selection__pms_ai_explorer_log__state__done
+msgid "Done"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_log__duration_ms
+msgid "Duration (ms)"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,help:pms_ai_tool_explorer.field_pms_ai_explorer_exclusion__column
+msgid "Empty when the whole table is hidden."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_log__error
+msgid "Error"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.ui.menu,name:pms_ai_tool_explorer.menu_explorer
+msgid "Explorer"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.actions.act_window,name:pms_ai_tool_explorer.pms_ai_explorer_log_action
+msgid "Explorer calls"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_log__attachment_id
+msgid "Export"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields.selection,name:pms_ai_tool_explorer.selection__pms_ai_explorer_log__state__failed
+#: model_terms:ir.ui.view,arch_db:pms_ai_tool_explorer.pms_ai_explorer_log_search_view
+msgid "Failed"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#, python-format
+msgid "Files of static/ and i18n/ are left out unless include_assets is true."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_log__fingerprint
+msgid "Fingerprint"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:res.groups,comment:pms_ai_tool_explorer.group_explorer_read
+msgid ""
+"Free SQL reading of the whole database (without the record rules), and the "
+"schema and the code of the installed modules, through the AI tools of the "
+"explorer."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#, python-format
+msgid "Give a path inside the module, such as models/res_partner.py."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_schema.py:0
+#, python-format
+msgid "Give a word of at least 2 letters to search for."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#, python-format
+msgid "Give the name of a method, such as action_confirm."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_schema.py:0
+#, python-format
+msgid "Give the table (res_partner) or the model (res.partner)."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#, python-format
+msgid "Give the technical name of an installed module."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#, python-format
+msgid "Give the text to search for."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model_terms:ir.ui.view,arch_db:pms_ai_tool_explorer.pms_ai_explorer_exclusion_search_view
+#: model_terms:ir.ui.view,arch_db:pms_ai_tool_explorer.pms_ai_explorer_log_search_view
+msgid "Group by"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.actions.act_window,name:pms_ai_tool_explorer.pms_ai_explorer_exclusion_action
+#: model:ir.ui.menu,name:pms_ai_tool_explorer.menu_explorer_exclusion
+msgid "Hidden from the explorer"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_exclusion__id
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_log__id
+msgid "ID"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields.selection,name:pms_ai_tool_explorer.selection__pms_ai_explorer_exclusion__reason__listed
+msgid "Identity document or bank account"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_exclusion____last_update
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_log____last_update
+msgid "Last Modified on"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_exclusion__write_uid
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_log__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_exclusion__write_date
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_log__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model,name:pms_ai_tool_explorer.model_mcp_server
+msgid "Mcp Server"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_schema.py:0
+#, python-format
+msgid "Model %(model)s (%(label)s): %(fields)s fields."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields.selection,name:pms_ai_tool_explorer.selection__pms_ai_explorer_exclusion__reason__pattern
+msgid "Name of a secret"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model_terms:ir.actions.act_window,help:pms_ai_tool_explorer.pms_ai_explorer_exclusion_action
+msgid "Nothing hidden yet."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#, python-format
+msgid "Only code files can be read: %s."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid "Only one statement is accepted: remove the semicolons in the middle."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid "Only queries that read are accepted: SELECT, WITH, VALUES or TABLE."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_usage.py:0
+#, python-format
+msgid "Only the %(shown)s first of %(total)s patterns are shown."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_explorer_grants.py:0
+#, python-format
+msgid "Only the administrators of the AI explorer can do it."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_schema.py:0
+#, python-format
+msgid "Only the first %s action methods are shown."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_schema.py:0
+#, python-format
+msgid "Only the first %s modules are shown."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid "Only the first %s rows are shown: filter, aggregate or export to CSV."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_log__operation
+msgid "Operation"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model,name:pms_ai_tool_explorer.model_pms_ai_tools
+msgid "PMS AI tools"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model_terms:ir.ui.view,arch_db:pms_ai_tool_explorer.pms_ai_explorer_log_search_view
+msgid "Pattern"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_log__payload
+msgid "Payload"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_log__plan_cost
+msgid "Plan Cost"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid ""
+"PostgreSQL estimates that the query is too heavy (cost %(cost)s, limit "
+"%(limit)s). Filter by dates, hotels or indexed columns, or aggregate before "
+"joining."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid "PostgreSQL refused the query: %s"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_log__purpose
+msgid "Purpose"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model_terms:ir.ui.view,arch_db:pms_ai_tool_explorer.pms_ai_explorer_log_form_view
+msgid "Query or arguments"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model_terms:ir.ui.view,arch_db:pms_ai_tool_explorer.pms_ai_explorer_log_form_view
+msgid "Question"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:res.groups,name:pms_ai_tool_explorer.group_explorer_read
+msgid "Read"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:res.groups,name:pms_ai_tool_explorer.group_explorer_write
+msgid "Read and write"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model,name:pms_ai_tool_explorer.model_pms_ai_explorer_grants
+msgid "Read permissions of the database user of the AI explorer"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_exclusion__reason
+#: model_terms:ir.ui.view,arch_db:pms_ai_tool_explorer.pms_ai_explorer_exclusion_search_view
+msgid "Reason"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_log__relations
+msgid "Relations"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_log__row_count
+msgid "Rows"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields.selection,name:pms_ai_tool_explorer.selection__pms_ai_explorer_log__tool__sql
+#: model_terms:ir.ui.view,arch_db:pms_ai_tool_explorer.pms_ai_explorer_log_search_view
+msgid "SQL"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,help:pms_ai_tool_explorer.field_pms_ai_explorer_log__fingerprint
+msgid "Same for the calls that only differ in their values."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields.selection,name:pms_ai_tool_explorer.selection__pms_ai_explorer_log__tool__schema
+#: model_terms:ir.ui.view,arch_db:pms_ai_tool_explorer.pms_ai_explorer_log_search_view
+msgid "Schema"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:res.groups,comment:pms_ai_tool_explorer.group_explorer_admin
+msgid ""
+"Sees every call of the explorer and its usage patterns, and manages the read"
+" permissions of its database user."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid ""
+"Some columns of %(table)s are hidden (secrets, identity documents or bank "
+"accounts): name the columns instead of using *. Readable: %(columns)s."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_log__state
+msgid "State"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#, python-format
+msgid "Stopped after %s seconds: narrow the search to a module or a model."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#, python-format
+msgid "Stopped at %s matches: narrow the search to a module or a model."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.actions.server,name:pms_ai_tool_explorer.action_explorer_sync
+#: model:ir.ui.menu,name:pms_ai_tool_explorer.menu_explorer_sync
+msgid "Synchronise the read permissions"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_exclusion__relation
+msgid "Table"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_schema.py:0
+#, python-format
+msgid "Table %(table)s: %(columns)s columns, about %(rows)s rows."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model,name:pms_ai_tool_explorer.model_pms_ai_explorer_exclusion
+msgid "Table or column hidden from the AI explorer"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields.selection,name:pms_ai_tool_explorer.selection__pms_ai_explorer_exclusion__reason__table
+msgid "Table with secrets"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,help:pms_ai_tool_explorer.field_pms_ai_explorer_log__relations
+msgid "Tables, models or modules that the call touched."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#, python-format
+msgid "That folder cannot be read."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid "The SQL of the explorer is switched off."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#, python-format
+msgid "The code of the module %s is not found."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_explorer_grants.py:0
+#, python-format
+msgid ""
+"The database user %s does not exist: create it first (see the configuration "
+"of the module)."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_schema.py:0
+#, python-format
+msgid ""
+"The database user of the explorer does not exist yet: explorer_sql cannot "
+"read anything."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid ""
+"The explorer cannot connect to the database: an administrator must check its"
+" database user."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid "The explorer cannot read the table %s."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid ""
+"The explorer has no database user yet: an administrator must set it up (see "
+"the configuration of the module)."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid "The explorer is not allowed to do that: %s"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid "The explorer only reads: the query tried to change data."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_explorer.py:0
+#, python-format
+msgid "The explorer tools are only for the team that has been given them."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid "The export stopped at %s rows: narrow the query."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#, python-format
+msgid "The file goes on until line %(total)s: ask for from_line %(next)s."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#, python-format
+msgid "The file has only %s lines."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid "The function %s cannot be used from the explorer."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model_terms:ir.actions.act_window,help:pms_ai_tool_explorer.pms_ai_explorer_exclusion_action
+msgid ""
+"The list is rebuilt every time the read permissions of the database\n"
+"                user of the explorer are synchronised."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#, python-format
+msgid "The model %(model)s has no method %(method)s."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_schema.py:0
+#, python-format
+msgid "The model %s has no table: it is not stored."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_schema.py:0
+#, python-format
+msgid "The model has %s fields: give term to filter them."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#, python-format
+msgid "The module %s is not installed."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#, python-format
+msgid "The path must stay inside the module."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid "The query cannot be run."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid "The query has a comment that is not closed."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid "The query has a name in double quotes that is not closed."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid "The query has a text in quotes that is not closed."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid "The query is empty."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,help:pms_ai_tool_explorer.field_pms_ai_explorer_log__payload
+msgid "The query or the arguments of the call."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid ""
+"The query reads the whole database without the record rules of Odoo: it sees"
+" every hotel and company."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid ""
+"The query took longer than %s seconds and was cancelled. Narrow the dates or"
+" the hotels, or filter by indexed columns."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,help:pms_ai_tool_explorer.field_pms_ai_explorer_log__purpose
+msgid "The question of the person, as the AI client sent it."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#, python-format
+msgid "The regular expression is not valid: %s"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_schema.py:0
+#, python-format
+msgid "The table %s does not exist in the database."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_schema.py:0
+#, python-format
+msgid "There are more matches than shown: search for a longer word."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#, python-format
+msgid "There is no file %(path)s in %(module)s."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_code.py:0
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_schema.py:0
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_schema.py:0
+#, python-format
+msgid "There is no model %s."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_schema.py:0
+#, python-format
+msgid "There is no table %s of an installed model: search for a word."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_schema.py:0
+#, python-format
+msgid "There is no table %s."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_usage.py:0
+#, python-format
+msgid "There is no user with the login %s."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_schema.py:0
+#, python-format
+msgid "This is the table of a many2many field: %s."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid "Too many explorer queries are running: try again in a minute."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_log__tool
+#: model_terms:ir.ui.view,arch_db:pms_ai_tool_explorer.pms_ai_explorer_log_search_view
+msgid "Tool"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid "Translatable fields are jsonb by language: name->>'es_ES'."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_log__truncated
+msgid "Truncated"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields.selection,name:pms_ai_tool_explorer.selection__pms_ai_explorer_log__tool__usage
+msgid "Usage"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model:ir.model.fields,field_description:pms_ai_tool_explorer.field_pms_ai_explorer_log__user_id
+#: model_terms:ir.ui.view,arch_db:pms_ai_tool_explorer.pms_ai_explorer_log_search_view
+msgid "User"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#: model_terms:ir.ui.view,arch_db:pms_ai_tool_explorer.pms_ai_explorer_exclusion_search_view
+msgid "Whole tables"
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_sql.py:0
+#, python-format
+msgid "You already have an explorer query running: wait for it to finish."
+msgstr ""
+
+#. module: pms_ai_tool_explorer
+#. odoo-python
+#: code:addons/pms_ai_tool_explorer/models/pms_ai_tools_explorer.py:0
+#, python-format
+msgid ""
+"You reached the limit of %s calls per hour to this tool: try again later."
+msgstr ""

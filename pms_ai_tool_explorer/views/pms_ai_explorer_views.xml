@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="pms_ai_explorer_log_tree_view" model="ir.ui.view">
+        <field name="model">pms.ai.explorer.log</field>
+        <field name="arch" type="xml">
+            <tree
+        create="0"
+        edit="0"
+        delete="0"
+        decoration-danger="state == 'failed'"
+      >
+                <field name="create_date" string="Date" />
+                <field name="user_id" />
+                <field name="tool" />
+                <field name="operation" />
+                <field name="purpose" />
+                <field name="row_count" />
+                <field name="duration_ms" />
+                <field name="state" />
+                <field name="fingerprint" optional="hide" />
+            </tree>
+        </field>
+    </record>
+
+    <record id="pms_ai_explorer_log_form_view" model="ir.ui.view">
+        <field name="model">pms.ai.explorer.log</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="create_date" string="Date" />
+                            <field name="user_id" />
+                            <field name="tool" />
+                            <field name="operation" />
+                            <field name="state" />
+                        </group>
+                        <group>
+                            <field name="row_count" />
+                            <field name="truncated" />
+                            <field name="plan_cost" />
+                            <field name="duration_ms" />
+                            <field name="attachment_id" />
+                            <field name="fingerprint" />
+                        </group>
+                    </group>
+                    <group string="Question">
+                        <field name="purpose" nolabel="1" colspan="2" />
+                    </group>
+                    <group string="Query or arguments">
+                        <field name="payload" nolabel="1" colspan="2" />
+                    </group>
+                    <group>
+                        <field name="relations" />
+                        <field
+              name="error"
+              attrs="{'invisible': [('error', '=', False)]}"
+            />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="pms_ai_explorer_log_search_view" model="ir.ui.view">
+        <field name="model">pms.ai.explorer.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="purpose" />
+                <field name="payload" />
+                <field name="user_id" />
+                <field name="fingerprint" />
+                <field name="relations" />
+                <filter
+          name="failed"
+          string="Failed"
+          domain="[('state', '=', 'failed')]"
+        />
+                <separator />
+                <filter
+          name="sql"
+          string="SQL"
+          domain="[('tool', '=', 'sql')]"
+        />
+                <filter
+          name="schema"
+          string="Schema"
+          domain="[('tool', '=', 'schema')]"
+        />
+                <filter
+          name="code"
+          string="Code"
+          domain="[('tool', '=', 'code')]"
+        />
+                <group expand="0" string="Group by">
+                    <filter
+            name="group_user"
+            string="User"
+            context="{'group_by': 'user_id'}"
+          />
+                    <filter
+            name="group_tool"
+            string="Tool"
+            context="{'group_by': 'tool'}"
+          />
+                    <filter
+            name="group_fingerprint"
+            string="Pattern"
+            context="{'group_by': 'fingerprint'}"
+          />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="pms_ai_explorer_log_action" model="ir.actions.act_window">
+        <field name="name">Explorer calls</field>
+        <field name="res_model">pms.ai.explorer.log</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="pms_ai_explorer_exclusion_tree_view" model="ir.ui.view">
+        <field name="model">pms.ai.explorer.exclusion</field>
+        <field name="arch" type="xml">
+            <tree create="0" edit="0" delete="0">
+                <field name="relation" />
+                <field name="column" />
+                <field name="reason" />
+            </tree>
+        </field>
+    </record>
+
+    <record id="pms_ai_explorer_exclusion_search_view" model="ir.ui.view">
+        <field name="model">pms.ai.explorer.exclusion</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="relation" />
+                <field name="column" />
+                <filter
+          name="whole_tables"
+          string="Whole tables"
+          domain="[('column', '=', False)]"
+        />
+                <group expand="0" string="Group by">
+                    <filter
+            name="group_reason"
+            string="Reason"
+            context="{'group_by': 'reason'}"
+          />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="pms_ai_explorer_exclusion_action" model="ir.actions.act_window">
+        <field name="name">Hidden from the explorer</field>
+        <field name="res_model">pms.ai.explorer.exclusion</field>
+        <field name="view_mode">tree</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing hidden yet.</p>
+            <p>
+                The list is rebuilt every time the read permissions of the database
+                user of the explorer are synchronised.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_explorer_sync" model="ir.actions.server">
+        <field name="name">Synchronise the read permissions</field>
+        <field name="model_id" ref="model_pms_ai_explorer_exclusion" />
+        <field name="binding_model_id" ref="model_pms_ai_explorer_exclusion" />
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = model.action_explorer_sync()</field>
+        <field
+      name="groups_id"
+      eval="[Command.link(ref('group_explorer_admin'))]"
+    />
+    </record>
+
+    <menuitem
+    id="menu_explorer"
+    name="Explorer"
+    parent="ai_tool.ai_menu_root"
+    sequence="90"
+    groups="group_explorer_read"
+  />
+    <menuitem
+    id="menu_explorer_log"
+    name="Calls"
+    parent="menu_explorer"
+    action="pms_ai_explorer_log_action"
+    sequence="10"
+  />
+    <menuitem
+    id="menu_explorer_exclusion"
+    name="Hidden from the explorer"
+    parent="menu_explorer"
+    action="pms_ai_explorer_exclusion_action"
+    sequence="20"
+    groups="group_explorer_admin"
+  />
+    <menuitem
+    id="menu_explorer_sync"
+    name="Synchronise the read permissions"
+    parent="menu_explorer"
+    action="action_explorer_sync"
+    sequence="30"
+    groups="group_explorer_admin"
+  />
+</odoo>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="module_category_explorer" model="ir.module.category">
+        <field name="name">AI explorer</field>
+        <field name="sequence">95</field>
+    </record>
+
+    <record id="group_explorer_read" model="res.groups">
+        <field name="name">Read</field>
+        <field name="category_id" ref="module_category_explorer" />
+        <field
+      name="comment"
+    >Free SQL reading of the whole database (without the record rules), and the schema and the code of the installed modules, through the AI tools of the explorer.</field>
+    </record>
+
+    <record id="group_explorer_write" model="res.groups">
+        <field name="name">Read and write</field>
+        <field name="category_id" ref="module_category_explorer" />
+        <field
+      name="implied_ids"
+      eval="[Command.link(ref('group_explorer_read'))]"
+    />
+    </record>
+
+    <record id="group_explorer_admin" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="category_id" ref="module_category_explorer" />
+        <field
+      name="implied_ids"
+      eval="[Command.link(ref('group_explorer_write'))]"
+    />
+        <field
+      name="comment"
+    >Sees every call of the explorer and its usage patterns, and manages the read permissions of its database user.</field>
+    </record>
+
+    <record id="pms_ai_explorer_log_rule_own" model="ir.rule">
+        <field name="name">AI explorer calls: own</field>
+        <field name="model_id" ref="model_pms_ai_explorer_log" />
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field
+      name="groups"
+      eval="[Command.link(ref('group_explorer_read'))]"
+    />
+    </record>
+
+    <record id="pms_ai_explorer_log_rule_all" model="ir.rule">
+        <field name="name">AI explorer calls: all</field>
+        <field name="model_id" ref="model_pms_ai_explorer_log" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field
+      name="groups"
+      eval="[Command.link(ref('group_explorer_admin')), Command.link(ref('base.group_system'))]"
+    />
+    </record>
+</odoo>
