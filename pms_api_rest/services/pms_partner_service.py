@@ -179,16 +179,12 @@ class PmsPartnerService(Component):
 
         if pms_partner_search_params.filter:
             subdomains = [
-                [("vat", "ilike", pms_partner_search_params.filter)],
-                [
-                    (
-                        "aeat_identification",
-                        "ilike",
-                        pms_partner_search_params.filter,
-                    )
-                ],
-                [("display_name", "ilike", pms_partner_search_params.filter)],
+                [(field_name, "ilike", pms_partner_search_params.filter)]
+                for field_name in self.env["res.partner"]._get_api_vat_search_fields()
             ]
+            subdomains.append(
+                [("display_name", "ilike", pms_partner_search_params.filter)]
+            )
             if "@" in pms_partner_search_params.filter:
                 subdomains.append(
                     [("email", "ilike", pms_partner_search_params.filter)]
@@ -247,8 +243,7 @@ class PmsPartnerService(Component):
                     document_number = doc_record.name
                 if doc_record.category_id:
                     document_type = doc_record.category_id.id
-                if doc_record.support_number:
-                    document_support_number = doc_record.support_number
+                document_support_number = doc_record._get_api_support_number()
                 if doc_record.country_id:
                     document_country_id = doc_record.country_id.id
                 if doc_record.valid_from:
@@ -309,16 +304,7 @@ class PmsPartnerService(Component):
                     documentCountryId=document_country_id
                     if document_country_id
                     else None,
-                    vatNumber=partner.vat
-                    if partner.vat
-                    else partner.aeat_identification
-                    if partner.aeat_identification
-                    else None,
-                    vatDocumentType="02"
-                    if partner.vat
-                    else partner.aeat_identification_type
-                    if partner.aeat_identification_type
-                    else None,
+                    **partner._get_api_fiscal_document_values(),
                     # documentExpeditionDate=document_expedition_date
                     # if document_expedition_date
                     # else None,
@@ -487,6 +473,7 @@ class PmsPartnerService(Component):
                     partnerId=payment.partner_id.id if payment.partner_id else None,
                     partnerName=payment.partner_id.name if payment.partner_id else None,
                     reference=payment.ref if payment.ref else None,
+                    paymentReference=payment.payment_reference or "",
                     createUid=payment.create_uid.id if payment.create_uid else None,
                     transactionType=payment.pms_api_transaction_type or None,
                     isReconcilied=payment.is_matched,
@@ -635,11 +622,7 @@ class PmsPartnerService(Component):
             self.env["res.partner"]
             .sudo()
             .search(
-                [
-                    "|",
-                    ("vat", "ilike", vat_number),
-                    ("aeat_identification", "ilike", vat_number),
-                ],
+                self._get_vat_number_domain(vat_number),
                 limit=1,
             )
         )
@@ -664,9 +647,9 @@ class PmsPartnerService(Component):
             # ).isoformat()
             # if partner.id_numbers
             # else None,
-            documentSupportNumber=partner.id_numbers[0].support_number
-            if partner.id_numbers
-            else None,
+            documentSupportNumber=(
+                partner.id_numbers[:1]._get_api_support_number() or None
+            ),
             documentCountryId=partner.id_numbers[0].country_id.id
             if partner.id_numbers
             else None,
@@ -704,16 +687,7 @@ class PmsPartnerService(Component):
             residenceCountryId=partner.residence_partner_id.country_id.id
             if partner.residence_partner_id.country_id
             else None,
-            vatNumber=partner.vat
-            if partner.vat
-            else partner.aeat_identification
-            if partner.aeat_identification
-            else None,
-            vatDocumentType="02"
-            if partner.vat
-            else partner.aeat_identification_type
-            if partner.aeat_identification_type
-            else None,
+            **partner._get_api_fiscal_document_values(),
             comment=partner.comment if partner.comment else None,
             language=partner.lang if partner.lang else None,
             userId=partner.user_id if partner.user_id else None,
@@ -773,11 +747,7 @@ class PmsPartnerService(Component):
                 self.env["res.partner"]
                 .sudo()
                 .search(
-                    [
-                        "|",
-                        ("vat", "ilike", document_number),
-                        ("aeat_identification", "ilike", document_number),
-                    ],
+                    self._get_vat_number_domain(document_number),
                     limit=1,
                 )
             )
@@ -804,7 +774,7 @@ class PmsPartnerService(Component):
                     # ).isoformat()
                     # if doc_record.valid_from
                     # else None,
-                    documentSupportNumber=doc_record.support_number or None,
+                    documentSupportNumber=doc_record._get_api_support_number() or None,
                     documentCountryId=doc_record.country_id.id or None,
                     gender=partner.gender or None,
                     birthdate=datetime.combine(
@@ -965,16 +935,7 @@ class PmsPartnerService(Component):
                 residenceCountryId=partner.residence_partner_id.country_id.id
                 if partner.residence_partner_id.country_id
                 else None,
-                vatNumber=partner.vat
-                if partner.vat
-                else partner.aeat_identification
-                if partner.aeat_identification
-                else None,
-                vatDocumentType="02"
-                if partner.vat
-                else partner.aeat_identification_type
-                if partner.aeat_identification_type
-                else None,
+                **partner._get_api_fiscal_document_values(),
                 comment=partner.comment if partner.comment else None,
                 language=partner.lang if partner.lang else None,
                 userId=partner.user_id if partner.user_id else None,
@@ -1044,26 +1005,7 @@ class PmsPartnerService(Component):
             "invoice_to_agency": pms_partner_info.invoiceToAgency,
         }
 
-        if (
-            pms_partner_info.isAgency
-            or pms_partner_info.isCompany
-            or (
-                pms_partner_info.vatDocumentType == "02"
-                or pms_partner_info.vatDocumentType == "04"
-            )
-        ):
-            partner_fields.update(
-                {
-                    "vat": pms_partner_info.vatNumber,
-                }
-            )
-        else:
-            partner_fields.update(
-                {
-                    "aeat_identification_type": pms_partner_info.vatDocumentType,
-                    "aeat_identification": pms_partner_info.vatNumber,
-                }
-            )
+        partner_fields.update(self._get_partner_fiscal_document_vals(pms_partner_info))
 
         if pms_partner_info.birthdate:
             birthdate = datetime.strptime(pms_partner_info.birthdate, "%d/%m/%Y")
@@ -1073,6 +1015,31 @@ class PmsPartnerService(Component):
             if v is not None:
                 vals.update({k: v})
         return vals
+
+    def _get_vat_number_domain(self, number):
+        """Return the domain of the contacts whose tax or document number
+        matches ``number``."""
+        return expression.OR(
+            [
+                [(field_name, "ilike", number)]
+                for field_name in self.env["res.partner"]._get_api_vat_search_fields()
+            ]
+        )
+
+    def _get_partner_fiscal_document_vals(self, pms_partner_info):
+        """Return the values that store the fiscal document sent for a contact.
+
+        Companies, agencies and tax identification numbers (document types
+        "02" and "04") are stored as the VAT number. Any other document is
+        country specific: localization modules store it, here it is ignored.
+        """
+        if (
+            pms_partner_info.isAgency
+            or pms_partner_info.isCompany
+            or pms_partner_info.vatDocumentType in ("02", "04")
+        ):
+            return {"vat": pms_partner_info.vatNumber}
+        return {}
 
     def _construct_check_vat_error_msg(self, vat_number, country_code):
         country_code = country_code.lower()

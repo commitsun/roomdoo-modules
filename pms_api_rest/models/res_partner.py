@@ -31,14 +31,6 @@ _PROTECTED_FIELDS = frozenset(
         "zip",
         "state_id",
         "country_id",
-        # Spanish AEAT identity (l10n_es_aeat)
-        "aeat_identification",
-        "aeat_identification_type",
-        "aeat_anonymous_cash_customer",
-        "aeat_simplified_invoice",
-        "aeat_partner_name",
-        "aeat_partner_vat",
-        "aeat_partner_type",
         # Identification / personal documents
         "id_numbers",
         "document_number",
@@ -77,6 +69,26 @@ class ResPartner(models.Model):
         make the protection list reference unknown columns.
         """
         return {f for f in _PROTECTED_FIELDS if f in self._fields}
+
+    @api.model
+    def _get_api_vat_search_fields(self):
+        """Return the fields where the REST API looks for a tax or document
+        number typed by the user. Localization modules add theirs."""
+        return ["vat"]
+
+    def _get_api_fiscal_document_values(self):
+        """Return the fiscal document of the contact as the REST API reports it.
+
+        Without a localization the only fiscal document is the VAT number,
+        reported with type "02" (tax identification number), which is the code
+        the API contract uses for it. Localization modules report the documents
+        of their country when the contact has no VAT number.
+        """
+        self.ensure_one()
+        return {
+            "vatNumber": self.vat or None,
+            "vatDocumentType": "02" if self.vat else None,
+        }
 
     def write(self, vals):
         # Module data loads run with install_mode=True (see

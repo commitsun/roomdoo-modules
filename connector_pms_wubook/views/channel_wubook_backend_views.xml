@@ -214,12 +214,6 @@
                     attrs="{'required':['|', ('avail_date_to', '!=', False),
                                            ('avail_date_from', '!=', False)]}"
                   />
-                                    <field
-                    name="avail_room_type_ids"
-                    nolabel="1"
-                    placeholder="Room types"
-                    widget="many2many_tags"
-                  />
                                     <button
                     name="export_availability"
                     type="object"
@@ -305,6 +299,23 @@
                                 <field name="pricelist_external_id" class="oe_inline" />
                             </group>
                         </page>
+                        <page string="Board Services" name="board_services">
+                            <field name="pms_property_id" invisible="1" />
+                            <field name="board_service_ids" nolabel="1">
+                                <tree editable="bottom">
+                                    <field
+                    name="room_type_id"
+                    domain="['|', ('pms_property_ids', '=', False), ('pms_property_ids', 'in', parent.pms_property_id)]"
+                  />
+                                    <field
+                    name="board_service_id"
+                    domain="[('is_board_service', '=', True), '|', ('pms_property_ids', '=', False), ('pms_property_ids', 'in', parent.pms_property_id)]"
+                  />
+                                    <field name="amount" />
+                                    <field name="by_default" />
+                                </tree>
+                            </field>
+                        </page>
                         <page string="Payments">
                             <group string="Default Wubook Payment">
                                 <group>
@@ -322,6 +333,7 @@
                                     <field name="agency_id" />
                                     <field name="journal_id" />
                                     <field name="payment_method_line_id" />
+                                    <field name="register_channel_payments" />
                                     <field name="backend_id" invisible="1" />
                                     <field name="pms_property_id" invisible="1" />
                                     <field name="allowed_agency_ids" invisible="1" />

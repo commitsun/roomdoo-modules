@@ -2,6 +2,9 @@ from . import common
 from . import test_contacts
 from . import test_countries
 from . import test_folios
+from . import test_checkin_read
+from . import test_checkin_document_scan
+from . import test_checkin_update
 from . import test_folio_billing
 from . import test_folio_invoicing
 from . import test_invoices
@@ -31,3 +34,4 @@ from . import test_login_second_factor
 from . import test_two_factor_setup
 from . import test_contact_user_email
 from . import test_api_access_hotel_users
+from . import test_services

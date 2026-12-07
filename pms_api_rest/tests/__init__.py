@@ -1,10 +1,11 @@
+from . import test_availability_plan_inventory_bridge
 from . import test_availability_plan_service
 from . import test_checkin_partner_residence_state
 from . import test_external_folio_guest_name
 from . import test_external_folio_room_assignment
 from . import test_folio_invoiced_error_code
 from . import test_invoice_lock_display_date
-from . import test_pms_board_service_room_type
+from . import test_board_service_billed_day_price
 from . import test_roomdoo_app_menu
 from . import test_public_payment_link_agency
 from . import test_ses_unaccompanied_minors
@@ -17,6 +18,7 @@ from . import test_portal_write_guard
 from . import test_public_precheckin_empty_values
 from . import test_reservation_cancel_date
 from . import test_folio_list_reservation_price
+from . import test_api_l10n_hooks
 from . import test_portal_token_second_factor
 from . import test_dashboard_archived_rooms
 from . import test_channel_lang
@@ -25,3 +27,6 @@ from . import test_user_contact_email
 from . import test_api_access_hotel_users
 from . import test_neobookings_payment
 from . import test_api_client_push
+from . import test_derived_room_type_prices
+from . import test_room_type_occupancy
+from . import test_restrictions_json
