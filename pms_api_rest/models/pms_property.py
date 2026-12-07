@@ -673,7 +673,6 @@ class PmsProperty(models.Model):
             )
         return prices_data
 
-    @api.model
     def pms_api_push_window(
         self,
         call_type,
@@ -681,6 +680,7 @@ class PmsProperty(models.Model):
         date_to,
         room_type_ids=None,
         availability_plan_id=None,
+        retry=False,
     ):
         """Push a window of availability or restrictions to the API clients.
 
@@ -689,8 +689,12 @@ class PmsProperty(models.Model):
         availability and restrictions were exported by window. A client gets it
         when it has the endpoint of the call type and an OTA configuration for
         the property, and the restrictions only when the plan exported is its
-        main plan. A network failure raises a retryable error, so the job that
-        exported the window runs again and the change is not lost.
+        main plan.
+
+        A client that fails is logged and the other clients still get the
+        push. With ``retry`` (the job that exported the window), a network
+        failure raises a retryable error instead, so the job runs again and
+        the change is not lost.
         """
         self.ensure_one()
         endpoint_field = PMS_API_ENDPOINT_FIELDS[call_type]
@@ -749,8 +753,9 @@ class PmsProperty(models.Model):
             endpoint = client[endpoint_field]
             # The client cannot process a long range in one message (see
             # pms_api_push_batch): windows of at most one month.
+            reached = True
             window_from = date_from
-            while window_from <= date_to:
+            while reached and window_from <= date_to:
                 window_to = min(window_from + timedelta(days=29), date_to)
                 data = []
                 for room_type_id in client_room_type_ids:
@@ -768,32 +773,16 @@ class PmsProperty(models.Model):
                         "pmsPropertyId": self.id,
                         key_data: data[batch_start : batch_start + 100],
                     }
-                    try:
-                        response = self.pms_api_push_payload(
-                            payload=payload, endpoint=endpoint, client=client
-                        )
-                    except (
-                        requests.exceptions.ConnectionError,
-                        requests.exceptions.Timeout,
-                    ) as err:
-                        try:
-                            from odoo.addons.queue_job.exception import (
-                                RetryableJobError,
-                            )
-                        except ImportError:
-                            raise err from None
-                        raise RetryableJobError(
-                            "PMS API client %s unreachable (%s), "
-                            "job will be retried" % (client.login, err),
-                            seconds=300,
-                        ) from err
+                    response_text, status, reached = self._pms_api_push_send(
+                        payload, endpoint, client, retry
+                    )
                     self.env["pms.api.log"].sudo().create(
                         {
                             "pms_property_id": self.id,
                             "client_id": client.id,
                             "request": payload,
-                            "response": str(response),
-                            "status": "success" if response.ok else "error",
+                            "response": response_text,
+                            "status": status,
                             "request_date": fields.Datetime.now(),
                             "method": "PUSH",
                             "endpoint": endpoint,
@@ -803,8 +792,45 @@ class PmsProperty(models.Model):
                             "room_type_ids": [(6, 0, client_room_type_ids)],
                         }
                     )
+                    if not reached:
+                        # The rest would fail too: on with the next client.
+                        break
                 window_from = window_to + timedelta(days=1)
 
+    def _pms_api_push_send(self, payload, endpoint, client, retry):
+        """Send one push to a client.
+
+        :return: the response as text, the status to log and whether the
+            client was reached.
+        """
+        try:
+            response = self.pms_api_push_payload(
+                payload=payload, endpoint=endpoint, client=client
+            )
+        except (
+            requests.exceptions.ConnectionError,
+            requests.exceptions.Timeout,
+        ) as err:
+            if retry:
+                try:
+                    from odoo.addons.queue_job.exception import RetryableJobError
+                except ImportError:
+                    raise err from None
+                raise RetryableJobError(
+                    f"PMS API client {client.login} unreachable ({err}), "
+                    "job will be retried",
+                    seconds=300,
+                ) from err
+            _logger.error("PMS API push error to %s: %s", endpoint, err)
+            return str(err), "error", False
+        except requests.exceptions.RequestException as err:
+            # Not a network failure (a wrong URL...): retrying would not help
+            # and the other clients must still get the push.
+            _logger.error("PMS API push error to %s: %s", endpoint, err)
+            return str(err), "error", False
+        return str(response), "success" if response.ok else "error", True
+
+    @api.model
     def pms_api_push_batch(  # noqa: C901
         self,
         call_type,
