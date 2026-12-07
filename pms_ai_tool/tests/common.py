@@ -1,3 +1,4 @@
+from odoo.exceptions import UserError
 from odoo.tests.common import new_test_user
 
 from ..tools import PARAM_ENVIRONMENT, PARAM_WRITE_ENABLED, guarded_tool
@@ -84,6 +85,40 @@ def _test_ai_set_ref_apply(self, plan, partner_id, new_ref):
     return {"result": {"done": True}, "summary": "Reference changed"}
 
 
+SIMULATION_KEY = "pms_ai_tool.test_simulation"
+
+
+@guarded_tool(
+    input_schema={"name": {"type": "string", "maxLength": 40}},
+    required_inputs=["name"],
+    write=True,
+    simulate=True,
+    apply="_test_ai_create_partner_apply",
+)
+def _test_ai_create_partner(self, name):
+    """Create the partner for real, as a simulated preview does."""
+    cr = self.env.cr
+    partner = self.env["res.partner"].sudo().create({"name": name})
+    for hooks in (cr.precommit, cr.postcommit, cr.prerollback, cr.postrollback):
+        hooks.add(lambda: None)
+        hooks.data.setdefault(SIMULATION_KEY, set()).add("simulation")
+    if name == "Fail AI":
+        raise UserError("The simulation failed after queueing work.")
+    found = self.env["res.partner"].sudo().search_count([("name", "=", name)])
+    return {
+        "result": {"name": name, "found": found, "partner_id": partner.id},
+        "summary": "Create a partner",
+        # The id of a simulated record changes from one preview to another.
+        "binding": {"name": name, "found": found},
+        "plan": {"name": name},
+    }
+
+
+def _test_ai_create_partner_apply(self, plan, name):
+    partner = self.env["res.partner"].sudo().create({"name": plan["name"]})
+    return {"result": {"partner_id": partner.id}, "summary": "Partner created"}
+
+
 TEST_TOOLS = {
     "_test_ai_echo": _test_ai_echo,
     "_test_ai_sneaky_write": _test_ai_sneaky_write,
@@ -92,6 +127,8 @@ TEST_TOOLS = {
     "_test_ai_personal": _test_ai_personal,
     "_test_ai_set_ref": _test_ai_set_ref,
     "_test_ai_set_ref_apply": _test_ai_set_ref_apply,
+    "_test_ai_create_partner": _test_ai_create_partner,
+    "_test_ai_create_partner_apply": _test_ai_create_partner_apply,
 }
 
 
@@ -126,6 +163,9 @@ class PmsAiToolTestMixin:
         )
         cls.tools = {tool.name: tool for tool in tools}
         cls.tools["set_ref"].write(
+            {"allowed_user_ids": [(6, 0, cls.user_a.ids)], "write_enabled": True}
+        )
+        cls.tools["create_partner"].write(
             {"allowed_user_ids": [(6, 0, cls.user_a.ids)], "write_enabled": True}
         )
 

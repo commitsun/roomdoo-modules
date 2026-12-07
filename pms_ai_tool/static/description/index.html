@@ -384,7 +384,10 @@ an accidental write fails and nothing is saved;</li>
 token signed with the database secret and bound to the user, the tool, the
 arguments and the data the preview saw; the second one must repeat the
 same arguments with the token, and it aborts if anything changed or the
-token expired (10 minutes by default);</li>
+token expired (10 minutes by default). A write tool declared with
+<tt class="docutils literal">simulate=True</tt> builds its preview by making the change for real in a
+savepoint that is always rolled back, and also drops the work queued
+meanwhile for the end of the transaction (<tt class="docutils literal">cr.postcommit</tt>…);</li>
 <li>returns a common envelope with the environment, period, definitions, data
 quality warnings and generation time;</li>
 <li>fails with a plain message, never with a traceback.</li>

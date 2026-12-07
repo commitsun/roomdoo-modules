@@ -1,3 +1,4 @@
+import copy
 from datetime import date, timedelta
 from unittest import mock
 
@@ -8,7 +9,7 @@ from odoo.tests.common import TransactionCase
 from odoo.tools import mute_logger
 
 from ..tools import PARAM_WRITE_ENABLED, guarded_tool
-from .common import PmsAiToolTestMixin
+from .common import SIMULATION_KEY, PmsAiToolTestMixin
 
 TOOLS_LOGGER = "odoo.addons.pms_ai_tool.tools"
 SQL_LOGGER = "odoo.sql_db"
@@ -221,6 +222,59 @@ class TestGuardedTool(PmsAiToolTestMixin, TransactionCase):
                     self._confirm(preview["confirmation"]["confirmation_token"])
                 self.assertEqual(self._db_ref(), "orig")
 
+    # Simulated write tools
+
+    def _hooks_state(self):
+        cr = self.env.cr
+        # Copies of the data: the simulation may change the originals in place.
+        return {
+            name: (
+                len(getattr(cr, name)._funcs),
+                {
+                    key: copy.copy(value)
+                    for key, value in getattr(cr, name).data.items()
+                },
+            )
+            for name in ("postcommit", "prerollback", "postrollback")
+        }
+
+    def test_simulated_preview_leaves_nothing_behind(self):
+        cr = self.env.cr
+        # Work queued before the call must survive it unchanged, even when the
+        # simulation adds to the same data in place.
+        cr.postcommit.data[SIMULATION_KEY] = {"before"}
+        before = self._hooks_state()
+        timeout_before = self._show("statement_timeout")
+        preview = self._run("create_partner", self.user_a, name="Simulated AI")
+        self.assertEqual(preview["result"]["found"], 1)
+        self.assertFalse(
+            self.env["res.partner"].search([("name", "=", "Simulated AI")])
+        )
+        self.assertEqual(self._hooks_state(), before)
+        self.assertEqual(cr.postcommit.data[SIMULATION_KEY], {"before"})
+        self.assertNotIn(SIMULATION_KEY, cr.precommit.data)
+        self.assertEqual(self._show("statement_timeout"), timeout_before)
+        self.assertEqual(self.tools["create_partner"].guard_mode, "write")
+
+    def test_simulated_preview_then_applies(self):
+        preview = self._run("create_partner", self.user_a, name="Simulated AI")
+        applied = self._run(
+            "create_partner",
+            self.user_a,
+            name="Simulated AI",
+            confirm=True,
+            confirmation_token=preview["confirmation"]["confirmation_token"],
+        )
+        partners = self.env["res.partner"].search([("name", "=", "Simulated AI")])
+        self.assertEqual(partners.ids, [applied["result"]["partner_id"]])
+
+    def test_simulated_preview_is_rolled_back_on_errors(self):
+        before = self._hooks_state()
+        with self.assertRaisesRegex(UserError, "simulation failed"):
+            self._run("create_partner", self.user_a, name="Fail AI")
+        self.assertEqual(self._hooks_state(), before)
+        self.assertFalse(self.env["res.partner"].search([("name", "=", "Fail AI")]))
+
     # Declaration
 
     def test_tool_definition(self):
@@ -260,6 +314,7 @@ class TestGuardedTool(PmsAiToolTestMixin, TransactionCase):
                 _private,
             ),
             ({}, {"required_inputs": ["missing"]}, _private),
+            ({}, {"simulate": True}, _private),
             ({}, {}, public),
         ]
         for schema, options, func in declarations:
