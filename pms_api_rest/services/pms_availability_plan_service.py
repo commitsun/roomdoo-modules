@@ -173,33 +173,108 @@ class PmsAvailabilityPlanService(Component):
             "pms.availability.plan.rule.info"
         ]
 
+        # A property whose revenue team works per plan reads the quota and the
+        # maximum availability of the plan, as it did before the inventory
+        # left the plan rules. A night with only those is a night it set too.
+        plan_inventory = (
+            self.env["pms.availability.plan.inventory"]
+            .sudo()
+            ._get_rows(
+                record_availability_plan_id.id,
+                pms_property_id,
+                date_from,
+                date_to,
+                room_type_ids=room_type_ids,
+            )
+            if self._inventory_per_plan(pms_property_id)
+            else {}
+        )
+
         for date in target_dates:
             for room_type_id in room_type_ids:
                 rule = rules_by_night.get((room_type_id, date))
-                if not rule:
+                plan_night = plan_inventory.get((room_type_id, date))
+                if not rule and not plan_night:
                     continue
-                resolved_inventory = inventory.get(
-                    (room_type_id, date), {"quota": -1, "max_avail": -1}
-                )
+                if plan_night:
+                    quota, max_avail = plan_night
+                else:
+                    resolved_inventory = inventory.get(
+                        (room_type_id, date), {"quota": -1, "max_avail": -1}
+                    )
+                    quota = resolved_inventory["quota"]
+                    max_avail = resolved_inventory["max_avail"]
                 result.append(
                     PmsAvailabilityPlanRuleInfo(
                         roomTypeId=room_type_id,
                         date=datetime.combine(date, datetime.min.time()).isoformat(),
-                        availabilityRuleId=rule.id,
-                        minStay=rule.min_stay,
-                        minStayArrival=rule.min_stay_arrival,
-                        maxStay=rule.max_stay,
-                        maxStayArrival=rule.max_stay_arrival,
-                        closed=rule.closed,
-                        closedDeparture=rule.closed_departure,
-                        closedArrival=rule.closed_arrival,
-                        quota=resolved_inventory["quota"],
-                        maxAvailability=resolved_inventory["max_avail"],
+                        availabilityRuleId=rule.id if rule else 0,
+                        minStay=rule.min_stay if rule else 0,
+                        minStayArrival=rule.min_stay_arrival if rule else 0,
+                        maxStay=rule.max_stay if rule else 0,
+                        maxStayArrival=rule.max_stay_arrival if rule else 0,
+                        closed=rule.closed if rule else False,
+                        closedDeparture=rule.closed_departure if rule else False,
+                        closedArrival=rule.closed_arrival if rule else False,
+                        quota=quota,
+                        maxAvailability=max_avail,
                         availabilityPlanId=availability_plan_id,
                     )
                 )
 
         return result
+
+    def _inventory_per_plan(self, pms_property_id):
+        """Whether the revenue team of the property works per plan (it has
+        inventory per plan, kept by the migration to pms.inventory.rule)."""
+        return bool(
+            self.env["pms.availability.plan.inventory"]
+            .sudo()
+            .search_count([("pms_property_id", "=", pms_property_id)], limit=1)
+        )
+
+    def _write_inventory_per_plan(self, avail_plan_rules):
+        """Write the quota and maximum availability of the plan, night by
+        night, as the plan rules did: a night without inventory yet takes the
+        defaults of the room type for the value the payload does not carry."""
+        Inventory = self.env["pms.availability.plan.inventory"].sudo()
+        for avail_plan_rule in avail_plan_rules:
+            if (
+                avail_plan_rule.quota is None
+                and avail_plan_rule.maxAvailability is None
+            ):
+                continue
+            vals = {}
+            if avail_plan_rule.quota is not None:
+                vals["quota"] = avail_plan_rule.quota
+            if avail_plan_rule.maxAvailability is not None:
+                vals["max_avail"] = avail_plan_rule.maxAvailability
+            date = datetime.strptime(avail_plan_rule.date, "%Y-%m-%d").date()
+            row = Inventory.search(
+                [
+                    ("availability_plan_id", "=", avail_plan_rule.availabilityPlanId),
+                    ("pms_property_id", "=", avail_plan_rule.pmsPropertyId),
+                    ("room_type_id", "=", avail_plan_rule.roomTypeId),
+                    ("date", "=", date),
+                ],
+                limit=1,
+            )
+            if row:
+                row.write(vals)
+                continue
+            room_type = self.env["pms.room.type"].sudo().browse(
+                avail_plan_rule.roomTypeId
+            )
+            Inventory.create(
+                {
+                    "availability_plan_id": avail_plan_rule.availabilityPlanId,
+                    "pms_property_id": avail_plan_rule.pmsPropertyId,
+                    "room_type_id": avail_plan_rule.roomTypeId,
+                    "date": date,
+                    "quota": vals.get("quota", room_type.default_quota),
+                    "max_avail": vals.get("max_avail", room_type.default_max_avail),
+                }
+            )
 
     def _bridge_inventory(self, avail_plan_rules):
         """Write the inventory the front sends on the plan rule payload.
@@ -293,7 +368,10 @@ class PmsAvailabilityPlanService(Component):
             # at once so the nights can be collapsed into ranges. The proper
             # shape is a dedicated endpoint by date range; this stays until
             # the front moves to it.
-            self._bridge_inventory(rules)
+            if self._inventory_per_plan(property_id):
+                self._write_inventory_per_plan(rules)
+            else:
+                self._bridge_inventory(rules)
             self._write_restriction_ranges(property_id, rules)
 
     def _write_restriction_ranges(self, pms_property_id, avail_plan_rules):
