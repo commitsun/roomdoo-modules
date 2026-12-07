@@ -28,3 +28,4 @@ from . import test_api_access_hotel_users
 from . import test_neobookings_payment
 from . import test_derived_room_type_prices
 from . import test_room_type_occupancy
+from . import test_api_client_push
