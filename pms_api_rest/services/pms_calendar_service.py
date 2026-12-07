@@ -355,8 +355,9 @@ class PmsCalendarService(Component):
                 dr.date date,
                 it.id pricelist_item_id,
                 av.id availability_plan_rule_id,
-                COALESCE(inv.max_avail, dr.default_max_avail) max_avail,
-                COALESCE(inv.quota, dr.default_quota) quota,
+                COALESCE(plan_inv.max_avail, inv.max_avail, dr.default_max_avail)
+                    max_avail,
+                COALESCE(plan_inv.quota, inv.quota, dr.default_quota) quota,
                 COALESCE(av.closed, FALSE) closed,
                 COALESCE(av.closed_arrival, FALSE) closed_arrival,
                 COALESCE(av.closed_Departure, FALSE) closed_departure,
@@ -440,6 +441,19 @@ class PmsCalendarService(Component):
                     ORDER BY ir.write_date DESC, ir.id DESC
                     LIMIT 1
                 ) inv ON TRUE
+                -- A property whose revenue team works per plan keeps the quota
+                -- and the maximum of every plan (pms.availability.plan.inventory,
+                -- temporary): those of the plan asked for win, as the plan
+                -- rules did. The other properties have no rows there.
+                LEFT JOIN LATERAL (
+                    SELECT pinv.quota, pinv.max_avail
+                    FROM pms_availability_plan_inventory pinv
+                    WHERE pinv.pms_property_id = %s
+                        AND pinv.availability_plan_id = %s
+                        AND pinv.room_type_id = dr.room_type_id
+                        AND pinv.date = dr.date
+                    LIMIT 1
+                ) plan_inv ON TRUE
                 LEFT OUTER JOIN product_pricelist_item it
                     ON it.date_start_consumption = dr.date
                     AND it.date_end_consumption = dr.date
@@ -460,6 +474,8 @@ class PmsCalendarService(Component):
                 calendar_search_param.pmsPropertyId,
                 calendar_search_param.availabilityPlanId,
                 calendar_search_param.pmsPropertyId,
+                calendar_search_param.pmsPropertyId,
+                calendar_search_param.availabilityPlanId,
                 calendar_search_param.pricelistId,
                 calendar_search_param.pmsPropertyId,
             ),
