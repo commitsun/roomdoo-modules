@@ -46,6 +46,9 @@ class ProductTemplate(models.Model):
                 partner=partner_id,
                 consumption_date=consumption_date,
                 pms_property_id=pms_property_id,
+                board_service_id=self.id,
+                board_guest_type=guest_type,
+                room_type_id=self.env.context.get("room_type_id"),
             )
             product_taxes = product.taxes_id.filtered(
                 lambda r, c=company: not r.company_id or r.company_id == c,

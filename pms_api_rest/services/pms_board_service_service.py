@@ -14,6 +14,63 @@ class PmsBoardServiceService(Component):
     _usage = "board-services"
     _collection = "pms.services"
 
+    def _legacy_board_services(self, search_param):
+        """The board services of a property as the API clients knew them before
+        board services as products: one per room type it had a copy for, with
+        the ids and the static amounts they map (temporary).
+
+        :return: ``None`` when the property had no board services then.
+        """
+        Legacy = self.env["pms.board.service.legacy"].sudo()
+        property_id = search_param.pmsPropertyId
+        if not Legacy.search_count([("pms_property_id", "=", property_id)], limit=1):
+            return None
+        domain = [("pms_property_id", "=", property_id)]
+        if search_param.roomTypeId:
+            domain.append(("pms_room_type_id", "=", search_param.roomTypeId))
+        if search_param.name:
+            domain.append(("board_service_id.name", "like", search_param.name))
+        copies = Legacy.search(domain)
+        pms_api_check_access(user=self.env.user, records=copies.board_service_id)
+        PmsBoardServiceInfo = self.env.datamodels["pms.board.service.info"]
+        result = [
+            PmsBoardServiceInfo(
+                id=copy.legacy_id,
+                name=copy.board_service_id.display_name,
+                roomTypeId=copy.pms_room_type_id.id,
+                amount=round(copy.amount, 2),
+                boardServiceId=copy.legacy_board_service_id,
+                boardServiceLineIds=[],
+                isDefaultBoardService=copy.by_default,
+                pricelistIds=[],
+            )
+            for copy in copies
+        ]
+        room_type_ids = (
+            [search_param.roomTypeId]
+            if search_param.roomTypeId
+            else self.env["pms.room"]
+            .sudo()
+            .search([("pms_property_id", "=", property_id)])
+            .mapped("room_type_id.id")
+        )
+        pms_api_check_access(
+            user=self.env.user,
+            records=self.env["pms.room.type"].sudo().browse(room_type_ids),
+        )
+        for room_type_id in room_type_ids:
+            result.append(
+                PmsBoardServiceInfo(
+                    id=0,
+                    name="Solo Alojamiento",
+                    roomTypeId=room_type_id,
+                    amount=0,
+                    boardServiceId=0,
+                    boardServiceLineIds=[],
+                )
+            )
+        return result
+
     def _board_service_info(self, board_service, room_type_id=None, default=None):
         PmsBoardServiceInfo = self.env.datamodels["pms.board.service.info"]
         return PmsBoardServiceInfo(
@@ -57,6 +114,10 @@ class PmsBoardServiceService(Component):
     )
     def get_board_services(self, board_services_search_param):
         external_app = self.env.user.pms_api_client
+        if external_app and board_services_search_param.pmsPropertyId:
+            legacy = self._legacy_board_services(board_services_search_param)
+            if legacy is not None:
+                return legacy
         room_only = self.env["product.template"]._room_only_board_service()
         domain = [("is_board_service", "=", True), ("id", "!=", room_only.id)]
         if board_services_search_param.name:

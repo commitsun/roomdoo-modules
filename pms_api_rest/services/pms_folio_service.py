@@ -1014,7 +1014,9 @@ class PmsFolioService(Component):
                         )
                         pms_api_check_access(user=self.env.user, records=board)
                         for rline in reservation.reservationLines:
-                            board_day_prices[rline.date] = board._get_billed_day_price(
+                            board_day_prices[rline.date] = board.with_context(
+                                room_type_id=reservation.roomTypeId
+                            )._get_billed_day_price(
                                 pricelist=folio.pricelist_id,
                                 consumption_date=rline.date,
                                 pms_property_id=folio.pms_property_id.id,
@@ -2079,7 +2081,18 @@ class PmsFolioService(Component):
         or the default board service of the pricelist if none is given
         """
         board_service = self.env["product.template"]
-        if board_service_id:
+        if board_service_id and self.env.user.pms_api_client:
+            # An API client may still send the ids of the board services before
+            # they were products (temporary, see pms.board.service.legacy).
+            legacy = self.env["pms.board.service.legacy"].sudo()
+            board_service = legacy._board_service_from_legacy(board_service_id)
+            if not board_service:
+                board_service = (
+                    legacy.with_context(active_test=False)
+                    .search([("legacy_id", "=", board_service_id)], limit=1)
+                    .board_service_id
+                )
+        if board_service_id and not board_service:
             board_service = (
                 self.env["product.template"]
                 .sudo()
