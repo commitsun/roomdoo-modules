@@ -952,13 +952,21 @@ class PmsProperty(models.Model):
                             {endpoint}: {response.status_code} - {response.text}"""
                         )
                     self.invalidate_model()
+                    if data:
+                        response_str = str(response)
+                        status = "success" if response.ok else "error"
+                    else:
+                        # Nothing was sent: neither a response to log nor the
+                        # response of the previous client.
+                        response_str = "empty payload - nothing to push"
+                        status = "success"
                     self.env["pms.api.log"].sudo().create(
                         {
                             "pms_property_id": pms_property.id,
                             "client_id": client.id,
                             "request": payload,
-                            "response": str(response),
-                            "status": "success" if response.ok else "error",
+                            "response": response_str,
+                            "status": status,
                             "request_date": fields.Datetime.now(),
                             "method": "PUSH",
                             "endpoint": endpoint,
