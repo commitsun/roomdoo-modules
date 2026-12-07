@@ -165,7 +165,7 @@ class TestBoardServicesForecast(OperationsToolsMixin, TransactionCase):
             response["warnings"],
         )
 
-    def test_board_service_of_the_room_type(self):
+    def test_board_service_of_the_reservation(self):
         breakfast = self.env["product.product"].create(
             {
                 "name": "AI ops real breakfast",
@@ -175,29 +175,23 @@ class TestBoardServicesForecast(OperationsToolsMixin, TransactionCase):
                 "consumed_on": "after",
             }
         )
-        board = self.env["pms.board.service"].create(
+        # A board service migrated from before board services as products: it
+        # makes the adults consume its breakfast.
+        board = self.env["product.template"].create(
             {
                 "name": "AI ops bed and breakfast",
                 "default_code": "AIBB",
+                "type": "service",
+                "is_board_service": True,
                 "pms_property_ids": [(6, 0, self.prop.ids)],
+                "board_component_ids": [
+                    (0, 0, {"product_id": breakfast.id, "board_guest_type": "adults"})
+                ],
             }
         )
-        self.env["pms.board.service.line"].create(
-            {
-                "pms_board_service_id": board.id,
-                "product_id": breakfast.id,
-                "amount": 5,
-                "adults": True,
-            }
+        self._reservation(
+            5, 7, adults=2, board_service_id=board.id, board_service_manual=True
         )
-        room_board = self.env["pms.board.service.room.type"].create(
-            {
-                "pms_room_type_id": self.room_type.id,
-                "pms_board_service_id": board.id,
-                "pms_property_id": self.prop.id,
-            }
-        )
-        self._reservation(5, 7, adults=2, board_service_room_id=room_board.id)
         response = self._call(
             TOOL, date_from=str(self.day(5)), date_to=str(self.day(8))
         )

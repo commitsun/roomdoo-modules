@@ -124,6 +124,29 @@ class TestDailyManagementReport(RevenueFixture, TransactionCase):
         with self.assertRaises(AccessError):
             self._report(property_ids=[self.prop3.id])
 
+    def test_products_of_board_services_are_food_and_beverage(self):
+        # Sold as extras: a product that a migrated board service makes the
+        # guests consume and a board service product.
+        lunch = self.env["product.product"].create(
+            {"name": "AI packed lunch", "type": "service", "per_day": True}
+        )
+        self.env["product.template"].create(
+            {
+                "name": "AI full board",
+                "type": "service",
+                "is_board_service": True,
+                "board_component_ids": [(0, 0, {"product_id": lunch.id})],
+            }
+        )
+        half_board = self.env["product.template"].create(
+            {"name": "AI half board", "type": "service", "is_board_service": True}
+        )
+        self._service(self.res_a, lunch, 5, False)
+        self._service(self.res_a, half_board.product_variant_ids[0], 7, False)
+        day = self._by_property(self._report())[self.prop1.id]["day"]
+        self.assertEqual(day["fnb_revenue"], 42.0)
+        self.assertEqual(day["other_services_revenue"], 30.0)
+
     def test_arguments_are_validated(self):
         for kwargs in ({"report_day": "22/09/2026"}, {"domain": "[]"}):
             with self.subTest(kwargs=kwargs), self.assertRaises(UserError):

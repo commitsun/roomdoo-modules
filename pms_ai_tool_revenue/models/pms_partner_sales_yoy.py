@@ -12,11 +12,11 @@ MAX_YEARS = 4
 KINDS = ("accommodation", "fnb", "other_services")
 
 # Services are food and beverage when they belong to a board service or when
-# their product is one of the products of the board services of the PMS.
+# their product is one that board services make the guests consume.
 # Amounts are the final prices with VAT, assigned by the date of the stay (or
 # of the service line). Only normal reservations count (staff and out of
 # service are left out), and cancelled ones carry no sale.
-SALES_CTE = """
+SALES_CTE = f"""
 sales AS (
     SELECT rl.pms_property_id AS property_id,
            extract(year FROM rl.date)::int AS yr,
@@ -37,8 +37,7 @@ sales AS (
     SELECT sl.pms_property_id,
            extract(year FROM sl.date)::int,
            (sl.date > %(today)s),
-           CASE WHEN sl.is_board_service
-                     OR sl.product_id IN (SELECT product_id FROM pms_board_service_line)
+           CASE WHEN {rc.FNB_SERVICE_LINE}
                 THEN 'fnb' ELSE 'other_services' END,
            r.agency_id,
            f.partner_id,

@@ -27,6 +27,23 @@ def date_input(description):
     return {"type": "string", "format": "date", "description": description}
 
 
+# Condition on a service line ``sl``: food and beverage are the lines of board
+# services and the lines of products that board services make the guests
+# consume, even when sold as extras: the products of the board services migrated
+# from before board services as products, and the board service products.
+FNB_SERVICE_LINE = """(
+    sl.is_board_service
+    OR sl.product_id IN (
+        SELECT product_id FROM pms_board_service_component
+         UNION
+        SELECT pp.id
+          FROM product_product pp
+          JOIN product_template pt ON pt.id = pp.product_tmpl_id
+         WHERE pt.is_board_service
+    )
+)"""
+
+
 # SQL building blocks. Every query that uses them defines a ``nights`` CTE with
 # at least ``property_id``, ``date``, ``reservation_id``, ``folio_id`` and
 # ``gross``, the final price of the night with the VAT it carries.

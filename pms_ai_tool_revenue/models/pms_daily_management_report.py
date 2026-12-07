@@ -48,12 +48,10 @@ SELECT r.pms_property_id AS property_id,
 # Services dated in the window. Food and beverage are the lines of board
 # services or of products used in some board service; the rest are other
 # services. Cancelled reservations carry no sale.
-SERVICES_QUERY = """
+SERVICES_QUERY = f"""
 SELECT sl.pms_property_id AS property_id,
        sl.product_id,
-       (sl.is_board_service
-        OR sl.product_id IN (SELECT product_id FROM pms_board_service_line)
-       ) AS is_fnb,
+       {rc.FNB_SERVICE_LINE} AS is_fnb,
        coalesce(sum(sl.price_day_subtotal), 0) AS net,
        coalesce(sum(sl.price_day_total), 0) AS gross
   FROM pms_service_line sl
