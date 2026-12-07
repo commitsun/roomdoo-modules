@@ -465,12 +465,13 @@ class PmsAiTools(models.AbstractModel):
             products = self._ai_find_products(text, property_ids, warnings)
         if kind in ("board", "all"):
             board_services = self._ai_find_by_property(
-                "pms.board.service",
+                "product.template",
                 ["name", "default_code"],
                 text,
                 property_ids,
                 warnings,
                 _("board services"),
+                extra_domain=[("is_board_service", "=", True)],
             )
         if kind in ("room_type", "all"):
             room_types = self._ai_find_by_property(
@@ -550,7 +551,14 @@ class PmsAiTools(models.AbstractModel):
 
     @api.model
     def _ai_find_by_property(
-        self, model_name, field_names, text, property_ids, warnings, what
+        self,
+        model_name,
+        field_names,
+        text,
+        property_ids,
+        warnings,
+        what,
+        extra_domain=None,
     ):
         domain = expression.AND(
             [
@@ -560,6 +568,7 @@ class PmsAiTools(models.AbstractModel):
                     ("pms_property_ids", "in", property_ids),
                 ],
                 self._ai_text_domain(field_names, text),
+                extra_domain or [],
             ]
         )
         return self._ai_find(model_name, domain, warnings, order="name", what=what)
