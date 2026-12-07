@@ -20,3 +20,4 @@ from . import pms_reservation_line
 from . import pms_service
 
 from . import queue_job
+from . import pms_api_client_push
