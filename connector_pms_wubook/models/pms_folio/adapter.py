@@ -11,6 +11,20 @@ from odoo.addons.connector_pms.components.adapter import ChannelAdapterError
 from ...models.pms_reservation.mapper_import import get_room_type
 
 
+def roomdays_board(room):
+    """Board of the room when every night carries the same one.
+
+    Some channels send the board on each night instead of on the room. Nights
+    with no board are ignored, and ``nb`` is no board at all.
+    """
+    codes = {day.get("board_code") for day in room.get("roomdays") or []}
+    codes.discard(None)
+    if len(codes) != 1:
+        return None
+    code = codes.pop()
+    return code if code != "nb" else None
+
+
 class ChannelWubookPmsFolioAdapter(Component):
     _name = "channel.wubook.pms.folio"
     _inherit = "channel.wubook.adapter"
@@ -112,7 +126,7 @@ class ChannelWubookPmsFolioAdapter(Component):
             if domain:
                 domain_code = self._extract_domain_clauses(domain, self._id)[0]
                 if domain_code:
-                    code_d = (self._domain_to_normalized_dict(domain_code),)
+                    code_d = self._domain_to_normalized_dict(domain_code)
                     reservation_codes = code_d.get(self._id)
             if reservation_codes:
                 if not isinstance(reservation_codes, (tuple, list)):
@@ -259,16 +273,16 @@ class ChannelWubookPmsFolioAdapter(Component):
                 channel_data.get("vat_included", True) if id_channel != 2 else True
             )
             customer_notes = value.pop("customer_notes")
+            # Some channels (e.g. bed banks) identify the booking with a locator
+            # of their own besides the reservation code, and expect to find it
+            # on the invoice.
+            ancillary = value.get("ancillary")
+            locator = ancillary.get("Locator") if isinstance(ancillary, dict) else None
+            ota_locator = str(locator).strip() if locator else False
             reservations = []
 
             for room in value.pop("booked_rooms"):
                 room_id = room["room_id"]
-                # If not occupancies in values set the default occupancy
-                # with the min occupancy of the room type
-                if not occupancies_d:
-                    import_mapper = self.component(usage="import.mapper")
-                    room_type = get_room_type(import_mapper, room_id)
-                    occupancies_d[room_id] = min(room_type.room_ids.mapped("capacity"))
                 # TODO: move the following code to method and
                 #  remove boards_d
                 board = boards_d.get(room_id)
@@ -295,6 +309,11 @@ class ChannelWubookPmsFolioAdapter(Component):
                     guests_children = room.get("ancillary", {}).get("guests_children")
                     if guests_children:
                         children = guests_children
+                if not board:
+                    # Mirai and other channels send the board of each night
+                    board = roomdays_board(room)
+                if not occupancy:
+                    occupancy = self._get_default_occupancy(room_id)
                 if id_channel == 43:  # AirBnb
                     # Add commission in price
                     self.apply_gross_prices_airbnb(
@@ -339,6 +358,7 @@ class ChannelWubookPmsFolioAdapter(Component):
                         "room_id": room_id,
                         "arrival_hour": value["arrival_hour"],
                         "ota_reservation_code": value["channel_reservation_code"],
+                        "ota_locator": ota_locator,
                         "board": board,
                         "occupancy": occupancy or 1,
                         "children": children or 0,
@@ -346,10 +366,24 @@ class ChannelWubookPmsFolioAdapter(Component):
                         "customer_notes": customer_notes,
                         "lines": lines,
                         "id_channel": id_channel,
+                        "ota_tourist_tax_included": (
+                            id_channel == 2 and self._tourist_tax_included(room)
+                        ),
                     }
                 )
             value["reservations"] = reservations
         return values
+
+    def _get_default_occupancy(self, room_id):
+        """The adults of a room the channel did not say who stays in.
+
+        The price of a room type is given for its default occupancy, so that
+        is who the channel sold the room for. Room types priced regardless of
+        their occupancy fall back to the one their rooms guarantee.
+        """
+        import_mapper = self.component(usage="import.mapper")
+        room_type = get_room_type(import_mapper, room_id)
+        return room_type.default_occupancy or room_type.max_occupancy
 
     def apply_gross_prices_airbnb(self, room, commission):
         """
@@ -369,3 +403,21 @@ class ChannelWubookPmsFolioAdapter(Component):
         for day in room["roomdays"]:
             day["price"] = round(day["price"] * coef, 2)
         return True
+
+    def _tourist_tax_included(self, room):
+        """Whether Booking.com put the tourist tax inside the room rates.
+
+        Booking.com lists the taxes of each room in its ``extracomponents``
+        with their name in the language of the account ('IVA', 'Impuesto
+        municipal', 'Mehrwertsteuer'...), so they are told apart by how they
+        are charged: VAT is never charged per person, a tourist tax per guest
+        is. Whether it is part of the rates depends on how the hotel set the
+        tax up in Booking.com.
+        """
+        ancillary = room.get("ancillary")
+        if not isinstance(ancillary, dict):
+            return False
+        return any(
+            component.get("amount_included") and component.get("per_person")
+            for component in ancillary.get("extracomponents") or []
+        )

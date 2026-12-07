@@ -3,7 +3,7 @@
     "author": "Commit [Sun], Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/pms",
     "category": "Generic Modules/Property Management System",
-    "version": "16.0.1.4.2",
+    "version": "16.0.1.8.0",
     "license": "AGPL-3",
     "depends": [
         "pms",
@@ -13,11 +13,13 @@
         "auth_signup",
         "auth_jwt_login",
         "base_location",
-        "l10n_es_aeat",
+        "pms_partner_identification",
+        "pms_partner_second_lastname",
         "sql_export_excel",
         "feed_rss",
         "pms_partner_type_residence",
         "pms_autoinvoice",
+        "pms_reservation_invoice_lock",
     ],
     "external_dependencies": {
         "python": ["simplejson", "marshmallow", "jose"],

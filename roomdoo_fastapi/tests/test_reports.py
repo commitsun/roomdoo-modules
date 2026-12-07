@@ -1,5 +1,7 @@
 from fastapi import status
 
+from odoo.exceptions import MissingError
+
 from odoo.addons.pms_fastapi.tests.common import CommonTestPmsApi
 
 
@@ -7,10 +9,16 @@ class TestLinksEndpoints(CommonTestPmsApi):
     @classmethod
     def setUpClass(cls) -> None:
         super().setUpClass()
+        cls.ine_available = "pms.ine.wizard" in cls.env
+        if cls.ine_available:
+            cls.test_property.write(
+                {
+                    "ine_tourism_number": "111",
+                    "ine_category_id": cls.env.ref("pms_l10n_es.turism_category_2"),
+                }
+            )
         cls.test_property.write(
             {
-                "ine_tourism_number": "111",
-                "ine_category_id": cls.env.ref("pms_l10n_es.turism_category_2"),
                 "street": "Main Street 1",
                 "zip": "28001",
                 "city": "Madrid",
@@ -37,6 +45,8 @@ class TestLinksEndpoints(CommonTestPmsApi):
             )
 
     def test_ine_report(self):
+        if not self.ine_available:
+            self.skipTest("The INE report belongs to the Spanish localization")
         with self._create_test_client() as test_client:
             response = self._login(test_client)
             response = test_client.get(
@@ -51,6 +61,18 @@ class TestLinksEndpoints(CommonTestPmsApi):
                 response.headers["content-type"],
                 "application/xml",
             )
+
+    def test_ine_report_not_available(self):
+        if self.ine_available:
+            self.skipTest("The Spanish localization provides the INE report")
+        # Odoo answers a MissingError with a 404; the test client lets it through.
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            with self.assertRaises(MissingError):
+                test_client.get(
+                    f"/reports/ine-report?pmsPropertyId={self.test_property.id}"
+                    "&dateFrom=2024-01-01&dateTo=2024-01-31"
+                )
 
     def test_transaction_report(self):
         with self._create_test_client() as test_client:

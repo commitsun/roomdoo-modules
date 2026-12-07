@@ -5,6 +5,7 @@ import tempfile
 from datetime import datetime, timedelta
 
 import pytz
+import werkzeug.exceptions
 
 from odoo import SUPERUSER_ID, _, fields
 from odoo.exceptions import AccessError, MissingError
@@ -16,7 +17,11 @@ from odoo.addons.base_rest_datamodel.restapi import Datamodel
 from odoo.addons.component.core import Component
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
-from ..pms_api_rest_utils import pms_api_check_access, url_image_pms_api_rest
+from ..pms_api_rest_utils import (
+    pms_api_check_access,
+    precheckin_share_url,
+    url_image_pms_api_rest,
+)
 
 
 def is_adult(birthdate):
@@ -68,9 +73,9 @@ class PmsReservationService(Component):
     _usage = "reservations"
     _collection = "pms.services"
 
-    # ------------------------------------------------------------------------------------
-    # HEAD RESERVATION--------------------------------------------------------------------
-    # ------------------------------------------------------------------------------------
+    # ----------------------------------------------------------------------------------
+    # HEAD RESERVATION------------------------------------------------------------------
+    # ----------------------------------------------------------------------------------
 
     @restapi.method(
         [
@@ -108,7 +113,7 @@ class PmsReservationService(Component):
             #         {
             #             "author": message.author_id.name,
             #             "date": str(message.date),
-            #             # print(self.env["ir.fields.converter"].text_from_html(message.body))
+            #   # print(self.env["ir.fields.converter"].text_from_html(message.body))
             #             "body": re.sub(text, "", message.body),
             #         }
             #     )
@@ -123,8 +128,8 @@ class PmsReservationService(Component):
                 folioSequence=reservation.folio_sequence,
                 partnerId=reservation.partner_id.id if reservation.partner_id else None,
                 partnerName=reservation.partner_name or None,
-                boardServiceId=reservation.board_service_room_id.id
-                if reservation.board_service_room_id
+                boardServiceId=reservation.board_service_id.id
+                if reservation.board_service_id
                 else None,
                 saleChannelId=reservation.sale_channel_origin_id.id
                 if reservation.sale_channel_origin_id
@@ -196,8 +201,21 @@ class PmsReservationService(Component):
                 cancelledReason=reservation.cancelled_reason
                 if reservation.cancelled_reason
                 else None,
+                cancelDate=self._get_cancel_date_local(reservation),
             )
         return res
+
+    def _get_cancel_date_local(self, reservation):
+        # cancel_datetime is not cleared when a cancelled reservation is
+        # confirmed again, so only trust it while the reservation is cancelled
+        if reservation.state != "cancel" or not reservation.cancel_datetime:
+            return None
+        property_tz = pytz.timezone(reservation.pms_property_id.tz or "UTC")
+        return (
+            pytz.UTC.localize(reservation.cancel_datetime)
+            .astimezone(property_tz)
+            .isoformat()
+        )
 
     def _create_vals_from_params(
         self, reservation_vals, reservation_data, reservation_id
@@ -212,10 +230,10 @@ class PmsReservationService(Component):
             )
         if (
             reservation_data.boardServiceId is not None
-            and reservation_data.boardServiceId != reservation.board_service_room_id.id
+            and reservation_data.boardServiceId != reservation.board_service_id.id
         ):
             reservation_vals.update(
-                {"board_service_room_id": reservation_data.boardServiceId or False}
+                {"board_service_id": reservation_data.boardServiceId or False}
             )
         if (
             reservation_data.pricelistId
@@ -338,7 +356,7 @@ class PmsReservationService(Component):
                     reservation_lines_vals.append((0, False, line_vals))
             # 3- delete old lines:
             for line in reservation.reservation_line_ids.filtered(
-                lambda l: l.date not in date_list
+                lambda rline: rline.date not in date_list
             ):
                 reservation_lines_vals.append((2, line.id))
             if reservation_lines_vals:
@@ -389,6 +407,9 @@ class PmsReservationService(Component):
                         {
                             "product_id": bs.productId,
                             "is_board_service": True,
+                            **self.env["pms.folio"]._board_guest_type_vals(
+                                bs.productId, True
+                            ),
                             "reservation_id": reservation_id,
                             "service_line_ids": service_line_cmds,
                         },
@@ -442,9 +463,9 @@ class PmsReservationService(Component):
             line_vals["room_id"] = origin_data.roomId
         return line_vals
 
-    # ------------------------------------------------------------------------------------
-    # RESERVATION LINES-------------------------------------------------------------------
-    # ------------------------------------------------------------------------------------
+    # ----------------------------------------------------------------------------------
+    # RESERVATION LINES-----------------------------------------------------------------
+    # ----------------------------------------------------------------------------------
 
     @restapi.method(
         [
@@ -540,7 +561,7 @@ class PmsReservationService(Component):
             raise MissingError(_("Reservation not found"))
         pms_api_check_access(user=self.env.user, records=reservation)
         line = reservation.reservation_line_ids.filtered(
-            lambda l: l.id == reservation_line_id
+            lambda rline: rline.id == reservation_line_id
         )
         if line and (
             line.date == min(reservation.reservation_line_ids.mapped("date"))
@@ -580,9 +601,9 @@ class PmsReservationService(Component):
                 raise MissingError(_("Room not found in the property"))
             reservation_line_id.room_id = reservation_line_param.roomId
 
-    # ------------------------------------------------------------------------------------
-    # RESERVATION SERVICES----------------------------------------------------------------
-    # ------------------------------------------------------------------------------------
+    # ----------------------------------------------------------------------------------
+    # RESERVATION SERVICES--------------------------------------------------------------
+    # ----------------------------------------------------------------------------------
 
     @restapi.method(
         [
@@ -633,8 +654,8 @@ class PmsReservationService(Component):
                     isBoardService=service.is_board_service,
                     serviceLines=service_lines,
                     isCancelPenalty=service.is_cancel_penalty,
-                    boardServiceLineId=service.board_service_line_id.id
-                    if service.board_service_line_id
+                    boardServiceLineId=service.product_id.id
+                    if service.board_guest_type
                     else None,
                 )
             )
@@ -661,6 +682,9 @@ class PmsReservationService(Component):
             "product_id": service_info.productId,
             "reservation_id": reservation.id,
             "is_board_service": service_info.isBoardService or False,
+            **self.env["pms.folio"]._board_guest_type_vals(
+                service_info.productId, service_info.isBoardService
+            ),
         }
         skip_compute_service_line_ids = False
         if service_info.serviceLines:
@@ -687,9 +711,9 @@ class PmsReservationService(Component):
 
         return service.id
 
-    # ------------------------------------------------------------------------------------
-    # RESERVATION CHECKINS----------------------------------------------------------------
-    # ------------------------------------------------------------------------------------
+    # ----------------------------------------------------------------------------------
+    # RESERVATION CHECKINS--------------------------------------------------------------
+    # ----------------------------------------------------------------------------------
 
     @restapi.method(
         [
@@ -700,7 +724,7 @@ class PmsReservationService(Component):
                 "GET",
             )
         ],
-        output_param=Datamodel("pms.checkin.partner.info", is_list=True),
+        output_param=Datamodel("pms.checkin.partner.info.output", is_list=True),
         auth="jwt_api_pms",
     )
     def get_checkin_partners(self, reservation_id):
@@ -709,7 +733,7 @@ class PmsReservationService(Component):
             raise MissingError(_("Reservation not found"))
         pms_api_check_access(user=self.env.user, records=reservation)
         checkin_partners = []
-        PmsCheckinPartnerInfo = self.env.datamodels["pms.checkin.partner.info"]
+        PmsCheckinPartnerInfo = self.env.datamodels["pms.checkin.partner.info.output"]
         if not reservation.exists():
             pass
         else:
@@ -750,9 +774,9 @@ class PmsReservationService(Component):
                         # ).isoformat()
                         # if checkin_partner.document_expedition_date
                         # else None,
-                        documentSupportNumber=checkin_partner.support_number
-                        if checkin_partner.support_number
-                        else None,
+                        documentSupportNumber=(
+                            checkin_partner._get_api_support_number() or None
+                        ),
                         documentCountryId=checkin_partner.document_country_id.id
                         if checkin_partner.document_country_id
                         else None,
@@ -785,18 +809,7 @@ class PmsReservationService(Component):
                         signature=checkin_partner.signature
                         if checkin_partner.signature
                         else None,
-                        # ses_partners_relationship is stored from the guest's
-                        # own perspective (e.g. "HJ"), but the API contract
-                        # exchanges the responsible adult's perspective
-                        # (e.g. "PM"), so it is inverted back here
-                        relationship=find_opposite_relationship(
-                            checkin_partner.ses_partners_relationship
-                        )
-                        if checkin_partner.ses_partners_relationship
-                        else "",
-                        responsibleCheckinPartnerId=checkin_partner.ses_related_checkin_partner_id.id
-                        if checkin_partner.ses_related_checkin_partner_id
-                        else None,
+                        **checkin_partner._get_api_minors_values(),
                     )
                 )
         return checkin_partners
@@ -829,6 +842,13 @@ class PmsReservationService(Component):
         if not checkin_partner:
             raise MissingError(_("Checkin partner not found"))
         pms_api_check_access(user=self.env.user, records=checkin_partner)
+        # Stored before the boarding branch below, which returns early: a
+        # request that declares the unaccompanied minors and boards the guest at
+        # once would otherwise lose the declaration and then be rejected for
+        # missing the relationship the declaration waives.
+        self._write_unaccompanied_minors(
+            checkin_partner, pms_checkin_partner_info.unaccompaniedMinors
+        )
         if (
             pms_checkin_partner_info.actionOnBoard
             and pms_checkin_partner_info.actionOnBoard is not None
@@ -843,21 +863,7 @@ class PmsReservationService(Component):
                 checkin_partner.partner_id.id if checkin_partner.partner_id else False,
             )
         )
-        if pms_checkin_partner_info.responsibleCheckinPartnerId:
-            responsible_checkin_partner_record = (
-                self.env["pms.checkin.partner"]
-                .sudo()
-                .search(
-                    [("id", "=", pms_checkin_partner_info.responsibleCheckinPartnerId)]
-                )
-            )
-            if (
-                responsible_checkin_partner_record
-                and pms_checkin_partner_info.relationship
-            ):
-                responsible_checkin_partner_record.ses_partners_relationship = (
-                    pms_checkin_partner_info.relationship
-                )
+        self._write_responsible_relationship(pms_checkin_partner_info)
 
         return checkin_partner.id
 
@@ -906,6 +912,28 @@ class PmsReservationService(Component):
         if pms_search_param.lastUpdateFrom:
             last_update = fields.Datetime.from_string(pms_search_param.lastUpdateFrom)
             domain.append(("write_date", ">=", last_update))
+        if pms_search_param.cancelDateFrom or pms_search_param.cancelDateTo:
+            domain.append(("state", "=", "cancel"))
+        if pms_search_param.cancelDateFrom:
+            domain.append(
+                (
+                    "cancel_datetime",
+                    ">=",
+                    datetime.strptime(
+                        pms_search_param.cancelDateFrom, "%Y-%m-%d %H:%M:%S"
+                    ),
+                )
+            )
+        if pms_search_param.cancelDateTo:
+            domain.append(
+                (
+                    "cancel_datetime",
+                    "<=",
+                    datetime.strptime(
+                        pms_search_param.cancelDateTo, "%Y-%m-%d %H:%M:%S"
+                    ),
+                )
+            )
 
         reservations = self.env["pms.reservation"].sudo().search(domain)
         pms_api_check_access(user=self.env.user, records=reservations)
@@ -928,8 +956,8 @@ class PmsReservationService(Component):
                         if reservation.partner_id
                         else None,
                         partnerName=reservation.partner_name or None,
-                        boardServiceId=reservation.board_service_room_id.id
-                        if reservation.board_service_room_id
+                        boardServiceId=reservation.board_service_id.id
+                        if reservation.board_service_id
                         else None,
                         saleChannelId=reservation.sale_channel_origin_id.id
                         if reservation.sale_channel_origin_id
@@ -982,6 +1010,10 @@ class PmsReservationService(Component):
                         else None,
                         priceOnlyServices=round(reservation.price_services, 2),
                         priceOnlyRoom=round(reservation.price_total, 2),
+                        cancelledReason=reservation.cancelled_reason
+                        if reservation.cancelled_reason
+                        else None,
+                        cancelDate=self._get_cancel_date_local(reservation),
                     )
                 )
         return res_reservations
@@ -1103,6 +1135,9 @@ class PmsReservationService(Component):
                     else False,
                 )
             )
+            self._write_unaccompanied_minors(
+                checkin_partner_last, pms_checkin_partner_info.unaccompaniedMinors
+            )
             return checkin_partner_last.id
         else:
             raise MissingError(
@@ -1137,9 +1172,51 @@ class PmsReservationService(Component):
         pms_api_check_access(user=self.env.user, records=checkin_partner)
         checkin_partner.unlink()
 
+    def _get_residence_state_id(self, state_id, country_id):
+        """Drop a residence state that does not belong to the residence country.
+
+        Zip and document autocompletion may suggest a state of another country
+        (a foreign zip that also exists in Spain), which the app may not even
+        show. The country is what the user chose, so the state goes. Spanish
+        residents are left alone: their state is required (INE, SES) and visible.
+        """
+        if not state_id or not country_id:
+            return state_id
+        state = self.env["res.country.state"].browse(state_id)
+        if (
+            state.country_id.id == country_id
+            or country_id == self.env.ref("base.es").id
+        ):
+            return state_id
+        return False
+
+    def _check_checkin_partner_user_contact(self, pms_checkin_partner_info, partner_id):
+        # The check-in writes its email onto the linked contact, and the email of a
+        # user's contact is the key of that user's password reset. Only the user
+        # itself, or someone allowed to manage users, may link a guest to an
+        # internal user's contact or change the email of any user's contact.
+        new_partner_id = pms_checkin_partner_info.partnerId
+        target = (
+            self.env["res.partner"].sudo().browse(new_partner_id or partner_id).exists()
+        )
+        users = target.with_context(active_test=False).user_ids
+        if (
+            not users
+            or self.env.uid in users.ids
+            or self.env.user.has_group("base.group_erp_manager")
+        ):
+            return
+        linking = new_partner_id and new_partner_id != partner_id
+        if linking and users.filtered(lambda user: not user.share):
+            raise werkzeug.exceptions.Forbidden()
+        new_email = pms_checkin_partner_info.email
+        if new_email and new_email != target.email:
+            raise werkzeug.exceptions.Forbidden()
+
     def mapping_checkin_partner_values(
         self, pms_checkin_partner_info, partner_id=False
     ):
+        self._check_checkin_partner_user_contact(pms_checkin_partner_info, partner_id)
         vals = {
             "firstname": pms_checkin_partner_info.firstname,
             "lastname": pms_checkin_partner_info.lastname,
@@ -1149,13 +1226,15 @@ class PmsReservationService(Component):
             "document_type": pms_checkin_partner_info.documentType,
             "document_number": pms_checkin_partner_info.documentNumber,
             "document_country_id": pms_checkin_partner_info.documentCountryId,
-            "support_number": pms_checkin_partner_info.documentSupportNumber,
             "gender": pms_checkin_partner_info.gender,
             "street": pms_checkin_partner_info.residenceStreet,
             "nationality_id": pms_checkin_partner_info.nationality,
             "zip": pms_checkin_partner_info.zip,
             "city": pms_checkin_partner_info.residenceCity,
-            "state_id": pms_checkin_partner_info.countryState,
+            "state_id": self._get_residence_state_id(
+                pms_checkin_partner_info.countryState,
+                pms_checkin_partner_info.countryId,
+            ),
             "country_id": pms_checkin_partner_info.countryId,
             "origin_input_data": pms_checkin_partner_info.originInputData,
         }
@@ -1192,7 +1271,13 @@ class PmsReservationService(Component):
             vals.update({"signature": base64.b64encode(signature_image)})
         else:
             vals.update({"signature": False})
-        if pms_checkin_partner_info.relationship:
+        # The relationship of minors with their responsible adult is data of
+        # the Spanish guest registration (pms_l10n_es).
+        ses_fields = self.env["pms.checkin.partner"]._fields
+        if (
+            pms_checkin_partner_info.relationship
+            and "ses_partners_relationship" in ses_fields
+        ):
             vals.update(
                 {
                     "ses_partners_relationship": find_opposite_relationship(
@@ -1200,13 +1285,34 @@ class PmsReservationService(Component):
                     )
                 }
             )
-        if pms_checkin_partner_info.responsibleCheckinPartnerId:
+        if (
+            pms_checkin_partner_info.responsibleCheckinPartnerId
+            and "ses_related_checkin_partner_id" in ses_fields
+        ):
             vals.update(
                 {
-                    "ses_related_checkin_partner_id": pms_checkin_partner_info.responsibleCheckinPartnerId
+                    "ses_related_checkin_partner_id": (
+                        pms_checkin_partner_info.responsibleCheckinPartnerId
+                    )
                 }
             )
         return vals
+
+    def _write_unaccompanied_minors(self, checkin_partner, unaccompanied_minors):
+        """Store the unaccompanied minors declaration of the guest's folio.
+
+        It is data of a country's guest registration: localization modules such
+        as pms_api_rest_l10n_es store it, here it is ignored.
+        """
+        return
+
+    def _write_responsible_relationship(self, pms_checkin_partner_info):
+        """Store the relationship of the responsible adult with the minor.
+
+        It is data of a country's guest registration: localization modules such
+        as pms_api_rest_l10n_es store it, here it is ignored.
+        """
+        return
 
     @restapi.method(
         [
@@ -1427,22 +1533,26 @@ class PmsReservationService(Component):
         if alt_rooms == 1:
             splitted_with_text = (
                 _(
-                    "It looks like %s has had to sleep in different rooms, but you can move them to 1 available room."
+                    "It looks like %s has had to sleep in different rooms, but you can "
+                    "move them to 1 available room."
                 )
                 % partner_name
             )
         else:
             splitted_with_text = _(
-                "It looks like %(name)s has had to sleep in different rooms, but you can move them to %(count)s available rooms."
+                "It looks like %(name)s has had to sleep in different rooms, but you "
+                "can move them to %(count)s available rooms."
             ) % {"name": partner_name, "count": alt_rooms}
         if pending_checkin == 1:
             checkin_partial_text = _(
-                "1 guest still needs to register their details. You can open the check-in assistant to complete the data."
+                "1 guest still needs to register their details. You can open the "
+                "check-in assistant to complete the data."
             )
         else:
             checkin_partial_text = (
                 _(
-                    "%s guests still need to register their details. You can open the check-in assistant to complete the data."
+                    "%s guests still need to register their details. You can open the "
+                    "check-in assistant to complete the data."
                 )
                 % pending_checkin
             )
@@ -1474,7 +1584,9 @@ class PmsReservationService(Component):
                 "]",
                 "filtered": "lambda r: r.count_alternative_free_rooms <= 0",
                 "text": _(
-                    "It looks like a reservation came in without availability for %s. Unfortunately, there does not seem to be any room available with enough capacity for this reservation."
+                    "It looks like a reservation came in without availability for %s. "
+                    "Unfortunately, there does not seem to be any room available with "
+                    "enough capacity for this reservation."
                 )
                 % room_type_name,
                 "priority": 150,
@@ -1489,7 +1601,9 @@ class PmsReservationService(Component):
                 "]",
                 "filtered": "lambda r: r.count_alternative_free_rooms <= 0",
                 "text": _(
-                    "It looks like %s has had to sleep in different rooms, but there is no room available to assign. You can try moving other reservations to give them a single room."
+                    "It looks like %s has had to sleep in different rooms, but there "
+                    "is no room available to assign. You can try moving other "
+                    "reservations to give them a single room."
                 )
                 % partner_name,
                 "priority": 200,
@@ -1515,7 +1629,8 @@ class PmsReservationService(Component):
                 f"('checkin', '>=', '{today}'),"
                 "]",
                 "text": _(
-                    "%(name)s's reservation has been assigned to room %(room)s. You can confirm the room or change it to another one from here."
+                    "%(name)s's reservation has been assigned to room %(room)s. You "
+                    "can confirm the room or change it to another one from here."
                 )
                 % {"name": partner_name, "room": room_name},
                 "priority": 300,
@@ -1528,7 +1643,8 @@ class PmsReservationService(Component):
                 "('reservation_type', 'in', ['normal', 'staff']),"
                 "]",
                 "text": _(
-                    "%s's reservation is pending confirmation. You can confirm it from here."
+                    "%s's reservation is pending confirmation. You can confirm it from "
+                    "here."
                 )
                 % partner_name,
                 "priority": 400,
@@ -1542,7 +1658,8 @@ class PmsReservationService(Component):
                 "('reservation_type', 'in', ['normal', 'staff'])"
                 "]",
                 "text": _(
-                    "All guests in this reservation have their details registered. You can check them in directly from here."
+                    "All guests in this reservation have their details registered. You "
+                    "can check them in directly from here."
                 ),
                 "priority": 500,
             },
@@ -1566,7 +1683,8 @@ class PmsReservationService(Component):
                 "('pending_checkin_data', '>', 0),"
                 "('reservation_type', 'in', ['normal', 'staff'])"
                 "]",
-                "filtered": "lambda r: all([c.state in ('draft','dummy') for c in r.checkin_partner_ids]) ",
+                "filtered": "lambda r: all([c.state in ('draft','dummy') "
+                "for c in r.checkin_partner_ids]) ",
                 "text": _("Register the guests' details from the check-in assistant."),
                 "priority": 580,
             },
@@ -1580,7 +1698,8 @@ class PmsReservationService(Component):
                 "('folio_payment_state', 'in', ['not_paid', 'partial'])"
                 "]",
                 "text": _(
-                    "This reservation is pending payment and the guests still need to register their details: you can send them a reminder from here."
+                    "This reservation is pending payment and the guests still need to "
+                    "register their details: you can send them a reminder from here."
                 ),
                 "priority": 600,
             },
@@ -1594,7 +1713,8 @@ class PmsReservationService(Component):
                 "('folio_payment_state', 'in', ['not_paid', 'partial'])"
                 "]",
                 "text": _(
-                    "This reservation is pending payment. You can send a reminder from here."
+                    "This reservation is pending payment. You can send a reminder from "
+                    "here."
                 ),
                 "priority": 630,
             },
@@ -1605,10 +1725,12 @@ class PmsReservationService(Component):
                 "('reservation_type', 'in', ['normal', 'staff']),"
                 f"('checkin', '>', '{today}'),"
                 "('pending_checkin_data', '>', 0),"
-                "('folio_payment_state', 'in', ['paid', 'overpayment','nothing_to_pay'])"
+                "('folio_payment_state', 'in', ['paid', "
+                "'overpayment','nothing_to_pay'])"
                 "]",
                 "text": _(
-                    "This reservation does not have the guests' details registered. You can send them a reminder from here."
+                    "This reservation does not have the guests' details registered. "
+                    "You can send them a reminder from here."
                 ),
                 "priority": 660,
             },
@@ -1619,9 +1741,12 @@ class PmsReservationService(Component):
                 "('cancelled_reason', 'in',['late','noshow']),"
                 "('folio_payment_state', 'in', ['not_paid', 'partial']),"
                 "]",
-                "filtered": "lambda r: r.service_ids.filtered(lambda s: s.is_cancel_penalty and s.price_total > 0)",
+                "filtered": "lambda r: r.service_ids.filtered("
+                "lambda s: s.is_cancel_penalty and s.price_total > 0)",
                 "text": _(
-                    "%(name)s's reservation has been cancelled with a penalty of %(amount).2f€. You can remove the penalty if it is not going to be charged."
+                    "%(name)s's reservation has been cancelled with a penalty of "
+                    "%(amount).2f€. You can remove the penalty if it is not going to "
+                    "be charged."
                 )
                 % {"name": partner_name, "amount": penalty_amount},
                 "priority": 700,
@@ -1633,7 +1758,8 @@ class PmsReservationService(Component):
                 "('folio_payment_state', 'in', ['not_paid', 'partial'])"
                 "]",
                 "text": _(
-                    "This reservation has a pending payment of %.2f. You can register the payment from here."
+                    "This reservation has a pending payment of %.2f. You can register "
+                    "the payment from here."
                 )
                 % pending_amount,
                 "priority": 800,
@@ -1645,7 +1771,8 @@ class PmsReservationService(Component):
                 "('folio_payment_state', 'in', ['not_paid', 'partial'])"
                 "]",
                 "text": _(
-                    "This reservation has a pending charge of %.2f€. When you handle the payment you can register it from here."
+                    "This reservation has a pending charge of %.2f€. When you handle "
+                    "the payment you can register it from here."
                 )
                 % pending_amount,
                 "priority": 900,
@@ -1657,7 +1784,8 @@ class PmsReservationService(Component):
                 f"('checkout', '=', '{today}'),"
                 "]",
                 "text": _(
-                    "Reservation ready for checkout. You can check out directly from here."
+                    "Reservation ready for checkout. You can check out directly from "
+                    "here."
                 ),
                 "priority": 1000,
             },
@@ -1747,10 +1875,22 @@ class PmsReservationService(Component):
                 folio_checkin_partner_names.append(checkin_partner.firstname)
 
         # append reservation public info
+        reservation_share_url = precheckin_share_url(
+            self.env,
+            "precheckin-reservation",
+            reservation_record.id,
+            token,
+            lang=reservation_record.folio_id.lang,
+        )
         reservations = [
             self.env.datamodels["pms.reservation.public.info"](
                 roomTypeName=reservation_record.room_type_id.name,
                 checkinNamesCompleted=reservation_checkin_partner_names,
+                # Same datamodel as the one the folio endpoint fills, so it
+                # carries the same field: a caller should not have to know
+                # which of the two endpoints it happened to call to find out
+                # where the share URL of a reservation lives.
+                shareUrl=reservation_share_url,
                 nights=reservation_record.nights,
                 checkin=datetime.combine(
                     reservation_record.checkin, datetime.min.time()
@@ -1765,18 +1905,13 @@ class PmsReservationService(Component):
                 reservationAmount=reservation_record.price_total,
             )
         ]
-        ine_category = ""
-        if reservation_record.pms_property_id.ine_category_id:
-            ine_category = (
-                reservation_record.pms_property_id.ine_category_id.category
-                + " ("
-                + reservation_record.pms_property_id.ine_category_id.type
-                + ")"
-            )
+        ine_category = reservation_record.pms_property_id._get_api_ine_category()
         pms_property_name = reservation_record.pms_property_id.name
-        pms_property_street = reservation_record.pms_property_id.street
-        pms_property_city = reservation_record.pms_property_id.city
-        pms_property_zip = reservation_record.pms_property_id.zip
+        # An empty field reads as False, which the String fields of the answer
+        # reject, failing the whole page
+        pms_property_street = reservation_record.pms_property_id.street or ""
+        pms_property_city = reservation_record.pms_property_id.city or ""
+        pms_property_zip = reservation_record.pms_property_id.zip or ""
         pms_property_state = (
             reservation_record.pms_property_id.state_id.name
             if reservation_record.pms_property_id.state_id
@@ -1789,10 +1924,12 @@ class PmsReservationService(Component):
         )
         if reservation_record.preferred_room_id.address_is_independent:
             pms_property_name = reservation_record.preferred_room_id.name
-            pms_property_street = reservation_record.preferred_room_id.street
-            pms_property_city = reservation_record.preferred_room_id.city
-            pms_property_zip = reservation_record.preferred_room_id.zip
-            pms_property_state = reservation_record.preferred_room_id.state_id.name
+            pms_property_street = reservation_record.preferred_room_id.street or ""
+            pms_property_city = reservation_record.preferred_room_id.city or ""
+            pms_property_zip = reservation_record.preferred_room_id.zip or ""
+            pms_property_state = (
+                reservation_record.preferred_room_id.state_id.name or ""
+            )
             pms_room_image = url_image_pms_api_rest(
                 "pms.room",
                 reservation_record.preferred_room_id.id,
@@ -1807,7 +1944,7 @@ class PmsReservationService(Component):
             pmsPropertyCity=pms_property_city,
             pmsPropertyZip=pms_property_zip,
             pmsPropertyState=pms_property_state,
-            pmsPropertyPhoneNumber=reservation_record.pms_property_id.phone,
+            pmsPropertyPhoneNumber=reservation_record.pms_property_id.phone or "",
             pmsPropertyLogo=url_image_pms_api_rest(
                 "pms.property",
                 reservation_record.pms_property_id.id,
@@ -1825,8 +1962,9 @@ class PmsReservationService(Component):
             else "",
             pmsCompanyName=reservation_record.pms_property_id.company_id.name,
             pmsPropertyId=reservation_record.pms_property_id.id,
-            folioPartnerName=reservation_record.folio_id.partner_name,
+            folioPartnerName=reservation_record.folio_id.partner_name or "",
             reservations=reservations,
+            shareUrl=reservation_share_url,
             cardexWarning=reservation_record.pms_property_id.cardex_warning
             if reservation_record.pms_property_id.cardex_warning
             else "",
@@ -1908,7 +2046,9 @@ class PmsReservationService(Component):
                     # documentExpeditionDate=datetime.utcfromtimestamp(0).isoformat()
                     # if doc_record.valid_from
                     # else None,
-                    documentSupportNumber="#" if doc_record.support_number else None,
+                    documentSupportNumber="#"
+                    if doc_record._get_api_support_number()
+                    else None,
                     # personal info
                     gender="#" if partner.gender else None,
                     birthdate=datetime.utcfromtimestamp(0).isoformat()
@@ -1972,6 +2112,12 @@ class PmsReservationService(Component):
         checkin_partner_record = (
             self.env["pms.checkin.partner"].sudo().browse(checkin_partner_id)
         )
+        # Only the guests of the reservation the token opens can be changed.
+        if (
+            not checkin_partner_record.exists()
+            or checkin_partner_record.reservation_id != reservation_record
+        ):
+            raise MissingError(_("Reservation not found"))
         if pms_checkin_partner_info.partnerId:
             # search partner by api_rest_id
             partner_record = (
@@ -1979,6 +2125,11 @@ class PmsReservationService(Component):
                 .sudo()
                 .browse(pms_checkin_partner_info.partnerId)
             )
+            # A public request never links a guest to an internal user's contact.
+            if partner_record.with_context(active_test=False).user_ids.filtered(
+                lambda user: not user.share
+            ):
+                raise werkzeug.exceptions.Forbidden()
 
         # partner
         if partner_record:
@@ -2003,7 +2154,7 @@ class PmsReservationService(Component):
                 pms_checkin_partner_info.documentExpeditionDate
             )
         if pms_checkin_partner_info.documentSupportNumber:
-            checkin_partner_record.support_number = (
+            checkin_partner_record._set_api_support_number(
                 pms_checkin_partner_info.documentSupportNumber
             )
         # origin input data
@@ -2026,19 +2177,39 @@ class PmsReservationService(Component):
         # nationality
         if pms_checkin_partner_info.nationality:
             checkin_partner_record.nationality_id = pms_checkin_partner_info.nationality
-        # residence info
-        if pms_checkin_partner_info.countryId:
-            checkin_partner_record.country_id = pms_checkin_partner_info.countryId
+        # residence info: country and state are written together, so a state
+        # sent or stored for another country cannot reject the save
+        if pms_checkin_partner_info.countryId or pms_checkin_partner_info.countryState:
+            country_id = (
+                pms_checkin_partner_info.countryId
+                or checkin_partner_record.country_id.id
+            )
+            checkin_partner_record.write(
+                {
+                    "country_id": country_id,
+                    "state_id": self._get_residence_state_id(
+                        pms_checkin_partner_info.countryState
+                        or checkin_partner_record.state_id.id,
+                        country_id,
+                    ),
+                }
+            )
         if pms_checkin_partner_info.zip:
             checkin_partner_record.zip = pms_checkin_partner_info.zip
         if pms_checkin_partner_info.residenceCity:
             checkin_partner_record.city = pms_checkin_partner_info.residenceCity
-        if pms_checkin_partner_info.countryState:
-            checkin_partner_record.state_id = pms_checkin_partner_info.countryState
         if pms_checkin_partner_info.residenceStreet:
             checkin_partner_record.street = pms_checkin_partner_info.residenceStreet
         # contact
         if pms_checkin_partner_info.email:
+            # The email of a user's contact is the key of that user's password
+            # reset: a public request cannot set a new one.
+            linked = checkin_partner_record.partner_id
+            if (
+                pms_checkin_partner_info.email != linked.email
+                and linked.with_context(active_test=False).user_ids
+            ):
+                raise werkzeug.exceptions.Forbidden()
             checkin_partner_record.email = pms_checkin_partner_info.email
         if pms_checkin_partner_info.mobile:
             checkin_partner_record.mobile = pms_checkin_partner_info.mobile
@@ -2059,6 +2230,8 @@ class PmsReservationService(Component):
         if (
             pms_checkin_partner_info.documentLegalRepresentative
             and pms_checkin_partner_info.relationship
+            # Data of the Spanish guest registration (pms_l10n_es)
+            and "ses_partners_relationship" in self.env["pms.checkin.partner"]._fields
         ):
             folio_id = (
                 self.env["pms.reservation"].sudo().browse(reservation_id).folio_id.id
@@ -2085,7 +2258,9 @@ class PmsReservationService(Component):
             if record_checkin_partner_legal_representative:
                 checkin_partner_record.write(
                     {
-                        "ses_related_checkin_partner_id": record_checkin_partner_legal_representative.id,
+                        "ses_related_checkin_partner_id": (
+                            record_checkin_partner_legal_representative.id
+                        ),
                         "ses_partners_relationship": find_opposite_relationship(
                             pms_checkin_partner_info.relationship
                         ),
@@ -2093,7 +2268,9 @@ class PmsReservationService(Component):
                 )
                 record_checkin_partner_legal_representative.write(
                     {
-                        "ses_partners_relationship": pms_checkin_partner_info.relationship,
+                        "ses_partners_relationship": (
+                            pms_checkin_partner_info.relationship
+                        ),
                     }
                 )
 

@@ -87,6 +87,17 @@ class TestFolioInvoicing(CommonTestPmsApi):
         cls.customer_no_id = cls.env["res.partner"].create(
             {"firstname": "No", "lastname": "Fiscal"}
         )
+        # The invoicing API is built on the assumption that taxes are included
+        # in the price, so pin the room product to a price-included sale tax:
+        # the happy paths must exercise the supported configuration. The
+        # price-excluded guard is covered by its own tests, which flip this
+        # same tax to price-excluded.
+        cls.sale_tax = cls.env["account.tax"].search(
+            [("type_tax_use", "=", "sale"), ("company_id", "=", company.id)],
+            limit=1,
+        )
+        cls.sale_tax.price_include = True
+        cls.room_type.product_id.taxes_id = [Command.set(cls.sale_tax.ids)]
 
     # -- helpers -------------------------------------------------------
     def _confirmed_folio(self, nights=2, days_ahead=0, price=100.0):
@@ -205,6 +216,54 @@ class TestFolioInvoicing(CommonTestPmsApi):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.text)
         self.assertEqual(response.json()["state"], "posted")
 
+    def _post_invoice_with_default_note(self, payload, folio, note):
+        # Make the folio flow leave a default note on the invoice, as it does
+        # when it copies the folio note or the company invoice terms.
+        folio_cls = type(folio)
+        create_invoices = folio_cls._create_invoices
+
+        def _create_with_note(folios, *args, **kwargs):
+            moves = create_invoices(folios, *args, **kwargs)
+            moves.write({"narration": note})
+            return moves
+
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            with patch.object(folio_cls, "_create_invoices", _create_with_note):
+                response = self._post_invoice(test_client, payload)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.text)
+        return self.env["account.move"].browse(response.json()["id"])
+
+    def test_create_invoice_keeps_default_narration_when_omitted(self):
+        folio = self._confirmed_folio()
+        line = self._room_line(folio)
+        payload = self._create_payload(line, customer_id=self.customer.id)
+        invoice = self._post_invoice_with_default_note(
+            payload, folio, "DEFAULT_NOTE_MARKER"
+        )
+        self.assertIn("DEFAULT_NOTE_MARKER", invoice.narration or "")
+
+    def test_create_invoice_keeps_default_narration_when_empty(self):
+        folio = self._confirmed_folio()
+        line = self._room_line(folio)
+        payload = self._create_payload(line, customer_id=self.customer.id)
+        payload["narration"] = ""
+        invoice = self._post_invoice_with_default_note(
+            payload, folio, "DEFAULT_NOTE_MARKER"
+        )
+        self.assertIn("DEFAULT_NOTE_MARKER", invoice.narration or "")
+
+    def test_create_invoice_provided_narration_replaces_default(self):
+        folio = self._confirmed_folio()
+        line = self._room_line(folio)
+        payload = self._create_payload(line, customer_id=self.customer.id)
+        payload["narration"] = "Note typed by the user"
+        invoice = self._post_invoice_with_default_note(
+            payload, folio, "DEFAULT_NOTE_MARKER"
+        )
+        self.assertIn("Note typed by the user", invoice.narration or "")
+        self.assertNotIn("DEFAULT_NOTE_MARKER", invoice.narration or "")
+
     def test_create_simplified_invoice_without_customer(self):
         folio = self._confirmed_folio()
         line = self._room_line(folio)
@@ -214,7 +273,35 @@ class TestFolioInvoicing(CommonTestPmsApi):
                 test_client, self._create_payload(line, customer_id=None)
             )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.text)
-        self.assertEqual(response.json()["invoiceType"], "outInvoice")
+        data = response.json()
+        self.assertEqual(data["invoiceType"], "outInvoice")
+        # The 'various' simplified-invoice partner is an internal detail: the
+        # API must report a simplified invoice as having no contact.
+        self.assertIsNone(data["partner"])
+
+    def test_get_simplified_invoice_hides_various_partner(self):
+        folio = self._confirmed_folio()
+        line = self._room_line(folio)
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            created = self._post_invoice(
+                test_client, self._create_payload(line, customer_id=None)
+            )
+            self.assertEqual(created.status_code, status.HTTP_201_CREATED, created.text)
+            invoice_id = created.json()["id"]
+            # The stored move is billed to the 'various' partner...
+            various = self.env.ref("pms.various_pms_partner")
+            self.assertEqual(
+                self.env["account.move"].browse(invoice_id).partner_id, various
+            )
+            # ...but neither the detail nor the list endpoint leaks it.
+            detail = test_client.get(f"/invoices/{invoice_id}")
+            self.assertEqual(detail.status_code, status.HTTP_200_OK, detail.text)
+            self.assertIsNone(detail.json()["partner"])
+            listed = test_client.get("/invoices")
+            self.assertEqual(listed.status_code, status.HTTP_200_OK, listed.text)
+        row = next(item for item in listed.json()["items"] if item["id"] == invoice_id)
+        self.assertIsNone(row["partner"])
 
     # ------------------------------------------------------------------
     # POST /folios/invoices — validation branches
@@ -509,6 +596,27 @@ class TestFolioInvoicing(CommonTestPmsApi):
         self.assertEqual(response.json()["type"], "/errors/duplicate-downpayment-lines")
 
     # ------------------------------------------------------------------
+    # GET /invoices/{id} — detail
+    # ------------------------------------------------------------------
+    def test_get_invoice_detail_lists_folios_of_all_lines(self):
+        folio_a = self._confirmed_folio()
+        folio_b = self._confirmed_folio(days_ahead=30)
+        payload = self._create_payload(
+            self._room_line(folio_a), customer_id=self.customer.id
+        )
+        payload["lines"] += self._create_payload(self._room_line(folio_b))["lines"]
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            created = self._post_invoice(test_client, payload)
+            self.assertEqual(created.status_code, status.HTTP_201_CREATED, created.text)
+            response = test_client.get(f"/invoices/{created.json()['id']}")
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        self.assertCountEqual(
+            [folio["id"] for folio in response.json()["folios"]],
+            (folio_a | folio_b).ids,
+        )
+
+    # ------------------------------------------------------------------
     # PUT /invoices/{id} — edit
     # ------------------------------------------------------------------
     def _create_draft_invoice(self, test_client, folio, qty=1):
@@ -619,6 +727,23 @@ class TestFolioInvoicing(CommonTestPmsApi):
         )
         self.assertEqual(response.json()["type"], "/errors/invoicing-validation-failed")
 
+    def test_edit_invoice_to_simplified_with_null_partner(self):
+        # Editing with partner=null converts the invoice to simplified (billed
+        # to the internal 'various' partner) and the response hides it.
+        folio = self._confirmed_folio()
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice_id, line = self._create_draft_invoice(test_client, folio, qty=1)
+            payload = self._edit_payload(line, quantity=1)
+            payload["partner"] = None
+            response = test_client.put(f"/invoices/{invoice_id}", json=payload)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        self.assertIsNone(response.json()["partner"])
+        various = self.env.ref("pms.various_pms_partner")
+        self.assertEqual(
+            self.env["account.move"].browse(invoice_id).partner_id, various
+        )
+
     # ------------------------------------------------------------------
     # Transaction safety — a failure after a mutation must roll back
     # ------------------------------------------------------------------
@@ -630,9 +755,7 @@ class TestFolioInvoicing(CommonTestPmsApi):
         helper_cls = type(self.env["pms_api_invoice.invoice_router.helper"])
 
         def _boom(helper, *args, **kwargs):
-            helper._raise_edit_problem(
-                422, "/errors/injected-failure", "Injected", "boom"
-            )
+            helper._raise_problem(422, "/errors/injected-failure", "Injected", "boom")
 
         with self._create_test_client() as test_client:
             self._login(test_client)
@@ -659,9 +782,7 @@ class TestFolioInvoicing(CommonTestPmsApi):
         helper_cls = type(self.env["pms_api_invoice.invoice_router.helper"])
 
         def _boom(helper, *args, **kwargs):
-            helper._raise_edit_problem(
-                422, "/errors/injected-failure", "Injected", "boom"
-            )
+            helper._raise_problem(422, "/errors/injected-failure", "Injected", "boom")
 
         with self._create_test_client() as test_client:
             self._login(test_client)
@@ -717,3 +838,43 @@ class TestFolioInvoicing(CommonTestPmsApi):
             marker,
             "The write done before the post failure must be rolled back.",
         )
+
+    # ------------------------------------------------------------------
+    # Price-excluded taxes safeguard — a setup error we refuse to invoice
+    # ------------------------------------------------------------------
+    def test_create_invoice_rejects_price_excluded_tax(self):
+        self.sale_tax.price_include = False
+        folio = self._confirmed_folio()
+        line = self._room_line(folio)
+        self.assertTrue(
+            line.tax_ids and not any(t.price_include for t in line.tax_ids),
+            "Test setup must leave the line with a price-excluded tax.",
+        )
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            response = self._post_invoice(
+                test_client,
+                self._create_payload(line, customer_id=self.customer.id),
+            )
+        self.assertEqual(
+            response.status_code, status.HTTP_422_UNPROCESSABLE_ENTITY, response.text
+        )
+        self.assertEqual(response.json()["type"], "/errors/taxes-price-excluded")
+
+    def test_edit_invoice_rejects_price_excluded_tax(self):
+        # The invoice is created while the tax is price-included (happy path);
+        # flipping the tax afterwards makes the edit hit the guard, so nothing
+        # is edited: the same folio line still references the now-excluded tax.
+        folio = self._confirmed_folio()
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice_id, line = self._create_draft_invoice(test_client, folio, qty=2)
+            self.sale_tax.price_include = False
+            response = test_client.put(
+                f"/invoices/{invoice_id}",
+                json=self._edit_payload(line, quantity=1),
+            )
+        self.assertEqual(
+            response.status_code, status.HTTP_422_UNPROCESSABLE_ENTITY, response.text
+        )
+        self.assertEqual(response.json()["type"], "/errors/taxes-price-excluded")

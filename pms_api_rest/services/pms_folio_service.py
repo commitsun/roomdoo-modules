@@ -15,7 +15,11 @@ from odoo.addons.base_rest_datamodel.restapi import Datamodel
 from odoo.addons.component.core import Component
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
-from ..pms_api_rest_utils import pms_api_check_access, url_image_pms_api_rest
+from ..pms_api_rest_utils import (
+    pms_api_check_access,
+    precheckin_share_url,
+    url_image_pms_api_rest,
+)
 
 _logger = logging.getLogger(__name__)
 
@@ -476,7 +480,7 @@ class PmsFolioService(Component):
                         else None,
                         "folioSequence": reservation.folio_sequence,
                         "adults": reservation.adults,
-                        "priceTotal": reservation.price_total,
+                        "priceTotal": round(reservation.price_room_services_set, 2),
                         "pricelistId": reservation.pricelist_id.id
                         if reservation.pricelist_id
                         else None,
@@ -593,6 +597,7 @@ class PmsFolioService(Component):
                             if payment.partner_id
                             else None,
                             reference=payment.ref if payment.ref else None,
+                            paymentReference=payment.payment_reference or "",
                             isReconcilied=payment.is_matched,
                             downPaymentInvoiceId=downpayment_invoice.id
                             if downpayment_invoice
@@ -743,8 +748,8 @@ class PmsFolioService(Component):
                 reservations.append(
                     PmsReservationShortInfo(
                         id=reservation.id,
-                        boardServiceId=reservation.board_service_room_id.id
-                        if reservation.board_service_room_id
+                        boardServiceId=reservation.board_service_id.id
+                        if reservation.board_service_id
                         else None,
                         checkin=datetime.combine(
                             reservation.checkin, datetime.min.time()
@@ -818,30 +823,27 @@ class PmsFolioService(Component):
             raise MissingError(_("Folio not found"))
         pms_api_check_access(user=self.env.user, records=folio_record)
         for reservation in folio_info.reservations:
-            self.env["pms.reservation"].sudo().create(
-                {
-                    "folio_id": folio_record.id,
-                    "pricelist_id": folio_info.pricelistId,
-                    "pms_property_id": folio_record.pms_property_id.id,
-                    "checkin": datetime.strptime(
-                        reservation.checkin, "%Y-%m-%d"
-                    ).date(),
-                    "checkout": datetime.strptime(
-                        reservation.checkout, "%Y-%m-%d"
-                    ).date(),
-                    "room_type_id": reservation.roomTypeId,
-                    "adults": reservation.adults,
-                    "children": reservation.children or 0,
-                    "board_service_room_id": reservation.boardServiceId,
-                    "preferred_room_id": reservation.preferredRoomId
-                    if reservation.preferredRoomId
-                    else None,
-                    "splitted": reservation.isSplitted
-                    if reservation.isSplitted
-                    else False,
-                    "reservation_type": reservation.reservationType or "normal",
-                }
-            )
+            vals = {
+                "folio_id": folio_record.id,
+                "pms_property_id": folio_record.pms_property_id.id,
+                "checkin": datetime.strptime(reservation.checkin, "%Y-%m-%d").date(),
+                "checkout": datetime.strptime(reservation.checkout, "%Y-%m-%d").date(),
+                "room_type_id": reservation.roomTypeId,
+                "adults": reservation.adults,
+                "children": reservation.children or 0,
+                "board_service_id": reservation.boardServiceId,
+                "preferred_room_id": reservation.preferredRoomId
+                if reservation.preferredRoomId
+                else None,
+                "splitted": reservation.isSplitted if reservation.isSplitted else False,
+                "reservation_type": reservation.reservationType or "normal",
+            }
+            # Same as in create_folio: without a pricelist, let pms compute it
+            # (agency, partner, folio, then property default) instead of
+            # storing an empty one.
+            if folio_info.pricelistId:
+                vals["pricelist_id"] = folio_info.pricelistId
+            self.env["pms.reservation"].sudo().create(vals)
 
     @restapi.method(
         [
@@ -959,10 +961,8 @@ class PmsFolioService(Component):
                     "folio_id": folio.id,
                     "room_type_id": reservation.roomTypeId,
                     "pms_property_id": pms_folio_info.pmsPropertyId,
-                    "pricelist_id": pms_folio_info.pricelistId,
                     "external_reference": pms_folio_info.externalReference,
-                    "board_service_room_id": self.get_board_service_room_type_id(
-                        room_type_id=reservation.roomTypeId,
+                    "board_service_id": self.get_board_service_id(
                         pricelist_id=pms_folio_info.pricelistId,
                         pms_property_id=pms_folio_info.pmsPropertyId,
                         board_service_id=reservation.boardServiceId,
@@ -974,6 +974,22 @@ class PmsFolioService(Component):
                     "blocked": True if external_app else False,
                     "partner_requests": reservation.partnerRequests or "",
                 }
+                # Invitations can be created without choosing a pricelist
+                # (pricelistId 0 or null). An explicit empty value would win
+                # over the pms compute (agency, partner, folio, then property
+                # default), and every later price request of the reservation
+                # (e.g. adding a service) would fail.
+                if pms_folio_info.pricelistId:
+                    vals["pricelist_id"] = pms_folio_info.pricelistId
+                # The guest of each reservation can differ from the folio
+                # holder (e.g. company folios with the occupant name sent
+                # per reservation)
+                if reservation.partnerName:
+                    vals["partner_name"] = reservation.partnerName
+                if reservation.partnerEmail:
+                    vals["email"] = reservation.partnerEmail
+                if reservation.partnerPhone:
+                    vals["mobile"] = reservation.partnerPhone
                 if reservation.preferredRoomId:
                     vals["preferred_room_id"] = reservation.preferredRoomId
                 if reservation.reservationLines:
@@ -985,11 +1001,11 @@ class PmsFolioService(Component):
                     # computed pms.service.line will use, so we can
                     # subtract it cleanly and leave the room price.
                     board_day_prices = {}
-                    if external_app and vals.get("board_service_room_id"):
+                    if external_app and vals.get("board_service_id"):
                         board = (
-                            self.env["pms.board.service.room.type"]
+                            self.env["product.template"]
                             .sudo()
-                            .browse(vals["board_service_room_id"])
+                            .browse(vals["board_service_id"])
                         )
                         pms_api_check_access(user=self.env.user, records=board)
                         for rline in reservation.reservationLines:
@@ -1022,9 +1038,12 @@ class PmsFolioService(Component):
                             )
                         )
                     vals["reservation_line_ids"] = vals_lines
-                else:
-                    vals["checkin"] = reservation.checkin
-                    vals["checkout"] = reservation.checkout
+                # Send the stay dates also when the nights come in the payload:
+                # with a board service the room is assigned before checkin and
+                # checkout are computed from the lines, i.e. for today, and it
+                # could land on a room already taken on the real dates.
+                vals["checkin"] = reservation.checkin
+                vals["checkout"] = reservation.checkout
 
                 reservation_record = (
                     self.env["pms.reservation"]
@@ -1043,7 +1062,9 @@ class PmsFolioService(Component):
                                 "product_id": service.productId,
                                 "reservation_id": reservation_record.id,
                                 "is_board_service": service.isBoardService,
-                                "board_service_line_id": service.boardServiceLineId,
+                                **self.env["pms.folio"]._board_guest_type_vals(
+                                    service.productId, service.isBoardService
+                                ),
                                 "service_line_ids": [
                                     (
                                         0,
@@ -1107,14 +1128,11 @@ class PmsFolioService(Component):
                                 )
                 # Force compute board service default if not board service is set
                 # REVIEW: Precharge the board service in the app form?
-                if (
-                    not reservation_record.board_service_room_id
-                    or reservation_record.board_service_room_id == 0
-                ):
+                if not reservation_record.board_service_id:
                     reservation_record.with_context(
                         skip_compute_board_service_ids=False,
                         force_write_blocked=True if external_app else False,
-                    )._compute_board_service_room_id()
+                    )._compute_board_service_id()
                 if reservation.stateCode == "cancel":
                     reservation_record.action_cancel()
             pms_folio_info.transactions = self.normalize_payments_structure(
@@ -1835,9 +1853,9 @@ class PmsFolioService(Component):
                         # ).isoformat()
                         # if checkin_partner.document_expedition_date
                         # else None,
-                        documentSupportNumber=checkin_partner.support_number
-                        if checkin_partner.support_number
-                        else None,
+                        documentSupportNumber=(
+                            checkin_partner._get_api_support_number() or None
+                        ),
                         documentCountryId=checkin_partner.document_country_id.id
                         if checkin_partner.document_country_id
                         else None,
@@ -1905,7 +1923,7 @@ class PmsFolioService(Component):
                     )
                     message_body = self.parse_message_body(message)
                     if message.message_type == "email":
-                        subject = "Email enviado: " + message.subject
+                        subject = "Email enviado: " + (message.subject or "")
                     else:
                         subject = message.subject if message.subject else None
                     reservation_messages.append(
@@ -1919,9 +1937,9 @@ class PmsFolioService(Component):
                             date=reservation_message_date.strftime("%d/%m/%y %H:%M:%S"),
                             messageType=message.message_type,
                             authorImageBase64=base64.b64encode(
-                                message.author_id.image_1024
+                                message.author_id.image_128
                             ).decode("utf-8")
-                            if message.author_id.image_1024
+                            if message.author_id.image_128
                             else None,
                             authorImageUrl=url_image_pms_api_rest(
                                 "res.partner", message.author_id.id, "image_1024"
@@ -1932,7 +1950,7 @@ class PmsFolioService(Component):
             for folio_message in folio.message_ids:
                 message_body = self.parse_message_body(folio_message)
                 if folio_message.message_type == "email":
-                    subject = "Email enviado: " + folio_message.subject
+                    subject = "Email enviado: " + (folio_message.subject or "")
                 else:
                     subject = folio_message.subject if folio_message.subject else None
                 folio_message_date = pytz.UTC.localize(folio_message.date)
@@ -1947,9 +1965,9 @@ class PmsFolioService(Component):
                         date=folio_message_date.strftime("%d/%m/%y %H:%M:%S"),
                         messageType=folio_message.message_type,
                         authorImageBase64=base64.b64encode(
-                            folio_message.author_id.image_1024
+                            folio_message.author_id.image_128
                         ).decode("utf-8")
-                        if folio_message.author_id.image_1024
+                        if folio_message.author_id.image_128
                         else None,
                         authorImageUrl=url_image_pms_api_rest(
                             "res.partner", folio_message.author_id.id, "image_1024"
@@ -2039,58 +2057,34 @@ class PmsFolioService(Component):
         external_app = self.env.user.pms_api_client
         if not external_app:
             return lang_code
-        return (
-            self.env["res.lang"]
-            .sudo()
-            .search([("iso_code", "=", lang_code)], limit=1)
-            .code
-        )
+        return self.env["pms.folio"]._get_channel_lang(lang_code)
 
-    def get_board_service_room_type_id(
-        self, room_type_id, pms_property_id, board_service_id=False, pricelist_id=False
+    def get_board_service_id(
+        self, pms_property_id, board_service_id=False, pricelist_id=False
     ):
         """
-        The internal app uses the board service room type id to create the reservation,
-        but the external app uses the board service id and the room type id.
-        Returns the board service room type id for the given board service and room type
+        Returns the board service to include in a reservation: the given one,
+        or the default board service of the pricelist if none is given
         """
-        board_service = False
-        board_default = False
+        board_service = self.env["product.template"]
         if board_service_id:
             board_service = (
-                self.env["pms.board.service"].sudo().browse(board_service_id)
-            )
-        elif pricelist_id:
-            room_type = self.env["pms.room.type"].sudo().browse(room_type_id)
-            board_service = room_type.get_default_board_service(
-                pms_property_id=pms_property_id,
-                pricelist_id=pricelist_id,
-                room_type_id=room_type_id,
-            )
-            board_default = True if board_service else False
-        pms_api_check_access(user=self.env.user, records=board_service)
-        room_type = self.env["pms.room.type"].sudo().browse(room_type_id)
-        pms_api_check_access(user=self.env.user, records=room_type)
-        external_app = self.env.user.pms_api_client
-        # Only need transform board in board_room_type if the board id
-        # is provided by external app, else, return directly board_service_id
-        if board_service and (not external_app or board_default):
-            return board_service.id
-        if board_service and room_type:
-            return (
-                self.env["pms.board.service.room.type"]
+                self.env["product.template"]
                 .sudo()
                 .search(
-                    [
-                        ("pms_board_service_id", "=", board_service.id),
-                        ("pms_room_type_id", "=", room_type.id),
-                        ("pms_property_id", "=", pms_property_id),
-                    ],
-                    limit=1,
+                    [("id", "=", board_service_id), ("is_board_service", "=", True)]
                 )
-                .id
             )
-        return False
+        elif pricelist_id:
+            pricelist = self.env["product.pricelist"].sudo().browse(pricelist_id)
+            pms_property = self.env["pms.property"].sudo().browse(pms_property_id)
+            default = pricelist.default_board_service_id
+            if default in pricelist._get_available_board_services(
+                pms_property, False, False
+            ):
+                board_service = default
+        pms_api_check_access(user=self.env.user, records=board_service)
+        return board_service.id
 
     # TEMP
 
@@ -2577,8 +2571,7 @@ class PmsFolioService(Component):
                     and proposed_reservation.state in ["draft", "confirm"]
                 ):
                     vals.update({"pricelist_id": reservation_pricelist_id})
-            board_service_id = self.get_board_service_room_type_id(
-                info_reservation.roomTypeId,
+            board_service_id = self.get_board_service_id(
                 folio.pms_property_id.id,
                 info_reservation.boardServiceId,
                 reservation_pricelist_id,
@@ -2586,9 +2579,9 @@ class PmsFolioService(Component):
             if board_service_id:
                 if (
                     new_res
-                    or proposed_reservation.board_service_room_id.id != board_service_id
+                    or proposed_reservation.board_service_id.id != board_service_id
                 ):
-                    vals.update({"board_service_room_id": board_service_id})
+                    vals.update({"board_service_id": board_service_id})
             if info_reservation.preferredRoomId:
                 if (
                     new_res
@@ -2603,6 +2596,26 @@ class PmsFolioService(Component):
                     != info_reservation.partnerRequests
                 ):
                     vals.update({"partner_requests": info_reservation.partnerRequests})
+            # The guest of each reservation can differ from the folio holder
+            # (e.g. company folios with the occupant name sent per reservation)
+            if info_reservation.partnerName:
+                if (
+                    new_res
+                    or proposed_reservation.partner_name != info_reservation.partnerName
+                ):
+                    vals.update({"partner_name": info_reservation.partnerName})
+            if info_reservation.partnerEmail:
+                if (
+                    new_res
+                    or proposed_reservation.email != info_reservation.partnerEmail
+                ):
+                    vals.update({"email": info_reservation.partnerEmail})
+            if info_reservation.partnerPhone:
+                if (
+                    new_res
+                    or proposed_reservation.mobile != info_reservation.partnerPhone
+                ):
+                    vals.update({"mobile": info_reservation.partnerPhone})
             if info_reservation.adults:
                 if new_res or proposed_reservation.adults != info_reservation.adults:
                     vals.update({"adults": info_reservation.adults})
@@ -2624,10 +2637,10 @@ class PmsFolioService(Component):
                 # when it is a board service (external api)
                 board_day_prices = {}
                 if external_app:
-                    # if proposed reservation and not board_service_room_id in vals,
+                    # if proposed reservation and not board_service_id in vals,
                     # get board_day_price from the already-billed board services
                     # of the proposed reservation (same value for every day).
-                    if proposed_reservation and not vals.get("board_service_room_id"):
+                    if proposed_reservation and not vals.get("board_service_id"):
                         avg = sum(
                             proposed_reservation.service_ids.filtered(
                                 lambda s: s.is_board_service
@@ -2643,11 +2656,10 @@ class PmsFolioService(Component):
                             board_day_prices[rline.date] = avg
                     else:
                         board = (
-                            self.env["pms.board.service.room.type"]
+                            self.env["product.template"]
                             .sudo()
                             .browse(
-                                self.get_board_service_room_type_id(
-                                    room_type_id=info_reservation.roomTypeId,
+                                self.get_board_service_id(
                                     pms_property_id=folio.pms_property_id.id,
                                     board_service_id=info_reservation.boardServiceId,
                                     pricelist_id=reservation_pricelist_id,
@@ -2887,12 +2899,22 @@ class PmsFolioService(Component):
                 for checkin_partner in reservation.checkin_partner_ids
                 if checkin_partner.state in ["precheckin", "onboard", "done"]
             ]
+            # Once, not once per use: the first call mints and writes the
+            # token when the reservation has none.
+            reservation_access_token = self._get_reservation_access_token(reservation)
             reservations.append(
                 self.env.datamodels["pms.reservation.public.info"](
                     id=reservation.id,
                     roomTypeName=reservation.room_type_id.name,
                     checkinNamesCompleted=reservation_checkin_partner_names,
-                    accessToken=self._get_reservation_access_token(reservation),
+                    accessToken=reservation_access_token,
+                    shareUrl=precheckin_share_url(
+                        self.env,
+                        "precheckin-reservation",
+                        reservation.id,
+                        reservation_access_token,
+                        lang=folio_record.lang,
+                    ),
                     nights=reservation.nights,
                     checkin=datetime.combine(
                         reservation.checkin, datetime.min.time()
@@ -2959,14 +2981,16 @@ class PmsFolioService(Component):
         folio_payment_link = self._generate_payment_link(folio_record)
         reservations = self._get_folio_reservations(folio_record)
         pms_property_name = folio_record.pms_property_id.name
-        pms_property_street = folio_record.pms_property_id.street
-        pms_property_city = folio_record.pms_property_id.city
+        # An empty field reads as False, which the String fields of the answer
+        # reject, failing the whole page
+        pms_property_street = folio_record.pms_property_id.street or ""
+        pms_property_city = folio_record.pms_property_id.city or ""
         pms_property_state = (
             folio_record.pms_property_id.state_id.name
             if folio_record.pms_property_id.state_id
             else ""
         )
-        pms_property_zip = folio_record.pms_property_id.zip
+        pms_property_zip = folio_record.pms_property_id.zip or ""
         pms_property_image = url_image_pms_api_rest(
             "pms.property",
             folio_record.pms_property_id.id,
@@ -2976,14 +3000,14 @@ class PmsFolioService(Component):
         if self._check_room_addresses(folio_record):
             reservation = self.env["pms.reservation"].sudo().browse(reservations[0].id)
             pms_property_name = reservation.preferred_room_id.name
-            pms_property_street = reservation.preferred_room_id.street
-            pms_property_city = reservation.preferred_room_id.city
+            pms_property_street = reservation.preferred_room_id.street or ""
+            pms_property_city = reservation.preferred_room_id.city or ""
             pms_property_state = (
                 reservation.preferred_room_id.state_id.name
                 if reservation.preferred_room_id.state_id
                 else ""
             )
-            pms_property_zip = reservation.preferred_room_id.zip
+            pms_property_zip = reservation.preferred_room_id.zip or ""
             if reservation.preferred_room_id.image_1920:
                 pms_room_image = url_image_pms_api_rest(
                     "pms.room",
@@ -2997,19 +3021,14 @@ class PmsFolioService(Component):
             folio_record
         )
         folio_portal_link = self._get_folio_portal_link(folio_record)
-        ine_category = (
-            f"{folio_record.pms_property_id.ine_category_id.category}"
-            f" ({folio_record.pms_property_id.ine_category_id.type})"
-            if folio_record.pms_property_id.ine_category_id
-            else ""
-        )
+        ine_category = folio_record.pms_property_id._get_api_ine_category()
 
         return self.env.datamodels["pms.folio.public.info"](
             pmsPropertyName=pms_property_name,
             pmsPropertyStreet=pms_property_street,
             pmsPropertyCity=pms_property_city,
             pmsPropertyState=pms_property_state,
-            pmsPropertyPhoneNumber=folio_record.pms_property_id.phone,
+            pmsPropertyPhoneNumber=folio_record.pms_property_id.phone or "",
             pmsPropertyLogo=url_image_pms_api_rest(
                 "pms.property", folio_record.pms_property_id.id, "logo"
             ),
@@ -3020,12 +3039,19 @@ class PmsFolioService(Component):
             pmsPropertyPrivacyPolicy=folio_record.pms_property_id.privacy_policy or "",
             pmsPropertyZip=pms_property_zip,
             pmsPropertyIneCategory=ine_category,
-            folioPartnerName=folio_record.partner_name,
+            folioPartnerName=folio_record.partner_name or "",
             folioReference=folio_record.name,
             folioRoomTypesDescription=folio_room_types_description_result.rstrip(", "),
             folioPendingAmount=folio_record.pending_amount,
             folioPaymentLink=folio_payment_link if folio_payment_link else "",
             folioPortalLink=folio_portal_link,
+            shareUrl=precheckin_share_url(
+                self.env,
+                "precheckin",
+                folio_record.id,
+                token,
+                lang=folio_record.lang,
+            ),
             folioNumCheckins=sum(
                 len(r.checkin_partner_ids) for r in folio_record.reservation_ids
             ),
@@ -3090,7 +3116,6 @@ class PmsFolioService(Component):
         )
 
     def adjust_board_services_input(self, pms_folio_info):
-        external_app = self.env.user.pms_api_client
         # service datamodel
         PmsServiceInfo = self.env.datamodels["pms.service.info"]
 
@@ -3104,14 +3129,6 @@ class PmsFolioService(Component):
                     and reservation.boardServiceId != 0
                     and reservation.services is not None
                 ):
-                    if external_app:
-                        reservation.boardServiceId = (
-                            self.get_board_service_room_type_id(
-                                reservation.boardServiceId,
-                                reservation.roomTypeId,
-                                pms_folio_info.pmsPropertyId,
-                            )
-                        )
                     for service in reservation.services:
                         if service.isBoardService:
                             res_has_bs = True
@@ -3121,25 +3138,38 @@ class PmsFolioService(Component):
                     and reservation.boardServiceId != 0
                     and not res_has_bs
                 ):
-                    board_service_record = self.env[
-                        "pms.board.service.room.type"
-                    ].search(
+                    board_service_record = self.env["product.template"].search(
                         [
-                            (
-                                "id",
-                                "=",
-                                reservation.boardServiceId,
-                            )
+                            ("id", "=", reservation.boardServiceId),
+                            ("is_board_service", "=", True),
                         ]
                     )
                     if not board_service_record:
                         raise MissingError(_("Board Service not found"))
+                    reservation_record = self.env["pms.reservation"].browse(
+                        reservation.id or []
+                    )
+                    adults = (
+                        reservation.adults
+                        if reservation.adults is not None
+                        else reservation_record.adults
+                    )
+                    children = (
+                        reservation.children
+                        if reservation.children is not None
+                        else reservation_record.children
+                    )
                     if reservation.services is None:
                         reservation.services = []
-                    for service in board_service_record.board_service_line_ids:
+                    for (
+                        product,
+                        _guest_type,
+                    ) in board_service_record._get_board_service_products(
+                        adults or 0, children or 0
+                    ):
                         reservation.services.append(
                             PmsServiceInfo(
-                                productId=service.product_id.id,
+                                productId=product.id,
                                 isBoardService=True,
                             )
                         )

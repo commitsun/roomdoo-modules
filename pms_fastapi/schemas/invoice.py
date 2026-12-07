@@ -284,6 +284,7 @@ class ReconcilablePayment(PmsBaseModel):
     availableAmountCompany: float = Field(alias="availableAmountCompany")
     companyCurrency: CurrencySummary = Field(alias="companyCurrency")
     ref: str = ""
+    paymentReference: str = ""
 
     @classmethod
     def from_account_payment(
@@ -315,6 +316,7 @@ class ReconcilablePayment(PmsBaseModel):
             "availableAmountCompany": company_currency.round(available_company),
             "companyCurrency": CurrencySummary.from_res_currency(company_currency),
             "ref": payment.ref or "",
+            "paymentReference": payment.payment_reference or "",
         }
         if payment.journal_id:
             data["journal"] = JournalSummary.from_account_journal(payment.journal_id)
@@ -347,8 +349,9 @@ class InvoiceSummary(PmsBaseModel):
     def from_account_move(cls, account_move):
         data = cls._read_odoo_record(account_move)
         data["move_type"] = ODOO_INVOICE_TYPE_REVERSE_MAP.get(account_move.move_type)
-        if account_move.partner_id:
-            data["partner_id"] = ContactId.from_res_partner(account_move.partner_id)
+        data["partner_id"] = ContactId.from_res_partner_optional(
+            account_move.partner_id
+        )
         if account_move.currency_id:
             data["_decimal_places"] = account_move.currency_id.decimal_places
             data["currency_id"] = CurrencySummary.from_res_currency(
@@ -383,7 +386,11 @@ class FolioLineInput(PmsBaseModel):
 
 
 class InvoiceInput(PmsBaseModel):
-    partner: int = Field(description="Customer id the invoice is issued to.")
+    partner: int | None = Field(
+        description=(
+            "Customer id the invoice is issued to. Null issues a simplified invoice."
+        ),
+    )
     invoiceDate: date | None = Field(
         description="Invoice date. Null lets the server set the current date.",
     )
@@ -462,6 +469,7 @@ class InvoiceDetail(PmsBaseModel):
     narration: str = ""
     amount_total_signed: CurrencyAmount = Field(0.0, alias="totalAmount")
     currency_id: CurrencySummary = Field(alias="currency")
+    folio_ids: list[FolioId] = Field(default_factory=list, alias="folios")
     folioLines: list[FolioLineDetail] = Field(default_factory=list)
     downpaymentLines: list[int] = Field(default_factory=list)
     lines: list[InvoiceLine] = Field(default_factory=list)
@@ -477,8 +485,9 @@ class InvoiceDetail(PmsBaseModel):
         data["move_type"] = ODOO_INVOICE_TYPE_REVERSE_MAP.get(account_move.move_type)
         data["narration"] = account_move.narration or ""
         data["ref"] = account_move.ref or ""
-        if account_move.partner_id:
-            data["partner_id"] = ContactId.from_res_partner(account_move.partner_id)
+        data["partner_id"] = ContactId.from_res_partner_optional(
+            account_move.partner_id
+        )
         if account_move.currency_id:
             data["_decimal_places"] = account_move.currency_id.decimal_places
             data["currency_id"] = CurrencySummary.from_res_currency(
@@ -498,6 +507,9 @@ class InvoiceDetail(PmsBaseModel):
             data["paymentState"] = ODOO_PAYMENT_STATE_MAP.get(
                 account_move.payment_state, InvoicePaymentStateEnum.not_paid
             )
+        data["folio_ids"] = [
+            FolioId.from_pms_folio(folio) for folio in account_move.folio_ids
+        ]
         invoice_lines = account_move.invoice_line_ids.filtered(
             lambda line: line.display_type == "product"
         )

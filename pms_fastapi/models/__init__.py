@@ -1,6 +1,8 @@
 from . import fastapi_endpoint
 from . import folio_sale_line
+from . import pms_checkin_partner
 from . import pms_folio
+from . import pms_property
 from . import res_partner
 from . import id_number_category
 from . import account_journal
@@ -9,3 +11,7 @@ from . import account_move
 from . import account_move_line
 from . import account_partial_reconcile
 from . import account_payment_method_line
+from . import pms_payment_refund_line
+from . import account_payment
+from . import pms_mfa_challenge
+from . import pms_mfa_setup

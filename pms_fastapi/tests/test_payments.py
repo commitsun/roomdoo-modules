@@ -6,95 +6,16 @@ from fastapi import status
 from odoo import Command
 from odoo.tests import tagged
 
-from odoo.addons.pms_fastapi.tests.common import CommonTestPmsApi
+from odoo.addons.pms_fastapi.tests.common import CommonTestPmsApiPayment
 
 
 @tagged("post_install", "-at_install")
-class TestPaymentsEndpoints(CommonTestPmsApi):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        company = cls.test_company
-        if not company.chart_template_id:
-            coa = cls.env.ref("l10n_generic_coa.configurable_chart_template", False)
-            if not coa:
-                coa = cls.env["account.chart.template"].search(
-                    [("visible", "=", True)], limit=1
-                )
-            if not coa:
-                cls.skipTest(cls, "No chart of accounts available.")
-            coa.try_loading(company=company, install_demo=False)
-        cls.env.user.write(
-            {
-                "company_ids": [Command.link(company.id)],
-                "company_id": company.id,
-            }
-        )
-        cls.env = cls.env(
-            context=dict(cls.env.context, allowed_company_ids=company.ids)
-        )
-        # Journals tied to the property: only these must be in scope.
-        cls.journal_bank = cls.env["account.journal"].create(
-            {
-                "name": "Bank PMS",
-                "type": "bank",
-                "code": "BNKP",
-                "company_id": company.id,
-                "pms_property_ids": [Command.set([cls.test_property.id])],
-            }
-        )
-        cls.journal_bank2 = cls.env["account.journal"].create(
-            {
-                "name": "Bank PMS 2",
-                "type": "bank",
-                "code": "BNKP2",
-                "company_id": company.id,
-                "pms_property_ids": [Command.set([cls.test_property.id])],
-            }
-        )
-        # Journal NOT tied to any property: must stay out of scope.
-        cls.journal_no_property = cls.env["account.journal"].create(
-            {
-                "name": "Bank no property",
-                "type": "bank",
-                "code": "BNKNP",
-                "company_id": company.id,
-            }
-        )
-        cls.customer = cls.env["res.partner"].create({"name": "Payments Customer"})
-        cls.supplier = cls.env["res.partner"].create({"name": "Payments Supplier"})
+class TestPaymentsLedgerEndpoints(CommonTestPmsApiPayment):
+    """The cross-type payments ledger: listing, single read, report, cancel.
 
-    def _create_payment(
-        self,
-        amount=100.0,
-        payment_type="inbound",
-        partner_type="customer",
-        journal=None,
-        partner=None,
-        ref="",
-        pay_date=None,
-        is_internal_transfer=False,
-        destination_journal=None,
-        post=True,
-    ):
-        vals = {
-            "amount": amount,
-            "payment_type": payment_type,
-            "partner_type": partner_type,
-            "journal_id": (journal or self.journal_bank).id,
-            "partner_id": (partner or self.customer).id,
-            "ref": ref,
-            "date": pay_date or date(2025, 12, 22),
-            "is_internal_transfer": is_internal_transfer,
-        }
-        if is_internal_transfer:
-            vals["destination_journal_id"] = (
-                destination_journal or self.journal_bank2
-            ).id
-        payment = self.env["account.payment"].create(vals)
-        if post:
-            payment.action_post()
-        return payment
+    Creation and edition are per-entity and live in test_customer_payments,
+    test_supplier_payments and test_internal_transfers.
+    """
 
     def _items_by_id(self, response):
         return {item["id"]: item for item in response.json()["items"]}
@@ -188,6 +109,37 @@ class TestPaymentsEndpoints(CommonTestPmsApi):
         self.assertIn(match.id, items)
         self.assertNotIn(other.id, items)
 
+    def _payment_with_payment_reference(self, payment_reference, ref=""):
+        payment = self._create_payment(ref=ref, post=False)
+        payment.payment_reference = payment_reference
+        payment.action_post()
+        return payment
+
+    def test_payment_reference_output_and_search(self):
+        """paymentReference is exposed, and both the reference filter and the
+        global search also match it."""
+        match = self._payment_with_payment_reference("TPV-UNIQUE-77", ref="R1")
+        other = self._create_payment(ref="somethingelse")
+        base = f"/payments?pmsPropertyId={self.test_property.id}"
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            listed = self._items_by_id(test_client.get(base))
+            by_reference = self._items_by_id(
+                test_client.get(f"{base}&reference=TPV-UNIQUE-77")
+            )
+            by_global = self._items_by_id(
+                test_client.get(f"{base}&globalSearch=TPV-UNIQUE-77")
+            )
+            detail = test_client.get(f"/payments/{match.id}").json()
+        self.assertEqual(listed[match.id]["paymentReference"], "TPV-UNIQUE-77")
+        self.assertEqual(listed[match.id]["reference"], "R1")
+        self.assertEqual(listed[other.id]["paymentReference"], "")
+        self.assertEqual(detail["paymentReference"], "TPV-UNIQUE-77")
+        self.assertIn(match.id, by_reference)
+        self.assertNotIn(other.id, by_reference)
+        self.assertIn(match.id, by_global)
+        self.assertNotIn(other.id, by_global)
+
     def test_invalid_date_range_returns_422(self):
         """dateTo earlier than dateFrom is rejected with 422."""
         with self._create_test_client(raise_server_exceptions=False) as test_client:
@@ -243,7 +195,8 @@ class TestPaymentsEndpoints(CommonTestPmsApi):
         self.assertEqual(items[inbound.id]["amount"], 30000.0)
 
     def test_get_payment_by_id(self):
-        """GET /payments/{id} returns the single payment (same model)."""
+        """GET /payments/{id} returns the single payment, any type, so that the
+        front can tell which entity holds its full representation."""
         payment = self._create_payment(amount=120.0, ref="206/26/026735")
         with self._create_test_client() as test_client:
             self._login(test_client)
@@ -256,6 +209,27 @@ class TestPaymentsEndpoints(CommonTestPmsApi):
         self.assertEqual(body["reference"], "206/26/026735")
         self.assertEqual(body["partner"]["id"], self.customer.id)
         self.assertIsNotNone(body["currency"]["code"])
+
+    def test_get_payment_by_id_accepts_any_type(self):
+        """The ledger addresses payments of any type, unlike the entities."""
+        transfer = self._create_payment(
+            amount=500.0,
+            payment_type="outbound",
+            is_internal_transfer=True,
+            destination_journal=self.journal_bank2,
+        )
+        supplier_pay = self._create_payment(
+            amount=80.0,
+            payment_type="outbound",
+            partner_type="supplier",
+            partner=self.supplier,
+        )
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            transfer_body = test_client.get(f"/payments/{transfer.id}").json()
+            supplier_body = test_client.get(f"/payments/{supplier_pay.id}").json()
+        self.assertEqual(transfer_body["paymentType"], "internalTransfer")
+        self.assertEqual(supplier_body["paymentType"], "supplierPayment")
 
     def test_get_unknown_payment_returns_404(self):
         """GET /payments/{id} on a missing id returns 404 payment-not-found."""
@@ -312,6 +286,17 @@ class TestPaymentsEndpoints(CommonTestPmsApi):
             )
         self.assertNotIn(payment.id, items)
 
+    def test_cancelled_payment_is_still_readable(self):
+        """Cancelling removes the payment from the listing but not from the
+        ledger read: item resolution does not filter by state."""
+        payment = self._create_payment(amount=150.0)
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            test_client.post(f"/payments/{payment.id}/cancel")
+            response = test_client.get(f"/payments/{payment.id}")
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        self.assertEqual(response.json()["id"], payment.id)
+
     def test_cancel_unknown_payment_returns_404(self):
         """POST /payments/{id}/cancel on a missing id returns 404."""
         with self._create_test_client(raise_server_exceptions=False) as test_client:
@@ -347,3 +332,20 @@ class TestPaymentsEndpoints(CommonTestPmsApi):
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
         self.assertEqual(outbound.state, "cancel")
         self.assertEqual(paired.state, "cancel")
+
+    def test_available_refund_amount_in_listing(self):
+        """availableRefundAmount is the amount for a customer payment and 0 for
+        a refund."""
+        folio = self._folio()
+        payment = self._create_payment(amount=100.0)
+        payment.folio_ids = [Command.link(folio.id)]
+        refund = self._create_payment(
+            amount=50.0, payment_type="outbound", partner_type="customer"
+        )
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            items = self._items_by_id(
+                test_client.get(f"/payments?pmsPropertyId={self.test_property.id}")
+            )
+        self.assertEqual(items[payment.id]["availableRefundAmount"], 100.0)
+        self.assertEqual(items[refund.id]["availableRefundAmount"], 0.0)

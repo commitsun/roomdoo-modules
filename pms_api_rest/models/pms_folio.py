@@ -116,16 +116,18 @@ class PmsFolio(models.Model):
             ):
                 vals["room_type_id"] = reservation.roomTypeId
         pricelist_id = reservation.pricelistId or pms_folio_info.pricelistId
-        if pricelist_id is not None:
+        # 0 / null means "no pricelist chosen": never store it explicitly,
+        # pms computes the pricelist of new reservations and keeps the others
+        if pricelist_id:
             if not reservation_record or self._compare_field_ids(
                 reservation_record.pricelist_id, pricelist_id
             ):
                 vals["pricelist_id"] = pricelist_id
         if reservation.boardServiceId is not None:
             if not reservation_record or self._compare_field_ids(
-                reservation_record.board_service_room_id, reservation.boardServiceId
+                reservation_record.board_service_id, reservation.boardServiceId
             ):
-                vals["board_service_room_id"] = (
+                vals["board_service_id"] = (
                     reservation.boardServiceId
                     if reservation.boardServiceId != 0
                     else False
@@ -193,6 +195,15 @@ class PmsFolio(models.Model):
 
         return cmds
 
+    def _board_guest_type_vals(self, product_id, is_board_service):
+        """The guests a board service sent through the API is counted by, so
+        that the reservation keeps it as one of its own board services instead
+        of adding another one for the same variant"""
+        product = self.env["product.product"].sudo().browse(product_id)
+        if is_board_service and product.is_board_service:
+            return {"board_guest_type": product.board_guest_type}
+        return {"board_guest_type": False}
+
     def build_creation_update_services_cmds(self, services):
         cmds = []
         existing_service_ids = []
@@ -227,6 +238,15 @@ class PmsFolio(models.Model):
                     or service.isBoardService != service_record.is_board_service
                 ):
                     service_vals.update({"is_board_service": service.isBoardService})
+            if "product_id" in service_vals or "is_board_service" in service_vals:
+                service_vals.update(
+                    self._board_guest_type_vals(
+                        service_vals.get("product_id", service_record.product_id.id),
+                        service_vals.get(
+                            "is_board_service", service_record.is_board_service
+                        ),
+                    )
+                )
 
             # serviceLines
             if service.serviceLines is not None:
@@ -325,6 +345,28 @@ class PmsFolio(models.Model):
 
         return cmds
 
+    def _get_channel_lang(self, iso_code):
+        """Return the code of the active language for a channel ISO code.
+
+        Channels send a bare ISO code ("en"), which stock data gives to a
+        single language (English (US)). The system parameter
+        ``pms.channel_lang.<iso_code>`` (e.g. ``pms.channel_lang.en`` =
+        ``en_GB``) sends those guests to another active language instead.
+        Returns False when no active language matches.
+        """
+        if not iso_code:
+            return False
+        langs = self.env["res.lang"].sudo()
+        lang_code = (
+            self.env["ir.config_parameter"]
+            .sudo()
+            .get_param(f"pms.channel_lang.{iso_code}")
+        )
+        lang = lang_code and langs.search([("code", "=", lang_code)], limit=1)
+        if not lang:
+            lang = langs.search([("iso_code", "=", iso_code)], limit=1)
+        return lang.code
+
     def create_folio_vals(self, folio_record, pms_folio_info):
         folio_vals = {}
 
@@ -339,7 +381,9 @@ class PmsFolio(models.Model):
                     folio_vals[key] = incoming_value
 
         update("pmsPropertyId", "pms_property_id")
-        update("pricelistId", "pricelist_id")
+        # 0 / null would empty the folio pricelist (see _build_product_vals)
+        if pms_folio_info.pricelistId:
+            update("pricelistId", "pricelist_id")
         update("reservationType", "reservation_type")
         update("partnerId", "partner_id")
         update("partnerName", "partner_name")
@@ -358,12 +402,10 @@ class PmsFolio(models.Model):
 
         # language (special case)
         if pms_folio_info.language:
-            lang_obj = (
-                self.env["res.lang"]
-                .sudo()
-                .search([("iso_code", "=", pms_folio_info.language)], limit=1)
+            lang = (
+                self._get_channel_lang(pms_folio_info.language)
+                or pms_folio_info.language
             )
-            lang = lang_obj.code if lang_obj else pms_folio_info.language
             if not folio_record or lang != folio_record.lang:
                 folio_vals["lang"] = lang
 

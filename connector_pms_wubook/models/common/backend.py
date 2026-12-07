@@ -52,6 +52,11 @@ class ChannelWubookBackend(models.Model):
         comodel_name="wubook.backend.journal.ota",
         inverse_name="backend_id",
     )
+    board_service_ids = fields.One2many(
+        string="Board Services",
+        comodel_name="channel.wubook.backend.board.service",
+        inverse_name="backend_id",
+    )
     wubook_journal_id = fields.Many2one(
         string="Wubook Payment Journal",
         comodel_name="account.journal",
@@ -89,34 +94,34 @@ class ChannelWubookBackend(models.Model):
 
     # room type
     def import_room_types(self):
-        if self.user_id:
-            self = self.with_user(self.user_id)
         for rec in self:
+            if rec.user_id:
+                rec = rec.with_user(rec.user_id)
             rec.env["channel.wubook.pms.room.type"].with_delay().import_data(
                 backend_record=rec
             )
 
     def export_room_types(self):
-        if self.user_id:
-            self = self.with_user(self.user_id)
         for rec in self:
+            if rec.user_id:
+                rec = rec.with_user(rec.user_id)
             rec.env["channel.wubook.pms.room.type"].with_delay().export_data(
                 backend_record=rec
             )
 
     # room type class
     def import_room_type_classes(self):
-        if self.user_id:
-            self = self.with_user(self.user_id)
         for rec in self:
+            if rec.user_id:
+                rec = rec.with_user(rec.user_id)
             rec.env["channel.wubook.pms.room.type.class"].with_delay().import_data(
                 backend_record=rec
             )
 
     def export_room_types_classes(self):
-        if self.user_id:
-            self = self.with_user(self.user_id)
         for rec in self:
+            if rec.user_id:
+                rec = rec.with_user(rec.user_id)
             rec.env["channel.wubook.pms.room.type.class"].with_delay().export_data(
                 backend_record=rec
             )
@@ -150,9 +155,9 @@ class ChannelWubookBackend(models.Model):
     )
 
     def import_pricelists(self):
-        if self.user_id:
-            self = self.with_user(self.user_id)
         for rec in self:
+            if rec.user_id:
+                rec = rec.with_user(rec.user_id)
             if rec.pricelist_date_to < rec.pricelist_date_from:
                 raise UserError(_("Date to must be greater than date from"))
             rec.env["channel.wubook.product.pricelist"].with_delay().import_data(
@@ -164,13 +169,13 @@ class ChannelWubookBackend(models.Model):
             )
 
     def export_pricelists(self, *args, **kwargs):
-        if self.user_id:
-            self = self.with_user(self.user_id)
         for rec in self:
+            if rec.user_id:
+                rec = rec.with_user(rec.user_id)
             # Search by same jobs pending, if not exists, create a new job
             func_string = (
                 "channel.wubook.product.pricelist().export_data(backend_record="
-                "channel.wubook.backend(%s,))" % (rec.id,)
+                f"channel.wubook.backend({rec.id},))"
             )
             jobs = self.env["queue.job"].search(
                 [("func_string", "=", func_string), ("state", "=", "pending")]
@@ -197,41 +202,10 @@ class ChannelWubookBackend(models.Model):
         column2="availability_plan_id",
     )
 
-    def _get_wubook_availability_plan(self):
-        """Single availability plan authoritative for Wubook availability.
-
-        Wubook ships ONE bookable count per room type and date (the
-        property ``avail``), so only one ``pms.availability.plan`` can
-        drive it. That plan is the one linked to the backend's parity
-        (default) pricelist, identified by ``pricelist_external_id``.
-
-        Every other plan bound to the backend is *ignored* for
-        availability purposes: ``quota`` / ``max_avail`` are never pushed
-        per plan to Wubook (the rplan payload carries only stay
-        restrictions and ``no_ota``), so there is nothing to reconcile
-        between plans and the connector must not equalize them.
-
-        Returns an empty ``pms.availability.plan`` recordset when the
-        parity pricelist or its availability plan cannot be resolved
-        (misconfigured backend); callers fall back to the legacy,
-        non-destructive selection in that case.
-        """
-        self.ensure_one()
-        if not self.pricelist_external_id:
-            return self.env["pms.availability.plan"]
-        parity_binding = self.env["channel.wubook.product.pricelist"].search(
-            [
-                ("backend_id", "=", self.id),
-                ("external_id", "=", self.pricelist_external_id),
-            ],
-            limit=1,
-        )
-        return parity_binding.odoo_id.availability_plan_id
-
     def import_availability_plans(self):
-        if self.user_id:
-            self = self.with_user(self.user_id)
         for rec in self:
+            if rec.user_id:
+                rec = rec.with_user(rec.user_id)
             if rec.plan_date_to < rec.plan_date_from:
                 raise UserError(_("Date to must be greater than date from"))
             rec.env["channel.wubook.pms.availability.plan"].with_delay().import_data(
@@ -242,13 +216,13 @@ class ChannelWubookBackend(models.Model):
             )
 
     def export_availability_plans(self, *args, **kwargs):
-        if self.user_id:
-            self = self.with_user(self.user_id)
         for rec in self:
+            if rec.user_id:
+                rec = rec.with_user(rec.user_id)
             # Search by same jobs pending, if not, create a new one
             func_string = (
                 "channel.wubook.pms.availability.plan().export_data(backend_record="
-                "channel.wubook.backend(%s,))" % (rec.id,)
+                f"channel.wubook.backend({rec.id},))"
             )
             jobs = rec.env["queue.job"].search(
                 [
@@ -264,40 +238,41 @@ class ChannelWubookBackend(models.Model):
     # availability
     avail_date_from = fields.Date(string="Availability Date From")
     avail_date_to = fields.Date(string="Availability Date To")
-    # TODO: add logic to control this and filter the rooms by the current property
-    avail_room_type_ids = fields.Many2many(
-        comodel_name="pms.room.type",
-        relation="wubook_backend_avail_room_type_rel",
-        column1="backend_id",
-        column2="room_type_id",
-    )
 
     def export_availability(self):
-        if self.user_id:
-            self = self.with_user(self.user_id)
+        """Push the availability of a window on demand.
+
+        There is one export for the whole property, so asking for a window
+        means staging it as pending and letting that export run. The room
+        types are not a filter any more: what travels is one value per room
+        type the backend sells, and singling some out would leave the others
+        showing whatever Wubook was last told.
+        """
         for rec in self:
+            if rec.user_id:
+                rec = rec.with_user(rec.user_id)
             if rec.avail_date_to < rec.avail_date_from:
                 raise UserError(_("Date to must be greater than date from"))
-            rec.env["channel.wubook.pms.availability"].with_delay().export_data(
-                rec,
-                rec.avail_date_from,
-                rec.avail_date_to,
-                rec.avail_room_type_ids,
+            binding = self.env["channel.wubook.pms.property.availability"].search(
+                [("backend_id", "=", rec.id)], limit=1
+            )
+            if not binding:
+                raise UserError(_("The property is not connected to this backend yet"))
+            binding._wubook_stage_pending_window(rec.avail_date_from, rec.avail_date_to)
+            rec.env["channel.wubook.pms.property.availability"].export_data(
+                backend_record=rec
             )
 
     # property availability
     def export_property_availability(self, *args, **kwargs):
-        if self.user_id:
-            self = self.with_user(self.user_id)
         for rec in self:
+            if rec.user_id:
+                rec = rec.with_user(rec.user_id)
             # Search by same jobs pending, if not, create a new one
             func_string = (
                 "channel.wubook.pms.property.availability().export_record(channel."
-                "wubook.backend(%s,), pms.property(%s,))"
-                % (
-                    rec.id,
-                    rec.pms_property_id.id,
-                )
+                f"wubook.backend({rec.id},), "
+                f"pms.property({rec.pms_property_id.id},))"
             )
             jobs = self.env["queue.job"].search(
                 [
@@ -317,9 +292,9 @@ class ChannelWubookBackend(models.Model):
     folio_reservation_code = fields.Integer(string="Reservation Code")
 
     def import_folios(self):
-        if self.user_id:
-            self = self.with_user(self.user_id)
         for rec in self:
+            if rec.user_id:
+                rec = rec.with_user(rec.user_id)
             if rec.folio_reservation_code:
                 rec.env["channel.wubook.pms.folio"].with_delay().import_record(
                     rec, rec.folio_reservation_code
@@ -344,7 +319,7 @@ class ChannelWubookBackend(models.Model):
         ):
             backend = binding.backend_id
             if backend.user_id:
-                backend = backend.with_user(self.user_id)
+                backend = backend.with_user(backend.user_id)
             with backend.work_on(binding._name) as work:
                 exporter_delay = work.component(usage="delayed.batch.exporter")
                 exporter_delay._export_record(binding.odoo_id)
@@ -359,7 +334,7 @@ class ChannelWubookBackend(models.Model):
             backend = binding.backend_id
             func_string = (
                 "channel.wubook.pms.property.availability().export_data(backend_record="
-                "channel.wubook.backend(%s,))" % (backend.id,)
+                f"channel.wubook.backend({backend.id},))"
             )
             jobs = self.env["queue.job"].search(
                 [
@@ -370,7 +345,7 @@ class ChannelWubookBackend(models.Model):
             if jobs:
                 continue
             if backend.user_id:
-                backend = backend.with_user(self.user_id)
+                backend = backend.with_user(backend.user_id)
             with backend.work_on(binding._name) as work:
                 exporter_delay = work.component(usage="delayed.batch.exporter")
                 exporter_delay._export_record(binding.odoo_id)
@@ -384,7 +359,7 @@ class ChannelWubookBackend(models.Model):
         ):
             backend = binding.backend_id
             if backend.user_id:
-                backend = backend.with_user(self.user_id)
+                backend = backend.with_user(backend.user_id)
             with backend.work_on(binding._name) as work:
                 exporter_delay = work.component(usage="delayed.batch.exporter")
                 exporter_delay._export_record(binding.odoo_id)

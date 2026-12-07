@@ -40,7 +40,11 @@ from odoo.addons.pms_fastapi.schemas.pms_folio import (
     FolioSummary,
     ReportFormatEnum,
 )
-from odoo.addons.pms_fastapi.utils import FilteredModelAdapter
+from odoo.addons.pms_fastapi.utils import (
+    ApiProblem,
+    FilteredModelAdapter,
+    build_problem,
+)
 
 FOLIO_REPORT_MAX_RECORDS = 5000
 
@@ -49,12 +53,8 @@ folio_order = create_order_dependency(
 )
 
 
-class _InvoiceCreationProblem(Exception):
-    """Control-flow exception carrying an RFC 9457 JSONResponse."""
-
-    def __init__(self, response):
-        super().__init__()
-        self.response = response
+class _InvoiceCreationProblem(ApiProblem):
+    """Folio-router problem, caught by this router's local handlers."""
 
 
 @pms_api_router.post(
@@ -265,7 +265,9 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
     def get_or_404(self, folio_id) -> PmsFolio:
         try:
             return self.get(folio_id)
-        except MissingError as err:
+        except (MissingError, AccessError, AccessDenied) as err:
+            # A folio the user cannot access is indistinguishable from a
+            # missing one
             raise HTTPException(
                 status_code=404,
                 detail=_("folio not found"),
@@ -353,7 +355,9 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
             lambda r: r.cancelled_reason != "modified"
         )
         partners |= active_reservations.mapped("partner_id").filtered("id")
-        partners |= active_reservations.mapped("agency_id").filtered("id")
+        # partners |= active_reservations.mapped("agency_id").filtered("id")
+        # Se comenta temporalmente mientras no se hace el refactor de roles en
+        # folio, para evitar errores.
         partners |= active_reservations.mapped(
             "checkin_partner_ids.partner_id"
         ).filtered("id")
@@ -368,17 +372,7 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
     @staticmethod
     def _raise_problem(status, type_, title, detail, **extra):
         raise _InvoiceCreationProblem(
-            JSONResponse(
-                status_code=status,
-                content={
-                    "type": type_,
-                    "title": title,
-                    "status": status,
-                    "detail": detail,
-                    **extra,
-                },
-                media_type="application/problem+json",
-            )
+            build_problem(status, type_, title, detail, **extra)
         )
 
     def _create_invoice(self, payload: FolioInvoiceCreate):
@@ -392,6 +386,12 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
             # cache on rollback, so the dispatcher's final flush is a no-op.
             with self.env.cr.savepoint():
                 sale_lines = self._resolve_sale_lines(payload)
+                invoice_helper = self.env["pms_api_invoice.invoice_router.helper"].new()
+                tax_problem = invoice_helper._price_excluded_taxes_problem(
+                    sale_lines.tax_ids
+                )
+                if tax_problem:
+                    raise _InvoiceCreationProblem(tax_problem)
                 downpayment_lines = self._resolve_downpayment_lines(payload, sale_lines)
                 pms_property = self._resolve_property(sale_lines)
                 self._check_quantities(payload, sale_lines)
@@ -648,7 +648,10 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
                 ),
                 invoiceIds=invoices.ids,
             )
-        invoices.narration = payload.narration
+        # An empty narration means "not provided": keep the note that
+        # _create_invoices copied from the folio or the company invoice terms.
+        if payload.narration:
+            invoices.narration = payload.narration
         return invoices
 
     @staticmethod
