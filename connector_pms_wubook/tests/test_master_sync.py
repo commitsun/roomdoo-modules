@@ -1766,12 +1766,12 @@ class TestRoomReassignmentAvailabilityExport(TransactionComponentCase):
             {"name": "Reassign channel", "channel_type": "indirect"}
         )
 
-    def _reservation(self):
+    def _reservation(self, nights=2):
         reservation = self.env["pms.reservation"].create(
             {
                 "pms_property_id": self.pms_property.id,
                 "checkin": date.today() + timedelta(days=20),
-                "checkout": date.today() + timedelta(days=22),
+                "checkout": date.today() + timedelta(days=20 + nights),
                 "partner_name": "Reassign guest",
                 "sale_channel_origin_id": self.sale_channel.id,
                 "room_type_id": self.room_type_a.id,
@@ -1836,3 +1836,67 @@ class TestRoomReassignmentAvailabilityExport(TransactionComponentCase):
             reservation.preferred_room_id = self.room_a2.id
             self.env.cr.precommit.run()
         trap.assert_jobs_count(0)
+
+    def _clear_pending_window(self):
+        self.property_avail_binding.with_context(connector_no_export=True).write(
+            {"wubook_pending_date_from": False, "wubook_pending_date_to": False}
+        )
+
+    def _pending_window(self):
+        binding = self.property_avail_binding
+        binding.invalidate_recordset(
+            ["wubook_pending_date_from", "wubook_pending_date_to"]
+        )
+        return binding.wubook_pending_date_from, binding.wubook_pending_date_to
+
+    def _stay(self, reservation):
+        return reservation.checkin, reservation.checkout - timedelta(days=1)
+
+    def test_header_reassignment_stages_only_the_stay(self):
+        """A reassignment moves rooms, not nights: the export covers the stay,
+        not the two years of calendar Wubook holds."""
+        reservation = self._reservation()
+        self._clear_pending_window()
+        with trap_jobs():
+            reservation.preferred_room_id = self.room_a2.id
+            self.env.cr.precommit.run()
+        self.assertEqual(self._pending_window(), self._stay(reservation))
+
+    def test_same_room_rewrite_stages_only_the_stay(self):
+        """The apps send the room the reservation already had: still no reason
+        to publish the whole calendar."""
+        reservation = self._reservation()
+        self._clear_pending_window()
+        with trap_jobs():
+            reservation.write({"preferred_room_id": reservation.preferred_room_id.id})
+            self.env.cr.precommit.run()
+        self.assertEqual(self._pending_window(), self._stay(reservation))
+
+    def test_header_reassignment_to_unsold_type_stages_only_the_stay(self):
+        reservation = self._reservation()
+        self._clear_pending_window()
+        with trap_jobs():
+            reservation.preferred_room_id = self.room_unsold.id
+            self.env.cr.precommit.run()
+        self.assertEqual(self._pending_window(), self._stay(reservation))
+
+    def test_line_room_write_stages_only_its_nights(self):
+        reservation = self._reservation()
+        self._clear_pending_window()
+        with trap_jobs():
+            reservation.reservation_line_ids.write({"room_id": self.room_a2.id})
+            self.env.cr.precommit.run()
+        self.assertEqual(self._pending_window(), self._stay(reservation))
+
+    def test_line_date_write_stages_the_night_left_and_the_night_taken(self):
+        """The write event only knows the night the line moved to: the one it
+        freed is staged by the line's ``write`` before the move."""
+        reservation = self._reservation(nights=1)
+        line = reservation.reservation_line_ids
+        night_left = line.date
+        night_taken = night_left + timedelta(days=5)
+        self._clear_pending_window()
+        with trap_jobs():
+            line.write({"date": night_taken})
+            self.env.cr.precommit.run()
+        self.assertEqual(self._pending_window(), (night_left, night_taken))

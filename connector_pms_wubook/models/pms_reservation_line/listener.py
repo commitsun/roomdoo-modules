@@ -63,9 +63,13 @@ class ChannelWubookPmsReservationLineListener(Component):
             return
         if {"room_id", "date"} & set(fields):
             # The line moved. The record only carries where it landed, so
-            # neither the room type it left nor the night it freed can be
-            # read off it: publish the rest of the calendar.
-            buffer_property_exports(self.env, record.pms_property_id)
+            # the room type it left cannot be read off it: every backend of
+            # the property gets the push, for the night the line is on now.
+            # The night it left, when the date changed, was staged by
+            # ``pms.reservation.line.write`` before the move.
+            buffer_property_exports(
+                self.env, record.pms_property_id, record.date, record.date
+            )
             return
         self._enqueue_property_exports(record)
 
