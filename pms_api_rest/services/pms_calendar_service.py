@@ -470,7 +470,13 @@ class PmsCalendarService(Component):
         self._apply_derived_room_type_prices(
             result, calendar_search_param.pricelistId, pms_property.id
         )
-        self._apply_rooms_on_sale(result, pms_property.id, date_from, date_to)
+        self._apply_rooms_on_sale(
+            result,
+            pms_property.id,
+            date_from,
+            date_to,
+            calendar_search_param.availabilityPlanId,
+        )
         CalendarPricesRulesRenderInfo = self.env.datamodels[
             "pms.calendar.prices.rules.render.info"
         ]
@@ -509,7 +515,9 @@ class PmsCalendarService(Component):
                 response[-1].dates.append(date)
         return response
 
-    def _apply_rooms_on_sale(self, rows, pms_property_id, date_from, date_to):
+    def _apply_rooms_on_sale(
+        self, rows, pms_property_id, date_from, date_to, availability_plan_id=None
+    ):
         """Tell every row how many rooms the inventory lets sell that night.
 
         ``rooms_on_sale`` is the lowest of the free rooms, the maximum and
@@ -520,6 +528,14 @@ class PmsCalendarService(Component):
         them apart. ``quota_sold`` is what the general quota has used, for
         the planning to preview an unsaved quota. Both are None when the
         installed pms has no inventory rules.
+
+        A property that keeps its inventory per availability plan
+        (``pms.availability.plan.inventory``, temporary) has no inventory
+        rules: on the nights the plan asked for has a row, that row decides,
+        as it does for the sale. Its quota is already what is left to sell,
+        so nothing has used it here (``quota_sold`` 0). Read from the rules
+        alone, those nights showed the defaults of the room type, often a
+        maximum of 0, as sold out.
         """
         Rule = self.env.get("pms.inventory.rule")
         if Rule is None:
@@ -530,12 +546,23 @@ class PmsCalendarService(Component):
         Rule = Rule.sudo()
         caps = Rule.get_inventory_caps(pms_property_id, date_from, date_to)
         consumption = Rule._get_quota_consumption(pms_property_id, date_from, date_to)
+        plan_caps = {}
+        PlanInventory = self.env.get("pms.availability.plan.inventory")
+        if PlanInventory is not None and availability_plan_id:
+            plan_caps = PlanInventory.sudo()._get_caps(
+                availability_plan_id, pms_property_id, date_from, date_to
+            )
         for row in rows:
             key = (row["room_type_id"], row["date"])
-            cap = caps.get(key)
+            if key in plan_caps:
+                cap = plan_caps[key]
+                quota_sold = 0
+            else:
+                cap = caps.get(key)
+                quota_sold = consumption.get((LEVEL_GENERAL, *key), 0)
             free_rooms = max(row["free_rooms"], 0)
             row["rooms_on_sale"] = free_rooms if cap is None else min(free_rooms, cap)
-            row["quota_sold"] = consumption.get((LEVEL_GENERAL, *key), 0)
+            row["quota_sold"] = quota_sold
 
     def _apply_derived_room_type_prices(self, rows, pricelist_id, pms_property_id):
         """Price the rows of the room types deriving their price as sold.

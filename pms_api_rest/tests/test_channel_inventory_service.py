@@ -419,3 +419,87 @@ class TestChannelInventoryService(TestPms):
 
         with self.assertRaises(ValidationError):
             self._service("agencies").get_agencies(param)
+
+    # -- inventory kept per availability plan (temporary) ----------------------
+
+    def _plan_inventory_nights(self):
+        """Four nights with 3 free rooms each: the first three with a row of
+        the plan (no quota and a maximum of 4, a quota of 1 left, a maximum
+        of 0), the last one without. A general inventory rule closes the four
+        nights (maximum 0), as the defaults of the room type often do in the
+        properties kept per plan, which have no rules of their own."""
+        if "pms.availability.plan.inventory" not in self.env:
+            self.skipTest("The installed pms has no inventory per availability plan")
+        # The inventory rules resolve the room types with rooms in the property.
+        for number in range(3):
+            self.env["pms.room"].create(
+                {
+                    "pms_property_id": self.property_channel.id,
+                    "name": f"Plan room {number}",
+                    "room_type_id": self.room_type_channel.id,
+                    "capacity": 2,
+                }
+            )
+        nights = [self.night + datetime.timedelta(days=offset) for offset in range(4)]
+        self.env["pms.inventory.rule"].create(
+            {
+                "pms_property_id": self.property_channel.id,
+                "room_type_id": self.room_type_channel.id,
+                "date_from": nights[0],
+                "date_to": nights[-1],
+                "quota": -1,
+                "max_avail": 0,
+            }
+        )
+        self.env["pms.availability.plan.inventory"].create(
+            [
+                {
+                    "availability_plan_id": self.availability_plan1.id,
+                    "pms_property_id": self.property_channel.id,
+                    "room_type_id": self.room_type_channel.id,
+                    "date": night,
+                    "quota": quota,
+                    "max_avail": max_avail,
+                }
+                for night, quota, max_avail in (
+                    (nights[0], -1, 4),
+                    (nights[1], 1, -1),
+                    (nights[2], -1, 0),
+                )
+            ]
+        )
+        rows = [
+            {
+                "room_type_id": self.room_type_channel.id,
+                "date": night,
+                "free_rooms": 3,
+            }
+            for night in nights
+        ]
+        return nights, rows
+
+    def test_rooms_on_sale_follow_the_inventory_of_the_plan(self):
+        """On the nights the plan has a row, the row decides, as for the sale;
+        the night without one follows the inventory rules."""
+        nights, rows = self._plan_inventory_nights()
+
+        self._service("calendar")._apply_rooms_on_sale(
+            rows,
+            self.property_channel.id,
+            nights[0],
+            nights[-1],
+            self.availability_plan1.id,
+        )
+
+        self.assertEqual([row["rooms_on_sale"] for row in rows], [3, 1, 0, 0])
+        # The quota of the plan is already what is left: nothing has used it.
+        self.assertEqual([row["quota_sold"] for row in rows[:3]], [0, 0, 0])
+
+    def test_rooms_on_sale_without_plan_follow_the_inventory_rules(self):
+        nights, rows = self._plan_inventory_nights()
+
+        self._service("calendar")._apply_rooms_on_sale(
+            rows, self.property_channel.id, nights[0], nights[-1]
+        )
+
+        self.assertEqual([row["rooms_on_sale"] for row in rows], [0, 0, 0, 0])
