@@ -67,9 +67,16 @@ class ChannelWubookPmsReservationListener(Component):
         if not fields or not (set(fields) & _RESERVATION_RELEVANT_FIELDS):
             return
         if set(fields) & _RESERVATION_REASSIGNMENT_FIELDS:
-            # The room type it left is already gone from the record, so the
-            # nights cannot be narrowed down either: the reassignment may
-            # have moved the stay itself.
-            buffer_property_exports(self.env, record.pms_property_id)
+            # The room type it left is already gone from the record, so every
+            # backend of the property gets the push. The nights are the stay:
+            # a reassignment moves rooms, not nights, and when the same write
+            # moves the stay, the line creates and unlinks publish the nights
+            # it took and the ones it left. Pushing the whole calendar here
+            # sent two years to the channel on every room assignment.
+            dates = record.reservation_line_ids.mapped("date")
+            if dates:
+                buffer_property_exports(
+                    self.env, record.pms_property_id, min(dates), max(dates)
+                )
             return
         self._enqueue_property_exports(record)
