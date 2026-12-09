@@ -90,7 +90,10 @@ class PmsAiTools(models.AbstractModel):
         input_schema={
             "date_from": {"type": "string", "format": "date"},
             "date_to": {"type": "string", "format": "date"},
-            "tool": {"type": "string", "enum": ["schema", "code", "sql", "usage"]},
+            "tool": {
+                "type": "string",
+                "enum": ["schema", "code", "sql", "usage", "write", "undo"],
+            },
             "login": {
                 "type": "string",
                 "maxLength": 100,

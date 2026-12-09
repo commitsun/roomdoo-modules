@@ -17,6 +17,8 @@ TEXT_LIMITS = {
     "error": 4000,
     "relations": 2000,
     "operation": 200,
+    "effects": 20000,
+    "record_ids": 2000,
 }
 
 
@@ -42,6 +44,8 @@ class PmsAiExplorerLog(models.Model):
             ("code", "Code"),
             ("sql", "SQL"),
             ("usage", "Usage"),
+            ("write", "Write"),
+            ("undo", "Undo"),
         ],
         required=True,
         index=True,
@@ -65,11 +69,47 @@ class PmsAiExplorerLog(models.Model):
     plan_cost = fields.Float(readonly=True, help="Cost estimated by PostgreSQL.")
     duration_ms = fields.Integer(string="Duration (ms)", readonly=True)
     state = fields.Selection(
-        [("done", "Done"), ("failed", "Failed")],
+        [
+            ("done", "Done"),
+            ("preview", "Preview"),
+            ("applied", "Applied"),
+            ("undone", "Undone"),
+            ("failed", "Failed"),
+        ],
         required=True,
         default="done",
         index=True,
         readonly=True,
+        help="Preview: a change simulated and undone, waiting for the OK of the "
+        "person. Applied: a confirmed change. Undone: an applied change put back "
+        "by explorer_undo.",
+    )
+    model_name = fields.Char(string="Model", index=True, readonly=True)
+    record_ids = fields.Char(
+        string="Records", readonly=True, help="Ids of the records of the change."
+    )
+    mode = fields.Selection(
+        [("normal", "Normal"), ("silent", "Silent")],
+        readonly=True,
+        help="Silent: no notification rule or automation ran, and nothing could "
+        "leave Odoo.",
+    )
+    changes = fields.Text(
+        readonly=True,
+        help="What explorer_undo needs to put the change back (JSON): the values "
+        "before and after, and the records created.",
+    )
+    effects = fields.Text(
+        readonly=True,
+        help="What the change did or would do beyond its records (JSON): "
+        "notification rules, automations, emails, jobs, connections...",
+    )
+    undo_of_id = fields.Many2one(
+        "pms.ai.explorer.log",
+        string="Undoes",
+        readonly=True,
+        ondelete="set null",
+        help="The change that this undo put back.",
     )
     error = fields.Text(readonly=True)
     attachment_id = fields.Many2one(

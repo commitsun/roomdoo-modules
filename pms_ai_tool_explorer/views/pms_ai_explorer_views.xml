@@ -8,14 +8,18 @@
         edit="0"
         delete="0"
         decoration-danger="state == 'failed'"
+        decoration-success="state == 'applied'"
+        decoration-muted="state in ('preview', 'undone')"
       >
                 <field name="create_date" string="Date" />
                 <field name="user_id" />
                 <field name="tool" />
                 <field name="operation" />
                 <field name="purpose" />
+                <field name="model_name" optional="show" />
                 <field name="row_count" />
                 <field name="duration_ms" />
+                <field name="mode" optional="hide" />
                 <field name="state" />
                 <field name="fingerprint" optional="hide" />
             </tree>
@@ -34,6 +38,14 @@
                             <field name="tool" />
                             <field name="operation" />
                             <field name="state" />
+                            <field
+                name="mode"
+                attrs="{'invisible': [('mode', '=', False)]}"
+              />
+                            <field
+                name="undo_of_id"
+                attrs="{'invisible': [('undo_of_id', '=', False)]}"
+              />
                         </group>
                         <group>
                             <field name="row_count" />
@@ -53,9 +65,29 @@
                     <group>
                         <field name="relations" />
                         <field
+              name="model_name"
+              attrs="{'invisible': [('model_name', '=', False)]}"
+            />
+                        <field
+              name="record_ids"
+              attrs="{'invisible': [('record_ids', '=', False)]}"
+            />
+                        <field
               name="error"
               attrs="{'invisible': [('error', '=', False)]}"
             />
+                    </group>
+                    <group
+            string="Effects"
+            attrs="{'invisible': [('effects', '=', False)]}"
+          >
+                        <field name="effects" nolabel="1" colspan="2" />
+                    </group>
+                    <group
+            string="Values before and after"
+            attrs="{'invisible': [('changes', '=', False)]}"
+          >
+                        <field name="changes" nolabel="1" colspan="2" />
                     </group>
                 </sheet>
             </form>
@@ -71,6 +103,7 @@
                 <field name="user_id" />
                 <field name="fingerprint" />
                 <field name="relations" />
+                <field name="model_name" />
                 <filter
           name="failed"
           string="Failed"
@@ -91,6 +124,17 @@
           name="code"
           string="Code"
           domain="[('tool', '=', 'code')]"
+        />
+                <filter
+          name="changes"
+          string="Changes"
+          domain="[('tool', 'in', ('write', 'undo'))]"
+        />
+                <separator />
+                <filter
+          name="applied"
+          string="Applied"
+          domain="[('state', 'in', ('applied', 'undone'))]"
         />
                 <group expand="0" string="Group by">
                     <filter

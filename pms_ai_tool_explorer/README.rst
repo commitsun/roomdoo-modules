@@ -44,11 +44,35 @@ before it reaches the rest of the company.
   in the order they run. Obvious secrets are hidden.
 * ``explorer_usage``: for the administrators, the calls of a period grouped
   into patterns, with the questions of the people.
+* ``explorer_write``: changes as the person, with their access rights, record
+  rules and companies: create records, change fields, archive or restore them,
+  call an action method (``action_*``, ``button_*``) or run a wizard. Nothing
+  is deleted, and settings, users, messages, keys, jobs, the backends of the
+  channel managers, WuBook and certificates are never changed, not even through
+  the records related to the one changed. The mapping of Channex is open: a
+  property sells nothing there until its OTAs are connected in Channex. The preview makes the change for real in a
+  savepoint that is always rolled back, and returns the values before and
+  after of each field (recomputed ones included), the records created and
+  what would leave Odoo: the notification rules and the automated actions
+  (noted, not run), the emails, jobs and door codes created, the channel
+  exports queued and the connections attempted (refused). A simulation that
+  would spend a number of a gapless sequence (traveller reports, simplified
+  invoices of the shops) or that commits by itself is stopped. The change is
+  confirmed with the signed token of ``pms_ai_tool``, bound to the preview:
+  if the data changed in between, the token no longer matches. In
+  ``silent`` mode the notification rules and the automated actions do not
+  run, and the change is refused if anything would leave Odoo.
+* ``explorer_undo``: puts back a confirmed change, given its log line: the
+  previous values of the fields it wrote, if nobody changed them since, or it
+  archives the records it created. Calls to methods and wizards cannot be
+  undone.
 
 Every call is logged with the question of the person (``purpose``), the
 query or the arguments, a fingerprint that groups the calls that only differ
 in their values, the tables touched, the rows, the duration and the error, in
-a transaction of its own. The data returned is never logged.
+a transaction of its own. The data returned is never logged. A confirmed
+change is logged in its own transaction, with the values before and after of
+the fields it wrote and what it did beyond its records.
 
 Servers with these tools also send the AI client instructions on how to use
 them, when ``ai_oca_mcp`` supports the instructions of a server.
@@ -89,9 +113,12 @@ To hide more, add tables (``pms_ai_tool_explorer.excluded_tables``) or
 ``table.column`` pairs (``pms_ai_tool_explorer.excluded_columns``), separated
 by commas.
 
-**Access.** Give the people the *AI explorer* group (*Read*, or
-*Administrator* to see the usage), add the tools to their MCP server and,
-optionally, list them in *Allowed users* of each tool.
+**Access.** Give the people the *AI explorer* group (*Read*, *Read and
+write*, or *Administrator* to see the usage), add the tools to their MCP
+server and, optionally, list them in *Allowed users* of each tool. The
+changes need more: the people listed in *Allowed users* of ``explorer_write``
+and ``explorer_undo``, *Write Enabled* on both tools, and the system
+parameter ``pms_ai_tool.write_enabled``.
 
 **System parameters**, all optional:
 
@@ -104,6 +131,15 @@ optionally, list them in *Allowed users* of each tool.
 * ``pms_ai_tool_explorer.max_calls_per_hour``: calls per person and tool (200).
 * ``pms_ai_tool_explorer.log_retention_days``: age of the purged calls (365).
 * ``pms_ai_tool_explorer.export_retention_days``: age of the purged exports (7).
+* ``pms_ai_tool_explorer.max_records``: records per change (50, at most 200).
+* ``pms_ai_tool_explorer.write_denied_models``: prefixes of models that the
+  changes must not touch, on top of the ones in the code.
+* ``pms_ai_tool_explorer.write_extra_methods``: methods that the changes may
+  call besides ``action_*`` and ``button_*``, as ``method`` or
+  ``model.method``.
+* ``pms_ai_tool_explorer.simulation_blocked_sequence_codes``: codes of the
+  ``standard`` sequences that stop a simulation
+  (``pms.checkin.partner,pos.config.simplified_invoice``).
 
 Usage
 =====
@@ -116,6 +152,14 @@ with ``explorer_sql``, passing the question of the person as ``purpose``.
 The administrators review the patterns with ``explorer_usage`` or in
 *AI > Explorer > Calls*, grouped by pattern, and turn the frequent ones into
 specific tools.
+
+To change data, ask for it in words. The client finds the records, previews
+the change with ``explorer_write`` and shows the differences and the
+warnings; only after an explicit OK does it confirm. Ask it to undo a change
+with its log number: ``explorer_undo`` shows what it would put back and also
+waits for an OK. *AI > Explorer > Calls*, filtered by *Changes*, lists the
+previews, the applied changes and the undone ones, with the values before
+and after.
 
 Bug Tracker
 ===========

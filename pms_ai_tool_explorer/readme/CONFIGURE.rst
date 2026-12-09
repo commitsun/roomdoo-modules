@@ -26,9 +26,12 @@ To hide more, add tables (``pms_ai_tool_explorer.excluded_tables``) or
 ``table.column`` pairs (``pms_ai_tool_explorer.excluded_columns``), separated
 by commas.
 
-**Access.** Give the people the *AI explorer* group (*Read*, or
-*Administrator* to see the usage), add the tools to their MCP server and,
-optionally, list them in *Allowed users* of each tool.
+**Access.** Give the people the *AI explorer* group (*Read*, *Read and
+write*, or *Administrator* to see the usage), add the tools to their MCP
+server and, optionally, list them in *Allowed users* of each tool. The
+changes need more: the people listed in *Allowed users* of ``explorer_write``
+and ``explorer_undo``, *Write Enabled* on both tools, and the system
+parameter ``pms_ai_tool.write_enabled``.
 
 **System parameters**, all optional:
 
@@ -41,3 +44,12 @@ optionally, list them in *Allowed users* of each tool.
 * ``pms_ai_tool_explorer.max_calls_per_hour``: calls per person and tool (200).
 * ``pms_ai_tool_explorer.log_retention_days``: age of the purged calls (365).
 * ``pms_ai_tool_explorer.export_retention_days``: age of the purged exports (7).
+* ``pms_ai_tool_explorer.max_records``: records per change (50, at most 200).
+* ``pms_ai_tool_explorer.write_denied_models``: prefixes of models that the
+  changes must not touch, on top of the ones in the code.
+* ``pms_ai_tool_explorer.write_extra_methods``: methods that the changes may
+  call besides ``action_*`` and ``button_*``, as ``method`` or
+  ``model.method``.
+* ``pms_ai_tool_explorer.simulation_blocked_sequence_codes``: codes of the
+  ``standard`` sequences that stop a simulation
+  (``pms.checkin.partner,pos.config.simplified_invoice``).

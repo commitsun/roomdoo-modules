@@ -6,4 +6,6 @@ from . import pms_ai_tools_sql
 from . import pms_ai_tools_schema
 from . import pms_ai_tools_code
 from . import pms_ai_tools_usage
+from . import pms_ai_tools_write
+from . import explorer_watch
 from . import mcp_server

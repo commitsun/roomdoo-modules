@@ -49,16 +49,23 @@ class ExplorerCase(TransactionCase):
                 ("reader", "base.group_user,pms_ai_tool_explorer.group_explorer_read"),
                 ("admin", "base.group_user,pms_ai_tool_explorer.group_explorer_admin"),
                 ("outsider", "base.group_user"),
+                (
+                    "writer",
+                    "base.group_user,base.group_partner_manager,"
+                    "pms_ai_tool_explorer.group_explorer_write",
+                ),
             ):
                 user = new_test_user(env, login=f"{cls.role}_{login}", groups=groups)
                 cls.user_ids.append(user.id)
             env["pms.ai.explorer.grants"]._explorer_sync_grants()
         super().setUpClass()
-        cls.reader, cls.admin, cls.outsider = cls.env["res.users"].browse(cls.user_ids)
+        cls.reader, cls.admin, cls.outsider, cls.writer = cls.env["res.users"].browse(
+            cls.user_ids
+        )
         cls.env["ir.config_parameter"].sudo().set_param(PARAM_ENVIRONMENT, "test")
         cls.tools = {
             name: cls.env.ref(f"pms_ai_tool_explorer.ai_tool_explorer_{name}")
-            for name in ("sql", "schema", "code", "usage")
+            for name in ("sql", "schema", "code", "usage", "write", "undo")
         }
 
     @classmethod
