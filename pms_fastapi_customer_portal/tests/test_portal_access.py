@@ -213,6 +213,14 @@ class TestPortalAppBoundary(CommonTestCustomerPortalApi):
             {route.path for route in pms_api_router.routes} & app_paths - PORTAL_PATHS
         )
 
+    def test_shared_portal_router_holds_only_this_module_routes(self):
+        # Bridge modules add their own router through _get_fastapi_routers. A
+        # route decorated on this shared router would be served by every
+        # database of the Odoo process, also where the bridge is not installed.
+        self.assertEqual(
+            {route.path for route in customer_portal_router.routes}, PORTAL_PATHS
+        )
+
     def test_no_session_even_when_the_endpoint_saves_sessions(self):
         self.portal_app.save_http_session = True
 
