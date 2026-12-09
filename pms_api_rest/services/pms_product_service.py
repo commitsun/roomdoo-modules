@@ -28,7 +28,14 @@ class PmsProductService(Component):
         auth="jwt_api_pms",
     )
     def get_products(self, product_search_param):
-        domain = [("sale_ok", "=", True), ("is_pms_available", "=", True)]
+        # A reservation gets a board service through its board service, priced
+        # for its guests and nights: added as a service it would come at no
+        # price and for a single unit.
+        domain = [
+            ("sale_ok", "=", True),
+            ("is_pms_available", "=", True),
+            ("is_board_service", "=", False),
+        ]
         if product_search_param.name:
             domain.append(("name", "ilike", product_search_param.name))
         if product_search_param.pmsPropertyId:
