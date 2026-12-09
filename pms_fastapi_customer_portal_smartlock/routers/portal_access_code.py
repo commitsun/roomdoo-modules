@@ -6,14 +6,12 @@ from odoo import fields, models
 
 from odoo.addons.pms_fastapi.dependencies import PublicEnv
 from odoo.addons.pms_fastapi.utils import ApiProblem
-from odoo.addons.pms_fastapi_customer_portal.models.fastapi_endpoint import (
-    customer_portal_router,
-)
 from odoo.addons.pms_fastapi_customer_portal.routers.portal import HELPER
 from odoo.addons.pms_fastapi_customer_portal.schemas.portal_folio import (
     COMPLETED_GUEST_STATES,
 )
 
+from ..models.fastapi_endpoint import access_code_router
 from ..schemas.portal_access_code import (
     LIVE_CODE_STATES,
     PortalAccessCode,
@@ -27,7 +25,7 @@ from ..schemas.portal_access_code import (
 CLOSED_RESERVATION_STATES = ("cancel", "done")
 
 
-@customer_portal_router.get("/portal/{token}/access-codes")
+@access_code_router.get("/portal/{token}/access-codes")
 async def list_portal_access_codes(env: PublicEnv, token: str) -> PortalAccessCodes:
     """Door codes of the rooms with a completed check-in, without their PIN."""
     try:
@@ -36,7 +34,7 @@ async def list_portal_access_codes(env: PublicEnv, token: str) -> PortalAccessCo
         return problem.response
 
 
-@customer_portal_router.post("/portal/{token}/access-codes/reveal")
+@access_code_router.post("/portal/{token}/access-codes/reveal")
 async def reveal_portal_access_codes(
     env: PublicEnv, token: str
 ) -> PortalRevealedAccessCodes:
