@@ -4,6 +4,7 @@ import datetime
 
 from odoo.addons.component.core import Component
 from odoo.addons.connector.components.mapper import mapping
+from odoo.addons.pms.models.pms_inventory_rule import LEVEL_GENERAL
 
 # TEMPORARY model of ``pms``: the inventory per availability plan of the
 # properties that still work per plan.
@@ -75,6 +76,15 @@ class ChannelWubookPmsPropertyAvailabilityMapperExport(Component):
         parity plan has a row for, by that row (see
         ``_get_parity_plan_caps``); any other night is resolved as for any
         other property.
+
+        A cap of ``None`` means no limit, and it comes from two places that
+        must not be told the same thing. When a rule of the general scope
+        wins the night, the rule itself declares no limit and every free room
+        is on sale, as a rule with no limit did before the inventory moved to
+        ``pms.inventory.rule``. Only when no rule covers the night, and the
+        room type defaults set no limit either, is nothing declared at all,
+        and then the default the connector holds for the room type is the
+        ceiling.
         """
         window = record._wubook_export_window()
         if not window:
@@ -90,9 +100,19 @@ class ChannelWubookPmsPropertyAvailabilityMapperExport(Component):
         )
         # The property as a whole, not a channel of its own: what Wubook
         # sells is the inventory declared at the general scope.
-        caps = self.env["pms.inventory.rule"].get_inventory_caps(
+        inventory_rules = self.env["pms.inventory.rule"]
+        caps = inventory_rules.get_inventory_caps(
             pms_property_id, date_from, date_to, room_type_ids=room_type_ids
         )
+        # Which nights a general rule wins, to tell "the rule sets no limit"
+        # from "nothing is declared" (see the docstring).
+        declared = {
+            (room_type_id, date)
+            for level, room_type_id, date in inventory_rules._resolve_rules(
+                pms_property_id, date_from, date_to, room_type_ids=room_type_ids
+            )
+            if level == LEVEL_GENERAL
+        }
         plan_caps = self._get_parity_plan_caps(
             record.backend_id, date_from, date_to, room_type_ids
         )
@@ -107,9 +127,11 @@ class ChannelWubookPmsPropertyAvailabilityMapperExport(Component):
                     cap = plan_caps[key]
                 else:
                     cap = caps.get(key)
-                    if cap is None:
+                    if cap is None and key not in declared:
                         # Nothing declared for this night: the ceiling is the
                         # availability the connector defaults to for the type.
+                        # A general rule with no limit is not this case: it
+                        # sells every free room.
                         cap = binding.default_availability
                 avail = real_avail[key]
                 if cap is not None:
