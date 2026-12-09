@@ -26,6 +26,16 @@ class TestRoomdaysBoard(BaseCase):
     def test_no_board_code_is_no_board(self):
         self.assertIsNone(roomdays_board(_room("nb", "nb")))
 
+    def test_minus_one_on_every_night_is_no_board(self):
+        """Some channels send -1 on every night of a stay without board,
+        which is not a board to look up."""
+        self.assertIsNone(roomdays_board(_room("-1", "-1")))
+        self.assertIsNone(roomdays_board(_room(-1, -1)))
+
+    def test_nights_with_minus_one_are_ignored(self):
+        self.assertEqual(roomdays_board(_room("bb", "-1", "bb")), "bb")
+        self.assertEqual(roomdays_board(_room(-1, "hb")), "hb")
+
     def test_a_room_without_nights(self):
         self.assertIsNone(roomdays_board({}))
         self.assertIsNone(roomdays_board({"roomdays": None}))
