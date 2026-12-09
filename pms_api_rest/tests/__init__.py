@@ -27,3 +27,4 @@ from . import test_derived_room_type_prices
 from . import test_room_type_occupancy
 from . import test_restrictions_json
 from . import test_cors_origins
+from . import test_product_search_board_services
