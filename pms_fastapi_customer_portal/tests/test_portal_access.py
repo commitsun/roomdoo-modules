@@ -196,9 +196,11 @@ class TestPortalAppBoundary(CommonTestCustomerPortalApi):
 
         self.assertEqual(portal._get_fastapi_routers(), [customer_portal_router])
         self.assertEqual(staff._get_fastapi_routers(), [pms_api_router])
-        self.assertEqual(
-            {route.path for route in customer_portal_router.routes}, PORTAL_PATHS
-        )
+        # Bridge modules may add their own portal routes, always under /portal/.
+        portal_router_paths = {route.path for route in customer_portal_router.routes}
+        self.assertLessEqual(PORTAL_PATHS, portal_router_paths)
+        for path in portal_router_paths:
+            self.assertTrue(path.startswith("/portal/"), path)
         self.assertFalse(PORTAL_PATHS & {route.path for route in pms_api_router.routes})
         app_paths = {route.path for route in self.portal_app._get_app().routes}
         self.assertTrue(PORTAL_PATHS <= app_paths)
