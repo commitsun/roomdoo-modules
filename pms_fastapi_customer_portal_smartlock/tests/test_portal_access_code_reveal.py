@@ -49,8 +49,13 @@ class TestPortalAccessCodeReveal(CommonTestPortalAccessCodes):
                 [item["reservationId"] for item in items],
                 [self.first.id, self.second.id],
             )
+        # One log per code and reveal. A mapped() through lock_code_id would
+        # drop the repeated codes: it returns their union.
         logs = self._access_logs()
-        self.assertEqual(sorted(logs.mapped("lock_code_id.id")), sorted(codes.ids * 2))
+        self.assertEqual(len(logs), 4)
+        self.assertEqual(
+            sorted(log.lock_code_id.id for log in logs), sorted(codes.ids * 2)
+        )
 
     def test_reveal_without_active_code_logs_nothing(self):
         # A code waiting for its start, an unusable one, and a room whose code
