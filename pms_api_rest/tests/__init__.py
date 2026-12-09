@@ -1,6 +1,7 @@
 from . import test_availability_plan_inventory_bridge
 from . import test_availability_plan_service
 from . import test_calendar_inventory_per_plan
+from . import test_planning_quota_left_to_sell
 from . import test_checkin_partner_residence_state
 from . import test_external_folio_guest_name
 from . import test_external_folio_room_assignment
