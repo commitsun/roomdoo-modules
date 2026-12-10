@@ -115,14 +115,16 @@ class CustomerPortalAccessCodeRouterHelper(models.AbstractModel):
 
         ``checkin_datetime`` reads the arrival hour in the timezone of the
         current user, and the portal user has none: the hour is read here in
-        the timezone of the property.
+        the timezone of the property. A reservation with no arrival hour
+        arrives at the default arrival hour of the property.
         """
-        if not reservation.checkin or not reservation.arrival_hour:
+        if not reservation.checkin:
             return None
         pms_property = reservation.pms_property_id
+        arrival_hour = reservation.arrival_hour or pms_property.default_arrival_hour
         arrival = datetime.combine(
             reservation.checkin,
-            pms_property.hour_str_to_time(reservation.arrival_hour),
+            pms_property.hour_str_to_time(arrival_hour),
         )
         return (
             pytz.timezone(pms_property.tz or "UTC")

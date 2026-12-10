@@ -199,6 +199,25 @@ class TestPortalAccessCodes(CommonTestPortalAccessCodes):
             items[0]["activatesAt"], f"{self.reservation.checkin}T15:30:00Z"
         )
 
+    def test_room_without_code_nor_arrival_hour_uses_the_property_hour(self):
+        self.property.tz = "Europe/Madrid"
+        self.property.default_arrival_hour = "16:15"
+        self._complete_checkin(self.reservation)
+        self.reservation.arrival_hour = False
+
+        items = self._get_access_codes(self.folio)
+
+        arrival = pytz.timezone("Europe/Madrid").localize(
+            datetime.datetime.combine(self.reservation.checkin, datetime.time(16, 15))
+        )
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["status"], "scheduled")
+        self.assertEqual(
+            items[0]["activatesAt"],
+            utc_iso(arrival.astimezone(pytz.utc).replace(tzinfo=None)),
+        )
+        self.assertIsNone(items[0]["validUntil"])
+
     def test_room_without_code_nor_smart_lock_is_left_out(self):
         self._complete_checkin(self.reservation)
         self.reservation.preferred_room_id.lock_vendor_id = False
