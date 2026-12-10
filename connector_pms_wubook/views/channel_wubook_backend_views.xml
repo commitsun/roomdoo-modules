@@ -300,6 +300,10 @@
                             </group>
                         </page>
                         <page string="Board Services" name="board_services">
+                            <!-- parent_id lets a new backend take its property from the
+                                 generic backend: without it the form sends the delegated
+                                 pms_property_id as False and blanks the parent's. -->
+                            <field name="parent_id" invisible="1" />
                             <field name="pms_property_id" invisible="1" />
                             <field name="board_service_ids" nolabel="1">
                                 <tree editable="bottom">
