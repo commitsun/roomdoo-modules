@@ -408,7 +408,7 @@ class PmsReservationService(Component):
                             "product_id": bs.productId,
                             "is_board_service": True,
                             **self.env["pms.folio"]._board_guest_type_vals(
-                                bs.productId, True
+                                bs.productId, True, bs.boardServiceLineId
                             ),
                             "reservation_id": reservation_id,
                             "service_line_ids": service_line_cmds,
@@ -654,7 +654,9 @@ class PmsReservationService(Component):
                     isBoardService=service.is_board_service,
                     serviceLines=service_lines,
                     isCancelPenalty=service.is_cancel_penalty,
-                    boardServiceLineId=service.product_id.id
+                    boardServiceLineId=self.env["product.template"]._api_board_line_id(
+                        service.product_id, service.board_guest_type
+                    )
                     if service.board_guest_type
                     else None,
                 )
@@ -683,7 +685,9 @@ class PmsReservationService(Component):
             "reservation_id": reservation.id,
             "is_board_service": service_info.isBoardService or False,
             **self.env["pms.folio"]._board_guest_type_vals(
-                service_info.productId, service_info.isBoardService
+                service_info.productId,
+                service_info.isBoardService,
+                service_info.boardServiceLineId,
             ),
         }
         skip_compute_service_line_ids = False
