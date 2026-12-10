@@ -23,7 +23,9 @@ class PmsBoardServiceService(Component):
             amount=round(board_service.list_price, 2),
             boardServiceId=board_service.id,
             productIds=board_service.product_variant_ids.ids,
-            boardServiceLineIds=board_service.product_variant_ids.ids,
+            boardServiceLineIds=[
+                line[0] for line in board_service._get_api_board_lines()
+            ],
             isDefaultBoardService=board_service == default,
             pricelistIds=self.env["product.pricelist"]
             .sudo()
@@ -152,18 +154,22 @@ class PmsBoardServiceService(Component):
             and pms_search_param.pmsPropertyId not in board_service.pms_property_ids.ids
         ):
             return []
+        # A line per product the board service makes the guests of the
+        # property consume, with the guests it is for
         PmsBoardServiceLineInfo = self.env.datamodels["pms.board.service.line.info"]
         return [
             PmsBoardServiceLineInfo(
-                id=product.id,
-                name=board_service.name,
+                id=line_id,
+                name=product.name,
                 boardServiceId=board_service.id,
                 productId=product.id,
                 amount=round(product.lst_price, 2),
-                isAdults=product.board_guest_type in ("adults", "all"),
-                isChildren=product.board_guest_type in ("children", "all"),
+                isAdults=guest_type in ("adults", "all"),
+                isChildren=guest_type in ("children", "all"),
             )
-            for product in board_service.product_variant_ids
+            for line_id, product, guest_type in board_service._get_api_board_lines(
+                pms_search_param.pmsPropertyId
+            )
         ]
 
     @restapi.method(

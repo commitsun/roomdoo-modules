@@ -155,6 +155,7 @@ class PmsPriceService(Component):
         consumption_date=False,
         adults=False,
         children=False,
+        **board_kwargs,
     ):
         pms_property = self.env["pms.property"].sudo().browse(pms_property_id)
         pms_api_check_access(user=self.env.user, records=pms_property)
@@ -182,6 +183,7 @@ class PmsPriceService(Component):
                 occupancy=adults,
                 children=children,
                 pricelist=pricelist,
+                **board_kwargs,
             )
         else:
             price = product.lst_price
@@ -203,19 +205,18 @@ class PmsPriceService(Component):
         consumption_date=False,
         board_service_line_id=False,
     ):
+        """Price of a line of the board service (or of all its lines for these
+        guests): the products it makes the guests of the property consume,
+        priced as their services will be"""
         pms_property = self.env["pms.property"].sudo().browse(pms_property_id)
         pms_api_check_access(user=self.env.user, records=pms_property)
-        price = 0
-        # The lines of a board service are its variants
+        lines = board_service._get_api_board_lines(pms_property_id)
         if board_service_line_id:
-            products = board_service.product_variant_ids.filtered(
-                lambda product: product.id == board_service_line_id
-            )
+            lines = [line for line in lines if line[0] == board_service_line_id]
         else:
-            products = board_service.product_variant_ids.filtered(
-                lambda product: product.board_guest_type in (board_type, "all")
-            )
-        for product in products:
+            lines = [line for line in lines if line[2] in (board_type, "all")]
+        price = 0
+        for _line_id, product, guest_type in lines:
             price += self._get_product_price(
                 product=product,
                 pms_property_id=pms_property_id,
@@ -223,5 +224,7 @@ class PmsPriceService(Component):
                 partner_id=partner_id,
                 product_qty=product_qty or 1,
                 consumption_date=consumption_date,
+                board_service_id=board_service.id,
+                board_guest_type=guest_type,
             )
         return price

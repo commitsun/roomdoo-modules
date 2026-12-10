@@ -195,14 +195,23 @@ class PmsFolio(models.Model):
 
         return cmds
 
-    def _board_guest_type_vals(self, product_id, is_board_service):
+    def _board_guest_type_vals(
+        self, product_id, is_board_service, board_service_line_id=False
+    ):
         """The guests a board service sent through the API is counted by, so
         that the reservation keeps it as one of its own board services instead
-        of adding another one for the same variant"""
+        of adding another one for the same product: the ones of its board
+        service variant, or the ones its board service line id says"""
+        if not is_board_service:
+            return {"board_guest_type": False}
         product = self.env["product.product"].sudo().browse(product_id)
-        if is_board_service and product.is_board_service:
+        if product.is_board_service:
             return {"board_guest_type": product.board_guest_type}
-        return {"board_guest_type": False}
+        return {
+            "board_guest_type": self.env["product.template"]._api_board_line_guest_type(
+                board_service_line_id, product_id
+            )
+        }
 
     def build_creation_update_services_cmds(self, services):
         cmds = []
@@ -245,6 +254,7 @@ class PmsFolio(models.Model):
                         service_vals.get(
                             "is_board_service", service_record.is_board_service
                         ),
+                        service.boardServiceLineId,
                     )
                 )
 
