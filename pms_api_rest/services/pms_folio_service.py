@@ -2640,7 +2640,18 @@ class PmsFolioService(Component):
                     # if proposed reservation and not board_service_id in vals,
                     # get board_day_price from the already-billed board services
                     # of the proposed reservation (same value for every day).
-                    if proposed_reservation and not vals.get("board_service_id"):
+                    # The same goes for a reservation with board services
+                    # without guest type (kept from before board services were
+                    # products): its board services are left as they are even
+                    # if the board service changes, so the price to deduct is
+                    # the one of the board services it already has.
+                    keeps_board_services = proposed_reservation and any(
+                        service.is_board_service and not service.board_guest_type
+                        for service in proposed_reservation.service_ids
+                    )
+                    if proposed_reservation and (
+                        not vals.get("board_service_id") or keeps_board_services
+                    ):
                         avg = sum(
                             proposed_reservation.service_ids.filtered(
                                 lambda s: s.is_board_service
