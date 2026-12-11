@@ -194,16 +194,31 @@ class TestPortalAppBoundary(CommonTestCustomerPortalApi):
         portal = self.env["fastapi.endpoint"].new({"app": "customer_portal"})
         staff = self.env["fastapi.endpoint"].new({"app": "pms_api"})
 
-        self.assertEqual(portal._get_fastapi_routers(), [customer_portal_router])
+        portal_routers = portal._get_fastapi_routers()
+        # Bridge modules may add their own routers after the portal one.
+        self.assertEqual(portal_routers[0], customer_portal_router)
+        self.assertNotIn(pms_api_router, portal_routers)
         self.assertEqual(staff._get_fastapi_routers(), [pms_api_router])
-        self.assertEqual(
-            {route.path for route in customer_portal_router.routes}, PORTAL_PATHS
-        )
+        # Every portal route, from this module or a bridge, is under /portal/.
+        portal_router_paths = {
+            route.path for router in portal_routers for route in router.routes
+        }
+        self.assertLessEqual(PORTAL_PATHS, portal_router_paths)
+        for path in portal_router_paths:
+            self.assertTrue(path.startswith("/portal/"), path)
         self.assertFalse(PORTAL_PATHS & {route.path for route in pms_api_router.routes})
         app_paths = {route.path for route in self.portal_app._get_app().routes}
         self.assertTrue(PORTAL_PATHS <= app_paths)
         self.assertFalse(
             {route.path for route in pms_api_router.routes} & app_paths - PORTAL_PATHS
+        )
+
+    def test_shared_portal_router_holds_only_this_module_routes(self):
+        # Bridge modules add their own router through _get_fastapi_routers. A
+        # route decorated on this shared router would be served by every
+        # database of the Odoo process, also where the bridge is not installed.
+        self.assertEqual(
+            {route.path for route in customer_portal_router.routes}, PORTAL_PATHS
         )
 
     def test_no_session_even_when_the_endpoint_saves_sessions(self):
