@@ -1,3 +1,6 @@
+import json
+from unittest.mock import patch
+
 from psycopg2 import IntegrityError
 
 from odoo.exceptions import ValidationError
@@ -76,3 +79,60 @@ class TestBookaiSite(TestBookaiCommon):
             }
         )
         self.assertFalse(usage.pms_property_id)
+
+
+WEBHOOK_PATH = "odoo.addons.bookai_core.models.bookai_webhook_mixin.requests.post"
+
+
+@tagged("post_install", "-at_install")
+class TestBookaiSiteWebhook(TestBookaiCommon):
+    def sent(self, mock_post):
+        return [json.loads(call.kwargs["data"]) for call in mock_post.call_args_list]
+
+    def test_new_site_is_sent_as_a_property(self):
+        with patch(WEBHOOK_PATH) as mock_post:
+            site = self.env["bookai.site"].create(
+                {"name": "Roomdoo", "code": "roomdoo", "bookai_mode": "ai"}
+            )
+        [payload] = self.sent(mock_post)
+        self.assertTrue(
+            mock_post.call_args.args[0].endswith("/webhooks/property-updated")
+        )
+        self.assertEqual(payload["type"], "property_updated")
+        self.assertEqual(payload["property_id"], site.id)
+        data = payload["property_data"]
+        self.assertEqual(data["id"], site.id)
+        self.assertEqual(data["name"], "Roomdoo")
+        self.assertEqual(data["external_code"], "roomdoo")
+        self.assertEqual(data["bookai_mode"], "ai")
+        self.assertIsNone(data["bookai_wa_phone_number_id"])
+
+    def test_whatsapp_number_travels_with_the_site(self):
+        account = self.env["bookai.wa.account"].create(
+            {
+                "name": "Team",
+                "waba_id": "waba-team",
+                "access_token": "meta-token",
+                "verify_token": "verify",
+            }
+        )
+        phone = self.env["bookai.wa.phone"].create(
+            {
+                "wa_account_id": account.id,
+                "phone_number_id": "pn-team",
+                "display_number": "+34 900 000 000",
+            }
+        )
+        with patch(WEBHOOK_PATH) as mock_post:
+            self.site.wa_phone_id = phone
+        data = self.sent(mock_post)[0]["property_data"]
+        self.assertEqual(data["bookai_wa_phone_number_id"], "pn-team")
+        self.assertEqual(data["bookai_wa_display_number"], "+34 900 000 000")
+        self.assertEqual(data["bookai_wa_account_id"], "waba-team")
+        self.assertEqual(data["bookai_wa_access_token"], "meta-token")
+        self.assertEqual(data["bookai_wa_verify_token"], "verify")
+
+    def test_only_watched_fields_are_sent(self):
+        with patch(WEBHOOK_PATH) as mock_post:
+            self.site.active = False
+        mock_post.assert_not_called()
