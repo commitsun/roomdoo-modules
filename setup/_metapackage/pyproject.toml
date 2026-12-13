@@ -1,0 +1,11 @@
+[project]
+name = "odoo-addons-commitsun-roomdoo-modules"
+version = "17.0.20261213.0"
+dependencies = [
+    "odoo-addon-bookai_core>=17.0dev,<17.1dev",
+]
+classifiers=[
+    "Programming Language :: Python",
+    "Framework :: Odoo",
+    "Framework :: Odoo :: 17.0",
+]
