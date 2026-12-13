@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <record id="res_config_settings_view_form_bookai" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.bookai</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="40" />
+        <field name="inherit_id" ref="base.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app
+                    data-string="BooKAI"
+                    string="BooKAI"
+                    name="bookai_core"
+                    groups="bookai_core.group_bookai_admin"
+                >
+                    <block title="Connection" name="bookai_connection">
+                        <setting
+                            string="BooKAI Base URL"
+                            help="Base URL of the BooKAI service."
+                        >
+                            <field
+                                name="bookai_base_url"
+                                placeholder="https://bookai.example.com"
+                            />
+                        </setting>
+                        <setting
+                            string="Bearer Token"
+                            help="Token this database uses to call BooKAI."
+                        >
+                            <field name="bookai_bearer_token" password="True" />
+                            <div class="mt16">
+                                <button
+                                    name="action_bookai_setup"
+                                    type="object"
+                                    string="Re-sync with BooKAI"
+                                    class="btn-secondary"
+                                    icon="fa-refresh"
+                                />
+                            </div>
+                        </setting>
+                    </block>
+                    <block
+                        title="Odoo Credentials for BooKAI"
+                        name="bookai_credentials"
+                    >
+                        <setting
+                            string="Odoo Username"
+                            help="Odoo user for the BooKAI SDK (JSON-RPC)."
+                        >
+                            <field
+                                name="bookai_odoo_username"
+                                placeholder="bookai@instance.com"
+                            />
+                        </setting>
+                        <setting
+                            string="Odoo API Key"
+                            help="API Key of that user (Preferences, API Keys)."
+                        >
+                            <field name="bookai_odoo_api_key" password="True" />
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_bookai_config_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'bookai_core', 'bin_size': False}</field>
+    </record>
+
+</odoo>

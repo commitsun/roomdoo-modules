@@ -1,0 +1,35 @@
+# Copyright 2026 Commit [Sun]
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+{
+    "name": "BookAI Core",
+    "summary": "Agents, tools, knowledge base and traces of BookAI, without PMS",
+    "version": "17.0.1.0.0",
+    "category": "Productivity",
+    "author": "Commit [Sun]",
+    "website": "https://github.com/commitsun/roomdoo-modules",
+    "license": "AGPL-3",
+    "depends": [
+        "base",
+        "mail",
+        "base_setup",
+    ],
+    "data": [
+        "security/bookai_security.xml",
+        "security/ir.model.access.csv",
+        "data/bookai_cron.xml",
+        "views/bookai_site_views.xml",
+        "views/llm_account_views.xml",
+        "views/agent_views.xml",
+        "views/kb_document_views.xml",
+        "views/agent_usage_views.xml",
+        "views/agent_audit_log_views.xml",
+        "views/bookai_tool_views.xml",
+        "views/bookai_mcp_server_views.xml",
+        "views/bookai_wa_account_views.xml",
+        "views/bookai_execution_views.xml",
+        "views/res_config_settings_views.xml",
+        "views/menu.xml",
+    ],
+    "installable": True,
+    "application": True,
+}
