@@ -1,0 +1,2462 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bookai_core
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 17.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-13 16:36+0000\n"
+"PO-Revision-Date: 2026-12-13 16:36+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/bookai_mcp_server.py:0
+#, python-format
+msgid "%(created)d tools created, %(updated)d updated, %(archived)d archived."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_llm_account__monthly_token_limit
+msgid "0 = unlimited"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_kanban
+msgid ""
+"<i class=\"fa fa-file-text-o\" title=\"Log level\"/>\n"
+"                                            Log:"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_kanban
+msgid "<i class=\"fa fa-user-circle-o\" title=\"Identity\"/>"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_kanban
+msgid "<i class=\"fa fa-wrench\" title=\"Tools\"/>"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_kanban
+msgid "<span class=\"fa fa-bolt text-danger float-end\" title=\"God Mode\"/>"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_kanban
+msgid "<span class=\"fa fa-shield text-primary float-end\" title=\"Supervisor\"/>"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_kanban
+msgid "<span class=\"mx-1\">·</span>"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_kanban
+msgid ""
+"<span class=\"mx-1\">·</span>\n"
+"                                            <i class=\"fa fa-book\" title=\"Documents\"/>"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_kanban
+msgid ""
+"<span class=\"mx-1\">·</span>\n"
+"                                            <i class=\"fa fa-users\" title=\"Delegates\"/>"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_form
+msgid ""
+"<strong>Warning:</strong>\n"
+"                                This agent has full unrestricted\n"
+"                                access to the Odoo database.\n"
+"                                All write operations require human\n"
+"                                confirmation and are logged."
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_mcp_server_form
+msgid "@anthropic/mcp-server-brave-search"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.constraint,message:bookai_core.constraint_bookai_wa_account_waba_id_unique
+msgid "A WhatsApp Business Account with this WABA ID already exists."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.constraint,message:bookai_core.constraint_bookai_agent_delegation_agent_delegate_unique
+msgid "A delegate can only be bound once to the same agent."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.constraint,message:bookai_core.constraint_bookai_agent_kb_binding_agent_document_unique
+msgid "A document can only be bound once to the same agent."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.constraint,message:bookai_core.constraint_bookai_wa_phone_phone_number_id_unique
+msgid "A phone with this phone_number_id already exists."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_site__bookai_mode__ai
+msgid "AI"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__api_base_url
+msgid "API Base URL"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__api_key
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_mcp_server__api_key
+msgid "API Key"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_res_config_settings__bookai_odoo_api_key
+msgid ""
+"API Key generated for the BooKAI user in Odoo (Preferences > API Keys)."
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.res_config_settings_view_form_bookai
+msgid "API Key of that user (Preferences, API Keys)."
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_form
+msgid "Access Control"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_account__access_token
+msgid "Access Token"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_llm_account_form
+msgid "Account name..."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__action_sensitivity
+msgid "Action Sensitivity"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_tool_binding__action_sensitivity_override
+msgid "Action Sensitivity Override"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__active
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_delegation__active
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_kb_binding__active
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_tool_binding__active
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_kb_document__active
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__active
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_mcp_server__active
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_site__active
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__active
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_account__active
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_phone__active
+msgid "Active"
+msgstr ""
+
+#. module: bookai_core
+#: model:res.groups,name:bookai_core.group_bookai_admin
+msgid "Administrator"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent__execution_role__advisor
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution__effective_role__advisor
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution_step__effective_role__advisor
+msgid "Advisor"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent__execution_role
+msgid ""
+"Advisor: read-only, proposes but never executes write operations.\n"
+"Assistant: can execute actions respecting the confirmation policy.\n"
+"Operator: executes directly within existing permissions."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_audit_log__agent_id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_delegation__agent_id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_kb_binding__agent_id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_tool_binding__agent_id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__agent_id
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_usage_search
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_audit_log_search
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_execution_search
+msgid "Agent"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_usage_form
+msgid "Agent & Site"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_kb_document__kb_binding_ids
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__agent_binding_ids
+msgid "Agent Bindings"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution_step__step_type__delegation
+msgid "Agent Delegation"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_usage_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_usage_search
+msgid "Agent Usage"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_form
+msgid "Agent name..."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.actions.act_window,name:bookai_core.action_bookai_agent
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_kb_document__agent_ids
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__bookai_agent_ids
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__agent_count
+#: model:ir.ui.menu,name:bookai_core.menu_bookai_agent
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_kb_document_form
+msgid "Agents"
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/res_config_settings.py:0
+#, python-format
+msgid "Agents loaded: %(count)s"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent__allowed_agent_ids
+msgid ""
+"Agents this agent can delegate to. Empty = no agent-to-agent restriction."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__allowed_agent_count
+msgid "Allowed Agent Count"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__allowed_group_ids
+msgid "Allowed Groups"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__allowed_user_ids
+msgid "Allowed Users"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent__confirmation_policy__always
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution__effective_confirmation__always
+msgid "Always"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent__confirmation_policy
+msgid ""
+"Always: confirm every action.\n"
+"Sensitive: confirm writes and tools marked sensitive.\n"
+"Irreversible: only confirm deletions and non-reversible operations.\n"
+"Never: no confirmation required."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.constraint,message:bookai_core.constraint_bookai_agent_delegation_agent_delegate_no_self
+msgid "An agent cannot delegate to itself."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_llm_account__provider__anthropic
+msgid "Anthropic"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent__caller_type__any
+msgid "Any"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_kb_document_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_llm_account_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_mcp_server_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_site_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_site_search
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_tool_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_tool_search
+msgid "Archived"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_mcp_server__args
+msgid "Args"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_mcp_server__args
+msgid "Arguments, e.g. \"@anthropic/mcp-server-brave-search\"."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent__execution_role__assistant
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution__effective_role__assistant
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution_step__effective_role__assistant
+msgid "Assistant"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent_usage__whisper_seconds
+msgid "Audio transcription duration in seconds."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.actions.act_window,name:bookai_core.action_bookai_audit_log
+#: model:ir.ui.menu,name:bookai_core.menu_bookai_audit_log
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_audit_log_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_audit_log_search
+msgid "Audit Log"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_mcp_server__auth_type
+msgid "Auth Type"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_res_config_settings__bookai_bearer_token
+msgid "Authentication token used for all the calls to BooKAI."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_res_config_settings__bookai_base_url
+msgid "Base URL of the BooKAI service (e.g. https://bookai.example.com)."
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.res_config_settings_view_form_bookai
+msgid "Base URL of the BooKAI service."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent__log_level__basic
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution__effective_log_level__basic
+msgid "Basic"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent__log_level
+msgid ""
+"Basic: start/end, errors, actions, result.\n"
+"Full: + delegations, confirmations, arguments, agent chain.\n"
+"Debug: + tool I/O, effective policies, escalation reasons."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_mcp_server__auth_type__bearer
+#: model_terms:ir.ui.view,arch_db:bookai_core.res_config_settings_view_form_bookai
+msgid "Bearer Token"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_kb_document_form
+msgid "Behaviour"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.module.category,name:bookai_core.module_category_bookai
+#: model_terms:ir.ui.view,arch_db:bookai_core.res_config_settings_view_form_bookai
+msgid "BooKAI"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model,name:bookai_core.model_bookai_agent
+msgid "BooKAI Agent"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model,name:bookai_core.model_bookai_agent_audit_log
+msgid "BooKAI Agent Audit Log"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model,name:bookai_core.model_bookai_agent_delegation
+msgid "BooKAI Agent Delegation"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model,name:bookai_core.model_bookai_agent_kb_binding
+msgid "BooKAI Agent KB Document Binding"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model,name:bookai_core.model_bookai_agent_tool_binding
+msgid "BooKAI Agent Tool Binding"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model,name:bookai_core.model_bookai_agent_usage
+msgid "BooKAI Agent Usage"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_res_config_settings__bookai_base_url
+#: model_terms:ir.ui.view,arch_db:bookai_core.res_config_settings_view_form_bookai
+msgid "BooKAI Base URL"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_res_config_settings__bookai_bearer_token
+msgid "BooKAI Bearer Token"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model,name:bookai_core.model_bookai_execution
+msgid "BooKAI Execution"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model,name:bookai_core.model_bookai_execution_step
+msgid "BooKAI Execution Step"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model,name:bookai_core.model_bookai_kb_document
+msgid "BooKAI KB Document"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model,name:bookai_core.model_bookai_llm_account
+msgid "BooKAI LLM Account"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model,name:bookai_core.model_bookai_mcp_server
+msgid "BooKAI MCP Server"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model,name:bookai_core.model_bookai_site
+msgid "BooKAI Site"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model,name:bookai_core.model_bookai_tool
+msgid "BooKAI Tool"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model,name:bookai_core.model_bookai_webhook_mixin
+msgid "BooKAI Webhook Mixin"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model,name:bookai_core.model_bookai_wa_account
+msgid "BooKAI WhatsApp Business Account"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model,name:bookai_core.model_bookai_wa_phone
+msgid "BooKAI WhatsApp Phone Number"
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/bookai_mcp_server.py:0
+#, python-format
+msgid "BooKAI request timed out."
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/bookai_mcp_server.py:0
+#: code:addons/bookai_core/models/res_config_settings.py:0
+#, python-format
+msgid "BooKAI returned HTTP %(status)s: %(body)s"
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/res_config_settings.py:0
+#, python-format
+msgid "BooKAI setup completed successfully."
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/res_config_settings.py:0
+#: code:addons/bookai_core/models/res_config_settings.py:0
+#, python-format
+msgid "BooKAI setup failed: %(error)s"
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/res_config_settings.py:0
+#, python-format
+msgid "BooKAI setup timed out. Try again later."
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/bookai_mcp_server.py:0
+#, python-format
+msgid "BooKAI unreachable"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.actions.server,name:bookai_core.ir_cron_mcp_health_check_ir_actions_server
+msgid "BooKAI: MCP Health Check"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.actions.server,name:bookai_core.ir_cron_sync_sdk_tools_ir_actions_server
+msgid "BooKAI: Sync SDK Tools"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.ui.menu,name:bookai_core.menu_bookai_root
+msgid "BookAI"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_site__bookai_mode
+msgid "BookAI Mode"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__call_count
+msgid "Call Count"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent__identity_mode__caller_identity
+msgid "Caller Identity"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__caller_info
+msgid "Caller Info"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__caller_type
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_delegation__delegate_caller_type
+msgid "Caller Type"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__allowed_agent_ids
+msgid "Can Invoke Agents"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution__state__cancelled
+msgid "Cancelled"
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/res_config_settings.py:0
+#, python-format
+msgid "Cannot connect to BooKAI at %(url)s"
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/bookai_mcp_server.py:0
+#, python-format
+msgid "Cannot connect to BooKAI."
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/bookai_agent.py:0
+#, python-format
+msgid "Cannot modify protected fields of supervisor agents."
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_mcp_server_form
+msgid "Check Status"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__child_step_ids
+msgid "Child Steps"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_site__code
+msgid "Code"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_mcp_server__command
+msgid "Command"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution__state__completed
+msgid "Completed"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model,name:bookai_core.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.ui.menu,name:bookai_core.menu_bookai_config
+msgid "Configuration"
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/bookai_mcp_server.py:0
+#, python-format
+msgid "Configure BooKAI Base URL and Bearer Token in Settings first."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__confirmation_count
+msgid "Confirmation Count"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__confirmation_policy
+msgid "Confirmation Policy"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution_step__step_type__confirmation
+msgid "Confirmation Request"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__confirmation_response
+msgid "Confirmation Response"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_audit_log__confirmation_summary
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__confirmation_summary
+msgid "Confirmation Summary"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__confirmed
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent_audit_log__status__confirmed
+msgid "Confirmed"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_audit_log__confirmed_by
+msgid "Confirmed By"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_mcp_server_form
+msgid "Connect"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_mcp_server__connection_status__connected
+msgid "Connected"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.res_config_settings_view_form_bookai
+msgid "Connection"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_mcp_server__connection_status
+msgid "Connection Status"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_kb_document__content
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_kb_document_form
+msgid "Content"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_kb_document__doc_type__context
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_audit_log_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_execution_form
+msgid "Context"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__context_template
+msgid "Context Template"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_audit_log__conversation_id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__conversation_id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__conversation_id
+msgid "Conversation"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__cost_usd
+msgid "Cost (USD)"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_usage_form
+msgid "Cost Breakdown"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent_audit_log__operation__create
+msgid "Create"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__create_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_audit_log__create_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_delegation__create_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_kb_binding__create_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_tool_binding__create_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__create_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__create_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__create_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_kb_document__create_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__create_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_mcp_server__create_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_site__create_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__create_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_account__create_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_phone__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__create_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_audit_log__create_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_delegation__create_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_kb_binding__create_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_tool_binding__create_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__create_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__create_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__create_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_kb_document__create_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__create_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_mcp_server__create_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_site__create_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__create_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_account__create_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_phone__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_llm_account_form
+msgid "Credentials & Limits"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_llm_account__provider__custom
+msgid "Custom"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent__log_level__debug
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution__effective_log_level__debug
+msgid "Debug"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution_step__step_type__decision
+msgid "Decision"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__default_model
+msgid "Default Model"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_delegation__delegate_agent_id
+msgid "Delegate"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__delegated_agent_id
+msgid "Delegated To"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__delegation_ids
+msgid "Delegations"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent_audit_log__operation__unlink
+msgid "Delete"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__description
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__description
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_kb_document__description
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__description
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_tool_form
+msgid "Description"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_delegation__description_override
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_kb_binding__description_override
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_tool_binding__description_override
+msgid "Description Override"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_site__bookai_mode__disabled
+msgid "Disabled"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_site__bookai_mode
+msgid ""
+"Disabled: BookAI does nothing for this site.\n"
+"Manual: BookAI only acts when triggered by a person.\n"
+"AI: BookAI can act automatically."
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_mcp_server_form
+msgid "Disconnect"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_mcp_server__connection_status__disconnected
+msgid "Disconnected"
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/bookai_mcp_server.py:0
+#, python-format
+msgid "Disconnected."
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_mcp_server_form
+msgid "Discover Tools"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__display_name
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_audit_log__display_name
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_delegation__display_name
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_kb_binding__display_name
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_tool_binding__display_name
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__display_name
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__display_name
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__display_name
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_kb_document__display_name
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__display_name
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_mcp_server__display_name
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_site__display_name
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__display_name
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_account__display_name
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_phone__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_phone__display_number
+msgid "Display Number"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_kb_binding__doc_type
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_kb_document__doc_type
+msgid "Doc Type"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_kb_binding__document_id
+msgid "Document"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_kb_document_form
+msgid "Document name..."
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_execution_tree
+msgid "Duration (s)"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__duration_seconds
+msgid "Duration Seconds"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__effective_confirmation
+msgid "Effective Confirmation"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__effective_log_level
+msgid "Effective Log Level"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__effective_role
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__effective_role
+msgid "Effective Role"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_site__email
+msgid "Email"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_kb_document_form
+msgid "Empty = available for all sites"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__end_time
+msgid "End Time"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__endpoint_headers
+msgid "Endpoint Headers"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__endpoint_url
+msgid "Endpoint Url"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_mcp_server__env_vars
+msgid "Env Vars"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent_audit_log__status__error
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent_usage__status__error
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution__state__error
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution_step__status__error
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution_step__step_type__error
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_kb_document__vector_status__error
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_mcp_server__connection_status__error
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_usage_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_usage_search
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_audit_log_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_execution_form
+msgid "Error"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_audit_log__error_message
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__error_message
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__error_message
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__error_message
+msgid "Error Message"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_audit_log_search
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_execution_search
+msgid "Errors"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent_usage__status__escalated
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_usage_search
+msgid "Escalated"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution_step__step_type__escalation
+msgid "Escalation"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent_usage__cost_usd
+msgid "Estimated cost in USD calculated by BookAI using litellm pricing data."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_tool__mcp_tool_name
+msgid "Exact tool name on the MCP server."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_mcp_server__command
+msgid "Executable: \"npx\", \"uvx\", \"python\", etc."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__agent_id
+msgid "Executing Agent"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__execution_id
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_usage_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_execution_form
+msgid "Execution"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_form
+msgid "Execution Modes"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__execution_role
+msgid "Execution Role"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.actions.act_window,name:bookai_core.action_bookai_execution
+#: model:ir.ui.menu,name:bookai_core.menu_bookai_executions
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_execution_search
+msgid "Executions"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent__caller_type__external_guest
+msgid "External Guest"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_kb_document__doc_type__faq
+msgid "FAQ"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent__property_scope_ids
+msgid "For external_guest: only guests of these sites. Empty = all sites."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent__log_level__full
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution__effective_log_level__full
+msgid "Full"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent__god_mode
+msgid ""
+"Full unrestricted access to Odoo via JSON-RPC. All writes require human "
+"confirmation and are logged in the audit log."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_tool__tool_type__function
+msgid "Function"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__function_ref
+msgid "Function Ref"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_form
+msgid "GOD MODE"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_delegation__delegate_description
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_kb_binding__document_description
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_tool_binding__tool_description
+msgid "Global Description"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__god_mode
+msgid "God Mode"
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/bookai_agent.py:0
+#, python-format
+msgid "God mode requires identity_mode 'Technical User'."
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_usage_search
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_audit_log_search
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_execution_search
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_tool_search
+msgid "Group By"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_tool__tool_type__http
+msgid "HTTP"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_execution_step__description
+msgid "Human-readable description of this step."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent_audit_log__args_summary
+msgid "Human-readable summary of the operation."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent_audit_log__confirmation_summary
+msgid ""
+"Human-readable summary shown to the guest before confirmation. Stored for "
+"audit trail."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_audit_log__id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_delegation__id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_kb_binding__id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_tool_binding__id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_kb_document__id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_mcp_server__id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_site__id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_account__id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_phone__id
+msgid "ID"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_execution__caller_info
+msgid "Identifier of the caller (phone, user, system)."
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_kb_document_form
+msgid "Identity"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__identity_mode
+msgid "Identity Mode"
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/bookai_agent.py:0
+#, python-format
+msgid ""
+"Identity mode 'Caller Identity' cannot be used with caller_type "
+"'%(caller_type)s'. External guests do not have an Odoo user."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent__sensitive_data
+msgid "If True, forces a local provider (e.g. Ollama)."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__image_128
+msgid "Image 128"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_llm_account__input_price_per_mtok
+#: model:ir.model.fields,help:bookai_core.field_bookai_llm_account__output_price_per_mtok
+msgid ""
+"In euros. Used by the backend when LiteLLM does not know the price of the "
+"model."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_kb_document__inject_always
+msgid "Inject Always"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__input_price_per_mtok
+msgid "Input Price per Million Tokens"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__input_schema
+msgid "Input Schema"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_tool_form
+msgid "Input Schema (JSON)"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_kb_document__doc_type__instruction
+msgid "Instruction"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent__caller_type__internal
+msgid "Internal"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_tool__function_ref
+msgid "Internal BooKAI function reference."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent_tool_binding__action_sensitivity_override__irreversible
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution__effective_confirmation__irreversible
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_tool__action_sensitivity__irreversible
+msgid "Irreversible"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent__confirmation_policy__irreversible
+msgid "Irreversible actions only"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__is_supervisor
+msgid "Is Supervisor"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_tool__input_schema
+msgid "JSON Schema for tool parameters."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_execution_step__tool_args
+msgid "JSON arguments passed to the tool."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent_audit_log__record_ids
+msgid "JSON list of affected record IDs."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_execution_step__tool_result
+msgid "JSON result from the tool (full/debug only)."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_tool__endpoint_headers
+msgid "JSON with additional HTTP headers."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_mcp_server__env_vars
+msgid "JSON: {\"BRAVE_API_KEY\": \"xxx\", \"...\": \"...\"}"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__kb_binding_ids
+msgid "KB Bindings"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_kb_document_form
+msgid "KB Document"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.actions.act_window,name:bookai_core.action_bookai_kb_document
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__kb_document_ids
+#: model:ir.ui.menu,name:bookai_core.menu_bookai_kb_document
+msgid "KB Documents"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__kb_document_count
+msgid "Kb Document Count"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_form
+msgid "Knowledge Base"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__llm_account_id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__llm_account_id
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_usage_search
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_llm_account_form
+msgid "LLM Account"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.actions.act_window,name:bookai_core.action_bookai_llm_account
+#: model:ir.ui.menu,name:bookai_core.menu_bookai_llm_account
+msgid "LLM Accounts"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_form
+msgid "LLM Configuration"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_usage_form
+msgid "LLM Cost (USD)"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__llm_model
+msgid "LLM Model"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_mcp_server__last_discovery_at
+msgid "Last Discovery At"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__write_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_audit_log__write_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_delegation__write_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_kb_binding__write_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_tool_binding__write_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__write_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__write_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__write_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_kb_document__write_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__write_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_mcp_server__write_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_site__write_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__write_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_account__write_uid
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_phone__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__write_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_audit_log__write_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_delegation__write_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_kb_binding__write_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_tool_binding__write_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__write_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__write_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__write_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_kb_document__write_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__write_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_mcp_server__write_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_site__write_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__write_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_account__write_date
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_phone__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_form
+msgid "Layer 1 — Who can invoke?"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_form
+msgid "Layer 2 — Execution identity"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_tool__requires_confirm
+msgid "Legacy field. Use action_sensitivity instead."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent_tool_binding__requires_confirm
+msgid "Legacy. Use action_sensitivity_override."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_llm_account__provider__litellm
+msgid "LiteLLM"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_mcp_server__transport_type__stdio
+msgid "Local (stdio)"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__log_level
+msgid "Log Level"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_tool__tool_type__mcp
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_tool_search
+msgid "MCP"
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/bookai_mcp_server.py:0
+#, python-format
+msgid "MCP Discovery Complete"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__mcp_server_id
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_mcp_server_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_tool_search
+msgid "MCP Server"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.actions.act_window,name:bookai_core.action_bookai_mcp_server
+#: model:ir.ui.menu,name:bookai_core.menu_bookai_mcp_server
+msgid "MCP Servers"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_kb_document__doc_type__manual
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_site__bookai_mode__manual
+msgid "Manual"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_kb_document__source_type__markdown
+msgid "Markdown"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__max_tokens
+msgid "Max Tokens"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__mcp_tool_name
+msgid "Mcp Tool Name"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_wa_account__access_token
+msgid "Meta Bearer token for the Cloud API."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_wa_phone__phone_number_id
+msgid "Meta Cloud API phone_number_id."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_audit_log__method_name
+msgid "Method"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent_audit_log__operation__call
+msgid "Method Call"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_audit_log__model_name
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_usage_search
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_audit_log_search
+msgid "Model"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__model
+msgid "Model Used"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__monthly_token_limit
+msgid "Monthly Token Limit"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__name
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_kb_document__name
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__name
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_mcp_server__name
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_site__name
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__name
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_account__name
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_phone__name
+msgid "Name"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent__confirmation_policy__never
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution__effective_confirmation__never
+msgid "Never"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent_tool_binding__action_sensitivity_override__none
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_mcp_server__auth_type__none
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_tool__action_sensitivity__none
+msgid "None"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_tool__action_sensitivity
+msgid ""
+"None: no confirmation needed.\n"
+"Sensitive: confirm when policy requires it.\n"
+"Irreversible: always confirm (delete, cancel)."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_kb_document__vector_status__not_needed
+msgid "Not Needed"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__notes
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_mcp_server__notes
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_account__notes
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_llm_account_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_mcp_server_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_wa_account_form
+msgid "Notes"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent_usage__call_count
+msgid ""
+"Number of LLM calls accumulated in this record. BookAI aggregates usage per "
+"conversation per agent."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent_usage__vision_calls
+msgid "Number of image descriptions."
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.res_config_settings_view_form_bookai
+msgid "Odoo API Key"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_res_config_settings__bookai_odoo_api_key
+msgid "Odoo API Key for BooKAI"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_tool__tool_type__odoo_action
+msgid "Odoo Action"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.res_config_settings_view_form_bookai
+msgid "Odoo Credentials for BooKAI"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__odoo_method
+msgid "Odoo Method"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__odoo_model
+msgid "Odoo Model"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.res_config_settings_view_form_bookai
+msgid "Odoo Username"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_res_config_settings__bookai_odoo_username
+msgid "Odoo Username for BooKAI"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_tool__odoo_method
+msgid "Odoo method, e.g. \"get_active_for_conversation\"."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_tool__odoo_model
+msgid "Odoo model, e.g. \"helpdesk.ticket\"."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent__technical_user_id
+msgid ""
+"Odoo user for SDK operations. Required unless identity_mode is "
+"caller_identity."
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.res_config_settings_view_form_bookai
+msgid "Odoo user for the BooKAI SDK (JSON-RPC)."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_res_config_settings__bookai_odoo_username
+msgid ""
+"Odoo user that BooKAI will use to connect via SDK (e.g. "
+"bookai@instance.com)."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_llm_account__provider__ollama
+msgid "Ollama"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_llm_account__provider__openai
+msgid "OpenAI"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_audit_log__operation
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_audit_log_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_audit_log_search
+msgid "Operation"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent__execution_role__operator
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution__effective_role__operator
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution_step__effective_role__operator
+msgid "Operator"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__output_price_per_mtok
+msgid "Output Price per Million Tokens"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent_tool_binding__action_sensitivity_override
+msgid ""
+"Override the tool's global sensitivity for this agent. Empty = use global."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent__llm_model
+msgid "Overrides the account's default model if set."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent_delegation__description_override
+msgid ""
+"Overrides the global delegate description for this agent. Leave empty to use"
+" the global description."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent_kb_binding__description_override
+msgid ""
+"Overrides the global document description for this agent. Leave empty to use"
+" the global description."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent_tool_binding__description_override
+msgid ""
+"Overrides the global tool description for this agent. Leave empty to use the"
+" global description."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_kb_document__source_type__pdf
+msgid "PDF"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_kb_document__attachment_id
+msgid "PDF Attachment"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__parent_step_id
+msgid "Parent Step"
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/res_config_settings.py:0
+#, python-format
+msgid "Partial Setup"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent_audit_log__status__pending
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution_step__status__pending
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_kb_document__vector_status__pending
+msgid "Pending"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_site__phone
+msgid "Phone"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_phone__phone_number_id
+msgid "Phone Number ID"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_account__phone_ids
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_wa_account_form
+msgid "Phone Numbers"
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/res_config_settings.py:0
+#, python-format
+msgid "Please configure BooKAI Base URL and Bearer Token before connecting."
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/res_config_settings.py:0
+#, python-format
+msgid ""
+"Please configure Odoo Username and API Key for BooKAI before connecting."
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_llm_account_form
+msgid "Prices (EUR per million tokens)"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_form
+msgid "Prompt"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__provider
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_llm_account_form
+msgid "Provider"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.res_config_settings_view_form_bookai
+msgid "Re-sync with BooKAI"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent_audit_log__operation__read
+msgid "Read"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_kb_document__vector_status__ready
+msgid "Ready"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_audit_log__record_ids
+msgid "Record"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent_audit_log__status__rejected
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution_step__status__rejected
+msgid "Rejected"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_mcp_server__transport_type__http
+msgid "Remote (HTTP)"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_audit_log__user_id
+msgid "Requested By"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_tool_binding__requires_confirm
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__requires_confirm
+msgid "Requires Confirm"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_execution_form
+msgid "Result"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__result_summary
+msgid "Result Summary"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_execution_search
+msgid "Role"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__agent_id
+msgid "Root Agent"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution__state__running
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_execution_search
+msgid "Running"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_tool__tool_type__sdk
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_tool_search
+msgid "SDK"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_tool__sdk_method
+msgid "SDK method path, e.g. \"folios.get_folio\"."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__sdk_method
+msgid "Sdk Method"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent_tool_binding__action_sensitivity_override__sensitive
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution__effective_confirmation__sensitive
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_tool__action_sensitivity__sensitive
+msgid "Sensitive"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__sensitive_data
+msgid "Sensitive Data"
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/bookai_agent.py:0
+#, python-format
+msgid "Sensitive Data Warning"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent__confirmation_policy__sensitive
+msgid "Sensitive actions"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_mcp_server__url
+msgid "Server URL"
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/bookai_mcp_server.py:0
+#, python-format
+msgid "Server connected"
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/bookai_mcp_server.py:0
+#, python-format
+msgid "Server disconnected"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_mcp_server_form
+msgid "Server name..."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.actions.act_window,name:bookai_core.action_bookai_config_settings
+#: model:ir.ui.menu,name:bookai_core.menu_bookai_settings
+msgid "Settings"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_kb_document_form
+msgid "Short description for agents..."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent_kb_binding__document_description
+#: model:ir.model.fields,help:bookai_core.field_bookai_kb_document__description
+msgid ""
+"Short description of the document. Agents see this to know what the document"
+" is about. Can be overridden per agent in the binding."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_site__code
+msgid "Short unique code of the site, used by the backend."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_audit_log__pms_property_id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__pms_property_id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__pms_property_id
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_usage_search
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_execution_search
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_site_form
+msgid "Site"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__property_scope_ids
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_kb_document_form
+msgid "Site Scope"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_site_form
+msgid "Site name..."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.actions.act_window,name:bookai_core.action_bookai_site
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_kb_document__pms_property_ids
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_phone__property_ids
+#: model:ir.ui.menu,name:bookai_core.menu_bookai_site
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_site_search
+msgid "Sites"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_kb_document__pms_property_ids
+msgid "Sites this document applies to. Empty = available for all sites."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_kb_document__doc_type__skill
+msgid "Skill"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution_step__status__skipped
+msgid "Skipped"
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/res_config_settings.py:0
+#, python-format
+msgid ""
+"Some steps failed:\n"
+"%(details)s"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_kb_binding__source_type
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_kb_document__source_type
+msgid "Source Type"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_kb_document__source_url
+msgid "Source URL"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent__allowed_user_ids
+msgid "Specific users allowed. Empty = no user restriction."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__start_time
+msgid "Start Time"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__state
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_execution_search
+msgid "State"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_audit_log__status
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__status
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__status
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_usage_search
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_audit_log_search
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_mcp_server_form
+msgid "Status"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_mcp_server__status_message
+msgid "Status Message"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__step_count
+msgid "Step Count"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__step_type
+msgid "Step Type"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution__step_ids
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_execution_form
+msgid "Steps"
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/res_config_settings.py:0
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent_audit_log__status__success
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent_usage__status__success
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution_step__status__success
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_usage_search
+#, python-format
+msgid "Success"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent_usage__total_cost_usd
+msgid "Sum of LLM + Whisper + Vision costs."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_audit_log__args_summary
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_audit_log_form
+msgid "Summary"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_execution_step__confirmation_summary
+msgid "Summary shown to user before confirmation."
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/bookai_agent.py:0
+#, python-format
+msgid "Supervisor agents cannot be deleted."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent__caller_type__system
+msgid "System"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__system_prompt
+msgid "System Prompt"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent__is_supervisor
+msgid ""
+"System supervisor agent. Cannot be deleted or have its "
+"technical_name/caller_type changed."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__technical_name
+msgid "Technical Name"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__technical_user_id
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent__identity_mode__technical_user
+msgid "Technical User"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent__identity_mode__technical_user_scoped
+msgid "Technical User (Scoped)"
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/bookai_agent.py:0
+#, python-format
+msgid ""
+"Technical name '%(name)s' is invalid. Only lowercase letters, numbers and "
+"hyphens are allowed."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.constraint,message:bookai_core.constraint_bookai_agent_technical_name_unique
+msgid "Technical name must be unique."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__temperature
+msgid "Temperature"
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/bookai_site.py:0
+#, python-format
+msgid "The code of a site cannot start or end with spaces."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.constraint,message:bookai_core.constraint_bookai_site_code_unique
+msgid "The code of a site must be unique."
+msgstr ""
+
+#. module: bookai_core
+#. odoo-python
+#: code:addons/bookai_core/models/bookai_agent.py:0
+#, python-format
+msgid ""
+"This agent handles sensitive data but the LLM account provider is not Ollama"
+" (local). Consider using a local provider to keep data private."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_audit_log__timestamp
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__timestamp
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__timestamp
+msgid "Timestamp"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_site__tz
+msgid "Timezone"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_execution_form
+msgid "Timing & Policy"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.res_config_settings_view_form_bookai
+msgid "Token this database uses to call BooKAI."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_wa_account__verify_token
+msgid "Token used by Meta for webhook verification."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__tokens_in
+msgid "Tokens In"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__tokens_out
+msgid "Tokens Out"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__tokens_used_month
+msgid "Tokens Used (Month)"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_tool_binding__tool_id
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__tool_id
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_tool_form
+msgid "Tool"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__tool_args
+msgid "Tool Args"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__tool_binding_ids
+msgid "Tool Bindings"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_execution_step__step_type__tool_call
+msgid "Tool Call"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent__tool_count
+msgid "Tool Count"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__tool_name
+msgid "Tool Name"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_execution_step__tool_result
+msgid "Tool Result"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_tool_binding__tool_type
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__tool_type
+msgid "Tool Type"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.constraint,message:bookai_core.constraint_bookai_tool_name_type_unique
+msgid "Tool name must be unique per type."
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_tool_form
+msgid "Tool name..."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.actions.act_window,name:bookai_core.action_bookai_tool
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_mcp_server__tool_ids
+#: model:ir.ui.menu,name:bookai_core.menu_bookai_tool
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_mcp_server_form
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_tool_search
+msgid "Tools"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_usage_tree
+msgid "Total Calls"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_agent_usage_tree
+msgid "Total Cost"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__total_cost_usd
+msgid "Total Cost (USD)"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_mcp_server_form
+msgid "Transport"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_mcp_server__transport_type
+msgid "Transport Type"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_tool_search
+msgid "Type"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_kb_document__source_type__url
+msgid "URL"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.actions.act_window,name:bookai_core.action_bookai_agent_usage
+#: model:ir.ui.menu,name:bookai_core.menu_bookai_agent_usage
+msgid "Usage"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_tool_form
+msgid "Used by Agents"
+msgstr ""
+
+#. module: bookai_core
+#: model:res.groups,name:bookai_core.group_bookai_user
+msgid "User"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent__allowed_group_ids
+msgid "User groups allowed. Empty = no group restriction."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_execution_step__confirmation_response
+msgid "User's response to confirmation request."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_kb_document__vector_status
+msgid "Vector Status"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_kb_document__vectorize
+msgid "Vectorize"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_account__verify_token
+msgid "Verify Token"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_wa_phone__display_number
+msgid "Visible phone number (e.g. \"+34 900 123 456\")."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__vision_calls
+msgid "Vision Calls"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__vision_cost_usd
+msgid "Vision Cost (USD)"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_phone__wa_account_id
+msgid "WA Account"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.actions.act_window,name:bookai_core.action_bookai_wa_account
+#: model:ir.ui.menu,name:bookai_core.menu_bookai_wa_account
+msgid "WA Accounts"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_site__wa_phone_id
+msgid "WA Phone Number"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_wa_account__waba_id
+msgid "WABA ID"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_wa_account_form
+msgid "WABA Name"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_tool__tool_type__webhook
+msgid "Webhook"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_wa_account_form
+msgid "WhatsApp Business Account"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_wa_account__waba_id
+msgid "WhatsApp Business Account ID from Meta."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_site__wa_phone_id
+msgid "WhatsApp phone number used by this site."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__whisper_cost_usd
+msgid "Whisper Cost (USD)"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,field_description:bookai_core.field_bookai_agent_usage__whisper_seconds
+msgid "Whisper Duration (s)"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent_audit_log__confirmed_by
+msgid ""
+"Who confirmed and their exact message, e.g. \"guest: Sí, confirmo la "
+"reserva\"."
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields.selection,name:bookai_core.selection__bookai_agent_audit_log__operation__write
+msgid "Write"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_audit_log_search
+msgid "Writes"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.res_config_settings_view_form_bookai
+msgid "bookai@instance.com"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.res_config_settings_view_form_bookai
+msgid "https://bookai.example.com"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_mcp_server_form
+msgid "https://mcp-server.example.com"
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_mcp_server_form
+msgid "npx"
+msgstr ""
+
+#. module: bookai_core
+#: model:ir.model.fields,help:bookai_core.field_bookai_agent__identity_mode
+msgid ""
+"technical_user: dedicated Odoo user for the agent.\n"
+"caller_identity: inherits caller permissions.\n"
+"technical_user_scoped: technical user filtered to caller scope."
+msgstr ""
+
+#. module: bookai_core
+#: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_mcp_server_form
+msgid "{\"API_KEY\": \"xxx\"}"
+msgstr ""
