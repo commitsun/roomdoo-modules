@@ -8,5 +8,7 @@ pointed to `pms.property` point to the new generic model `bookai.site` and keep
 their names: `property_scope_ids` on agents, `pms_property_ids` on knowledge
 base documents and `pms_property_id` on executions, audit log and usage.
 
-Changes to agents, tools, documents, LLM accounts, MCP servers and WhatsApp
-accounts are sent to the backend as fire-and-forget webhooks.
+Changes to agents, tools, documents, LLM accounts, MCP servers, WhatsApp
+accounts and sites are sent to the backend as fire-and-forget webhooks; a site
+goes as a hotel (`property_updated`, with its WhatsApp number), so the backend
+has a property for it.

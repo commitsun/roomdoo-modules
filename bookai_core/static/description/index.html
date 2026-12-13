@@ -380,8 +380,10 @@ The fields that pointed to <tt class="docutils literal">pms.property</tt> point 
 model <tt class="docutils literal">bookai.site</tt> and keep their names: <tt class="docutils literal">property_scope_ids</tt> on
 agents, <tt class="docutils literal">pms_property_ids</tt> on knowledge base documents and
 <tt class="docutils literal">pms_property_id</tt> on executions, audit log and usage.</p>
-<p>Changes to agents, tools, documents, LLM accounts, MCP servers and
-WhatsApp accounts are sent to the backend as fire-and-forget webhooks.</p>
+<p>Changes to agents, tools, documents, LLM accounts, MCP servers, WhatsApp
+accounts and sites are sent to the backend as fire-and-forget webhooks;
+a site goes as a hotel (<tt class="docutils literal">property_updated</tt>, with its WhatsApp number),
+so the backend has a property for it.</p>
 <p><strong>Table of contents</strong></p>
 <div class="contents local topic" id="contents">
 <ul class="simple">
