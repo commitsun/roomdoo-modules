@@ -1,10 +1,11 @@
 from psycopg2 import IntegrityError
 
-from odoo.tests.common import TransactionCase
 from odoo.tools import mute_logger
 
+from odoo.addons.base.tests.common import BaseCommon
 
-class TestResPartnerResidence(TransactionCase):
+
+class TestResPartnerResidence(BaseCommon):
     def _create_partner(self, vals=None):
         default_vals = {"name": "Test Partner"}
         if vals:

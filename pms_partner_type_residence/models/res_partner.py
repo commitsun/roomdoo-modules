@@ -12,15 +12,9 @@ class ResPartner(models.Model):
         comodel_name="res.partner", compute="_compute_residence_partner_id"
     )
 
-    def init(self):
-        self.env.cr.execute(
-            """
-            CREATE UNIQUE INDEX IF NOT EXISTS res_partner_residence_partner_id_uniq
-                ON %s (parent_id)
-            WHERE type = 'residence'
-        """
-            % self._table
-        )
+    _residence_partner_id_uniq = models.UniqueIndex(
+        "(parent_id) WHERE type = 'residence'"
+    )
 
     def _compute_residence_partner_id(self):
         for partner in self:

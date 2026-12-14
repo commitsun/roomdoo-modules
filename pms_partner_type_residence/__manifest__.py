@@ -1,6 +1,6 @@
 {
     "name": "PMS Partner Type Residence",
-    "version": "16.0.1.0.0",
+    "version": "19.0.1.0.0",
     "development_status": "Beta",
     "author": "Commit [Sun]",
     "website": "https://github.com/OCA/pms",
