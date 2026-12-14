@@ -5,45 +5,30 @@
          RetryableJobError, so a failed transfer stays visible in the queue
          instead of being retried into silence. -->
     <record id="transfer_downpayments_job_function" model="queue.job.function">
-        <field
-      name="model_id"
-      ref="pms_downpayment_lifecycle.model_account_move"
-    />
+        <field name="model_id" ref="pms_downpayment_lifecycle.model_account_move" />
         <field name="method">_transfer_downpayments</field>
         <field
-      name="channel_id"
-      ref="pms_downpayment_lifecycle.channel_downpayment_transfer"
-    />
+            name="channel_id"
+            ref="pms_downpayment_lifecycle.channel_downpayment_transfer"
+        />
         <field name="retry_pattern" eval="{}" />
     </record>
-    <record
-    id="rectify_downpayments_refund_job_function"
-    model="queue.job.function"
-  >
-        <field
-      name="model_id"
-      ref="pms_downpayment_lifecycle.model_account_payment"
-    />
+    <record id="rectify_downpayments_refund_job_function" model="queue.job.function">
+        <field name="model_id" ref="pms_downpayment_lifecycle.model_account_payment" />
         <field name="method">_rectify_downpayments_for_refund</field>
         <field
-      name="channel_id"
-      ref="pms_downpayment_lifecycle.channel_downpayment_transfer"
-    />
+            name="channel_id"
+            ref="pms_downpayment_lifecycle.channel_downpayment_transfer"
+        />
         <field name="retry_pattern" eval="{}" />
     </record>
-    <record
-    id="rectify_downpayments_cancel_job_function"
-    model="queue.job.function"
-  >
-        <field
-      name="model_id"
-      ref="pms_downpayment_lifecycle.model_pms_folio"
-    />
+    <record id="rectify_downpayments_cancel_job_function" model="queue.job.function">
+        <field name="model_id" ref="pms_downpayment_lifecycle.model_pms_folio" />
         <field name="method">_rectify_downpayments_for_cancel</field>
         <field
-      name="channel_id"
-      ref="pms_downpayment_lifecycle.channel_downpayment_transfer"
-    />
+            name="channel_id"
+            ref="pms_downpayment_lifecycle.channel_downpayment_transfer"
+        />
         <field name="retry_pattern" eval="{}" />
     </record>
 </odoo>
