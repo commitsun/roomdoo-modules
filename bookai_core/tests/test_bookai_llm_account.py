@@ -42,6 +42,8 @@ class TestBookaiLlmAccount(TestBookaiCommon):
         self.assertEqual(self.llm_account.tokens_used_month, 0)
 
     def test_create_triggers_webhook(self):
+        # Earlier changes of the test leave first: count only this block.
+        self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         with patch(WEBHOOK_PATH) as mock_post:
             self.env["bookai.llm.account"].create(
                 {
@@ -49,14 +51,18 @@ class TestBookaiLlmAccount(TestBookaiCommon):
                     "provider": "anthropic",
                 }
             )
+            self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         self.assertTrue(mock_post.called)
 
     def test_unlink_triggers_webhook_delete(self):
         account = self.env["bookai.llm.account"].create(
             {"name": "Del LLM", "provider": "custom"}
         )
+        # Earlier changes of the test leave first: count only this block.
+        self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         with patch(WEBHOOK_PATH) as mock_post:
             account.unlink()
+            self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         self.assertTrue(mock_post.called)
 
     def test_prices_per_million_tokens(self):

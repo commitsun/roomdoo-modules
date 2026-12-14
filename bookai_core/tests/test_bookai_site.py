@@ -90,10 +90,13 @@ class TestBookaiSiteWebhook(TestBookaiCommon):
         return [json.loads(call.kwargs["data"]) for call in mock_post.call_args_list]
 
     def test_new_site_is_sent_as_a_property(self):
+        # Earlier changes of the test leave first: count only this block.
+        self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         with patch(WEBHOOK_PATH) as mock_post:
             site = self.env["bookai.site"].create(
                 {"name": "Roomdoo", "code": "roomdoo", "bookai_mode": "ai"}
             )
+            self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         [payload] = self.sent(mock_post)
         self.assertTrue(
             mock_post.call_args.args[0].endswith("/webhooks/property-updated")
@@ -123,8 +126,11 @@ class TestBookaiSiteWebhook(TestBookaiCommon):
                 "display_number": "+34 900 000 000",
             }
         )
+        # Earlier changes of the test leave first: count only this block.
+        self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         with patch(WEBHOOK_PATH) as mock_post:
             self.site.wa_phone_id = phone
+            self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         data = self.sent(mock_post)[0]["property_data"]
         self.assertEqual(data["bookai_wa_phone_number_id"], "pn-team")
         self.assertEqual(data["bookai_wa_display_number"], "+34 900 000 000")
@@ -133,6 +139,9 @@ class TestBookaiSiteWebhook(TestBookaiCommon):
         self.assertEqual(data["bookai_wa_verify_token"], "verify")
 
     def test_only_watched_fields_are_sent(self):
+        # Earlier changes of the test leave first: count only this block.
+        self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         with patch(WEBHOOK_PATH) as mock_post:
             self.site.active = False
+            self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         mock_post.assert_not_called()
