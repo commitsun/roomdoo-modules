@@ -13,6 +13,7 @@ from odoo.addons.queue_job.exception import RetryableJobError
 from odoo.addons.queue_job.tests.common import trap_jobs
 
 from ..models.host_link import (
+    PARAM_BOOKAI_AGENTS_AT,
     PARAM_INSTANCE,
     PARAM_SECRET,
     PARAM_URL,
@@ -132,14 +133,56 @@ class TestHostLink(TransactionCase):
         self.assertEqual(usage["hotels"], self.env["pms.property"].search_count([]))
 
     def test_versions_are_sent_only_when_they_change(self):
-        with trap_jobs() as trap:
+        with mock.patch.object(
+            type(self.link), "_bookai_agents", return_value=None
+        ), trap_jobs() as trap:
             self.link._cron_tick()
         self.assertEqual(
             sorted(e["kind"] for e in self._events(trap)), ["heartbeat", "versions"]
         )
-        with trap_jobs() as trap:
+        with mock.patch.object(
+            type(self.link), "_bookai_agents", return_value=None
+        ), trap_jobs() as trap:
             self.link._cron_tick()
         trap.assert_jobs_count(0)
+
+    # --- BookAI agents ------------------------------------------------------------
+
+    AGENTS = [
+        {
+            "id": 4,
+            "technical_name": "reception-assistant",
+            "name": "Reception",
+            "description": "Front desk",
+            "caller_type": "internal",
+            "tool_count": 3,
+            "kb_document_count": 1,
+        }
+    ]
+
+    def _tick(self, agents):
+        with mock.patch.object(
+            type(self.link), "_bookai_agents", return_value=agents
+        ), trap_jobs() as trap:
+            self.link._cron_tick()
+        return [e for e in self._events(trap) if e["kind"] == "bookai_agents"]
+
+    def test_bookai_agents_are_sent_when_they_change(self):
+        [event] = self._tick(self.AGENTS)
+        self.assertEqual(event["data"], {"agents": self.AGENTS})
+        self.assertFalse(self._tick(self.AGENTS), "unchanged: not sent again")
+        changed = [dict(self.AGENTS[0], tool_count=4)]
+        self.assertEqual(len(self._tick(changed)), 1)
+
+    def test_bookai_agents_go_again_once_a_day(self):
+        self._tick(self.AGENTS)
+        self.env["ir.config_parameter"].sudo().set_param(PARAM_BOOKAI_AGENTS_AT, "0")
+        self.assertEqual(len(self._tick(self.AGENTS)), 1)
+
+    def test_without_pms_bookai_nothing_about_agents(self):
+        self.assertFalse(self._tick(None))
+        if "bookai.agent" not in self.env:
+            self.assertIsNone(self.link._bookai_agents())
 
     def test_the_technical_user_is_adopted_never_duplicated(self):
         first = self.link._ensure_technical_user()
