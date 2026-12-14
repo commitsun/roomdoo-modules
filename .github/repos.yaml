@@ -1,0 +1,138 @@
+# Not aggregated yet; needed from pms_api_rest on:
+# - without a 19.0 version: auth_jwt_login (server-auth), feed_rss (social)
+#   and base_rest_datamodel (rest-framework);
+# - open migration PRs whose merge conflicts in requirements.txt: auth_jwt
+#   (OCA/server-auth#844) and fastapi_auth_jwt (OCA/rest-framework#694).
+
+./deps/pms:
+  depth: 1
+  remotes:
+    commitsun: https://github.com/commitsun/pms.git
+  merges:
+    - commitsun 19.0-mig-pos_pms_link
+  target: commitsun 19.0-mig-pos_pms_link
+
+./deps/rest-framework:
+  depth: 100
+  remotes:
+    oca: https://github.com/OCA/rest-framework.git
+  merges:
+    - oca 19.0
+    - oca refs/pull/691/head # [19.0][MIG] extendable_fastapi
+  target: oca 19.0
+
+./deps/web-api:
+  depth: 1
+  remotes:
+    oca: https://github.com/OCA/web-api.git
+  merges:
+    - oca 19.0
+  target: oca 19.0
+
+./deps/reporting-engine:
+  depth: 100
+  remotes:
+    oca: https://github.com/OCA/reporting-engine.git
+  merges:
+    - oca 19.0
+    - oca refs/pull/1181/head # [19.0][MIG] sql_export_excel
+  target: oca 19.0
+
+./deps/partner-contact:
+  depth: 100
+  remotes:
+    oca: https://github.com/OCA/partner-contact.git
+  merges:
+    - oca 19.0
+    - oca refs/pull/2207/head # [19.0][MIG] partner_second_lastname
+  target: oca 19.0
+
+./deps/l10n-spain:
+  depth: 100
+  remotes:
+    oca: https://github.com/OCA/l10n-spain.git
+  merges:
+    - oca 19.0
+    - oca refs/pull/5323/head # [19.0][MIG] l10n_es_verifactu_oca
+  target: oca 19.0
+
+./deps/connector:
+  depth: 1
+  remotes:
+    oca: https://github.com/OCA/connector.git
+  merges:
+    - oca 19.0
+  target: oca 19.0
+
+./deps/queue:
+  depth: 1
+  remotes:
+    oca: https://github.com/OCA/queue.git
+  merges:
+    - oca 19.0
+  target: oca 19.0
+
+./deps/web:
+  depth: 1
+  remotes:
+    oca: https://github.com/OCA/web.git
+  merges:
+    - oca 19.0
+  target: oca 19.0
+
+./deps/account-financial-reporting:
+  depth: 1
+  remotes:
+    oca: https://github.com/OCA/account-financial-reporting.git
+  merges:
+    - oca 19.0
+  target: oca 19.0
+
+./deps/server-ux:
+  depth: 1
+  remotes:
+    oca: https://github.com/OCA/server-ux.git
+  merges:
+    - oca 19.0
+  target: oca 19.0
+
+./deps/community-data-files:
+  depth: 1
+  remotes:
+    oca: https://github.com/OCA/community-data-files.git
+  merges:
+    - oca 19.0
+  target: oca 19.0
+
+./deps/bank-payment:
+  depth: 1
+  remotes:
+    oca: https://github.com/OCA/bank-payment.git
+  merges:
+    - oca 19.0
+  target: oca 19.0
+
+./deps/account-invoicing:
+  depth: 1
+  remotes:
+    oca: https://github.com/OCA/account-invoicing.git
+  merges:
+    - oca 19.0
+  target: oca 19.0
+
+./deps/account-financial-tools:
+  depth: 1
+  remotes:
+    oca: https://github.com/OCA/account-financial-tools.git
+  merges:
+    - oca 19.0
+  target: oca 19.0
+
+./deps/ai:
+  depth: 100
+  remotes:
+    oca: https://github.com/OCA/ai.git
+  merges:
+    - oca 19.0
+    - oca refs/pull/172/head # [19.0][MIG] ai_oca_mcp
+  target: oca 19.0
