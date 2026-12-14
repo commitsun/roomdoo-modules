@@ -1,7 +1,8 @@
 # Copyright 2026 Roomdoo
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 from ..common.ari import stage_ari
 
@@ -97,6 +98,26 @@ class ChannelChannexChannel(models.Model):
         "the partner mapping survives, and so old bookings still resolve.",
     )
     sync_date = fields.Datetime(string="Last seen", readonly=True)
+    company_id = fields.Many2one(
+        related="backend_id.pms_property_id.company_id",
+        string="Company",
+    )
+    register_ota_payments = fields.Boolean(
+        string="Register OTA Payments",
+        help="Register on the folio, as a payment, what the OTA says it has "
+        "already charged the guest: the bookings it collects itself, such as "
+        "prepaid Booking.com or Airbnb. From then on nobody registers those "
+        "payments by hand.",
+    )
+    payment_method_line_id = fields.Many2one(
+        comodel_name="account.payment.method.line",
+        string="OTA Payment Method",
+        domain="[('payment_type', '=', 'inbound'), "
+        "('journal_id.type', 'in', ('bank', 'cash')), "
+        "('journal_id.company_id', '=', company_id)]",
+        help="Incoming payment method of the journal the OTA settles the money "
+        "it collects in.",
+    )
 
     _sql_constraints = [
         (
@@ -105,6 +126,47 @@ class ChannelChannexChannel(models.Model):
             "This channel is already known for this backend.",
         ),
     ]
+
+    @api.constrains("register_ota_payments", "payment_method_line_id")
+    def _check_register_ota_payments(self):
+        for channel in self.filtered("register_ota_payments"):
+            method = channel.payment_method_line_id
+            if not method or method.payment_type != "inbound":
+                raise ValidationError(
+                    _(
+                        "To register the payments %s collects, choose the "
+                        "incoming payment method they are settled in."
+                    )
+                    % channel.title
+                )
+            if method.journal_id.company_id != channel.company_id:
+                raise ValidationError(
+                    _(
+                        "The payment method of %(channel)s belongs to "
+                        "%(journal_company)s, not to the company of the "
+                        "property, %(company)s."
+                    )
+                    % {
+                        "channel": channel.title,
+                        "journal_company": method.journal_id.company_id.name,
+                        "company": channel.company_id.name,
+                    }
+                )
+
+    @api.model
+    def _channex_find(self, backend, external_id):
+        """The channel a message names, deactivated or not.
+
+        Deactivated channels are searched too. A channel gone from Channex is
+        deactivated and never deleted for exactly this: the bookings it sold
+        keep resolving to their partner and to their payment setup.
+        """
+        if not external_id:
+            return self.browse()
+        return self.with_context(active_test=False).search(
+            [("backend_id", "=", backend.id), ("external_id", "=", external_id)],
+            limit=1,
+        )
 
     @api.model
     def _channex_upsert(self, backend, values):

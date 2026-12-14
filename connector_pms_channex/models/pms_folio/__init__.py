@@ -3,6 +3,7 @@
 
 from . import binder
 from . import binding
+from . import binding_ota_payments
 from . import importer
 from . import mapper_import
 from . import pms_folio
