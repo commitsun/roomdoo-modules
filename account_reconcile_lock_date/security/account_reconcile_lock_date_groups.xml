@@ -7,9 +7,7 @@
              group membership is a plain SQL check against the acting user, so
              automated flows running as OdooBot are blocked like anybody else. -->
         <record id="group_bypass_reconcile_lock_date" model="res.groups">
-            <field
-        name="name"
-      >Accounting / Skip reconciliation lock date</field>
+            <field name="name">Accounting / Skip reconciliation lock date</field>
         </record>
     </data>
 </odoo>
