@@ -375,7 +375,9 @@ ul.auto-toc {
 deleted, when internal users change, when feature flags change and when the
 versions of its main modules change after a deploy. Every hour it also sends
 how it is used: number of hotels, last reservation, last price change and last
-login (the technical user’s own logins are not counted).</p>
+login (the technical user’s own logins are not counted). Where <tt class="docutils literal">pms_bookai</tt> is
+installed, it also sends its active BookAI agents when they change, and once a
+day anyway, so that host’s agents know whom they can ask.</p>
 <p>Events are queued with <tt class="docutils literal">queue_job</tt>, so a slow or absent host never blocks
 anyone working in the PMS; they are retried while host is unreachable, carry a
 unique id and are signed with a secret that belongs to this instance.</p>
