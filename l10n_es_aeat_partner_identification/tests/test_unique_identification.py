@@ -1,8 +1,9 @@
 from odoo.exceptions import ValidationError
-from odoo.tests import common
+
+from odoo.addons.base.tests.common import BaseCommon
 
 
-class TestPms(common.TransactionCase):
+class TestPms(BaseCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

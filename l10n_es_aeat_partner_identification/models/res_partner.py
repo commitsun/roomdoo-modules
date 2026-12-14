@@ -1,4 +1,4 @@
-from odoo import _, api, models
+from odoo import api, models
 from odoo.exceptions import ValidationError
 
 AEAT_TYPES_ID_CATEGORY_MAP = {
@@ -48,7 +48,7 @@ class ResPartner(models.Model):
 
     @api.constrains("aeat_identification", "aeat_identification_type", "parent_id")
     def _check_aeat_identification_unique(self):
-        if self._context.get("partner_merge_in_progress"):
+        if self.env.context.get("partner_merge_in_progress"):
             return
         for record in self:
             if (
@@ -79,11 +79,11 @@ class ResPartner(models.Model):
                 .filtered(lambda p: not p.parent_id)
             ):
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "The AEAT Identification %s already exists in another "
-                        "partner via identification number."
+                        "partner via identification number.",
+                        record.aeat_identification,
                     )
-                    % record.aeat_identification
                 )
             if self.env["res.partner"].search(
                 [
@@ -94,6 +94,8 @@ class ResPartner(models.Model):
                 ]
             ):
                 raise ValidationError(
-                    _("The AEAT Identification %s already exists in another partner.")
-                    % record.aeat_identification
+                    self.env._(
+                        "The AEAT Identification %s already exists in another partner.",
+                        record.aeat_identification,
+                    )
                 )
