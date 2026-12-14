@@ -5,6 +5,7 @@ from odoo.addons.component.core import Component
 from odoo.addons.connector.components.mapper import mapping, only_create
 
 from ..booking_revision.booking_revision import _channex_cancels, _channex_datetime
+from ..common.ota_payment import ota_payment_values
 
 
 class ChannelChannexPmsFolioMapperImport(Component):
@@ -57,6 +58,27 @@ class ChannelChannexPmsFolioMapperImport(Component):
             values["lang"] = lang.code
         return values
 
+    @mapping
+    def channel(self, record):
+        """The channel that sold the booking, which is where whether its
+        payments are registered, and in which journal, is set up."""
+        channel = self.env["channel.channex.channel"]._channex_find(
+            self.backend_record, record.get("channel_id")
+        )
+        return {"channex_channel_id": channel.id} if channel else {}
+
+    @mapping
+    def ota_payment(self, record):
+        """What the booking says about who charges the guest, and how much.
+
+        Not from a cancellation: Channex hands those of some OTAs over with
+        their amounts zeroed, and a booking called off does not undo what the
+        guest paid. What became of that money is for the hotel to settle.
+        """
+        if _channex_cancels(record):
+            return {}
+        return ota_payment_values(record)
+
     @only_create
     @mapping
     def agency(self, record):
@@ -69,19 +91,8 @@ class ChannelChannexPmsFolioMapperImport(Component):
         really travels on every message is not documented, and guessing a
         second path before seeing one arrive would be guessing twice.
         """
-        channel = (
-            self.env["channel.channex.channel"]
-            # Deactivated channels are searched too. A channel gone from
-            # Channex is deactivated and never deleted for exactly this: the
-            # bookings it sold keep resolving to their partner.
-            .with_context(active_test=False)
-            .search(
-                [
-                    ("backend_id", "=", self.backend_record.id),
-                    ("external_id", "=", record.get("channel_id")),
-                ],
-                limit=1,
-            )
+        channel = self.env["channel.channex.channel"]._channex_find(
+            self.backend_record, record.get("channel_id")
         )
         if not channel.agency_id:
             return {}
