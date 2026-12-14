@@ -32,6 +32,8 @@ class TestBookaiKbDocument(TestBookaiCommon):
         self.assertTrue(doc.vectorize)
 
     def test_create_triggers_webhook(self):
+        # Earlier changes of the test leave first: count only this block.
+        self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         with patch(WEBHOOK_PATH) as mock_post:
             self.env["bookai.kb.document"].create(
                 {
@@ -40,11 +42,15 @@ class TestBookaiKbDocument(TestBookaiCommon):
                     "content": "test",
                 }
             )
+            self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         self.assertTrue(mock_post.called)
 
     def test_write_triggers_webhook(self):
+        # Earlier changes of the test leave first: count only this block.
+        self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         with patch(WEBHOOK_PATH) as mock_post:
             self.kb_doc.write({"content": "Updated"})
+            self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         self.assertTrue(mock_post.called)
 
     def test_unlink_captures_data_before_delete(self):
@@ -59,8 +65,11 @@ class TestBookaiKbDocument(TestBookaiCommon):
         )
         doc_id = doc.id
         agent_id = self.agent.id
+        # Earlier changes of the test leave first: count only this block.
+        self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         with patch(WEBHOOK_PATH) as mock_post:
             doc.unlink()
+            self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         payload = json.loads(mock_post.call_args[1]["data"])
         self.assertEqual(payload["action"], "delete")
         self.assertEqual(payload["doc_id"], doc_id)

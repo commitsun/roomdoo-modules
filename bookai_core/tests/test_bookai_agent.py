@@ -27,20 +27,29 @@ class TestBookaiAgent(TestBookaiCommon):
         return self.env["bookai.agent"].create(vals)
 
     def test_create_agent_triggers_webhook(self):
+        # Earlier changes of the test leave first: count only this block.
+        self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         with patch(WEBHOOK_PATH) as mock_post:
             self._create_agent(technical_name="webhook-create")
+            self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         self.assertTrue(mock_post.called)
 
     def test_write_agent_triggers_webhook(self):
         agent = self._create_agent(technical_name="webhook-write")
+        # Earlier changes of the test leave first: count only this block.
+        self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         with patch(WEBHOOK_PATH) as mock_post:
             agent.write({"description": "Updated"})
+            self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         self.assertTrue(mock_post.called)
 
     def test_unlink_agent_triggers_webhook_delete(self):
         agent = self._create_agent(technical_name="webhook-delete")
+        # Earlier changes of the test leave first: count only this block.
+        self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         with patch(WEBHOOK_PATH) as mock_post:
             agent.unlink()
+            self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         self.assertTrue(mock_post.called)
 
     def test_unlink_supervisor_raises(self):

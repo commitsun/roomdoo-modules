@@ -9,6 +9,8 @@ their names: `property_scope_ids` on agents, `pms_property_ids` on knowledge
 base documents and `pms_property_id` on executions, audit log and usage.
 
 Changes to agents, tools, documents, LLM accounts, MCP servers, WhatsApp
-accounts and sites are sent to the backend as fire-and-forget webhooks; a site
-goes as a hotel (`property_updated`, with its WhatsApp number), so the backend
-has a property for it.
+accounts and sites are sent to the backend as webhooks once the transaction is
+committed, so the backend reads the new values when it reloads; a transaction
+that is rolled back sends nothing, and a record changed several times in one
+transaction is sent once. A site goes as a hotel (`property_updated`, with its
+WhatsApp number), so the backend has a property for it.

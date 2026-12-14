@@ -148,11 +148,17 @@ class TestBookaiMcpServer(TestBookaiCommon):
         self.assertEqual(self.server_stdio.connection_status, "connected")
 
     def test_write_status_only_skips_webhook(self):
+        # Earlier changes of the test leave first: count only this block.
+        self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         with patch(WEBHOOK_PATH) as mock_post:
             self.server_stdio.write({"connection_status": "error"})
+            self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         mock_post.assert_not_called()
 
     def test_write_name_triggers_webhook(self):
+        # Earlier changes of the test leave first: count only this block.
+        self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         with patch(WEBHOOK_PATH) as mock_post:
             self.server_stdio.write({"name": "Renamed Server"})
+            self.env["bookai.webhook.mixin"]._bookai_flush_webhooks()
         self.assertTrue(mock_post.called)
