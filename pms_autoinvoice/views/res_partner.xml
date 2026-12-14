@@ -9,13 +9,13 @@
                 <group string="PMS Invoice policy" name="pms_invoice_policy">
                     <field name="invoicing_policy" />
                     <field
-            name="invoicing_month_day"
-            attrs="{'invisible': [('invoicing_policy', '!=', 'month_day')]}"
-          />
+                        name="invoicing_month_day"
+                        attrs="{'invisible': [('invoicing_policy', '!=', 'month_day')]}"
+                    />
                     <field
-            name="margin_days_autoinvoice"
-            attrs="{'invisible': [('invoicing_policy', '!=', 'checkout')]}"
-          />
+                        name="margin_days_autoinvoice"
+                        attrs="{'invisible': [('invoicing_policy', '!=', 'checkout')]}"
+                    />
                 </group>
             </xpath>
         </field>
