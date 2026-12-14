@@ -1,6 +1,6 @@
-from odoo import _, api, models
+from odoo import api, models
 from odoo.exceptions import ValidationError
-from odoo.osv import expression
+from odoo.fields import Domain
 from odoo.tools import config
 
 
@@ -49,14 +49,9 @@ class ResPartner(models.Model):
     def get_duplicate_vat(self, vat, country):
         vat_with_country = self._get_vat_with_country(vat, country)
         vat_without_country = self._get_vat_without_country(vat, country)
-        vat_domain = expression.OR(
-            [
-                [("vat", "=ilike", vat_with_country)],
-                [
-                    ("vat", "=ilike", vat_without_country),
-                    ("country_id", "=", self._get_vat_country_code(vat, country)),
-                ],
-            ]
+        vat_domain = Domain("vat", "=ilike", vat_with_country) | (
+            Domain("vat", "=ilike", vat_without_country)
+            & Domain("country_id", "=", self._get_vat_country_code(vat, country))
         )
         duplicate_vat = self.search(vat_domain, limit=1)
         if duplicate_vat:
@@ -86,7 +81,7 @@ class ResPartner(models.Model):
 
     @api.constrains("vat", "parent_id")
     def _check_vat_unique(self):
-        if self._context.get("partner_merge_in_progress"):
+        if self.env.context.get("partner_merge_in_progress"):
             return
         for record in self:
             if record.parent_id or not record.vat:
@@ -102,32 +97,22 @@ class ResPartner(models.Model):
             vat_without_country = record._get_vat_without_country(
                 record.vat, record.country_id
             )
-            vat_domain = expression.OR(
-                [
-                    [("vat", "=ilike", vat_with_country)],
-                    [
-                        ("vat", "=ilike", vat_without_country),
-                        ("country_id", "=", record.country_id.id),
-                    ],
-                ]
+            vat_domain = Domain("vat", "=ilike", vat_with_country) | (
+                Domain("vat", "=ilike", vat_without_country)
+                & Domain("country_id", "=", record.country_id.id)
             )
-            domain = expression.AND(
-                [
-                    [
-                        ("id", "!=", record.id),
-                        "!",
-                        ("id", "child_of", record.id),
-                    ],
-                    vat_domain,
-                ]
+            domain = (
+                Domain("id", "!=", record.id)
+                & ~Domain("id", "child_of", record.id)
+                & vat_domain
             )
             if record.company_id:
-                domain = expression.AND(
-                    [domain, [("company_id", "in", [False, record.company_id.id])]]
-                )
+                domain &= Domain("company_id", "in", [False, record.company_id.id])
             if self.search(domain, limit=1):
                 raise ValidationError(
-                    _("The VAT %s already exists in another partner.") % record.vat
+                    self.env._(
+                        "The VAT %s already exists in another partner.", record.vat
+                    )
                 )
             identification_types_vat = self.env["res.partner.id_category"].search(
                 [("partner_map_field", "=", "vat")]
@@ -150,11 +135,11 @@ class ResPartner(models.Model):
                 .filtered(lambda p: not p.parent_id)
             ):
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "The VAT %s already exists in another partner via "
-                        "identification number."
+                        "identification number.",
+                        record.vat,
                     )
-                    % record.vat
                 )
 
     def write(self, vals):

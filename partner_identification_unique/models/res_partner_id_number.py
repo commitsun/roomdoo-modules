@@ -1,4 +1,4 @@
-from odoo import _, api, models
+from odoo import api, models
 from odoo.exceptions import ValidationError
 
 
@@ -42,7 +42,7 @@ class ResPartnerIdNumber(models.Model):
 
     @api.constrains("name", "category_id", "partner_id")
     def _check_id_number_unique(self):
-        if self._context.get("partner_merge_in_progress"):
+        if self.env.context.get("partner_merge_in_progress"):
             return
         for record in self:
             if not record.name:
@@ -51,6 +51,9 @@ class ResPartnerIdNumber(models.Model):
                 record.name, record.category_id, record.country_id, record.partner_id
             ):
                 raise ValidationError(
-                    _("The identification number %s already exists in another partner.")
-                    % record.name
+                    self.env._(
+                        "The identification number %s already exists in another "
+                        "partner.",
+                        record.name,
+                    )
                 )

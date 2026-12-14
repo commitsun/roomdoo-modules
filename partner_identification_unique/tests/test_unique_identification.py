@@ -1,8 +1,9 @@
 from odoo.exceptions import ValidationError
-from odoo.tests import common
+
+from odoo.addons.base.tests.common import BaseCommon
 
 
-class TestPms(common.TransactionCase):
+class TestPms(BaseCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -23,6 +24,20 @@ class TestPms(common.TransactionCase):
         partner trying to use the same VAT without country code but with same country.
         """
         self.partner_1.with_context(test_vat=True).write({"vat": "ES12345678Z"})
+        self.partner_2.write({"country_id": self.env.ref("base.es").id})
+        with self.assertRaises(ValidationError):
+            self.partner_2.with_context(test_vat=True).write({"vat": "12345678Z"})
+
+    def test_unique_vat_without_prefix_from_16(self):
+        """
+        In 19.0 base_vat adds the country prefix to the VAT of EU countries, but
+        the contacts that come from 16.0 keep it without prefix: a new contact
+        with the same VAT and country must still be rejected.
+        """
+        self.partner_1.write({"country_id": self.env.ref("base.es").id})
+        self.partner_1.with_context(test_vat=True, no_vat_validation=True).write(
+            {"vat": "12345678Z"}
+        )
         self.partner_2.write({"country_id": self.env.ref("base.es").id})
         with self.assertRaises(ValidationError):
             self.partner_2.with_context(test_vat=True).write({"vat": "12345678Z"})
