@@ -5,8 +5,8 @@
              property block domain would otherwise prevent it. -->
         <record id="group_bypass_reservation_invoice_lock" model="res.groups">
             <field
-        name="name"
-      >Property Management / Skip reservation invoice lock</field>
+                name="name"
+            >Property Management / Skip reservation invoice lock</field>
         </record>
     </data>
 </odoo>

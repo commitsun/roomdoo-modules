@@ -7,9 +7,9 @@
         <field name="arch" type="xml">
             <xpath expr="//div[@id='invoicing_settings']" position="inside">
                 <div
-          class="col-12 col-lg-6 o_setting_box"
-          id="reservation_invoice_lock"
-        >
+                    class="col-12 col-lg-6 o_setting_box"
+                    id="reservation_invoice_lock"
+                >
                     <div class="o_setting_right_pane">
                         <span class="o_form_label">Reservation invoice lock</span>
                         <div class="text-muted">
@@ -19,33 +19,33 @@
                         </div>
                         <div class="content-group mt16">
                             <field
-                name="reservation_invoice_block_policy"
-                widget="radio"
-              />
+                                name="reservation_invoice_block_policy"
+                                widget="radio"
+                            />
                         </div>
                         <div
-              class="content-group mt16"
-              attrs="{'invisible': [('reservation_invoice_block_policy', '!=', 'other')]}"
-            >
+                            class="content-group mt16"
+                            attrs="{'invisible': [('reservation_invoice_block_policy', '!=', 'other')]}"
+                        >
                             <label
-                for="reservation_invoice_block_domain"
-                class="o_form_label"
-              />
+                                for="reservation_invoice_block_domain"
+                                class="o_form_label"
+                            />
                             <field
-                name="reservation_invoice_block_domain"
-                widget="domain"
-                options="{'model': 'pms.reservation'}"
-              />
+                                name="reservation_invoice_block_domain"
+                                widget="domain"
+                                options="{'model': 'pms.reservation'}"
+                            />
                         </div>
                         <div class="content-group mt16">
                             <label
-                for="reservation_invoice_block_message"
-                class="o_form_label"
-              />
+                                for="reservation_invoice_block_message"
+                                class="o_form_label"
+                            />
                             <field
-                name="reservation_invoice_block_message"
-                placeholder="Ex.: Invoices cannot be validated before the guest checks out."
-              />
+                                name="reservation_invoice_block_message"
+                                placeholder="Ex.: Invoices cannot be validated before the guest checks out."
+                            />
                         </div>
                     </div>
                 </div>
