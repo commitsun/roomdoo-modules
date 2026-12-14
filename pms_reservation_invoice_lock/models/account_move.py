@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-from odoo import _, models
+from odoo import models
 from odoo.exceptions import UserError
 
 
@@ -50,10 +50,10 @@ class AccountMove(models.Model):
     def _raise_reservation_invoice_lock(self, blocked):
         """Build an actionable error: the company's own message (or a generic one)
         followed by the list of reservations that prevent the validation."""
-        intro = self.company_id.reservation_invoice_block_message or _(
+        intro = self.company_id.reservation_invoice_block_message or self.env._(
             "You cannot validate this invoice yet: some of the invoiced reservations "
             "do not meet the conditions set to be invoiced."
         )
-        label = _("Reservations preventing validation:")
+        label = self.env._("Reservations preventing validation:")
         body = "\n".join(f"• {reservation.name or ''}" for reservation in blocked)
         raise UserError(f"{intro}\n\n{label}\n{body}")

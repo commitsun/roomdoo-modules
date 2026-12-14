@@ -45,10 +45,9 @@ a regular customer invoice.
 Configuration
 =============
 
-Go to **Settings**, section **Reservation Invoicing**, and set
-**Reservation invoice lock**. The setting is stored per company (use the
-company switcher / the company selector in Settings to configure each
-one).
+Go to **Settings**, section **Customer Invoices**, and set **Reservation
+invoice lock**. The setting is stored per company (use the company
+switcher / the company selector in Settings to configure each one).
 
 It is a policy selector:
 
@@ -107,8 +106,9 @@ stays to look at.
 Bypass group
 ------------
 
-Users in the group **PMS / Skip reservation invoice lock** can post
-blocked invoices. Assign it to the managers allowed to invoice early.
+Users in the group **Property Management / Skip reservation invoice
+lock** can post blocked invoices. Assign it to the managers allowed to
+invoice early.
 
 Usage
 =====

@@ -2,6 +2,7 @@ import datetime
 
 from freezegun import freeze_time
 
+from odoo import Command
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
@@ -191,7 +192,7 @@ class TestReservationInvoiceLock(TestPms, AccountTestInvoicingCommon):
         res = self._create_reservation(today, today + datetime.timedelta(days=2))
         invoice = self._invoice_for(res)
         self.company.reservation_invoice_block_policy = "checkout"
-        self.bypass_group.users = [(4, self.env.uid)]
+        self.env.user.group_ids = [Command.link(self.bypass_group.id)]
         self.assertTrue(invoice._check_reservation_invoice_lock())
 
     # --- multi-reservation & error message -------------------------------

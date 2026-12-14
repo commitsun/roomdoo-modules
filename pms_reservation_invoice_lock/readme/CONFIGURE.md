@@ -1,4 +1,4 @@
-Go to **Settings**, section **Reservation Invoicing**, and set
+Go to **Settings**, section **Customer Invoices**, and set
 **Reservation invoice lock**. The setting is stored per company (use the
 company switcher / the company selector in Settings to configure each
 one).
@@ -57,5 +57,5 @@ stays to look at.
 
 ## Bypass group
 
-Users in the group **PMS / Skip reservation invoice lock** can post
+Users in the group **Property Management / Skip reservation invoice lock** can post
 blocked invoices. Assign it to the managers allowed to invoice early.

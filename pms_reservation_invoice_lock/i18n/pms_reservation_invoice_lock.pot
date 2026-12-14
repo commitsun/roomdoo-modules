@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0+e\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-23 14:54+0000\n"
-"PO-Revision-Date: 2026-07-23 14:54+0000\n"
+"POT-Creation-Date: 2026-12-14 14:15+0000\n"
+"PO-Revision-Date: 2026-12-14 14:15+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -17,15 +17,9 @@ msgstr ""
 
 #. module: pms_reservation_invoice_lock
 #: model_terms:ir.ui.view,arch_db:pms_reservation_invoice_lock.res_config_settings_view_form
-msgid "<span class=\"o_form_label\">Reservation invoice lock</span>"
-msgstr ""
-
-#. module: pms_reservation_invoice_lock
-#: model_terms:ir.ui.view,arch_db:pms_reservation_invoice_lock.res_config_settings_view_form
 msgid ""
-"Block validating reservation invoices too early. Draft\n"
-"                            invoices can still be created (proforma); down payment\n"
-"                            invoices are never blocked."
+"Block validating reservation invoices too early. Draft invoices can still be"
+" created (proforma); down payment invoices are never blocked."
 msgstr ""
 
 #. module: pms_reservation_invoice_lock
@@ -44,6 +38,13 @@ msgid "Custom domain"
 msgstr ""
 
 #. module: pms_reservation_invoice_lock
+#: model:ir.model.fields,field_description:pms_reservation_invoice_lock.field_account_move__display_name
+#: model:ir.model.fields,field_description:pms_reservation_invoice_lock.field_res_company__display_name
+#: model:ir.model.fields,field_description:pms_reservation_invoice_lock.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pms_reservation_invoice_lock
 #: model:ir.model.fields.selection,name:pms_reservation_invoice_lock.selection__res_company__reservation_invoice_block_policy__disabled
 msgid "Do not block"
 msgstr ""
@@ -59,6 +60,13 @@ msgstr ""
 #. module: pms_reservation_invoice_lock
 #: model_terms:ir.ui.view,arch_db:pms_reservation_invoice_lock.res_config_settings_view_form
 msgid "Ex.: Invoices cannot be validated before the guest checks out."
+msgstr ""
+
+#. module: pms_reservation_invoice_lock
+#: model:ir.model.fields,field_description:pms_reservation_invoice_lock.field_account_move__id
+#: model:ir.model.fields,field_description:pms_reservation_invoice_lock.field_res_company__id
+#: model:ir.model.fields,field_description:pms_reservation_invoice_lock.field_res_config_settings__id
+msgid "ID"
 msgstr ""
 
 #. module: pms_reservation_invoice_lock
@@ -106,13 +114,13 @@ msgstr ""
 #. module: pms_reservation_invoice_lock
 #: model:ir.model.fields,field_description:pms_reservation_invoice_lock.field_res_company__reservation_invoice_block_policy
 #: model:ir.model.fields,field_description:pms_reservation_invoice_lock.field_res_config_settings__reservation_invoice_block_policy
+#: model_terms:ir.ui.view,arch_db:pms_reservation_invoice_lock.res_config_settings_view_form
 msgid "Reservation invoice lock"
 msgstr ""
 
 #. module: pms_reservation_invoice_lock
 #. odoo-python
 #: code:addons/pms_reservation_invoice_lock/models/account_move.py:0
-#, python-format
 msgid "Reservations preventing validation:"
 msgstr ""
 
@@ -130,7 +138,6 @@ msgstr ""
 #. module: pms_reservation_invoice_lock
 #. odoo-python
 #: code:addons/pms_reservation_invoice_lock/models/account_move.py:0
-#, python-format
 msgid ""
 "You cannot validate this invoice yet: some of the invoiced reservations do "
 "not meet the conditions set to be invoiced."

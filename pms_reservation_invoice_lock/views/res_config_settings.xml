@@ -5,50 +5,38 @@
         <field name="model">res.config.settings</field>
         <field name="inherit_id" ref="account.res_config_settings_view_form" />
         <field name="arch" type="xml">
-            <xpath expr="//div[@id='invoicing_settings']" position="inside">
-                <div
-                    class="col-12 col-lg-6 o_setting_box"
+            <xpath expr="//block[@id='invoicing_settings']" position="inside">
+                <setting
                     id="reservation_invoice_lock"
+                    string="Reservation invoice lock"
+                    help="Block validating reservation invoices too early. Draft invoices can still be created (proforma); down payment invoices are never blocked."
                 >
-                    <div class="o_setting_right_pane">
-                        <span class="o_form_label">Reservation invoice lock</span>
-                        <div class="text-muted">
-                            Block validating reservation invoices too early. Draft
-                            invoices can still be created (proforma); down payment
-                            invoices are never blocked.
-                        </div>
-                        <div class="content-group mt16">
-                            <field
-                                name="reservation_invoice_block_policy"
-                                widget="radio"
-                            />
-                        </div>
-                        <div
-                            class="content-group mt16"
-                            attrs="{'invisible': [('reservation_invoice_block_policy', '!=', 'other')]}"
-                        >
-                            <label
-                                for="reservation_invoice_block_domain"
-                                class="o_form_label"
-                            />
-                            <field
-                                name="reservation_invoice_block_domain"
-                                widget="domain"
-                                options="{'model': 'pms.reservation'}"
-                            />
-                        </div>
-                        <div class="content-group mt16">
-                            <label
-                                for="reservation_invoice_block_message"
-                                class="o_form_label"
-                            />
-                            <field
-                                name="reservation_invoice_block_message"
-                                placeholder="Ex.: Invoices cannot be validated before the guest checks out."
-                            />
-                        </div>
+                    <field name="reservation_invoice_block_policy" widget="radio" />
+                    <div
+                        class="content-group mt16"
+                        invisible="reservation_invoice_block_policy != 'other'"
+                    >
+                        <label
+                            for="reservation_invoice_block_domain"
+                            class="o_form_label"
+                        />
+                        <field
+                            name="reservation_invoice_block_domain"
+                            widget="domain"
+                            options="{'model': 'pms.reservation'}"
+                        />
                     </div>
-                </div>
+                    <div class="content-group mt16">
+                        <label
+                            for="reservation_invoice_block_message"
+                            class="o_form_label"
+                        />
+                        <field
+                            name="reservation_invoice_block_message"
+                            placeholder="Ex.: Invoices cannot be validated before the guest checks out."
+                        />
+                    </div>
+                </setting>
             </xpath>
         </field>
     </record>
