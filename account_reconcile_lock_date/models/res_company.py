@@ -1,5 +1,3 @@
-from datetime import date
-
 from odoo import fields, models
 
 
@@ -20,26 +18,23 @@ class ResCompany(models.Model):
         "period. 'Do not block' disables the guard; 'Down payment invoices only' "
         "guards a reconciliation as soon as either matched entry is a down "
         "payment invoice; 'Every reconciliation' guards them all. The date used "
-        "is the company's own accounting lock date.",
+        "is the lock date the company applies to each entry: the global and hard "
+        "lock dates, plus the sales or purchase lock date on journals of those "
+        "types.",
     )
 
-    def _get_reconcile_lock_date(self):
-        """Lock date enforced when breaking a reconciliation.
+    def _get_reconcile_lock_date(self, journal):
+        """Lock date enforced when breaking a reconciliation of an entry of
+        ``journal``.
 
-        Deliberately NOT ``_get_user_fiscal_lock_date()``. That one *replaces*
-        the date with ``fiscalyear_lock_date`` for users holding
-        ``account.group_account_manager`` instead of taking the maximum, so the
-        month-end close would be invisible to the very people doing the closing;
-        and it resolves against the current user, which is uid 1 under the
-        ``sudo()`` calls both PMS APIs make.
+        The same date the core enforces on that entry -- the global and hard
+        lock dates, plus the sales or purchase lock date on journals of those
+        types -- but ignoring lock date exceptions. An exception lets someone
+        modify the entries of a closed period; it must not also let them break
+        its reconciliations. This guard is lifted with the module's own group.
 
-        Returns ``date.min`` when nothing is locked, mirroring the core so that
+        Returns ``date.min`` when nothing is locked, like the core, so that
         callers can always compare with ``<=``.
         """
-        if not self:
-            return date.min
         self.ensure_one()
-        return max(
-            self.period_lock_date or date.min,
-            self.fiscalyear_lock_date or date.min,
-        )
+        return self._get_user_fiscal_lock_date(journal, ignore_exceptions=True)

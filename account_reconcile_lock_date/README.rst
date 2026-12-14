@@ -22,33 +22,30 @@ Account Reconcile Lock Date
 
 |badge1| |badge2| |badge3|
 
-In Odoo, the operations that undo accounting work check no lock date
-properly. The standard guards (``_check_fiscalyear_lock_date``,
-``_check_tax_lock_date``) resolve the date with
-``res.company._get_user_fiscal_lock_date()``, which *replaces* it with
-``fiscalyear_lock_date`` for holders of *Accounting / Adviser* instead
-of taking the maximum -- and ``base.user_root`` is one of them, so under
-any ``sudo()`` call the monthly close is simply invisible. Breaking a
-reconciliation is worse still: it checks nothing at all, because it
-writes no date and deletes no journal item.
+Odoo checks no lock date when a reconciliation is undone. The standard
+guards fire on writing an entry's date or state and on deleting journal
+items, and breaking a reconciliation does neither: a payment can be
+detached from an invoice of a closed, already declared period without
+anything raising. ``account.partial.reconcile.unlink()`` even moves the
+reversal of the cash basis and exchange difference entries it owns to
+the first open day.
 
-This module adds the missing checks, with a date of its own:
+This module adds that check. It guards
+``account.partial.reconcile.unlink()``, the single bottleneck every way
+of undoing a reconciliation goes through: the unreconcile button of the
+payment widget, ``remove_move_reconcile()``, the unreconcile wizard,
+undoing a bank statement reconciliation, cancelling an entry
+(``button_cancel()``), deleting entries or journal items and
+``_reverse_moves(cancel=True)``. It looks at **both** entries a partial
+matches, which is what no core guard does: the case this was written for
+is an invoice in a closed month matched against a payment in an open
+one.
 
-- **Undoing a reconciliation.** It guards
-  ``account.partial.reconcile.unlink()``, the single bottleneck every
-  way of undoing a reconciliation goes through: the unreconcile button
-  of the payment widget, ``remove_move_reconcile()``, the unreconcile
-  wizard, undoing a bank statement reconciliation, ``button_draft()``
-  and ``_reverse_moves(cancel=True)``. It looks at **both** entries a
-  partial matches, which is what no core guard does: the case this was
-  written for is an invoice in a closed month matched against a payment
-  in an open one.
-- **Resetting to draft or cancelling a posted entry.** The core already
-  guards this transition, but with the permissive date described above,
-  so an adviser -- or anything running as the superuser -- walks
-  straight through the monthly close.
+Reconciling is never blocked. Only undoing it.
 
-Reconciling and posting are never blocked. Only undoing them.
+Resetting to draft or cancelling an entry of a closed period is not this
+module's business: the core blocks it for every user, administrators and
+``sudo()`` included, unless a lock date exception is granted.
 
 **Table of contents**
 
@@ -61,9 +58,7 @@ Configuration
 Go to **Settings > Accounting**, section **Invoicing**, and set
 **Reconciliation lock date**. The setting is stored per company.
 
-It is a scope selector, and it governs **both** guarded operations --
-undoing a reconciliation, and resetting to draft or cancelling a posted
-entry:
+It is a scope selector:
 
 - **Do not block** -- the guard is disabled. This is the default, so
   installing the module changes nothing until somebody opts in.
@@ -71,15 +66,16 @@ entry:
   as *either* matched entry is a down payment invoice.
 - **Every reconciliation** -- all of them are guarded.
 
-The date used is the company's own accounting lock date, resolved as
-``max(period_lock_date, fiscalyear_lock_date)``.
+The date used for each entry is the one the core enforces on it: the
+global and hard lock dates, plus the sales lock date on sales journals
+and the purchase lock date on purchase journals. A database migrated
+from 16.0 gets its monthly close (``period_lock_date``) as the sales and
+purchase lock dates, so payments, which are in bank and cash journals,
+only take the global lock date.
 
-This is **not** ``_get_user_fiscal_lock_date()`` on purpose. That method
-replaces the date with ``fiscalyear_lock_date`` for users holding
-*Accounting / Adviser* instead of taking the maximum, which would make
-the month-end close invisible to the very people doing the closing, and
-it resolves against the acting user, which is the superuser under any
-``sudo()`` call.
+Lock date exceptions are ignored on purpose: an exception lets its user
+modify the entries of a closed period, not break their reconciliations.
+That takes the group described below.
 
 Scope
 -----
@@ -113,25 +109,20 @@ Two escapes, both explicit:
   automated flow that undoes reconciliations of closed periods fail
   loudly.
 - The context key ``bypass_reconcile_lock_date``, for migration scripts.
-  It lifts both guards, so a script that undoes reconciliations and
-  unposts entries only needs to know one key. The reconciliation guard
-  also sets it itself before delegating to ``super()``, so the core's
-  own reversal of cash basis and exchange difference entries -- which
-  loops back into ``unlink()`` -- does not deadlock against it.
+  The guard also sets it itself before delegating to ``super()``, so the
+  core's own reversal of cash basis and exchange difference entries --
+  which loops back into ``unlink()`` -- does not deadlock against it.
 
 Usage
 =====
 
-With a scope configured and a lock date in place, both guarded
-operations raise an error naming the entries that block them and the
+With a scope configured and a lock date in place, undoing a guarded
+reconciliation raises an error naming the entries that block it and the
 date they are locked up to. The message surfaces in the backend and, as
 an HTTP 400, through any REST layer on top.
 
-Note that resetting a *reconciled* invoice to draft trips the
-reconciliation guard first, because ``button_draft()`` unreconciles
-before it writes the state. The second guard is what covers the case the
-first one cannot see: a posted entry of a closed period with nothing
-reconciled against it.
+Resetting an entry to draft keeps its reconciliations, so it does not go
+through this guard.
 
 What this module does **not** cover, and should not be assumed to:
 

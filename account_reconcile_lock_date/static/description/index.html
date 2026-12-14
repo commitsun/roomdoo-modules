@@ -370,32 +370,27 @@ ul.auto-toc {
 !! source digest: sha256:421ba68077243dd9cef9e0e1b75a9bafd9dfeda79a73f85aa6573d0f90cc51af
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
 <p><a class="reference external image-reference" href="https://odoo-community.org/page/development-status"><img alt="Beta" src="https://img.shields.io/badge/maturity-Beta-yellow.png" /></a> <a class="reference external image-reference" href="http://www.gnu.org/licenses/agpl-3.0-standalone.html"><img alt="License: AGPL-3" src="https://img.shields.io/badge/license-AGPL--3-blue.png" /></a> <a class="reference external image-reference" href="https://github.com/commitsun/roomdoo-modules/tree/19.0/account_reconcile_lock_date"><img alt="commitsun/roomdoo-modules" src="https://img.shields.io/badge/github-commitsun%2Froomdoo--modules-lightgray.png?logo=github" /></a></p>
-<p>In Odoo, the operations that undo accounting work check no lock date
-properly. The standard guards (<tt class="docutils literal">_check_fiscalyear_lock_date</tt>,
-<tt class="docutils literal">_check_tax_lock_date</tt>) resolve the date with
-<tt class="docutils literal">res.company._get_user_fiscal_lock_date()</tt>, which <em>replaces</em> it with
-<tt class="docutils literal">fiscalyear_lock_date</tt> for holders of <em>Accounting / Adviser</em> instead
-of taking the maximum – and <tt class="docutils literal">base.user_root</tt> is one of them, so under
-any <tt class="docutils literal">sudo()</tt> call the monthly close is simply invisible. Breaking a
-reconciliation is worse still: it checks nothing at all, because it
-writes no date and deletes no journal item.</p>
-<p>This module adds the missing checks, with a date of its own:</p>
-<ul class="simple">
-<li><strong>Undoing a reconciliation.</strong> It guards
-<tt class="docutils literal">account.partial.reconcile.unlink()</tt>, the single bottleneck every
-way of undoing a reconciliation goes through: the unreconcile button
-of the payment widget, <tt class="docutils literal">remove_move_reconcile()</tt>, the unreconcile
-wizard, undoing a bank statement reconciliation, <tt class="docutils literal">button_draft()</tt>
-and <tt class="docutils literal">_reverse_moves(cancel=True)</tt>. It looks at <strong>both</strong> entries a
-partial matches, which is what no core guard does: the case this was
-written for is an invoice in a closed month matched against a payment
-in an open one.</li>
-<li><strong>Resetting to draft or cancelling a posted entry.</strong> The core already
-guards this transition, but with the permissive date described above,
-so an adviser – or anything running as the superuser – walks
-straight through the monthly close.</li>
-</ul>
-<p>Reconciling and posting are never blocked. Only undoing them.</p>
+<p>Odoo checks no lock date when a reconciliation is undone. The standard
+guards fire on writing an entry’s date or state and on deleting journal
+items, and breaking a reconciliation does neither: a payment can be
+detached from an invoice of a closed, already declared period without
+anything raising. <tt class="docutils literal">account.partial.reconcile.unlink()</tt> even moves the
+reversal of the cash basis and exchange difference entries it owns to
+the first open day.</p>
+<p>This module adds that check. It guards
+<tt class="docutils literal">account.partial.reconcile.unlink()</tt>, the single bottleneck every way
+of undoing a reconciliation goes through: the unreconcile button of the
+payment widget, <tt class="docutils literal">remove_move_reconcile()</tt>, the unreconcile wizard,
+undoing a bank statement reconciliation, cancelling an entry
+(<tt class="docutils literal">button_cancel()</tt>), deleting entries or journal items and
+<tt class="docutils literal">_reverse_moves(cancel=True)</tt>. It looks at <strong>both</strong> entries a partial
+matches, which is what no core guard does: the case this was written for
+is an invoice in a closed month matched against a payment in an open
+one.</p>
+<p>Reconciling is never blocked. Only undoing it.</p>
+<p>Resetting to draft or cancelling an entry of a closed period is not this
+module’s business: the core blocks it for every user, administrators and
+<tt class="docutils literal">sudo()</tt> included, unless a lock date exception is granted.</p>
 <p><strong>Table of contents</strong></p>
 <div class="contents local topic" id="contents">
 <ul class="simple">
@@ -418,9 +413,7 @@ straight through the monthly close.</li>
 <h1><a class="toc-backref" href="#toc-entry-1">Configuration</a></h1>
 <p>Go to <strong>Settings &gt; Accounting</strong>, section <strong>Invoicing</strong>, and set
 <strong>Reconciliation lock date</strong>. The setting is stored per company.</p>
-<p>It is a scope selector, and it governs <strong>both</strong> guarded operations –
-undoing a reconciliation, and resetting to draft or cancelling a posted
-entry:</p>
+<p>It is a scope selector:</p>
 <ul class="simple">
 <li><strong>Do not block</strong> – the guard is disabled. This is the default, so
 installing the module changes nothing until somebody opts in.</li>
@@ -428,14 +421,15 @@ installing the module changes nothing until somebody opts in.</li>
 as <em>either</em> matched entry is a down payment invoice.</li>
 <li><strong>Every reconciliation</strong> – all of them are guarded.</li>
 </ul>
-<p>The date used is the company’s own accounting lock date, resolved as
-<tt class="docutils literal">max(period_lock_date, fiscalyear_lock_date)</tt>.</p>
-<p>This is <strong>not</strong> <tt class="docutils literal">_get_user_fiscal_lock_date()</tt> on purpose. That method
-replaces the date with <tt class="docutils literal">fiscalyear_lock_date</tt> for users holding
-<em>Accounting / Adviser</em> instead of taking the maximum, which would make
-the month-end close invisible to the very people doing the closing, and
-it resolves against the acting user, which is the superuser under any
-<tt class="docutils literal">sudo()</tt> call.</p>
+<p>The date used for each entry is the one the core enforces on it: the
+global and hard lock dates, plus the sales lock date on sales journals
+and the purchase lock date on purchase journals. A database migrated
+from 16.0 gets its monthly close (<tt class="docutils literal">period_lock_date</tt>) as the sales and
+purchase lock dates, so payments, which are in bank and cash journals,
+only take the global lock date.</p>
+<p>Lock date exceptions are ignored on purpose: an exception lets its user
+modify the entries of a closed period, not break their reconciliations.
+That takes the group described below.</p>
 <div class="section" id="scope">
 <h2><a class="toc-backref" href="#toc-entry-2">Scope</a></h2>
 <p><strong>Down payment invoices only</strong> delegates to
@@ -465,25 +459,20 @@ means enabling a scope other than <em>Do not block</em> will make any
 automated flow that undoes reconciliations of closed periods fail
 loudly.</li>
 <li>The context key <tt class="docutils literal">bypass_reconcile_lock_date</tt>, for migration scripts.
-It lifts both guards, so a script that undoes reconciliations and
-unposts entries only needs to know one key. The reconciliation guard
-also sets it itself before delegating to <tt class="docutils literal">super()</tt>, so the core’s
-own reversal of cash basis and exchange difference entries – which
-loops back into <tt class="docutils literal">unlink()</tt> – does not deadlock against it.</li>
+The guard also sets it itself before delegating to <tt class="docutils literal">super()</tt>, so the
+core’s own reversal of cash basis and exchange difference entries –
+which loops back into <tt class="docutils literal">unlink()</tt> – does not deadlock against it.</li>
 </ul>
 </div>
 </div>
 <div class="section" id="usage">
 <h1><a class="toc-backref" href="#toc-entry-4">Usage</a></h1>
-<p>With a scope configured and a lock date in place, both guarded
-operations raise an error naming the entries that block them and the
+<p>With a scope configured and a lock date in place, undoing a guarded
+reconciliation raises an error naming the entries that block it and the
 date they are locked up to. The message surfaces in the backend and, as
 an HTTP 400, through any REST layer on top.</p>
-<p>Note that resetting a <em>reconciled</em> invoice to draft trips the
-reconciliation guard first, because <tt class="docutils literal">button_draft()</tt> unreconciles
-before it writes the state. The second guard is what covers the case the
-first one cannot see: a posted entry of a closed period with nothing
-reconciled against it.</p>
+<p>Resetting an entry to draft keeps its reconciliations, so it does not go
+through this guard.</p>
 <p>What this module does <strong>not</strong> cover, and should not be assumed to:</p>
 <ul class="simple">
 <li><strong>Deleting an</strong> <tt class="docutils literal">account.full.reconcile</tt>. It leaves the partials

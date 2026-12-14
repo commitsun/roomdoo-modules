@@ -1,8 +1,7 @@
 {
     "name": "Account Reconcile Lock Date",
-    "summary": "Enforce the closing date when undoing reconciliations or "
-    "unposting entries.",
-    "version": "16.0.1.0.0",
+    "summary": "Enforce the closing date when undoing reconciliations.",
+    "version": "19.0.1.0.0",
     "category": "Accounting/Accounting",
     "author": "Commit [Sun]",
     "website": "https://github.com/commitsun/roomdoo-modules",

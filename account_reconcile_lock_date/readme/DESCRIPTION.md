@@ -1,27 +1,23 @@
-In Odoo, the operations that undo accounting work check no lock date
-properly. The standard guards (`_check_fiscalyear_lock_date`,
-`_check_tax_lock_date`) resolve the date with
-`res.company._get_user_fiscal_lock_date()`, which *replaces* it with
-`fiscalyear_lock_date` for holders of *Accounting / Adviser* instead of
-taking the maximum -- and `base.user_root` is one of them, so under any
-`sudo()` call the monthly close is simply invisible. Breaking a
-reconciliation is worse still: it checks nothing at all, because it
-writes no date and deletes no journal item.
+Odoo checks no lock date when a reconciliation is undone. The standard
+guards fire on writing an entry's date or state and on deleting journal
+items, and breaking a reconciliation does neither: a payment can be
+detached from an invoice of a closed, already declared period without
+anything raising. `account.partial.reconcile.unlink()` even moves the
+reversal of the cash basis and exchange difference entries it owns to the
+first open day.
 
-This module adds the missing checks, with a date of its own:
+This module adds that check. It guards
+`account.partial.reconcile.unlink()`, the single bottleneck every way of
+undoing a reconciliation goes through: the unreconcile button of the
+payment widget, `remove_move_reconcile()`, the unreconcile wizard, undoing
+a bank statement reconciliation, cancelling an entry (`button_cancel()`),
+deleting entries or journal items and `_reverse_moves(cancel=True)`. It
+looks at **both** entries a partial matches, which is what no core guard
+does: the case this was written for is an invoice in a closed month
+matched against a payment in an open one.
 
-- **Undoing a reconciliation.** It guards
-  `account.partial.reconcile.unlink()`, the single bottleneck every way
-  of undoing a reconciliation goes through: the unreconcile button of
-  the payment widget, `remove_move_reconcile()`, the unreconcile wizard,
-  undoing a bank statement reconciliation, `button_draft()` and
-  `_reverse_moves(cancel=True)`. It looks at **both** entries a partial
-  matches, which is what no core guard does: the case this was written
-  for is an invoice in a closed month matched against a payment in an
-  open one.
-- **Resetting to draft or cancelling a posted entry.** The core already
-  guards this transition, but with the permissive date described above,
-  so an adviser -- or anything running as the superuser -- walks
-  straight through the monthly close.
+Reconciling is never blocked. Only undoing it.
 
-Reconciling and posting are never blocked. Only undoing them.
+Resetting to draft or cancelling an entry of a closed period is not this
+module's business: the core blocks it for every user, administrators and
+`sudo()` included, unless a lock date exception is granted.

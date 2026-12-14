@@ -1,6 +1,7 @@
 import datetime
 from unittest.mock import patch
 
+from odoo import Command
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
@@ -21,8 +22,8 @@ class TestAccountReconcileLockDate(AccountTestInvoicingCommon):
     month matched against one in an open month."""
 
     @classmethod
-    def setUpClass(cls, chart_template_ref=None):
-        super().setUpClass(chart_template_ref=chart_template_ref)
+    def setUpClass(cls):
+        super().setUpClass()
         cls.company = cls.company_data["company"]
         cls.bypass_group = cls.env.ref(
             "account_reconcile_lock_date.group_bypass_reconcile_lock_date"
@@ -55,9 +56,12 @@ class TestAccountReconcileLockDate(AccountTestInvoicingCommon):
         self.assertTrue(invoice.line_ids.matched_credit_ids, "fixture not reconciled")
         return invoice, payment
 
-    def _lock(self, scope="all", lock_date=LOCK_DATE):
+    def _lock(self, scope="all", lock_date=LOCK_DATE, field="sale_lock_date"):
+        """Lock up to ``lock_date``. By default with the sales lock date, which
+        is where OpenUpgrade puts the monthly close of 16.0 (period_lock_date,
+        together with the purchase lock date)."""
         self.company.reconcile_lock_scope = scope
-        self.company.period_lock_date = lock_date
+        self.company[field] = lock_date
 
     # ------------------------------------------------------------------
     # default state
@@ -85,13 +89,24 @@ class TestAccountReconcileLockDate(AccountTestInvoicingCommon):
         self.assertTrue(invoice.line_ids.matched_credit_ids)
 
     def test_blocks_when_the_payment_side_is_locked(self):
-        """The mirror case: only the payment falls in the closed period."""
+        """The mirror case: only the payment falls in the closed period. A
+        payment is in a bank journal, so it takes the global lock date."""
+        invoice, _payment = self._reconciled_pair(
+            invoice_date=OPEN_DATE, payment_date=LOCKED_DATE
+        )
+        self._lock(field="fiscalyear_lock_date")
+        with self.assertRaises(UserError):
+            invoice.line_ids.remove_move_reconcile()
+
+    def test_sales_lock_date_leaves_a_payment_open(self):
+        """The sales lock date only locks entries of sales journals, as it does
+        in the core: a payment in a bank journal stays open under it."""
         invoice, _payment = self._reconciled_pair(
             invoice_date=OPEN_DATE, payment_date=LOCKED_DATE
         )
         self._lock()
-        with self.assertRaises(UserError):
-            invoice.line_ids.remove_move_reconcile()
+        invoice.line_ids.remove_move_reconcile()
+        self.assertFalse(invoice.line_ids.matched_credit_ids)
 
     def test_allows_when_both_sides_are_open(self):
         """Nothing locked, nothing blocked."""
@@ -123,30 +138,42 @@ class TestAccountReconcileLockDate(AccountTestInvoicingCommon):
     # ------------------------------------------------------------------
     # which lock date
     # ------------------------------------------------------------------
-    def test_period_lock_date_is_honoured(self):
-        self.company.fiscalyear_lock_date = False
-        self.company.period_lock_date = LOCK_DATE
-        self.assertEqual(self.company._get_reconcile_lock_date(), LOCK_DATE)
-
-    def test_the_latest_of_both_lock_dates_wins(self):
-        self.company.fiscalyear_lock_date = datetime.date(2022, 12, 31)
-        self.company.period_lock_date = LOCK_DATE
-        self.assertEqual(self.company._get_reconcile_lock_date(), LOCK_DATE)
-
-    def test_account_manager_is_not_exempt(self):
-        """The core's _get_user_fiscal_lock_date() drops period_lock_date for
-        advisers. This module must not, or the month-end close would be
-        invisible to the very people doing the closing."""
-        invoice, _payment = self._reconciled_pair()
-        self.env.user.groups_id = [
-            (4, self.env.ref("account.group_account_manager").id)
-        ]
-        self.company.fiscalyear_lock_date = False
-        self._lock()
+    def test_sales_lock_date_applies_to_sales_journals_only(self):
+        self.company.sale_lock_date = LOCK_DATE
+        sale_journal = self.company_data["default_journal_sale"]
+        bank_journal = self.company_data["default_journal_bank"]
+        self.assertEqual(self.company._get_reconcile_lock_date(sale_journal), LOCK_DATE)
         self.assertEqual(
-            self.company._get_user_fiscal_lock_date(),
-            datetime.date.min,
-            "precondition: the core exempts this user",
+            self.company._get_reconcile_lock_date(bank_journal), datetime.date.min
+        )
+
+    def test_the_latest_lock_date_wins(self):
+        self.company.fiscalyear_lock_date = datetime.date(2022, 12, 31)
+        self.company.sale_lock_date = LOCK_DATE
+        sale_journal = self.company_data["default_journal_sale"]
+        bank_journal = self.company_data["default_journal_bank"]
+        self.assertEqual(self.company._get_reconcile_lock_date(sale_journal), LOCK_DATE)
+        self.assertEqual(
+            self.company._get_reconcile_lock_date(bank_journal),
+            datetime.date(2022, 12, 31),
+        )
+
+    def test_lock_date_exception_does_not_lift_the_guard(self):
+        """An exception lets its user modify the entries of a closed period,
+        but breaking their reconciliations takes the module's group."""
+        invoice, _payment = self._reconciled_pair()
+        self._lock()
+        self.env["account.lock_exception"].create(
+            {
+                "company_id": self.company.id,
+                "user_id": self.env.uid,
+                "sale_lock_date": datetime.date(2022, 12, 31),
+            }
+        )
+        self.assertEqual(
+            self.company._get_user_fiscal_lock_date(invoice.journal_id),
+            datetime.date(2022, 12, 31),
+            "precondition: the core honours the exception",
         )
         with self.assertRaises(UserError):
             invoice.line_ids.remove_move_reconcile()
@@ -195,7 +222,7 @@ class TestAccountReconcileLockDate(AccountTestInvoicingCommon):
     def test_bypass_group_lifts_the_guard(self):
         invoice, _payment = self._reconciled_pair()
         self._lock()
-        self.bypass_group.users = [(4, self.env.uid)]
+        self.env.user.group_ids = [Command.link(self.bypass_group.id)]
         invoice.line_ids.remove_move_reconcile()
         self.assertFalse(invoice.line_ids.matched_credit_ids)
 
@@ -218,13 +245,14 @@ class TestAccountReconcileLockDate(AccountTestInvoicingCommon):
     # ------------------------------------------------------------------
     # real entry points
     # ------------------------------------------------------------------
-    def test_payment_reset_to_draft_is_guarded(self):
-        """button_draft() unreconciles before writing the state, so resetting a
-        payment is a destructive path and dies in the same guard."""
+    def test_payment_cancel_is_guarded(self):
+        """button_cancel() unreconciles the entry, so cancelling a payment is a
+        destructive path and dies in the same guard. Resetting it to draft no
+        longer is: button_draft() keeps the reconciliation."""
         invoice, payment = self._reconciled_pair()
         self._lock()
         with self.assertRaises(UserError):
-            payment.action_draft()
+            payment.action_cancel()
 
     def test_unreconcile_widget_button_is_guarded(self):
         """js_remove_outstanding_partial() is the only core path that calls
@@ -259,7 +287,7 @@ class TestAccountReconcileLockDate(AccountTestInvoicingCommon):
                 "name": "Cash basis transition",
                 "code": "CBTRANS",
                 "account_type": "liability_current",
-                "company_id": self.company.id,
+                "company_ids": [Command.set(self.company.ids)],
                 "reconcile": True,
             }
         )
@@ -317,7 +345,9 @@ class TestAccountReconcileLockDate(AccountTestInvoicingCommon):
             "precondition: the cash basis entry is not reconciled, so unlink() "
             "would never recurse and this test would prove nothing",
         )
-        self._lock()
+        # The cash basis entry is in a general journal, which only the global
+        # lock date locks.
+        self._lock(field="fiscalyear_lock_date")
         # Undo ONE partial, the way the payment widget does. The core then
         # reverses the cash basis entry, and *that* reversal unreconciles the
         # transition account partial, which was not part of the call.
@@ -336,119 +366,3 @@ class TestAccountReconcileLockDate(AccountTestInvoicingCommon):
                 lambda line: line.account_id.account_type == "asset_receivable"
             ).matched_credit_ids
         )
-
-    # ------------------------------------------------------------------
-    # resetting to draft / cancelling an entry of a locked period
-    # ------------------------------------------------------------------
-    def _posted_invoice(self, invoice_date=LOCKED_DATE):
-        """A posted invoice with nothing reconciled against it, which is the
-        case the partial guard cannot see."""
-        invoice = self.init_invoice(
-            "out_invoice",
-            invoice_date=invoice_date,
-            post=True,
-            amounts=[100.0],
-            taxes=[],
-        )
-        self.assertFalse(invoice.line_ids.matched_credit_ids)
-        return invoice
-
-    def _become_account_manager(self):
-        """The core exempts advisers from period_lock_date, and base.user_root
-        is an adviser, so this is also what every sudo() path looks like."""
-        self.env.user.groups_id = [
-            (4, self.env.ref("account.group_account_manager").id)
-        ]
-        self.company.fiscalyear_lock_date = False
-
-    def test_reset_to_draft_is_blocked_in_a_locked_period(self):
-        invoice = self._posted_invoice()
-        self._lock()
-        with self.assertRaises(UserError):
-            invoice.button_draft()
-        self.assertEqual(invoice.state, "posted")
-
-    def test_cancel_is_blocked_in_a_locked_period(self):
-        """button_cancel() does not unreconcile anything, so the partial guard
-        never sees it: this is the gap this check exists for."""
-        invoice = self._posted_invoice()
-        self._lock()
-        with self.assertRaises(UserError):
-            invoice.button_cancel()
-        self.assertEqual(invoice.state, "posted")
-
-    def test_adviser_is_not_exempt_from_the_monthly_close(self):
-        """The whole point: the core would let this through, because it drops
-        period_lock_date for advisers and base.user_root is one."""
-        invoice = self._posted_invoice()
-        self._become_account_manager()
-        self._lock()
-        self.assertEqual(
-            self.company._get_user_fiscal_lock_date(),
-            datetime.date.min,
-            "precondition: the core exempts this user",
-        )
-        with self.assertRaises(UserError):
-            invoice.button_draft()
-
-    def test_posting_into_a_locked_period_still_works(self):
-        """Non-regression, and the reason the guard hangs off write() instead
-        of _check_fiscalyear_lock_date(): that hook is also what guards
-        posting, so hardening it there would make invoicing impossible."""
-        self._become_account_manager()
-        invoice = self.init_invoice(
-            "out_invoice", invoice_date=LOCKED_DATE, amounts=[100.0], taxes=[]
-        )
-        self._lock()
-        invoice.action_post()
-        self.assertEqual(invoice.state, "posted")
-
-    def test_editing_a_field_other_than_state_is_unaffected(self):
-        """The guard reads only the state transition; everything else on a
-        posted entry keeps behaving exactly as the core decides."""
-        invoice = self._posted_invoice()
-        self._lock()
-        invoice.write({"ref": "still editable"})
-        self.assertEqual(invoice.ref, "still editable")
-
-    def test_reset_to_draft_outside_the_locked_period_works(self):
-        invoice = self._posted_invoice(invoice_date=OPEN_DATE)
-        self._lock()
-        invoice.button_draft()
-        self.assertEqual(invoice.state, "draft")
-
-    def test_disabled_scope_allows_reset_to_draft(self):
-        invoice = self._posted_invoice()
-        self._lock(scope="disabled")
-        invoice.button_draft()
-        self.assertEqual(invoice.state, "draft")
-
-    def test_downpayment_scope_ignores_a_regular_invoice_reset(self):
-        invoice = self._posted_invoice()
-        self._lock(scope="downpayment")
-        invoice.button_draft()
-        self.assertEqual(invoice.state, "draft")
-
-    def test_downpayment_scope_blocks_a_down_payment_invoice_reset(self):
-        invoice = self._posted_invoice()
-        self._lock(scope="downpayment")
-        with patch.object(
-            type(self.env["account.move"]),
-            "_is_downpayment",
-            lambda move: move.move_type == "out_invoice",
-        ):
-            with self.assertRaises(UserError):
-                invoice.button_draft()
-
-    def test_bypass_group_allows_reset_to_draft(self):
-        invoice = self._posted_invoice()
-        self._lock()
-        self.bypass_group.users = [(4, self.env.uid)]
-        invoice.button_draft()
-        self.assertEqual(invoice.state, "draft")
-
-    def test_bypass_context_allows_reset_to_draft(self):
-        invoice = self._posted_invoice()
-        self._lock()
-        invoice.with_context(bypass_reconcile_lock_date=True).button_draft()
-        self.assertEqual(invoice.state, "draft")

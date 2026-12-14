@@ -1,9 +1,7 @@
 Go to **Settings \> Accounting**, section **Invoicing**, and set
 **Reconciliation lock date**. The setting is stored per company.
 
-It is a scope selector, and it governs **both** guarded operations --
-undoing a reconciliation, and resetting to draft or cancelling a posted
-entry:
+It is a scope selector:
 
 - **Do not block** -- the guard is disabled. This is the default, so
   installing the module changes nothing until somebody opts in.
@@ -11,15 +9,16 @@ entry:
   as *either* matched entry is a down payment invoice.
 - **Every reconciliation** -- all of them are guarded.
 
-The date used is the company's own accounting lock date, resolved as
-`max(period_lock_date, fiscalyear_lock_date)`.
+The date used for each entry is the one the core enforces on it: the
+global and hard lock dates, plus the sales lock date on sales journals and
+the purchase lock date on purchase journals. A database migrated from 16.0
+gets its monthly close (`period_lock_date`) as the sales and purchase lock
+dates, so payments, which are in bank and cash journals, only take the
+global lock date.
 
-This is **not** `_get_user_fiscal_lock_date()` on purpose. That method
-replaces the date with `fiscalyear_lock_date` for users holding
-*Accounting / Adviser* instead of taking the maximum, which would make
-the month-end close invisible to the very people doing the closing, and
-it resolves against the acting user, which is the superuser under any
-`sudo()` call.
+Lock date exceptions are ignored on purpose: an exception lets its user
+modify the entries of a closed period, not break their reconciliations.
+That takes the group described below.
 
 ## Scope
 
@@ -51,8 +50,6 @@ Two escapes, both explicit:
   automated flow that undoes reconciliations of closed periods fail
   loudly.
 - The context key `bypass_reconcile_lock_date`, for migration scripts.
-  It lifts both guards, so a script that undoes reconciliations and
-  unposts entries only needs to know one key. The reconciliation guard
-  also sets it itself before delegating to `super()`, so the core's own
-  reversal of cash basis and exchange difference entries -- which loops
-  back into `unlink()` -- does not deadlock against it.
+  The guard also sets it itself before delegating to `super()`, so the
+  core's own reversal of cash basis and exchange difference entries --
+  which loops back into `unlink()` -- does not deadlock against it.

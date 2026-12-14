@@ -1,4 +1,4 @@
-from odoo import _, models
+from odoo import models
 from odoo.exceptions import UserError
 
 from .account_move import BYPASS_CONTEXT_KEY, BYPASS_GROUP
@@ -30,9 +30,10 @@ class AccountPartialReconcile(models.Model):
         guard does: the case this exists for is a down payment invoice in a
         closed month matched against a payment in an open one.
         """
-        # remove_move_reconcile() runs unconditionally on every button_draft
-        # and every _reverse_moves(cancel=True), so an empty recordset is the
-        # common case by far and must stay free.
+        # remove_move_reconcile() runs unconditionally on every button_cancel,
+        # every deletion of entries or journal items and every
+        # _reverse_moves(cancel=True), so an empty recordset is the common case
+        # by far and must stay free.
         if not self or self.env.context.get(BYPASS_CONTEXT_KEY):
             return True
         if self.env.user.has_group(BYPASS_GROUP):
@@ -46,7 +47,7 @@ class AccountPartialReconcile(models.Model):
             moves = partial.debit_move_id.move_id | partial.credit_move_id.move_id
             # Cheapest test first: most partials are nowhere near the lock date.
             locked = moves.filtered(
-                lambda m: m.date <= m.company_id._get_reconcile_lock_date()
+                lambda m: m.date <= m.company_id._get_reconcile_lock_date(m.journal_id)
             )
             if not locked:
                 continue
@@ -64,18 +65,18 @@ class AccountPartialReconcile(models.Model):
         """Build an actionable error naming the entries that block the
         operation. It surfaces in the backend payment widget and, as an HTTP
         400, through both PMS APIs, so it has to read well at a hotel desk."""
-        intro = _(
+        intro = self.env._(
             "You cannot break this reconciliation: it matches accounting "
             "entries that belong to a closed period."
         )
-        label = _("Entries in a locked period:")
+        label = self.env._("Entries in a locked period:")
         lines = [
-            _("• %(name)s dated %(date)s (period locked up to %(lock)s)")
-            % {
-                "name": move.name or _("draft entry"),
-                "date": move.date,
-                "lock": move.company_id._get_reconcile_lock_date(),
-            }
+            self.env._(
+                "• %(name)s dated %(date)s (period locked up to %(lock)s)",
+                name=move.name or self.env._("draft entry"),
+                date=move.date,
+                lock=move.company_id._get_reconcile_lock_date(move.journal_id),
+            )
             for move in moves
         ]
         raise UserError("{}\n\n{}\n{}".format(intro, label, "\n".join(lines)))
