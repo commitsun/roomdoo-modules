@@ -36,16 +36,18 @@ class BookaiLlmAccount(models.Model):
     )
     active = fields.Boolean(default=True)
     input_price_per_mtok = fields.Float(
-        string="Input Price per Million Tokens",
+        string="Input Price per Million Tokens (USD)",
         digits=(12, 4),
-        help="In euros. Used by the backend when LiteLLM does not know the "
-        "price of the model.",
+        help="In US dollars, as the providers publish it. Used by the backend "
+        "when LiteLLM does not know the price of the model; it converts the "
+        "cost to euros.",
     )
     output_price_per_mtok = fields.Float(
-        string="Output Price per Million Tokens",
+        string="Output Price per Million Tokens (USD)",
         digits=(12, 4),
-        help="In euros. Used by the backend when LiteLLM does not know the "
-        "price of the model.",
+        help="In US dollars, as the providers publish it. Used by the backend "
+        "when LiteLLM does not know the price of the model; it converts the "
+        "cost to euros.",
     )
     notes = fields.Text()
     bookai_agent_ids = fields.One2many(

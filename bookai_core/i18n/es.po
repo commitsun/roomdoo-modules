@@ -1251,10 +1251,11 @@ msgstr "Imagen 128"
 #: model:ir.model.fields,help:bookai_core.field_bookai_llm_account__input_price_per_mtok
 #: model:ir.model.fields,help:bookai_core.field_bookai_llm_account__output_price_per_mtok
 msgid ""
-"In euros. Used by the backend when LiteLLM does not know the price of the "
-"model."
+"In US dollars, as the providers publish it. Used by the backend when LiteLLM"
+" does not know the price of the model; it converts the cost to euros."
 msgstr ""
-"En euros. Lo usa el back cuando LiteLLM no conoce el precio del modelo."
+"En dólares, como lo publican los proveedores. Lo usa el back cuando LiteLLM "
+"no conoce el precio del modelo; el coste lo convierte a euros."
 
 #. module: bookai_core
 #: model:ir.model.fields,field_description:bookai_core.field_bookai_kb_document__inject_always
@@ -1263,8 +1264,8 @@ msgstr "Inyectar siempre"
 
 #. module: bookai_core
 #: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__input_price_per_mtok
-msgid "Input Price per Million Tokens"
-msgstr "Precio de entrada por millón de tokens"
+msgid "Input Price per Million Tokens (USD)"
+msgstr "Precio de entrada por millón de tokens (USD)"
 
 #. module: bookai_core
 #: model:ir.model.fields,field_description:bookai_core.field_bookai_tool__input_schema
@@ -1720,8 +1721,8 @@ msgstr "Operador"
 
 #. module: bookai_core
 #: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__output_price_per_mtok
-msgid "Output Price per Million Tokens"
-msgstr "Precio de salida por millón de tokens"
+msgid "Output Price per Million Tokens (USD)"
+msgstr "Precio de salida por millón de tokens (USD)"
 
 #. module: bookai_core
 #: model:ir.model.fields,help:bookai_core.field_bookai_agent_tool_binding__action_sensitivity_override

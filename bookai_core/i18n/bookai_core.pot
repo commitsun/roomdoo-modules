@@ -1209,8 +1209,8 @@ msgstr ""
 #: model:ir.model.fields,help:bookai_core.field_bookai_llm_account__input_price_per_mtok
 #: model:ir.model.fields,help:bookai_core.field_bookai_llm_account__output_price_per_mtok
 msgid ""
-"In euros. Used by the backend when LiteLLM does not know the price of the "
-"model."
+"In US dollars, as the providers publish it. Used by the backend when LiteLLM"
+" does not know the price of the model; it converts the cost to euros."
 msgstr ""
 
 #. module: bookai_core
@@ -1220,7 +1220,7 @@ msgstr ""
 
 #. module: bookai_core
 #: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__input_price_per_mtok
-msgid "Input Price per Million Tokens"
+msgid "Input Price per Million Tokens (USD)"
 msgstr ""
 
 #. module: bookai_core
@@ -1668,7 +1668,7 @@ msgstr ""
 
 #. module: bookai_core
 #: model:ir.model.fields,field_description:bookai_core.field_bookai_llm_account__output_price_per_mtok
-msgid "Output Price per Million Tokens"
+msgid "Output Price per Million Tokens (USD)"
 msgstr ""
 
 #. module: bookai_core
