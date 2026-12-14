@@ -1,0 +1,58 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pms_partner_type_residence
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-14 13:53+0000\n"
+"PO-Revision-Date: 2026-12-14 13:53+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pms_partner_type_residence
+#: model:ir.model.fields,field_description:pms_partner_type_residence.field_pms_property__type
+#: model:ir.model.fields,field_description:pms_partner_type_residence.field_res_partner__type
+#: model:ir.model.fields,field_description:pms_partner_type_residence.field_res_users__type
+msgid "Address Type"
+msgstr "Tipo de Dirección"
+
+#. module: pms_partner_type_residence
+#: model:ir.model,name:pms_partner_type_residence.model_res_partner
+msgid "Contact"
+msgstr "Contacto"
+
+#. module: pms_partner_type_residence
+#: model:ir.model.fields,field_description:pms_partner_type_residence.field_pms_checkin_partner__display_name
+#: model:ir.model.fields,field_description:pms_partner_type_residence.field_res_partner__display_name
+msgid "Display Name"
+msgstr "Nombre para mostrar"
+
+#. module: pms_partner_type_residence
+#: model:ir.model.fields,field_description:pms_partner_type_residence.field_pms_checkin_partner__id
+#: model:ir.model.fields,field_description:pms_partner_type_residence.field_res_partner__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pms_partner_type_residence
+#: model:ir.model,name:pms_partner_type_residence.model_pms_checkin_partner
+msgid "Partner Checkins"
+msgstr "Checkins del Cliente"
+
+#. module: pms_partner_type_residence
+#: model:ir.model.fields.selection,name:pms_partner_type_residence.selection__res_partner__type__residence
+msgid "Residence"
+msgstr "Residencia"
+
+#. module: pms_partner_type_residence
+#: model:ir.model.fields,field_description:pms_partner_type_residence.field_pms_property__residence_partner_id
+#: model:ir.model.fields,field_description:pms_partner_type_residence.field_res_partner__residence_partner_id
+#: model:ir.model.fields,field_description:pms_partner_type_residence.field_res_users__residence_partner_id
+msgid "Residence Partner"
+msgstr "Contacto de residencia"
