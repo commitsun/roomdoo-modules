@@ -46,9 +46,7 @@ class AccountPayment(models.Model):
             if company.pms_invoice_downpayment_policy == "all":
                 date_ref = fields.Date.today()
             elif company.pms_invoice_downpayment_policy == "checkout_past_month":
-                date_ref = fields.Date.today().replace(
-                    day=1, month=fields.Date.today().month + 1
-                )
+                date_ref = fields.Date.today() + relativedelta(months=1, day=1)
             else:
                 continue
             payments += self.search(

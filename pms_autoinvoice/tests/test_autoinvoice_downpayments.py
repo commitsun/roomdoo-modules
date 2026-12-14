@@ -1,5 +1,7 @@
 import datetime
 
+from freezegun import freeze_time
+
 from odoo.tests import tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
@@ -72,16 +74,16 @@ class TestAutoinvoiceDownpayments(TestPms, AccountTestInvoicingCommon):
             {"name": "Direct Autoinvoice", "channel_type": "direct"}
         )
 
-    def _folio(self):
-        """A stay that checks out today, billed to the anonymous customer like
-        the walk-in guests whose down payments were issued as simplified
-        invoices."""
-        today = datetime.date.today()
+    def _folio(self, checkout=None):
+        """A stay that checks out today (or on ``checkout``), billed to the
+        anonymous customer like the walk-in guests whose down payments were
+        issued as simplified invoices."""
+        checkout = checkout or datetime.date.today()
         reservation = self.env["pms.reservation"].create(
             {
                 "pms_property_id": self.property.id,
-                "checkin": today - datetime.timedelta(days=2),
-                "checkout": today,
+                "checkin": checkout - datetime.timedelta(days=2),
+                "checkout": checkout,
                 "adults": 1,
                 "room_type_id": self.room_type.id,
                 "partner_id": self.anonymous.id,
@@ -258,3 +260,37 @@ class TestAutoinvoiceDownpayments(TestPms, AccountTestInvoicingCommon):
 
         self.assertFalse(not_fitting)
         self.assertFalse(self._deductions(leftover, sale_line))
+
+    def _payment(self, folio):
+        journal = self.env["account.journal"].search(
+            [("type", "=", "bank"), ("company_id", "=", self.company.id)], limit=1
+        )
+        payment = self.env["account.payment"].create(
+            {
+                "payment_type": "inbound",
+                "partner_type": "customer",
+                "partner_id": self.anonymous.id,
+                "amount": 10.0,
+                "journal_id": journal.id,
+                "folio_ids": [(6, 0, folio.ids)],
+            }
+        )
+        payment.action_post()
+        return payment
+
+    @freeze_time("2026-12-14")
+    def test_checkout_past_month_policy_in_december(self):
+        """Only the down payments of stays checking out from next month on are
+        invoiced. In December next month is in the next year: building its
+        first day with month + 1 raised ValueError, and the cron stopped for
+        every company."""
+        self.company.pms_invoice_downpayment_policy = "checkout_past_month"
+        january = self._payment(self._folio(datetime.date(2027, 1, 2)))
+        december = self._payment(self._folio(datetime.date(2026, 12, 20)))
+
+        payments = self.env["account.payment"]._get_downpayments_to_invoice(
+            datetime.date(2026, 12, 14)
+        )
+
+        self.assertIn(january, payments)
+        self.assertNotIn(december, payments)
