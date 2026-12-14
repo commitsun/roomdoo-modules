@@ -17,7 +17,7 @@ class TestAutoinvoiceDownpayments(TestPms, AccountTestInvoicingCommon):
         cls.company = cls.env.ref("base.main_company")
         cls.anonymous = cls.env.ref("pms.various_pms_partner")
         income = cls.env["account.account"].search(
-            [("account_type", "=", "income"), ("company_id", "=", cls.company.id)],
+            [("account_type", "=", "income"), ("company_ids", "in", cls.company.id)],
             limit=1,
         )
         cls.normal_journal = cls.env["account.journal"].create(

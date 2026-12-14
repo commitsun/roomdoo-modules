@@ -5,16 +5,16 @@
         <field name="model">res.partner</field>
         <field name="inherit_id" ref="account.view_partner_property_form" />
         <field name="arch" type="xml">
-            <xpath expr='//group[@name="accounting_entries"]' position='after'>
+            <xpath expr="//group[@name='general']" position="after">
                 <group string="PMS Invoice policy" name="pms_invoice_policy">
                     <field name="invoicing_policy" />
                     <field
                         name="invoicing_month_day"
-                        attrs="{'invisible': [('invoicing_policy', '!=', 'month_day')]}"
+                        invisible="invoicing_policy != 'month_day'"
                     />
                     <field
                         name="margin_days_autoinvoice"
-                        attrs="{'invisible': [('invoicing_policy', '!=', 'checkout')]}"
+                        invisible="invoicing_policy != 'checkout'"
                     />
                 </group>
             </xpath>

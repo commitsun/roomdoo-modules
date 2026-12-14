@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 
 from dateutil.relativedelta import relativedelta
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -35,7 +35,7 @@ class PmsProperty(models.Model):
         # Partners without enough invoicing data fall back to the simplified
         # journal during autoinvoicing. Partners with a complete fiscal
         # profile keep the normal flow and are billed as nominal invoices.
-        if self._context.get("autoinvoice") and not (
+        if self.env.context.get("autoinvoice") and not (
             partner._check_enought_invoice_data()
         ):
             return self._get_journal(is_simplified_invoice=True, room_ids=room_ids)
@@ -69,7 +69,7 @@ class PmsProperty(models.Model):
                 folios_to_invoice += folio
             else:
                 folio.sudo().message_post(
-                    body=_(
+                    body=self.env._(
                         "Not invoiced due to pending amounts and cancelled reservations"
                     )
                 )
@@ -133,7 +133,7 @@ class PmsProperty(models.Model):
             for downpayment_invoice in downpayment_invoices:
                 downpayment_invoice._reverse_downpayment_invoices()
                 downpayment_invoice.message_post(
-                    body=_(
+                    body=self.env._(
                         "The downpayment invoice has been reversed "
                         "because it was not included in the "
                         "final invoice"
@@ -183,7 +183,7 @@ class PmsProperty(models.Model):
                     dp_invoices._reverse_downpayment_invoices()
         except Exception as e:
             raise ValidationError(
-                _("Error in autovalidate invoice: %s") % str(e)
+                self.env._("Error in autovalidate invoice: %s", str(e))
             ) from e
 
     def _try_populate_fiscal_data_from_id_numbers(self, partners):
@@ -276,19 +276,19 @@ class PmsProperty(models.Model):
                     )
                     if leaked:
                         folio.sudo().message_post(
-                            body=_(
+                            body=self.env._(
                                 "Autoinvoice aborted: folio sale lines "
                                 "with a future autoinvoice_date leaked "
-                                "into the draft invoice (%s)."
+                                "into the draft invoice (%s).",
+                                ", ".join(leaked.mapped("name")),
                             )
-                            % ", ".join(leaked.mapped("name"))
                         )
                         raise ValidationError(
-                            _(
+                            self.env._(
                                 "Future folio sale lines leaked into "
-                                "automatic invoice for folio %s"
+                                "automatic invoice for folio %s",
+                                folio.name,
                             )
-                            % folio.name
                         )
                 downpayments = folio.sale_line_ids.filtered(
                     lambda r: r.is_downpayment and r.qty_invoiced > 0
@@ -321,7 +321,7 @@ class PmsProperty(models.Model):
                                 invoice.pms_property_id.journal_normal_invoice_id
                             )
                         else:
-                            mens = _(
+                            mens = self.env._(
                                 "The total amount of the simplified invoice is "
                                 "higher than the maximum amount allowed for "
                                 "simplified invoices, and dont have enought data"
@@ -334,15 +334,15 @@ class PmsProperty(models.Model):
                 )
                 if not_fitting:
                     folio.sudo().message_post(
-                        body=_(
+                        body=self.env._(
                             "Down payments not deducted in the automatic invoice, "
                             "because they are larger than what it bills: %s. "
-                            "They are left for review."
-                        )
-                        % ", ".join(
-                            not_fitting.invoice_lines.move_id.filtered(
-                                lambda m: m.move_type == "out_invoice"
-                            ).mapped("name")
+                            "They are left for review.",
+                            ", ".join(
+                                not_fitting.invoice_lines.move_id.filtered(
+                                    lambda m: m.move_type == "out_invoice"
+                                ).mapped("name")
+                            ),
                         )
                     )
                 for invoice in invoices:
@@ -361,4 +361,6 @@ class PmsProperty(models.Model):
                     ).filtered(lambda i: i.is_simplified_invoice)
                     downpayment_invoices._reverse_downpayment_invoices()
         except Exception as e:
-            raise ValidationError(_("Error in autoinvoicing folio: %s") % str(e)) from e
+            raise ValidationError(
+                self.env._("Error in autoinvoicing folio: %s", str(e))
+            ) from e

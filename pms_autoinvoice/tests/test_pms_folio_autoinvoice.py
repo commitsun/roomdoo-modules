@@ -12,15 +12,10 @@ class TestPmsFolioInvoice(TestPms):
     def setUpClass(cls):
         super().setUpClass()
         company = cls.env.ref("base.main_company")
-        if not company.chart_template_id:
-            coa = cls.env.ref("l10n_generic_coa.configurable_chart_template", False)
-            if not coa:
-                coa = cls.env["account.chart.template"].search(
-                    [("visible", "=", True)], limit=1
-                )
-            if not coa:
-                cls.skipTest(cls, "No chart of accounts available.")
-            coa.try_loading(company=company, install_demo=False)
+        if not company.chart_template:
+            cls.env["account.chart.template"].try_loading(
+                "generic_coa", company=company, install_demo=False
+            )
         user = cls.env["res.users"].browse(1)
         cls.env = cls.env(user=user)
         # create a room type availability
@@ -120,7 +115,7 @@ class TestPmsFolioInvoice(TestPms):
             {
                 "name": "Property Based on Comapany Demo",
                 "company_id": self.env.ref("base.main_company").id,
-                "default_pricelist_id": self.env.ref("product.list0").id,
+                "default_pricelist_id": self.pricelist1.id,
             }
         )
         # create room type
@@ -296,7 +291,7 @@ class TestPmsFolioInvoice(TestPms):
             amount=reservation1.folio_id.pending_amount,
             folio=folio,
             partner=reservation1.partner_id,
-            date=fields.date.today(),
+            date=fields.Date.today(),
         )
         self.pms_property_demo.autoinvoicing()
 

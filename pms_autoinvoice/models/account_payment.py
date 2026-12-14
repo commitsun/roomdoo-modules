@@ -3,7 +3,7 @@ from collections import defaultdict
 
 from dateutil.relativedelta import relativedelta
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -53,7 +53,7 @@ class AccountPayment(models.Model):
                 continue
             payments += self.search(
                 [
-                    ("state", "=", "posted"),
+                    ("state", "in", ("in_process", "paid")),
                     ("partner_type", "=", "customer"),
                     ("company_id", "=", company.id),
                     ("journal_id.avoid_autoinvoice_downpayment", "=", False),
@@ -93,15 +93,15 @@ class AccountPayment(models.Model):
                     invoice.journal_id = pms_property.journal_normal_invoice_id
                 else:
                     raise ValidationError(
-                        _(
+                        self.env._(
                             "The downpayment amount for folio(s) %s exceeds the "
                             "maximum for simplified invoices and the customer "
-                            "lacks enough fiscal data for a normal invoice."
+                            "lacks enough fiscal data for a normal invoice.",
+                            ", ".join(payment.folio_ids.mapped("name")),
                         )
-                        % ", ".join(payment.folio_ids.mapped("name"))
                     )
         if payment.payment_type == "outbound":
-            move.action_switch_invoice_into_refund_credit_note()
+            move.action_switch_move_type()
         move.action_post()
         for invoice, payment_move in zip(move, payment.move_id, strict=True):
             group = defaultdict(list)

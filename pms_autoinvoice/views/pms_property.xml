@@ -9,18 +9,18 @@
                 <field name="default_invoicing_policy" />
                 <field
                     name="margin_days_autoinvoice"
-                    attrs="{'invisible': [('default_invoicing_policy', '=', 'manual')]}"
+                    invisible="default_invoicing_policy == 'manual'"
                 />
             </field>
             <field name="journal_normal_invoice_id" position="attributes">
                 <attribute
-                    name="attrs"
-                >{'required': [('default_invoicing_policy', '!=', 'manual')]}</attribute>
+                    name="required"
+                >default_invoicing_policy != 'manual'</attribute>
             </field>
             <field name="journal_simplified_invoice_id" position="attributes">
                 <attribute
-                    name="attrs"
-                >{'required': [('default_invoicing_policy', '!=', 'manual')]}</attribute>
+                    name="required"
+                >default_invoicing_policy != 'manual'</attribute>
             </field>
         </field>
     </record>

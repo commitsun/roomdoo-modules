@@ -1,4 +1,4 @@
-from odoo import _, models
+from odoo import models
 
 
 class AccountMove(models.Model):
@@ -13,8 +13,10 @@ class AccountMove(models.Model):
         """
         self.ensure_one()
         if self.ref:
-            return _("Reversal of: %(name)s - %(ref)s", name=self.name, ref=self.ref)
-        return _("Reversal of: %(name)s", name=self.name)
+            return self.env._(
+                "Reversal of: %(name)s - %(ref)s", name=self.name, ref=self.ref
+            )
+        return self.env._("Reversal of: %(name)s", name=self.name)
 
     def _reverse_downpayment_invoices(self):
         """Reverse down payment invoices that the final invoice did not absorb.

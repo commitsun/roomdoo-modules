@@ -7,7 +7,7 @@
             <xpath expr="//field[@name='country_code']" position="after">
                 <field
                     name="avoid_autoinvoice_downpayment"
-                    attrs="{'invisible':[('type','not in',('bank', 'cash'))]}"
+                    invisible="type not in ('bank', 'cash')"
                 />
             </xpath>
         </field>

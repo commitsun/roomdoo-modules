@@ -11,7 +11,7 @@ class PmsFolio(models.Model):
     def _get_lines_to_invoice(self, final=False):
         self = self.with_context(lines_auto_add=True)
         res = super()._get_lines_to_invoice(final=final)
-        if not self._context.get("autoinvoice"):
+        if not self.env.context.get("autoinvoice"):
             return res
         due_lines = self.sale_line_ids.filtered(
             lambda r: r.autoinvoice_date
