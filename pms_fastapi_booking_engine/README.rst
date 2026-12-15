@@ -54,10 +54,11 @@ the recommended rooms for the guests searched.
   searched, with the least spare capacity.
 
 ``GET /properties/{propertyId}/calendar`` feeds the date picker, up to three
-months at a time: for each night, whether the party can be lodged, the cheapest
-price of that one night (as the availability prices a one night stay), the
-minimum stay of an arrival and whether arrival is closed. A minimum stay or a
-closed arrival does not take the night out: it is still sold for other stays.
+months at a time: for each night, whether the party can be lodged, the shortest
+stay from that night that can lodge it, the cheapest price of that one night
+among the offers allowing that stay (as the availability prices a one night
+stay) and whether arrival is closed. A minimum stay or a closed arrival does not
+take the night out: it is still sold for other stays.
 
 Request errors (invalid search, missing or malformed parameters, unknown
 property or route) are RFC 9457 ``application/problem+json`` responses.
