@@ -27,11 +27,7 @@
           "size": 175
         }
       },
-      "merges": [
-        "C56:G56",
-        "I56:M56",
-        "C71:G71"
-      ],
+      "merges": ["C56:G56", "I56:M56", "C71:G71"],
       "cells": {
         "C56": {
           "style": 1,
@@ -908,14 +904,8 @@
                   "required": false,
                   "searchable": true,
                   "selection": [
-                    [
-                      "inventory",
-                      "Inventory"
-                    ],
-                    [
-                      "sales",
-                      "Sales"
-                    ]
+                    ["inventory", "Inventory"],
+                    ["sales", "Sales"]
                   ],
                   "sortable": true,
                   "store": true,
@@ -996,15 +986,9 @@
                   "type": "char"
                 }
               },
-              "groupBy": [
-                "day:day"
-              ],
+              "groupBy": ["day:day"],
               "measure": "occupancy",
-              "viewMeasures": [
-                "occupancy",
-                "adr",
-                "revpar"
-              ],
+              "viewMeasures": ["occupancy", "adr", "revpar"],
               "mode": "bar",
               "order": null,
               "resModel": "hotel.room.type.daily.summary",
@@ -1015,22 +999,12 @@
                 "lang": "es_ES",
                 "tz": "Europe/Madrid",
                 "uid": 2,
-                "allowed_pms_property_ids": [
-                  1
-                ],
-                "allowed_company_ids": [
-                  1
-                ]
+                "allowed_pms_property_ids": [1],
+                "allowed_company_ids": [1]
               },
               "domains": [
                 {
-                  "arrayRepr": [
-                    [
-                      "type_id.overnight_room",
-                      "=",
-                      true
-                    ]
-                  ],
+                  "arrayRepr": [["type_id.overnight_room", "=", true]],
                   "description": null
                 }
               ],
@@ -1124,23 +1098,11 @@
                 "lang": "es_ES",
                 "tz": "Europe/Madrid",
                 "uid": 2,
-                "allowed_pms_property_ids": [
-                  1
-                ],
-                "allowed_company_ids": [
-                  1
-                ]
+                "allowed_pms_property_ids": [1],
+                "allowed_company_ids": [1]
               },
-              "domain": [
-                [
-                  "type_id.overnight_room",
-                  "=",
-                  true
-                ]
-              ],
-              "groupBy": [
-                "day:day"
-              ],
+              "domain": [["type_id.overnight_room", "=", true]],
+              "groupBy": ["day:day"],
               "orderBy": []
             },
             "type": "odoo_bar",
@@ -1289,14 +1251,8 @@
                   "required": false,
                   "searchable": true,
                   "selection": [
-                    [
-                      "inventory",
-                      "Inventory"
-                    ],
-                    [
-                      "sales",
-                      "Sales"
-                    ]
+                    ["inventory", "Inventory"],
+                    ["sales", "Sales"]
                   ],
                   "sortable": true,
                   "store": true,
@@ -1377,15 +1333,9 @@
                   "type": "char"
                 }
               },
-              "groupBy": [
-                "day:day"
-              ],
+              "groupBy": ["day:day"],
               "measure": "revpar",
-              "viewMeasures": [
-                "occupancy",
-                "adr",
-                "revpar"
-              ],
+              "viewMeasures": ["occupancy", "adr", "revpar"],
               "mode": "bar",
               "order": null,
               "resModel": "hotel.room.type.daily.summary",
@@ -1396,22 +1346,12 @@
                 "lang": "es_ES",
                 "tz": "Europe/Madrid",
                 "uid": 2,
-                "allowed_pms_property_ids": [
-                  1
-                ],
-                "allowed_company_ids": [
-                  1
-                ]
+                "allowed_pms_property_ids": [1],
+                "allowed_company_ids": [1]
               },
               "domains": [
                 {
-                  "arrayRepr": [
-                    [
-                      "type_id.overnight_room",
-                      "=",
-                      true
-                    ]
-                  ],
+                  "arrayRepr": [["type_id.overnight_room", "=", true]],
                   "description": null
                 }
               ],
@@ -1505,23 +1445,11 @@
                 "lang": "es_ES",
                 "tz": "Europe/Madrid",
                 "uid": 2,
-                "allowed_pms_property_ids": [
-                  1
-                ],
-                "allowed_company_ids": [
-                  1
-                ]
+                "allowed_pms_property_ids": [1],
+                "allowed_company_ids": [1]
               },
-              "domain": [
-                [
-                  "type_id.overnight_room",
-                  "=",
-                  true
-                ]
-              ],
-              "groupBy": [
-                "day:day"
-              ],
+              "domain": [["type_id.overnight_room", "=", true]],
+              "groupBy": ["day:day"],
               "orderBy": []
             },
             "type": "odoo_bar",
@@ -1670,14 +1598,8 @@
                   "required": false,
                   "searchable": true,
                   "selection": [
-                    [
-                      "inventory",
-                      "Inventory"
-                    ],
-                    [
-                      "sales",
-                      "Sales"
-                    ]
+                    ["inventory", "Inventory"],
+                    ["sales", "Sales"]
                   ],
                   "sortable": true,
                   "store": true,
@@ -1758,15 +1680,9 @@
                   "type": "char"
                 }
               },
-              "groupBy": [
-                "sale_channel_id"
-              ],
+              "groupBy": ["sale_channel_id"],
               "measure": "adr",
-              "viewMeasures": [
-                "occupancy",
-                "adr",
-                "revpar"
-              ],
+              "viewMeasures": ["occupancy", "adr", "revpar"],
               "mode": "bar",
               "order": null,
               "resModel": "hotel.room.type.daily.summary",
@@ -1777,22 +1693,12 @@
                 "lang": "es_ES",
                 "tz": "Europe/Madrid",
                 "uid": 2,
-                "allowed_pms_property_ids": [
-                  1
-                ],
-                "allowed_company_ids": [
-                  1
-                ]
+                "allowed_pms_property_ids": [1],
+                "allowed_company_ids": [1]
               },
               "domains": [
                 {
-                  "arrayRepr": [
-                    [
-                      "type_id.overnight_room",
-                      "=",
-                      true
-                    ]
-                  ],
+                  "arrayRepr": [["type_id.overnight_room", "=", true]],
                   "description": null
                 }
               ],
@@ -1886,23 +1792,11 @@
                 "lang": "es_ES",
                 "tz": "Europe/Madrid",
                 "uid": 2,
-                "allowed_pms_property_ids": [
-                  1
-                ],
-                "allowed_company_ids": [
-                  1
-                ]
+                "allowed_pms_property_ids": [1],
+                "allowed_company_ids": [1]
               },
-              "domain": [
-                [
-                  "type_id.overnight_room",
-                  "=",
-                  true
-                ]
-              ],
-              "groupBy": [
-                "sale_channel_id"
-              ],
+              "domain": [["type_id.overnight_room", "=", true]],
+              "groupBy": ["sale_channel_id"],
               "orderBy": []
             },
             "type": "odoo_bar",
@@ -2051,14 +1945,8 @@
                   "required": false,
                   "searchable": true,
                   "selection": [
-                    [
-                      "inventory",
-                      "Inventory"
-                    ],
-                    [
-                      "sales",
-                      "Sales"
-                    ]
+                    ["inventory", "Inventory"],
+                    ["sales", "Sales"]
                   ],
                   "sortable": true,
                   "store": true,
@@ -2139,15 +2027,9 @@
                   "type": "char"
                 }
               },
-              "groupBy": [
-                "sale_channel_id"
-              ],
+              "groupBy": ["sale_channel_id"],
               "measure": "total_revenue",
-              "viewMeasures": [
-                "occupancy",
-                "adr",
-                "revpar"
-              ],
+              "viewMeasures": ["occupancy", "adr", "revpar"],
               "mode": "pie",
               "order": null,
               "resModel": "hotel.room.type.daily.summary",
@@ -2158,22 +2040,12 @@
                 "lang": "es_ES",
                 "tz": "Europe/Madrid",
                 "uid": 2,
-                "allowed_pms_property_ids": [
-                  1
-                ],
-                "allowed_company_ids": [
-                  1
-                ]
+                "allowed_pms_property_ids": [1],
+                "allowed_company_ids": [1]
               },
               "domains": [
                 {
-                  "arrayRepr": [
-                    [
-                      "type_id.overnight_room",
-                      "=",
-                      true
-                    ]
-                  ],
+                  "arrayRepr": [["type_id.overnight_room", "=", true]],
                   "description": null
                 }
               ],
@@ -2267,23 +2139,11 @@
                 "lang": "es_ES",
                 "tz": "Europe/Madrid",
                 "uid": 2,
-                "allowed_pms_property_ids": [
-                  1
-                ],
-                "allowed_company_ids": [
-                  1
-                ]
+                "allowed_pms_property_ids": [1],
+                "allowed_company_ids": [1]
               },
-              "domain": [
-                [
-                  "type_id.overnight_room",
-                  "=",
-                  true
-                ]
-              ],
-              "groupBy": [
-                "sale_channel_id"
-              ],
+              "domain": [["type_id.overnight_room", "=", true]],
+              "groupBy": ["sale_channel_id"],
               "orderBy": []
             },
             "type": "odoo_pie",
@@ -2335,9 +2195,7 @@
           "size": 78
         }
       },
-      "merges": [
-        "B1:G1"
-      ],
+      "merges": ["B1:G1"],
       "cells": {
         "A1": {
           "style": 3
@@ -2562,9 +2420,7 @@
           "size": 78
         }
       },
-      "merges": [
-        "B1:E1"
-      ],
+      "merges": ["B1:E1"],
       "cells": {
         "A1": {
           "style": 3
@@ -2948,9 +2804,7 @@
           "size": 78
         }
       },
-      "merges": [
-        "B1:E1"
-      ],
+      "merges": ["B1:E1"],
       "cells": {
         "A1": {
           "style": 3
@@ -3321,9 +3175,7 @@
       "rowNumber": 100,
       "rows": {},
       "cols": {},
-      "merges": [
-        "B1:E1"
-      ],
+      "merges": ["B1:E1"],
       "cells": {
         "A1": {
           "style": 6
@@ -3759,20 +3611,10 @@
         "lang": "es_ES",
         "tz": "Europe/Madrid",
         "uid": 2,
-        "allowed_pms_property_ids": [
-          1
-        ],
-        "allowed_company_ids": [
-          1
-        ]
+        "allowed_pms_property_ids": [1],
+        "allowed_company_ids": [1]
       },
-      "domain": [
-        [
-          "type_id.overnight_room",
-          "=",
-          true
-        ]
-      ],
+      "domain": [["type_id.overnight_room", "=", true]],
       "id": "1",
       "measures": [
         {
@@ -3820,37 +3662,17 @@
         "lang": "es_ES",
         "tz": "Europe/Madrid",
         "uid": 2,
-        "allowed_pms_property_ids": [
-          1
-        ],
-        "allowed_company_ids": [
-          1
-        ]
+        "allowed_pms_property_ids": [1],
+        "allowed_company_ids": [1]
       },
       "domain": [
         "&",
-        [
-          "is_reselling",
-          "!=",
-          true
-        ],
+        ["is_reselling", "!=", true],
         "&",
-        [
-          "overbooking",
-          "!=",
-          true
-        ],
+        ["overbooking", "!=", true],
         "&",
-        [
-          "room_type_id.overnight_room",
-          "=",
-          true
-        ],
-        [
-          "state",
-          "!=",
-          "cancel"
-        ]
+        ["room_type_id.overnight_room", "=", true],
+        ["state", "!=", "cancel"]
       ],
       "id": "2",
       "measures": [
@@ -3884,37 +3706,17 @@
         "lang": "es_ES",
         "tz": "Europe/Madrid",
         "uid": 2,
-        "allowed_pms_property_ids": [
-          1
-        ],
-        "allowed_company_ids": [
-          1
-        ]
+        "allowed_pms_property_ids": [1],
+        "allowed_company_ids": [1]
       },
       "domain": [
         "&",
-        [
-          "is_reselling",
-          "!=",
-          true
-        ],
+        ["is_reselling", "!=", true],
         "&",
-        [
-          "overbooking",
-          "!=",
-          true
-        ],
+        ["overbooking", "!=", true],
         "&",
-        [
-          "room_type_id.overnight_room",
-          "=",
-          true
-        ],
-        [
-          "state",
-          "=",
-          "cancel"
-        ]
+        ["room_type_id.overnight_room", "=", true],
+        ["state", "=", "cancel"]
       ],
       "id": "3",
       "measures": [
@@ -3948,20 +3750,10 @@
         "lang": "es_ES",
         "tz": "Europe/Madrid",
         "uid": 2,
-        "allowed_pms_property_ids": [
-          1
-        ],
-        "allowed_company_ids": [
-          1
-        ]
+        "allowed_pms_property_ids": [1],
+        "allowed_company_ids": [1]
       },
-      "domain": [
-        [
-          "reservation_id.state",
-          "!=",
-          "cancel"
-        ]
-      ],
+      "domain": [["reservation_id.state", "!=", "cancel"]],
       "id": "4",
       "measures": [
         {
@@ -3994,20 +3786,10 @@
         "lang": "es_ES",
         "tz": "Europe/Madrid",
         "uid": 2,
-        "allowed_pms_property_ids": [
-          1
-        ],
-        "allowed_company_ids": [
-          1
-        ]
+        "allowed_pms_property_ids": [1],
+        "allowed_company_ids": [1]
       },
-      "domain": [
-        [
-          "type_id.overnight_room",
-          "=",
-          true
-        ]
-      ],
+      "domain": [["type_id.overnight_room", "=", true]],
       "id": "5",
       "measures": [
         {
@@ -4024,9 +3806,7 @@
         }
       ],
       "model": "hotel.room.type.daily.summary",
-      "rowGroupBys": [
-        "pms_property_id"
-      ],
+      "rowGroupBys": ["pms_property_id"],
       "name": "Ocupaci\u00f3n por hotel",
       "sortedColumn": null,
       "fieldMatching": {
@@ -4051,20 +3831,10 @@
         "lang": "es_ES",
         "tz": "Europe/Madrid",
         "uid": 2,
-        "allowed_pms_property_ids": [
-          1
-        ],
-        "allowed_company_ids": [
-          1
-        ]
+        "allowed_pms_property_ids": [1],
+        "allowed_company_ids": [1]
       },
-      "domain": [
-        [
-          "type_id.overnight_room",
-          "=",
-          true
-        ]
-      ],
+      "domain": [["type_id.overnight_room", "=", true]],
       "id": "6",
       "measures": [
         {
@@ -4081,9 +3851,7 @@
         }
       ],
       "model": "hotel.room.type.daily.summary",
-      "rowGroupBys": [
-        "type_id"
-      ],
+      "rowGroupBys": ["type_id"],
       "name": "Ocupaci\u00f3n por habitaci\u00f3n",
       "sortedColumn": null,
       "fieldMatching": {
@@ -4108,20 +3876,10 @@
         "lang": "es_ES",
         "tz": "Europe/Madrid",
         "uid": 2,
-        "allowed_pms_property_ids": [
-          1
-        ],
-        "allowed_company_ids": [
-          1
-        ]
+        "allowed_pms_property_ids": [1],
+        "allowed_company_ids": [1]
       },
-      "domain": [
-        [
-          "type_id.overnight_room",
-          "=",
-          true
-        ]
-      ],
+      "domain": [["type_id.overnight_room", "=", true]],
       "id": "7",
       "measures": [
         {
@@ -4138,9 +3896,7 @@
         }
       ],
       "model": "hotel.room.type.daily.summary",
-      "rowGroupBys": [
-        "sale_channel_id"
-      ],
+      "rowGroupBys": ["sale_channel_id"],
       "name": "Producci\u00f3n por canal",
       "sortedColumn": null,
       "fieldMatching": {

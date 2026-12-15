@@ -1,22 +1,22 @@
 {
-    'name': 'PMS dashboards',
-    'version': '16.0.1.1.0',
-    'summary': '',
-    'category': '',
-    'author': '',
-    'maintainer': '',
-    'website': '',
-    'license': '',
-    'contributors': [
-        '',
+    "name": "PMS dashboards",
+    "version": "16.0.1.1.0",
+    "summary": "",
+    "category": "",
+    "author": "",
+    "maintainer": "",
+    "website": "",
+    "license": "",
+    "contributors": [
+        "",
     ],
-    'depends': [
+    "depends": [
         "pms",
-        'spreadsheet_dashboard',
+        "spreadsheet_dashboard",
     ],
-    'data': [
-        'views/hotel_room_type_daily_summary.xml',
-        'data/dashboards.xml',
-        'security/ir.model.access.csv'
+    "data": [
+        "views/hotel_room_type_daily_summary.xml",
+        "data/dashboards.xml",
+        "security/ir.model.access.csv",
     ],
 }

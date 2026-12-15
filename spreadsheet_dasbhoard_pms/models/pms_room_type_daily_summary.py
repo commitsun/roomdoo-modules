@@ -1,22 +1,24 @@
-from odoo import fields, models, api
-from odoo.tools import float_round
+from odoo import api, fields, models
+
+
 class HotelRoomTypeDailySummary(models.Model):
-    _name = 'hotel.room.type.daily.summary'
-    _description = 'Hotel Room Type Daily Summary'
+    _name = "hotel.room.type.daily.summary"
+    _description = "Hotel Room Type Daily Summary"
     _auto = False
 
     day = fields.Date(string="Day", readonly=True)
-    pms_property_id = fields.Many2one('pms.property', string="Hotel", readonly=True)
-    type_id = fields.Many2one('pms.room.type', string="Room Type", readonly=True)
+    pms_property_id = fields.Many2one("pms.property", string="Hotel", readonly=True)
+    type_id = fields.Many2one("pms.room.type", string="Room Type", readonly=True)
     number_of_rooms = fields.Integer(string="Rooms Available", readonly=True)
     rooms_sold = fields.Integer(string="Rooms Sold", readonly=True)
     total_revenue = fields.Monetary(string="Total Revenue", readonly=True)
-    currency_id = fields.Many2one('res.currency', readonly=True)
-    sale_channel_id = fields.Many2one('pms.sale.channel', readonly=True)
-    row_type = fields.Selection([
-        ('inventory', 'Inventory'),
-        ('sales', 'Sales')
-    ], string="Row Type", readonly=True)
+    currency_id = fields.Many2one("res.currency", readonly=True)
+    sale_channel_id = fields.Many2one("pms.sale.channel", readonly=True)
+    row_type = fields.Selection(
+        [("inventory", "Inventory"), ("sales", "Sales")],
+        string="Row Type",
+        readonly=True,
+    )
 
     adr = fields.Monetary(string="ADR")
     revpar = fields.Monetary(string="RevPAR")
@@ -149,37 +151,30 @@ class HotelRoomTypeDailySummary(models.Model):
 
     @api.model
     def read_group(
-        self,
-        domain,
-        fields,
-        groupby,
-        offset=0,
-        limit=None,
-        orderby=False,
-        lazy=True
+        self, domain, fields, groupby, offset=0, limit=None, orderby=False, lazy=True
     ):
         """
         Override Odoo's read_group to implement custom grouping logic for hotel room type daily summaries.
         Handles inventory and sales lines separately when grouping or filtering by sale channel,
         and computes custom metrics (ADR, RevPAR, Occupancy) when requested.
         """
-        is_grouping_by_channel = 'sale_channel_id' in groupby
+        is_grouping_by_channel = "sale_channel_id" in groupby
         has_channel_filter = any(
-            isinstance(d, list | tuple) and len(d) >= 2 and d[0] == 'sale_channel_id'
+            isinstance(d, list | tuple) and len(d) >= 2 and d[0] == "sale_channel_id"
             for d in domain
         )
-        clean_fields = {f.split(':')[0] for f in fields}
-        need_adr = 'adr' in clean_fields
-        need_revpar = 'revpar' in clean_fields
-        need_occupancy = 'occupancy' in clean_fields
+        clean_fields = {f.split(":")[0] for f in fields}
+        need_adr = "adr" in clean_fields
+        need_revpar = "revpar" in clean_fields
+        need_occupancy = "occupancy" in clean_fields
 
         if need_adr or need_revpar or need_occupancy:
-            required_for_calc = {'total_revenue', 'rooms_sold', 'number_of_rooms'}
+            required_for_calc = {"total_revenue", "rooms_sold", "number_of_rooms"}
             missing_fields = required_for_calc - clean_fields
             if missing_fields:
                 extended_fields = list(fields)
                 for f in missing_fields:
-                    extended_fields.append(f + ':sum')
+                    extended_fields.append(f + ":sum")
                 fields = extended_fields
 
         # The view have inventory and sale lines, if the read_group filters or groups by
@@ -187,18 +182,42 @@ class HotelRoomTypeDailySummary(models.Model):
         # but mantain it to get the sales.
         if is_grouping_by_channel or has_channel_filter:
             # remove channel from inventory domain.
-            inv_domain = [d for d in domain if not (isinstance(d, list | tuple) and len(d) >= 2 and d[0] == 'sale_channel_id')]
-            inv_domain.append(('row_type', '=', 'inventory'))
+            inv_domain = [
+                d
+                for d in domain
+                if not (
+                    isinstance(d, list | tuple)
+                    and len(d) >= 2
+                    and d[0] == "sale_channel_id"
+                )
+            ]
+            inv_domain.append(("row_type", "=", "inventory"))
 
-            sales_domain = list(domain) + [('row_type', '=', 'sales')]
+            sales_domain = list(domain) + [("row_type", "=", "sales")]
 
-            inv_res = super().read_group(inv_domain, fields, groupby, offset=0, limit=None, orderby=orderby, lazy=lazy)
-            sales_res = super().read_group(sales_domain, fields, groupby, offset=offset, limit=limit, orderby=orderby, lazy=lazy)
+            inv_res = super().read_group(
+                inv_domain,
+                fields,
+                groupby,
+                offset=0,
+                limit=None,
+                orderby=orderby,
+                lazy=lazy,
+            )
+            sales_res = super().read_group(
+                sales_domain,
+                fields,
+                groupby,
+                offset=offset,
+                limit=limit,
+                orderby=orderby,
+                lazy=lazy,
+            )
 
             def get_inventory_key(group):
                 key_parts = []
                 for field in groupby:
-                    if field != 'sale_channel_id':
+                    if field != "sale_channel_id":
                         key_parts.append((field, group.get(field)))
                 return tuple(key_parts)
 
@@ -211,26 +230,36 @@ class HotelRoomTypeDailySummary(models.Model):
                 key = get_inventory_key(sales_group)
                 if key in inv_map:
                     # Copiar el number_of_rooms del inventario
-                    sales_group['number_of_rooms'] = inv_map[key].get('number_of_rooms', 0)
+                    sales_group["number_of_rooms"] = inv_map[key].get(
+                        "number_of_rooms", 0
+                    )
 
             res = sales_res
         else:
-            res = super().read_group(domain, fields, groupby, offset=offset, limit=limit, orderby=orderby, lazy=lazy)
+            res = super().read_group(
+                domain,
+                fields,
+                groupby,
+                offset=offset,
+                limit=limit,
+                orderby=orderby,
+                lazy=lazy,
+            )
         if need_adr or need_revpar or need_occupancy:
             for group in res:
-                revenue = group.get('total_revenue', 0.0)
-                sold = group.get('rooms_sold', 0)
-                available = group.get('number_of_rooms', 0)
+                revenue = group.get("total_revenue", 0.0)
+                sold = group.get("rooms_sold", 0)
+                available = group.get("number_of_rooms", 0)
 
                 adr = revenue / sold if sold else 0.0
                 occupancy = (sold / available) * 100 if available else 0.0
                 revpar = adr * occupancy / 100
 
                 if need_adr:
-                    group['adr'] = adr
+                    group["adr"] = adr
                 if need_revpar:
-                    group['revpar'] = revpar
+                    group["revpar"] = revpar
                 if need_occupancy:
-                    group['occupancy'] = occupancy
+                    group["occupancy"] = occupancy
 
         return res
