@@ -3,7 +3,7 @@
 
 {
     "name": "PMS FastAPI Booking Engine",
-    "version": "16.0.1.1.0",
+    "version": "16.0.1.2.0",
     "summary": "Public API of the web booking engine",
     "category": "Generic Modules/Property Management System",
     "author": "Commit [Sun]",

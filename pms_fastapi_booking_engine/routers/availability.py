@@ -115,10 +115,19 @@ class AvailabilitySearch:
     # family, the ids of their ancestors and descendants
     room_families: dict = field(default_factory=dict)
     shared_room_type_ids: set = field(default_factory=set)
+    room_types: Any = None
+    # By availability plan id: the room types its restrictions close, and the
+    # inventory limit of every room type (missing when unlimited)
+    restricted_room_type_ids: dict = field(default_factory=dict)
+    inventory_limits: dict = field(default_factory=dict)
+    # Board services each pricelist sells for the stay, by pricelist id
+    pricelist_boards: dict = field(default_factory=dict)
+    # Every product the board services sold can make the guests consume
     board_products: Any = None
-    priced_board_products: dict = field(default_factory=dict)
+    loaded_room_prices: set = field(default_factory=set)
     room_prices: dict = field(default_factory=dict)
     board_prices: dict = field(default_factory=dict)
+    price_base_products: dict = field(default_factory=dict)
     tourist_tax_prices: dict = field(default_factory=dict)
     unit_amounts: dict = field(default_factory=dict)
     tourist_tax_products: Any = None
@@ -133,22 +142,19 @@ class AvailabilitySearch:
 
 @dataclass(eq=False)
 class OfferOption:
-    """A sellable row of a room type: a pricelist with a board (or none)."""
+    """A sellable row of a room type: a pricelist with a board service, or an
+    empty one for Room Only."""
 
     id: str
     pricelist: Any
     room_type: Any
     board: Any
     max_quantity: int
-    # Limits of the availability plan of the pricelist for the room type over
-    # the stay; None means no limit. max_avail is per plan; the quota may be a
-    # pool shared by every plan of the room type.
-    max_avail_limit: int | None
-    quota_limit: int | None
-
-    @property
-    def plan_key(self):
-        return (self.pricelist.availability_plan_id.id, self.room_type.id)
+    # Rooms of the room type the property puts on sale for the stay in the
+    # channel of the engine, under the plan of the pricelist; None means no
+    # limit. It is a pool: every unit of the room type in a booking takes
+    # from it, whatever its offer.
+    inventory_limit: int | None
 
 
 @dataclass(eq=False)
@@ -381,25 +387,17 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
         """Room types sellable for the stay, each with its offers."""
         if not pricelists or not room_types:
             return []
+        search.room_types = room_types
         self._load_free_rooms(search)
-        plan_rules = self._get_plan_rules(
-            search, pricelists.availability_plan_id, room_types
-        )
-        search.board_products = room_types.board_service_room_type_ids.filtered(
-            lambda board: board.pms_property_id == search.pms_property
-        ).board_service_line_ids.product_id
-        for pricelist in pricelists:
-            self._load_room_prices(search, pricelist, room_types)
+        self._load_board_products(search, pricelists, room_types)
         options = []
         for room_type in room_types:
-            option = self._get_room_type_option(
-                search, room_type, pricelists, plan_rules
-            )
+            option = self._get_room_type_option(search, room_type, pricelists)
             if option:
                 options.append(option)
         return options
 
-    def _get_room_type_option(self, search, room_type, pricelists, plan_rules):
+    def _get_room_type_option(self, search, room_type, pricelists):
         available_units = len(search.free_rooms.get(room_type.id, self.env["pms.room"]))
         capacity = room_type.get_room_type_capacity(search.pms_property.id)
         if not available_units or not capacity:
@@ -407,16 +405,17 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
         adults, children = self._get_unit_occupancy(search, capacity)
         offers = []
         for pricelist in pricelists:
-            rules = plan_rules[(pricelist.availability_plan_id.id, room_type.id)]
-            closed, max_avail_limit, quota_limit = self._get_plan_limits(
-                search, room_type, rules
+            if room_type.id in self._get_restricted_room_type_ids(search, pricelist):
+                continue
+            inventory_limit = self._get_inventory_limits(search, pricelist).get(
+                room_type.id
             )
             max_quantity = min(
                 limit
-                for limit in (available_units, max_avail_limit, quota_limit)
+                for limit in (available_units, inventory_limit)
                 if limit is not None
             )
-            if closed or max_quantity < 1:
+            if max_quantity < 1:
                 continue
             for board in self._get_offer_boards(search, room_type, pricelist):
                 offer = OfferOption(
@@ -425,8 +424,7 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
                     room_type=room_type,
                     board=board,
                     max_quantity=max_quantity,
-                    max_avail_limit=max_avail_limit,
-                    quota_limit=quota_limit,
+                    inventory_limit=inventory_limit,
                 )
                 if self._get_unit_amount(search, offer, adults, children) is not None:
                     offers.append(offer)
@@ -469,55 +467,111 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
             children = children.child_ids
         return frozenset(family)
 
-    def _get_plan_rules(self, search, plans, room_types):
-        rules = self.env["pms.availability.plan.rule"].search(
-            [
-                ("availability_plan_id", "in", plans.ids),
-                ("pms_property_id", "=", search.pms_property.id),
-                ("room_type_id", "in", room_types.ids),
-                ("date", ">=", search.check_in),
-                ("date", "<=", search.check_out),
-            ]
-        )
-        grouped = defaultdict(lambda: self.env["pms.availability.plan.rule"])
-        for rule in rules:
-            grouped[(rule.availability_plan_id.id, rule.room_type_id.id)] |= rule
-        return grouped
+    def _get_restricted_room_type_ids(self, search, pricelist):
+        """Ids of the room types the restrictions of the availability plan of
+        the pricelist (minimum and maximum stay, closed, closed on arrival or
+        departure) close for the stay, as the PMS decides them."""
+        plan = pricelist.availability_plan_id
+        if plan.id not in search.restricted_room_type_ids:
+            search.restricted_room_type_ids[
+                plan.id
+            ] = search.pms_property._get_restricted_room_type_ids(
+                search.check_in, search.check_out, pricelist.id
+            )
+        return search.restricted_room_type_ids[plan.id]
 
-    def _get_plan_limits(self, search, room_type, rules):
-        """(closed, max_avail limit, quota limit) of an availability plan for
-        the room type over the stay; a None limit means no limit.
+    def _get_inventory_limits(self, search, pricelist):
+        """Rooms of each room type the property puts on sale in the channel of
+        the engine every night of the stay, discounting what is already sold:
+        the lowest cap of the nights, by room type id. A room type without a
+        cap is missing.
 
-        Without a rule on a night, the defaults of the room type apply; -1 means
-        no limit, as in pms.availability.plan.rule.
+        The pricelist goes in the context because a database can still keep
+        the inventory per availability plan, the way it worked before the
+        inventory rules; there, the plan of the pricelist decides the nights it
+        has inventory for.
         """
-        plan_model = self.env["pms.availability.plan"]
-        if any(
-            plan_model.any_rule_applies(search.check_in, search.check_out, rule)
-            for rule in rules
-        ):
-            return True, None, None
-        rule_by_date = {rule.date: rule for rule in rules}
-        max_avails, quotas = [], []
-        for night in search.nights:
-            rule = rule_by_date.get(night)
-            max_avails.append(rule.max_avail if rule else room_type.default_max_avail)
-            quotas.append(rule.quota if rule else room_type.default_quota)
-        max_avail_limit = min(
-            (limit for limit in max_avails if limit >= 0), default=None
-        )
-        quota_limit = min((limit for limit in quotas if limit >= 0), default=None)
-        return False, max_avail_limit, quota_limit
+        plan = pricelist.availability_plan_id
+        if plan.id not in search.inventory_limits:
+            caps = (
+                self.env["pms.inventory.rule"]
+                .with_context(pricelist_id=pricelist.id)
+                .get_inventory_caps(
+                    search.pms_property.id,
+                    search.check_in,
+                    search.nights[-1],
+                    room_type_ids=search.room_types.ids,
+                    sale_channel_id=(
+                        search.pms_property.booking_engine_sale_channel_id.id
+                    ),
+                )
+            )
+            limits = {}
+            for (room_type_id, _night), cap in caps.items():
+                if cap is not None:
+                    limits[room_type_id] = min(cap, limits.get(room_type_id, cap))
+            search.inventory_limits[plan.id] = limits
+        return search.inventory_limits[plan.id]
 
     def _get_offer_boards(self, search, room_type, pricelist):
-        """Boards sold with the room type under the pricelist; the first one,
-        an empty recordset, is room only."""
-        boards = room_type.board_service_room_type_ids.filtered(
-            lambda board: board.pms_property_id == search.pms_property
-            and board.pms_board_service_id.default_code
-            and (not board.pricelist_ids or pricelist in board.pricelist_ids)
-        )
-        return [boards.browse()] + list(boards)
+        """Board services sold with the room type under the pricelist for the
+        stay: the ones of the pricelist its availability plan does not close.
+        Room Only, an empty recordset, goes first when the pricelist sells it,
+        and the default board service of the pricelist after it."""
+        if pricelist.id not in search.pricelist_boards:
+            room_only = self.env["product.template"]._room_only_board_service()
+            boards = pricelist._get_available_board_services(
+                search.pms_property, search.check_in, search.check_out
+            )
+            default = pricelist.default_board_service_id
+            sold = sorted(
+                (board for board in boards - room_only if self._get_board_code(board)),
+                key=lambda board: (board != default, board.id),
+            )
+            if room_only in boards:
+                sold.insert(0, room_only.browse())
+            search.pricelist_boards[pricelist.id] = sold
+        return [
+            board
+            for board in search.pricelist_boards[pricelist.id]
+            if self._is_board_sold_in_room_type(board, room_type)
+        ]
+
+    def _is_board_sold_in_room_type(self, board, room_type):
+        """Whether the board service is offered in the room type.
+
+        A database migrated from the board services by room type keeps, for
+        each one, the room types it was offered in (all of them when empty),
+        and the reservations of the PMS only allow it there.
+        """
+        if not board or "board_room_type_ids" not in board._fields:
+            return True
+        return not board.board_room_type_ids or room_type in board.board_room_type_ids
+
+    def _load_board_products(self, search, pricelists, room_types):
+        """Every product the board services sold can make the guests consume,
+        to price them all at once."""
+        products = self.env["product.product"]
+        for pricelist in pricelists:
+            for room_type in room_types:
+                for board in self._get_offer_boards(search, room_type, pricelist):
+                    for product, _guest_type in self._get_board_products(
+                        search, board, room_type, 1, 1
+                    ):
+                        products |= product
+        search.board_products = products
+
+    def _get_board_products(self, search, board, room_type, adults, children):
+        """(product, guest type) of what the board service makes the guests of
+        one unit consume, as pms.reservation._compute_board_service_ids gets
+        them: the property and the room type go in the context because a
+        board service migrated from the old model can consume different
+        products in each of them."""
+        if not board:
+            return []
+        return board.with_context(
+            pms_property_id=search.pms_property.id, room_type_id=room_type.id
+        )._get_board_service_products(adults, children)
 
     # Prices
 
@@ -541,23 +595,19 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
         pricelist = offer.pricelist
         room_lines = []
         for night in search.nights:
-            price = search.room_prices.get((pricelist.id, offer.room_type.id, night))
+            price = self._get_room_price(
+                search, pricelist, offer.room_type, night, adults
+            )
             if price is None:
                 return None
             room_lines.append((price, 1))
         amount = self._get_billed_amount(
             search, pricelist, offer.room_type.product_id, room_lines
         )
-        for line in offer.board.board_service_line_ids:
-            if (adults and line.adults) or (children and line.children):
-                amount += self._get_billed_amount(
-                    search,
-                    pricelist,
-                    line.product_id,
-                    self._get_board_service_lines(
-                        search, pricelist, line, adults, children
-                    ),
-                )
+        for product, lines in self._get_board_service_lines(
+            search, offer, adults, children
+        ):
+            amount += self._get_billed_amount(search, pricelist, product, lines)
         for product, lines in self._get_tourist_tax_lines(
             search, pricelist, offer.room_type, adults, children
         ).items():
@@ -586,43 +636,61 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
             for price_unit, qty in quantities.items()
         )
 
-    def _load_room_prices(self, search, pricelist, room_types):
-        """Price of every room type and night under the pricelist; None for a
-        night with no price set."""
-        products = room_types.product_id
-        for night in search.nights:
-            results = self._compute_price_rule(search, pricelist, products, night)
-            priced = self._get_priced_products(
-                search, pricelist, products, night, results
-            )
-            for room_type in room_types:
-                product = room_type.product_id
-                search.room_prices[(pricelist.id, room_type.id, night)] = (
-                    results[product.id][0] if product in priced else None
-                )
+    def _get_room_price(self, search, pricelist, room_type, night, adults):
+        """Price of one night of the room type for that many adults; None when
+        the pricelist sets no price for it that night."""
+        if (pricelist.id, adults) not in search.loaded_room_prices:
+            self._load_room_prices(search, pricelist, adults)
+        return search.room_prices.get((pricelist.id, room_type.id, night, adults))
 
-    def _compute_price_rule(self, search, pricelist, products, night, qty=1.0):
+    def _load_room_prices(self, search, pricelist, adults):
+        """Price of every room type and night under the pricelist for that
+        many adults, as pms.reservation.line prices a night: the occupancy is
+        the adults of the reservation. A night with no price set is missing."""
+        products = search.room_types.product_id
+        for night in search.nights:
+            results = self._compute_price_rule(
+                search, pricelist, products, night, occupancy=adults
+            )
+            priced = self._get_priced_products(
+                search, pricelist, products, night, results, occupancy=adults
+            )
+            for room_type in search.room_types:
+                product = room_type.product_id
+                if product in priced:
+                    search.room_prices[
+                        (pricelist.id, room_type.id, night, adults)
+                    ] = results[product.id][0]
+        search.loaded_room_prices.add((pricelist.id, adults))
+
+    def _compute_price_rule(self, search, pricelist, products, night, qty=1.0, **kw):
         return pricelist._compute_price_rule(
             products,
             qty,
             consumption_date=night,
             pms_property_id=search.pms_property.id,
+            **kw,
         )
 
     def _get_priced_products(
-        self, search, pricelist, products, night, results, depth=0
+        self, search, pricelist, products, night, results, depth=0, **kw
     ):
-        """Products whose price comes from a pricelist item.
+        """Products whose price comes from a pricelist item, directly or as a
+        room type deriving its price from a priced one.
 
-        When no item applies, Odoo falls back to the list price of the product,
+        When nothing applies, Odoo falls back to the list price of the product,
         a placeholder nobody set to sell the room that night.
         """
         items = self.env["product.pricelist.item"]
         priced = self.env["product.product"]
         chained = defaultdict(lambda: self.env["product.product"])
+        derived = defaultdict(lambda: self.env["product.product"])
         for product in products:
             item = items.browse(results[product.id][1])
             if not item:
+                base_product = self._get_price_base_product(search, pricelist, product)
+                if base_product and depth < MAX_PRICELIST_CHAIN:
+                    derived[base_product] |= product
                 continue
             if item.compute_price == "fixed" or item.base != "pricelist":
                 priced |= product
@@ -630,93 +698,139 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
                 chained[item.base_pricelist_id] |= product
         for base_pricelist, base_products in chained.items():
             base_results = self._compute_price_rule(
-                search, base_pricelist, base_products, night
+                search, base_pricelist, base_products, night, **kw
             )
             priced |= self._get_priced_products(
-                search, base_pricelist, base_products, night, base_results, depth + 1
+                search,
+                base_pricelist,
+                base_products,
+                night,
+                base_results,
+                depth + 1,
+                **kw,
             )
+        if derived:
+            base_products = self.env["product.product"].union(*derived)
+            base_results = self._compute_price_rule(
+                search, pricelist, base_products, night, **kw
+            )
+            priced_bases = self._get_priced_products(
+                search, pricelist, base_products, night, base_results, depth + 1, **kw
+            )
+            for base_product, derived_products in derived.items():
+                if base_product in priced_bases:
+                    priced |= derived_products
         return priced
 
-    def _get_board_service_lines(self, search, pricelist, line, adults, children):
-        """(unit price, quantity) of the service lines a board line becomes,
-        as pms.service._compute_service_line_ids creates them."""
-        product = line.product_id
-        if product.per_day and product.consumed_on in ("before", "after"):
-            shift = 1 if product.consumed_on == "after" else 0
-            dates = [night + timedelta(days=shift) for night in search.nights]
-            qty = self._get_board_line_qty(line, adults, children)
-        else:
-            dates = [
-                search.check_in
-                if product.consumed_on == "checkin"
-                else search.check_out
-            ]
-            # pms.service gives the only line its product_qty, 1 at creation
-            qty = 1
-        return [
-            (self._get_board_line_price(search, pricelist, line, service_date), qty)
-            for service_date in dates
-        ]
+    def _get_price_base_product(self, search, pricelist, product):
+        """Product of the room type a room type product derives its price from
+        in the pricelist, or an empty recordset.
 
-    def _get_board_line_qty(self, line, adults, children):
-        # Same quantity as pms.service._service_day_qty for a board service.
-        if not line.product_id.per_person:
-            return 1
-        return (adults if line.adults else 0) + (children if line.children else 0)
+        Only asked for products no item prices: as in the PMS, an item of the
+        pricelist for the room type wins over the derivation.
+        """
+        key = (pricelist.id, product.id)
+        if key not in search.price_base_products:
+            room_type = self.env["pms.room.type"].search(
+                [
+                    ("product_id", "=", product.id),
+                    ("price_base_room_type_id", "!=", False),
+                ],
+                limit=1,
+            )
+            search.price_base_products[key] = (
+                room_type.price_base_room_type_id.product_id
+                if room_type._get_price_derivation(pricelist)
+                else self.env["product.product"]
+            )
+        return search.price_base_products[key]
 
-    def _get_board_line_price(self, search, pricelist, line, service_date):
-        """Unit price of a board line on a date, as
-        pms.service._get_price_unit_line gets it when it creates the service:
-        its product_qty, the quantity it prices with, is still 0 then."""
-        product = line.product_id
-        property_id = search.pms_property.id
-        if (
-            product.currency_id == pricelist.currency_id
-            and product
-            not in self._get_board_products_with_item(search, pricelist, service_date)
+    def _get_board_service_lines(self, search, offer, adults, children):
+        """(product, [(unit price, quantity)]) of every service the board
+        service of the offer becomes for one unit, as
+        pms.service._compute_service_line_ids creates its lines."""
+        services = []
+        guests = {"adults": adults, "children": children, "all": adults + children}
+        for product, guest_type in self._get_board_products(
+            search, offer.board, offer.room_type, adults, children
         ):
-            # Without an item the pricelist returns the board price of the line,
-            # whatever the pricelist: skip searching its items. Read it on the
-            # product alone, not on its whole prefetch set.
-            key = (line.id, service_date)
-            if key not in search.board_prices:
-                search.board_prices[key] = (
-                    product.with_prefetch()
-                    .with_context(
-                        board_service_line_id=line.id,
-                        property=property_id,
-                        consumption_date=service_date,
-                    )
-                    .board_price
+            if product.per_day and product.consumed_on in ("before", "after"):
+                shift = 1 if product.consumed_on == "after" else 0
+                dates = [night + timedelta(days=shift) for night in search.nights]
+                # pms.service._service_day_qty
+                qty = guests[guest_type] if product.per_person else 1
+            else:
+                dates = [
+                    search.check_in
+                    if product.consumed_on == "checkin"
+                    else search.check_out
+                ]
+                # pms.service gives the only line its product_qty, 1 at creation
+                qty = 1
+            services.append(
+                (
+                    product,
+                    [
+                        (
+                            self._get_board_product_price(
+                                search, offer, product, guest_type, service_date
+                            ),
+                            qty,
+                        )
+                        for service_date in dates
+                    ],
                 )
-            return search.board_prices[key]
-        key = (pricelist.id, line.id, service_date)
-        if key not in search.board_prices:
-            search.board_prices[key] = pricelist._get_product_price(
-                product=product.with_context(
-                    board_service_line_id=line.id,
-                    property=property_id,
-                    consumption_date=service_date,
-                ),
-                quantity=0.0,
-                consumption_date=service_date,
-                pms_property_id=property_id,
-                board_service_line_id=line.id,
             )
-        return search.board_prices[key]
+        return services
 
-    def _get_board_products_with_item(self, search, pricelist, service_date):
-        """Board products with a pricelist item on the date, all of them looked
-        up at once."""
-        key = (pricelist.id, service_date)
-        if key not in search.priced_board_products:
+    def _get_board_product_price(self, search, offer, product, guest_type, date):
+        """Unit price of a product of a board service on a date, as
+        pms.service._get_price_unit_line gets it when it creates the service:
+        its product_qty, the quantity it prices with, is still 0 then. All the
+        board products are priced at once for each date."""
+        kwargs = self._get_board_price_kwargs(offer, guest_type)
+        key = (offer.pricelist.id, date, tuple(sorted(kwargs.items())))
+        if key not in search.board_prices:
+            products = search.board_products | product
             results = self._compute_price_rule(
-                search, pricelist, search.board_products, service_date, qty=0.0
+                search,
+                offer.pricelist,
+                products.with_context(property=search.pms_property.id),
+                date,
+                qty=0.0,
+                **kwargs,
             )
-            search.priced_board_products[key] = search.board_products.filtered(
-                lambda product: results[product.id][1]
-            )
-        return search.priced_board_products[key]
+            search.board_prices[key] = {
+                product_id: price for product_id, (price, _item) in results.items()
+            }
+        prices = search.board_prices[key]
+        if product.id not in prices:
+            prices[product.id] = self._compute_price_rule(
+                search,
+                offer.pricelist,
+                product.with_context(property=search.pms_property.id),
+                date,
+                qty=0.0,
+                **kwargs,
+            )[product.id][0]
+        return prices[product.id]
+
+    def _get_board_price_kwargs(self, offer, guest_type):
+        """What the pricelist resolves the price of a board product with,
+        beyond the date and the property.
+
+        A board service migrated from the old model is priced by board
+        service, guest type and room type, which is how its pricelist items
+        keep the prices it had for each room type.
+        """
+        board = offer.board
+        if "board_component_ids" not in board._fields or not board.board_component_ids:
+            return {}
+        return {
+            "board_service_id": board.id,
+            "board_guest_type": guest_type,
+            "room_type_id": offer.room_type.id,
+        }
 
     def _get_tourist_tax_lines(self, search, pricelist, room_type, adults, children):
         """(unit price, quantity) of the tourist tax lines of one unit, by
@@ -947,7 +1061,6 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
             if offer is None:
                 return None
             used[offer.id] += 1
-            used[offer.plan_key] += 1
             offers.append(offer)
             total += amount
         return (surplus, total), offers
@@ -973,13 +1086,12 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
         return list(zip(adults, children, strict=True))
 
     def _get_cheapest_offer(self, search, option, adults, children, used, units):
-        """Cheapest offer of the room type for those guests within the limits
-        of its availability plan.
+        """Cheapest offer of the room type for those guests within the
+        inventory on sale.
 
-        Units already taken count by offer and by plan (max_avail is per plan).
-        The quota may be a pool shared by every plan of the room type, so a
-        plan with quota only takes part when all the units of the room type in
-        the combination fit in it.
+        Units already taken count by offer. The inventory is a pool shared by
+        every offer of the room type, so an offer only takes part when all the
+        units of the room type in the combination fit in its limit.
         """
         best_offer, best_amount = None, None
         room_type_units = units[option.room_type.id]
@@ -987,11 +1099,9 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
             if used[offer.id] >= offer.max_quantity:
                 continue
             if (
-                offer.max_avail_limit is not None
-                and used[offer.plan_key] >= offer.max_avail_limit
+                offer.inventory_limit is not None
+                and room_type_units > offer.inventory_limit
             ):
-                continue
-            if offer.quota_limit is not None and room_type_units > offer.quota_limit:
                 continue
             amount = self._get_unit_amount(search, offer, adults, children)
             if amount is not None and (best_amount is None or amount < best_amount):
@@ -1110,7 +1220,9 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
             id=offer.id,
             ratePlanId=str(offer.pricelist.id),
             boardCode=self._get_board_code(offer.board),
-            includedServices=self._get_included_services(offer, adults, children),
+            includedServices=self._get_included_services(
+                search, offer, adults, children
+            ),
             price=self._to_price(
                 search, offer.pricelist.currency_id, amount, original, discount
             ),
@@ -1133,10 +1245,7 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
 
     def _get_reference_key(self, offer):
         """Offers compared with each other: same board, in the same currency."""
-        return (
-            offer.board.pms_board_service_id.id,
-            offer.pricelist.currency_id.id,
-        )
+        return (offer.board.id, offer.pricelist.currency_id.id)
 
     def _get_reference_offers(self, offers, amounts):
         """The dearest offer of each reference key: the price the other rate
@@ -1162,22 +1271,22 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
             percent=percent,
         )
 
-    def _get_included_services(self, offer, adults, children):
-        """What the board of the offer serves to the guests of one unit, as
-        its lines are priced."""
+    def _get_included_services(self, search, offer, adults, children):
+        """What the board service of the offer serves to the guests of one
+        unit, as it is priced: one entry per product, its variants for each
+        kind of guest together."""
         services = []
-        products = self.env["product.product"]
-        for line in offer.board.board_service_line_ids:
-            product = line.product_id
-            if product in products or not (
-                (adults and line.adults) or (children and line.children)
-            ):
+        templates = self.env["product.template"]
+        for product, _guest_type in self._get_board_products(
+            search, offer.board, offer.room_type, adults, children
+        ):
+            template = product.product_tmpl_id
+            if template in templates:
                 continue
-            products |= product
+            templates |= template
+            code = template.default_code or product.default_code
             services.append(
-                IncludedService(
-                    code=product.default_code or str(product.id), label=product.name
-                )
+                IncludedService(code=code or str(product.id), label=template.name)
             )
         return services
 
@@ -1227,4 +1336,15 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
         ).mapped("default_code")
 
     def _get_board_code(self, board):
-        return board.pms_board_service_id.default_code if board else ROOM_ONLY_CODE
+        """Code of a board service: the internal reference of its product.
+
+        A board service with a variant for each kind of guest keeps the code
+        on its variants. Without a code it is not offered: the engine tells
+        board services apart by it.
+        """
+        if not board:
+            return ROOM_ONLY_CODE
+        return board.default_code or next(
+            (code for code in board.product_variant_ids.mapped("default_code") if code),
+            False,
+        )

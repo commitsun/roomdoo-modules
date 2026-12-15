@@ -31,13 +31,19 @@ page shows for a stay: the room types free for every night, the rates
 (pricelists) with their cancellation policy, one offer per rate and board, and
 the recommended rooms for the guests searched.
 
-* **Availability** counts the rooms free the whole stay, not night by night,
-  and each rate applies the restrictions and limits of its availability plan
-  (closed days, minimum and maximum stay, quota, maximum availability).
+* **Availability** counts the rooms free the whole stay, not night by night.
+  Each rate applies the restrictions of its availability plan (closed days,
+  minimum and maximum stay), and every rate shares the inventory the property
+  puts on sale in the sale channel of the engine (quota and maximum
+  availability of the inventory rules).
+* **Board services** are the ones each pricelist sells for the stay, those its
+  availability plan does not close; Room Only is offered when the pricelist
+  sells it. A board service is told apart by its internal reference.
 * **Prices** are what the reservation would bill, taxes included: the room
-  price of each night, the board services per guest and the tourist tax. A
-  night with no price set in the pricelist makes the offer unavailable, instead
-  of selling the product list price.
+  price of each night for the adults of the room, the board service per guest
+  and the tourist tax. A night with no price set in the pricelist makes the
+  offer unavailable, instead of selling the product list price; a room type
+  deriving its price from another one is priced when its base room type is.
 * **Cancellation** comes from the cancellation rule of the pricelist: free
   until the end of the deadline day in the property time zone, or non
   refundable when that day has already passed.
@@ -59,7 +65,10 @@ Configuration
 =============
 
 #. Create a direct, on-line sale channel for the booking engine and add the
-   pricelists the engine sells to it.
+   pricelists the engine sells to it. The board services each pricelist sells
+   are the offers of each room type; give each one an internal reference.
+#. To limit the rooms the engine sells, add inventory rules for its sale
+   channel.
 #. On each property to sell online, open the *Booking Engine* tab and set
    that sale channel. A property without it answers 404.
 #. Upload the photos in the *Images* tab of each room type, for one property or

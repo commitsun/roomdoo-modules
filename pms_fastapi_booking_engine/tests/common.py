@@ -180,43 +180,28 @@ class BookingEngineCase(FastAPITransactionCase):
 
     @classmethod
     def _setup_board(cls):
-        cls.breakfast = cls.env["product.product"].create(
+        """Bed and breakfast: a board service of 8 per guest and morning, sold
+        by both rates. With no guest variants, adults and children consume
+        the same product, the board service itself."""
+        cls.board_breakfast = cls.env["product.template"].create(
             {
-                "name": "Breakfast",
+                "name": "Bed and breakfast",
+                "default_code": "AD",
+                "type": "service",
+                "is_board_service": True,
+                "list_price": 8.0,
                 "per_day": True,
                 "per_person": True,
                 "consumed_on": "after",
                 "taxes_id": [(6, 0, [])],
             }
         )
-        cls.board_breakfast = cls.env["pms.board.service"].create(
-            {
-                "name": "Bed and breakfast",
-                "default_code": "AD",
-                "board_service_line_ids": [
-                    (
-                        0,
-                        0,
-                        {
-                            "product_id": cls.breakfast.id,
-                            "amount": 8.0,
-                            "adults": True,
-                            "children": True,
-                        },
-                    )
-                ],
-            }
+        cls.breakfast = cls.board_breakfast.product_variant_id
+        (cls.pricelist_flexible | cls.pricelist_non_refundable).write(
+            {"board_service_ids": [(4, cls.board_breakfast.id)]}
         )
-        cls.double_breakfast, cls.triple_breakfast = (
-            cls.env["pms.board.service.room.type"].create(
-                {
-                    "pms_board_service_id": cls.board_breakfast.id,
-                    "pms_room_type_id": room_type.id,
-                    "pms_property_id": cls.pms_property.id,
-                }
-            )
-            for room_type in (cls.double, cls.triple)
-        )
+        # Offer ids keep the names of the old board services by room type
+        cls.double_breakfast = cls.triple_breakfast = cls.board_breakfast
 
     def _get_availability(self, pms_property=None, **params):
         query = {

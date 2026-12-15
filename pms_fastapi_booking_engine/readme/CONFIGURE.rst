@@ -1,5 +1,8 @@
 #. Create a direct, on-line sale channel for the booking engine and add the
-   pricelists the engine sells to it.
+   pricelists the engine sells to it. The board services each pricelist sells
+   are the offers of each room type; give each one an internal reference.
+#. To limit the rooms the engine sells, add inventory rules for its sale
+   channel.
 #. On each property to sell online, open the *Booking Engine* tab and set
    that sale channel. A property without it answers 404.
 #. Upload the photos in the *Images* tab of each room type, for one property or
