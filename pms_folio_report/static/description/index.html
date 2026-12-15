@@ -370,8 +370,8 @@ ul.auto-toc {
 !! source digest: sha256:7d394476cf9241dfb91b9917e50aa866c4c1e5b6257d787d7834564074f0d2f2
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
 <p><a class="reference external image-reference" href="https://odoo-community.org/page/development-status"><img alt="Beta" src="https://img.shields.io/badge/maturity-Beta-yellow.png" /></a> <a class="reference external image-reference" href="http://www.gnu.org/licenses/agpl-3.0-standalone.html"><img alt="License: AGPL-3" src="https://img.shields.io/badge/license-AGPL--3-blue.png" /></a> <a class="reference external image-reference" href="https://github.com/commitsun/roomdoo-modules/tree/19.0/pms_folio_report"><img alt="commitsun/roomdoo-modules" src="https://img.shields.io/badge/github-commitsun%2Froomdoo--modules-lightgray.png?logo=github" /></a></p>
-<p>Adds a printable report to the <strong>PMS Folio</strong> model, accessible from the
-<strong>Print</strong> menu on any folio list or form view:</p>
+<p>Adds two printable reports to the <strong>PMS Folio</strong> model, accessible from
+the <strong>Print</strong> menu on any folio list or form view:</p>
 <ul class="simple">
 <li><strong>Booking Report (Excel)</strong>: 3-tab <tt class="docutils literal">.xlsx</tt> file generated via
 <tt class="docutils literal">report_xlsx</tt>:<ul>
@@ -382,6 +382,9 @@ comments and the list of its reservations.</li>
 colour-coded by folio for visual grouping.</li>
 </ul>
 </li>
+<li><strong>Booking Summary (PDF)</strong>: the <em>Summary</em> tab of the Excel report as a
+PDF, converted by LibreOffice. The server needs <tt class="docutils literal">libreoffice</tt> (or
+<tt class="docutils literal">soffice</tt>) in its path.</li>
 </ul>
 <p><strong>Table of contents</strong></p>
 <div class="contents local topic" id="contents">
@@ -403,7 +406,8 @@ colour-coded by folio for visual grouping.</li>
 <li>Select one or more folios.</li>
 <li>Open the <strong>Print</strong> menu (⚙ or top-right printer icon).</li>
 <li>Choose <strong>Booking Report (Excel)</strong> – downloads a <tt class="docutils literal">.xlsx</tt> file with 3
-tabs: <em>Summary</em>, <em>Reservations</em> and <em>Room Detail</em>.</li>
+tabs: <em>Summary</em>, <em>Reservations</em> and <em>Room Detail</em>. Or choose
+<strong>Booking Summary (PDF)</strong> – downloads the <em>Summary</em> tab as a PDF.</li>
 </ol>
 </div>
 <div class="section" id="bug-tracker">

@@ -22,8 +22,8 @@ PMS Folio Report
 
 |badge1| |badge2| |badge3|
 
-Adds a printable report to the **PMS Folio** model, accessible from the
-**Print** menu on any folio list or form view:
+Adds two printable reports to the **PMS Folio** model, accessible from
+the **Print** menu on any folio list or form view:
 
 - **Booking Report (Excel)**: 3-tab ``.xlsx`` file generated via
   ``report_xlsx``:
@@ -33,6 +33,10 @@ Adds a printable report to the **PMS Folio** model, accessible from the
   - *Reservations* – flat table with one row per folio.
   - *Room Detail* – flat table with one row per reservation; rows are
     colour-coded by folio for visual grouping.
+
+- **Booking Summary (PDF)**: the *Summary* tab of the Excel report as a
+  PDF, converted by LibreOffice. The server needs ``libreoffice`` (or
+  ``soffice``) in its path.
 
 **Table of contents**
 
@@ -46,7 +50,8 @@ Usage
 2. Select one or more folios.
 3. Open the **Print** menu (⚙ or top-right printer icon).
 4. Choose **Booking Report (Excel)** – downloads a ``.xlsx`` file with 3
-   tabs: *Summary*, *Reservations* and *Room Detail*.
+   tabs: *Summary*, *Reservations* and *Room Detail*. Or choose
+   **Booking Summary (PDF)** – downloads the *Summary* tab as a PDF.
 
 Bug Tracker
 ===========
