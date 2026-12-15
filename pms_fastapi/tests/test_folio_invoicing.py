@@ -6,6 +6,7 @@ from fastapi import status
 from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.tests import tagged
+from odoo.tools.misc import format_date
 
 from odoo.addons.pms_fastapi.tests.common import CommonTestPmsApi
 
@@ -666,6 +667,26 @@ class TestFolioInvoicing(CommonTestPmsApi):
         folio_line = next(fl for fl in data["folioLines"] if fl["id"] == line.id)
         self.assertEqual(folio_line["quantity"], 1)
 
+    def test_edit_draft_invoice_null_date_clears_it(self):
+        folio = self._confirmed_folio()
+        line = self._room_line(folio)
+        payload = self._create_payload(line, customer_id=self.customer.id)
+        payload["invoiceDate"] = fields.Date.to_string(
+            fields.Date.today() - datetime.timedelta(days=3)
+        )
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            created = self._post_invoice(test_client, payload)
+            self.assertEqual(created.status_code, status.HTTP_201_CREATED, created.text)
+            invoice = self.env["account.move"].browse(created.json()["id"])
+            self.assertTrue(invoice.invoice_date)
+            response = test_client.put(
+                f"/invoices/{invoice.id}", json=self._edit_payload(line)
+            )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        self.assertIsNone(response.json()["invoiceDate"])
+        self.assertFalse(invoice.invoice_date)
+
     def test_edit_posted_invoice_requires_refund_confirmation(self):
         folio = self._confirmed_folio()
         with self._create_test_client() as test_client:
@@ -838,6 +859,36 @@ class TestFolioInvoicing(CommonTestPmsApi):
             marker,
             "The write done before the post failure must be rolled back.",
         )
+
+    # ------------------------------------------------------------------
+    # Chronology — a dated draft blocks the later invoices of its journal
+    # ------------------------------------------------------------------
+    def test_validate_invoice_names_the_draft_that_blocks_it(self):
+        dated_folio = self._confirmed_folio()
+        # Different dates so the single test room stays available.
+        folio = self._confirmed_folio(days_ahead=30)
+        year = fields.Date.today().year
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            dated_id, dated_line = self._create_draft_invoice(test_client, dated_folio)
+            invoice_id, _line = self._create_draft_invoice(test_client, folio)
+            dated = self.env["account.move"].browse(dated_id)
+            invoice = self.env["account.move"].browse(invoice_id)
+            dated.journal_id.check_chronology = True
+            dated.invoice_date = datetime.date(year, 1, 1)
+            invoice.invoice_date = datetime.date(year, 1, 2)
+
+            blocked = test_client.post(f"/invoices/{invoice_id}/validate")
+            test_client.put(
+                f"/invoices/{dated_id}", json=self._edit_payload(dated_line)
+            )
+            validated = test_client.post(f"/invoices/{invoice_id}/validate")
+        self.assertEqual(blocked.status_code, status.HTTP_400_BAD_REQUEST, blocked.text)
+        self.assertIn(
+            f"{dated_folio.name} ({format_date(self.env, datetime.date(year, 1, 1))})",
+            blocked.json()["detail"],
+        )
+        self.assertEqual(validated.status_code, status.HTTP_200_OK, validated.text)
 
     # ------------------------------------------------------------------
     # Price-excluded taxes safeguard — a setup error we refuse to invoice

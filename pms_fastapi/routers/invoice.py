@@ -892,11 +892,10 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
         )
         write_vals = {
             "partner_id": partner.id,
+            "invoice_date": payload.invoiceDate,
             "narration": payload.narration,
             "invoice_line_ids": vals["invoice_line_ids"],
         }
-        if payload.invoiceDate:
-            write_vals["invoice_date"] = payload.invoiceDate
         if payload.invoiceDateDue:
             write_vals["invoice_date_due"] = payload.invoiceDateDue
         invoice.write(write_vals)
