@@ -278,6 +278,10 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
             rooms=rooms,
             today=today,
         )
+        with self._pricing(search):
+            return self._price_selection(search, selection)
+
+    def _price_selection(self, search, selection):
         units = self._get_selected_units(search, selection)
         if not isinstance(units, list):
             return units

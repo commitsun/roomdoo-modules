@@ -84,6 +84,11 @@ class CalendarWindow(AvailabilitySearch):
     # that decide each (room type id, night)
     rules: dict = field(default_factory=dict)
     caps: dict = field(default_factory=dict)
+    # By availability plan id: the board services it closes each night
+    closed_boards: dict = field(default_factory=dict)
+    # The board services offered, sorted, by (pricelist id, ids of the board
+    # services available): the same for most nights
+    offer_boards: dict = field(default_factory=dict)
     # Rooms free each (room type id, night)
     real_avail: dict = field(default_factory=dict)
     capacities: dict = field(default_factory=dict)
@@ -159,6 +164,10 @@ class PmsBookingEngineCalendarRouterHelper(models.AbstractModel):
         return None
 
     def _get_calendar_response(self, window):
+        with self._pricing(window):
+            return self._compute_calendar_response(window)
+
+    def _compute_calendar_response(self, window):
         pms_property = window.pms_property
         pricelists = self._get_published_pricelists(pms_property)
         currency = pricelists[:1].currency_id or pms_property.company_id.currency_id
@@ -186,6 +195,9 @@ class PmsBookingEngineCalendarRouterHelper(models.AbstractModel):
             plan = pricelist.availability_plan_id
             if plan.id in window.rules:
                 continue
+            window.closed_boards[plan.id] = self._get_closed_boards_by_night(
+                window, plan
+            )
             window.rules[plan.id] = self.env[
                 "pms.availability.plan.rule"
             ]._resolve_rules(
@@ -216,12 +228,47 @@ class PmsBookingEngineCalendarRouterHelper(models.AbstractModel):
             for room_type in window.room_types
         }
         window.board_products = self._get_window_board_products(window, pricelists)
+        # Looked up once, for the nights to share them
+        self._get_tourist_tax_products(window)
         # Every night is priced in one search per pricelist and occupancy: the
         # nights read the prices loaded here
         for pricelist in pricelists:
             for occupancy in self._get_window_occupancies(window):
                 if (pricelist.id, occupancy) not in window.loaded_room_prices:
                     self._load_room_prices(window, pricelist, occupancy)
+
+    def _get_closed_boards_by_night(self, window, plan):
+        """Ids of the board services the plan closes, by night."""
+        rules = self.env["pms.availability.plan.board.rule"]._resolve_rules(
+            plan.id, window.pms_property.id, window.check_in, window.nights[-1]
+        )
+        closed = {}
+        for (board_id, night), rule in rules.items():
+            if rule.closed:
+                closed.setdefault(night, set()).add(board_id)
+        return closed
+
+    def _get_night_boards(self, window, pricelist, night):
+        """Board services the pricelist sells that night, as
+        product.pricelist._get_available_board_services gives them for a one
+        night stay, with the board rules of the window."""
+        pms_property = window.pms_property
+        closed = window.closed_boards.get(pricelist.availability_plan_id.id, {})
+        return pricelist.board_service_ids.filtered(
+            lambda board: (
+                not board.pms_property_ids or pms_property in board.pms_property_ids
+            )
+            and board.id not in closed.get(night, ())
+        )
+
+    def _get_night_offer_boards(self, window, pricelist, night):
+        """The board services offered that night, sorted as for a one night
+        stay; sorted once for the nights that make the same ones available."""
+        boards = self._get_night_boards(window, pricelist, night)
+        key = (pricelist.id, tuple(boards.ids))
+        if key not in window.offer_boards:
+            window.offer_boards[key] = self._sort_offer_boards(pricelist, boards)
+        return window.offer_boards[key]
 
     def _get_window_occupancies(self, window):
         """Occupancies the room prices of the nights can be asked for: the
@@ -262,6 +309,7 @@ class PmsBookingEngineCalendarRouterHelper(models.AbstractModel):
             room_prices=window.room_prices,
             board_prices=window.board_prices,
             price_base_products=window.price_base_products,
+            billed_amounts=window.billed_amounts,
             priced_pricelist_ids=window.priced_pricelist_ids,
             priced_by_occupancy=window.priced_by_occupancy,
             tourist_tax_prices=window.tourist_tax_prices,
@@ -318,6 +366,9 @@ class PmsBookingEngineCalendarRouterHelper(models.AbstractModel):
             adults, children = self._get_unit_occupancy(search, capacity)
             offers = []
             for pricelist in pricelists:
+                if pricelist.id not in search.pricelist_boards:
+                    boards = self._get_night_offer_boards(window, pricelist, night)
+                    search.pricelist_boards[pricelist.id] = boards
                 plan_id = pricelist.availability_plan_id.id
                 rule = window.rules[plan_id].get((room_type.id, night))
                 if rule and rule.closed:
