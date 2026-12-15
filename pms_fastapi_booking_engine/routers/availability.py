@@ -6,6 +6,7 @@ import logging
 import math
 import threading
 from collections import Counter, OrderedDict, defaultdict
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from http import HTTPStatus
@@ -22,6 +23,10 @@ from odoo.tools.float_utils import json_float_round
 from odoo.addons.pms_fastapi.dependencies import PublicEnv
 from odoo.addons.pms_fastapi_booking_engine.models.fastapi_endpoint import (
     booking_engine_router,
+)
+from odoo.addons.pms_fastapi_booking_engine.models.product_pricelist import (
+    EnginePricing,
+    engine_pricing,
 )
 from odoo.addons.pms_fastapi_booking_engine.schemas.availability import (
     AvailabilityResponse,
@@ -140,6 +145,9 @@ class AvailabilitySearch:
     room_prices: dict = field(default_factory=dict)
     board_prices: dict = field(default_factory=dict)
     price_base_products: dict = field(default_factory=dict)
+    # Billed amounts, taxes included, by (product id, currency id, unit price,
+    # quantity)
+    billed_amounts: dict = field(default_factory=dict)
     # Ids of the pricelists sold and of the ones they are based on
     priced_pricelist_ids: list | None = None
     # Whether the room prices depend on the adults (occupancy pricing)
@@ -497,7 +505,68 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
 
     # Response
 
+    @contextmanager
+    def _pricing(self, search):
+        """Price the search with the items of its pricelists read once for all
+        its nights, and each price computed once (see product.pricelist)."""
+        token = engine_pricing.set(self._get_engine_pricing(search))
+        try:
+            yield
+        finally:
+            engine_pricing.reset(token)
+
+    def _get_engine_pricing(self, search):
+        """Items of the pricelists sold and of their bases whose consumption
+        dates cover each date the search prices (its nights and the check-out,
+        when the services consumed after a night are priced), in the order the
+        rules are searched in."""
+        dates = [*search.nights, search.check_out]
+        first, last = dates[0], dates[-1]
+        pricelist_ids = self._get_priced_pricelist_ids(search)
+        items = (
+            self.env["product.pricelist.item"]
+            .with_context(active_test=False)
+            .search(
+                [
+                    ("pricelist_id", "in", pricelist_ids),
+                    "|",
+                    ("date_start_consumption", "=", False),
+                    ("date_start_consumption", "<=", last),
+                    "|",
+                    ("date_end_consumption", "=", False),
+                    ("date_end_consumption", ">=", first),
+                ]
+            )
+        )
+        by_night = {
+            (pricelist_id, day): [] for pricelist_id in pricelist_ids for day in dates
+        }
+        for item in items:
+            entry = (item.id, item.product_id.id, item.product_tmpl_id.id)
+            start = max(item.date_start_consumption or first, first)
+            end = min(item.date_end_consumption or last, last)
+            for offset in range((end - start).days + 1):
+                key = (item.pricelist_id.id, start + timedelta(days=offset))
+                if key in by_night:
+                    by_night[key].append(entry)
+        # As product.pricelist.item looks them up: as superuser, archived too
+        derived = (
+            self.env["pms.room.type"]
+            .sudo()
+            .with_context(active_test=False)
+            .search([("price_base_room_type_id", "!=", False)])
+        )
+        return EnginePricing(
+            items=items,
+            by_night=by_night,
+            derived_product_ids=frozenset(derived.product_id.ids),
+        )
+
     def _get_availability_response(self, search):
+        with self._pricing(search):
+            return self._compute_availability_response(search)
+
+    def _compute_availability_response(self, search):
         pricelists = self._get_published_pricelists(search.pms_property)
         room_types = self._get_room_types(search.pms_property)
         options = self._get_room_type_options(search, pricelists, room_types)
@@ -689,23 +758,31 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
         Room Only, an empty recordset, goes first when the pricelist sells it,
         and the default board service of the pricelist after it."""
         if pricelist.id not in search.pricelist_boards:
-            room_only = self.env["product.template"]._room_only_board_service()
-            boards = pricelist._get_available_board_services(
-                search.pms_property, search.check_in, search.check_out
+            search.pricelist_boards[pricelist.id] = self._sort_offer_boards(
+                pricelist,
+                pricelist._get_available_board_services(
+                    search.pms_property, search.check_in, search.check_out
+                ),
             )
-            default = pricelist.default_board_service_id
-            sold = sorted(
-                (board for board in boards - room_only if self._get_board_code(board)),
-                key=lambda board: (board != default, board.id),
-            )
-            if room_only in boards:
-                sold.insert(0, room_only.browse())
-            search.pricelist_boards[pricelist.id] = sold
         return [
             board
             for board in search.pricelist_boards[pricelist.id]
             if self._is_board_sold_in_room_type(board, room_type)
         ]
+
+    def _sort_offer_boards(self, pricelist, boards):
+        """The board services offered of those available: Room Only first,
+        as an empty recordset, then the default one of the pricelist; the ones
+        without a code are left out."""
+        room_only = self.env["product.template"]._room_only_board_service()
+        default = pricelist.default_board_service_id
+        sold = sorted(
+            (board for board in boards - room_only if self._get_board_code(board)),
+            key=lambda board: (board != default, board.id),
+        )
+        if room_only in boards:
+            sold.insert(0, room_only.browse())
+        return sold
 
     def _is_board_sold_in_room_type(self, board, room_type):
         """Whether the board service is offered in the room type.
@@ -799,12 +876,15 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
         quantities = defaultdict(float)
         for price_unit, qty in lines:
             quantities[currency.round(price_unit)] += qty
-        return sum(
-            taxes.compute_all(
-                price_unit, currency=currency, quantity=qty, product=product
-            )["total_included"]
-            for price_unit, qty in quantities.items()
-        )
+        total = 0.0
+        for price_unit, qty in quantities.items():
+            key = (product.id, currency.id, price_unit, qty)
+            if key not in search.billed_amounts:
+                search.billed_amounts[key] = taxes.compute_all(
+                    price_unit, currency=currency, quantity=qty, product=product
+                )["total_included"]
+            total += search.billed_amounts[key]
+        return total
 
     def _get_room_price(self, search, pricelist, room_type, night, adults):
         """Price of one night of the room type for that many adults; None when
