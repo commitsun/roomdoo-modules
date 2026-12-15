@@ -920,6 +920,67 @@ class TestFolioInvoicing(CommonTestPmsApi):
             "The original must be left as it was: no refund, no replacement.",
         )
 
+    def _payload_from_detail(self, test_client, invoice_id):
+        """Build the edit request a client sends back after reading an invoice."""
+        detail = test_client.get(f"/invoices/{invoice_id}").json()
+        return {
+            "partner": detail["partner"]["id"] if detail["partner"] else None,
+            "invoiceDate": detail["invoiceDate"],
+            "invoiceDateDue": detail["invoiceDateDue"],
+            "narration": detail["narration"],
+            "folioLines": detail["folioLines"],
+            "downpaymentLines": detail["downpaymentLines"],
+        }
+
+    def test_edit_posted_invoice_only_narration_is_written_in_place(self):
+        folio = self._confirmed_folio()
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice, _line = self._posted_invoice_dated(test_client, folio, 3)
+            moves_before = self.env["account.move"].search_count(
+                [("company_id", "=", self.test_company.id)]
+            )
+            payload = self._payload_from_detail(test_client, invoice.id)
+            payload["narration"] = "New terms"
+            response = test_client.put(f"/invoices/{invoice.id}", json=payload)
+            self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+            self.assertEqual(response.json()["id"], invoice.id)
+            # A client that still asks for the refund gets the same answer.
+            payload["narration"] = "Newer terms"
+            response = test_client.put(
+                f"/invoices/{invoice.id}?confirmRefund=true", json=payload
+            )
+            self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+            self.assertEqual(response.json()["id"], invoice.id)
+        invoice.invalidate_recordset()
+        self.assertEqual(invoice.state, "posted")
+        self.assertIn("Newer terms", invoice.narration)
+        self.assertFalse(invoice.reversal_move_id)
+        self.assertEqual(
+            self.env["account.move"].search_count(
+                [("company_id", "=", self.test_company.id)]
+            ),
+            moves_before,
+            "No refund and no replacement: only the notes change.",
+        )
+
+    def test_edit_posted_invoice_narration_and_line_still_refunds(self):
+        folio = self._confirmed_folio()
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice, _line = self._posted_invoice_dated(test_client, folio, 3)
+            payload = self._payload_from_detail(test_client, invoice.id)
+            payload["narration"] = "New terms"
+            payload["folioLines"][0]["description"] = "Another concept"
+            response = test_client.put(f"/invoices/{invoice.id}", json=payload)
+        self.assertEqual(response.status_code, status.HTTP_409_CONFLICT, response.text)
+        self.assertEqual(
+            response.json()["type"],
+            "/errors/invoice-refund-confirmation-required",
+        )
+        invoice.invalidate_recordset()
+        self.assertNotIn("New terms", invoice.narration or "")
+
     def test_validate_invoice_rolls_back_on_post_failure(self):
         # If action_post mutates and then raises, the savepoint must roll back
         # so the invoice is not left partially posted.
