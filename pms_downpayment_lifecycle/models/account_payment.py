@@ -1,6 +1,6 @@
 from markupsafe import Markup
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.tools import float_compare, float_is_zero
 
 
@@ -77,20 +77,37 @@ class AccountPayment(models.Model):
         )
 
     def action_draft(self):
-        # Read before calling super(): it unreconciles, and reconciled_invoice_ids
-        # is exactly what it empties.
+        # Read before _release_downpayments(): reconciled_invoice_ids is exactly
+        # what it empties.
         to_rectify = {
             payment.id: payment._downpayment_invoices()
             for payment in self
             if payment._downpayment_invoices()
         }
         # super() first on purpose. It is the step that can legitimately refuse
-        # -- a locked period rejects the unreconcile -- and refusing after having
-        # posted a credit note would leave that credit note orphaned.
+        # -- a locked entry or period -- and refusing after having posted a
+        # credit note would leave that credit note orphaned.
         res = super().action_draft()
         for payment in self.filtered(lambda p: p.id in to_rectify):
+            payment._release_downpayments(to_rectify[payment.id])
             payment._rectify_downpayments_for_reissue(to_rectify[payment.id])
         return res
+
+    def _release_downpayments(self, downpayments):
+        """Unreconcile this payment from the down payments it is about to
+        rectify, and only from those.
+
+        Up to 18.0 resetting a payment to draft unreconciled it. In 19.0 a draft
+        payment stays reconciled until its amount changes or it is cancelled, so
+        the down payment would stay settled by a payment that may never be
+        posted again, and its credit note would be left open beside it."""
+        self.ensure_one()
+        lines = self.move_id.line_ids
+        (lines.matched_debit_ids | lines.matched_credit_ids).filtered(
+            lambda partial: (
+                (partial.debit_move_id | partial.credit_move_id).move_id & downpayments
+            )
+        ).unlink()
 
     def _rectify_downpayments_for_reissue(self, downpayments):
         """Void the down payments this payment used to settle, and remember who
@@ -100,11 +117,15 @@ class AccountPayment(models.Model):
         for downpayment in downpayments:
             credit_note = downpayment._rectify_downpayment(
                 date,
-                ref=_("Down payment voided: payment %s reset to draft", self.name),
+                ref=self.env._(
+                    "Down payment voided: payment %s reset to draft",
+                    self.name,
+                ),
             )
-            # Both sides are open now -- super() released the payment -- so the
-            # invoice and its credit note settle each other and neither is left
-            # showing a debt that no longer exists.
+            # Both sides are open now -- _release_downpayments() freed the
+            # invoice from the payment -- so the invoice and its credit note
+            # settle each other and neither is left showing a debt that no
+            # longer exists.
             pending = (downpayment.line_ids | credit_note.line_ids).filtered(
                 lambda line: (
                     line.account_id.account_type == "asset_receivable"
@@ -215,12 +236,12 @@ class AccountPayment(models.Model):
             credit_note = downpayment._rectify_downpayment(
                 date,
                 amount=amount if partial else None,
-                ref=_("Refunded by payment %s", self.name),
+                ref=self.env._("Refunded by payment %s", self.name),
             )
             self._reconcile_with_refund(credit_note)
             remaining -= amount
             notes.append(
-                _(
+                self.env._(
                     "%(amount)s of %(name)s rectified as %(refund)s.",
                     amount=amount,
                     name=downpayment.name,
@@ -232,7 +253,7 @@ class AccountPayment(models.Model):
             # rest is a refund of something else and is not this module's to
             # guess at.
             notes.append(
-                _(
+                self.env._(
                     "%s of this refund does not correspond to any down payment "
                     "and was left unapplied.",
                     remaining,
@@ -245,7 +266,7 @@ class AccountPayment(models.Model):
         self.move_id.message_post(
             body=Markup("<p>%s</p><ul>%s</ul>")
             % (
-                _("Down payment refund"),
+                self.env._("Down payment refund"),
                 Markup("").join(Markup("<li>%s</li>") % note for note in notes),
             )
         )

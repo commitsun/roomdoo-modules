@@ -1,6 +1,6 @@
 from markupsafe import Markup
 
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.tools import float_compare
 
 
@@ -97,10 +97,10 @@ class PmsFolio(models.Model):
             credit_note = downpayment._rectify_downpayment(
                 date,
                 amount=standing if partial else None,
-                ref=_("Folio %s cancelled", self.name),
+                ref=self.env._("Folio %s cancelled", self.name),
             )
             notes.append(
-                _(
+                self.env._(
                     "%(name)s rectified as %(refund)s for %(amount)s.",
                     name=downpayment.name,
                     refund=credit_note.name,
@@ -112,7 +112,7 @@ class PmsFolio(models.Model):
         self.message_post(
             body=Markup("<p>%s</p><ul>%s</ul>")
             % (
-                _("Down payment cancellation"),
+                self.env._("Down payment cancellation"),
                 Markup("").join(Markup("<li>%s</li>") % note for note in notes),
             )
         )

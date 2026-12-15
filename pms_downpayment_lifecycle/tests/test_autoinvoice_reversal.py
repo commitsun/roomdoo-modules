@@ -18,7 +18,7 @@ class TestAutoinvoiceReversal(DownpaymentCase):
         folio = self._folio()
         downpayment, _line = self._downpayment(folio, self.anonymous, 50.0)
         payment = self._collect(downpayment)
-        self.company.period_lock_date = downpayment.date
+        self.company.sale_lock_date = downpayment.date
 
         reversed_moves = downpayment._reverse_downpayment_invoices()
 

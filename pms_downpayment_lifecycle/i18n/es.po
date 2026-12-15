@@ -4,40 +4,38 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-15 10:52+0000\n"
+"PO-Revision-Date: 2026-12-15 10:52+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"\n"
 "Plural-Forms: \n"
 
 #. module: pms_downpayment_lifecycle
 #. odoo-python
 #: code:addons/pms_downpayment_lifecycle/models/account_payment.py:0
-#, python-format
 msgid "%(amount)s of %(name)s rectified as %(refund)s."
 msgstr "%(amount)s de %(name)s rectificados como %(refund)s."
 
 #. module: pms_downpayment_lifecycle
 #. odoo-python
 #: code:addons/pms_downpayment_lifecycle/models/account_move.py:0
-#, python-format
 msgid ""
 "%(name)s has nothing left standing against it -- either nothing was "
 "collected, or what was collected has already been given back -- so there is "
 "no balance to move."
 msgstr ""
-"No queda nada vivo contra %(name)s -- no se cobró nada, o lo que se cobró ya "
-"se ha devuelto --, así que no hay saldo que traspasar."
+"No queda nada vivo contra %(name)s -- no se cobró nada, o lo que se cobró ya"
+" se ha devuelto --, así que no hay saldo que traspasar."
 
 #. module: pms_downpayment_lifecycle
 #. odoo-python
 #: code:addons/pms_downpayment_lifecycle/models/account_move.py:0
-#, python-format
 msgid ""
 "%(name)s is invoiced to %(partner)s, an identified third party, so it is "
 "left for accounting: rectifying VAT charged to a real customer without "
@@ -50,7 +48,6 @@ msgstr ""
 #. module: pms_downpayment_lifecycle
 #. odoo-python
 #: code:addons/pms_downpayment_lifecycle/models/account_move.py:0
-#, python-format
 msgid ""
 "%(name)s or this invoice does not have exactly one customer line, so which "
 "balance to move is ambiguous."
@@ -61,14 +58,18 @@ msgstr ""
 #. module: pms_downpayment_lifecycle
 #. odoo-python
 #: code:addons/pms_downpayment_lifecycle/models/account_move.py:0
-#, python-format
+msgid "%(name)s rectified as %(refund)s and applied to this invoice."
+msgstr "%(name)s rectificada como %(refund)s y aplicada a esta factura."
+
+#. module: pms_downpayment_lifecycle
+#. odoo-python
+#: code:addons/pms_downpayment_lifecycle/models/account_move.py:0
 msgid "%(name)s rectified as %(refund)s and transferred with %(entry)s."
 msgstr "%(name)s rectificada como %(refund)s y traspasada con %(entry)s."
 
 #. module: pms_downpayment_lifecycle
 #. odoo-python
 #: code:addons/pms_downpayment_lifecycle/models/account_move.py:0
-#, python-format
 msgid ""
 "%(name)s rectified as %(refund)s and transferred with %(entry)s. The final "
 "invoice was already settled, so the amount is left open in favour of the "
@@ -81,14 +82,23 @@ msgstr ""
 #. module: pms_downpayment_lifecycle
 #. odoo-python
 #: code:addons/pms_downpayment_lifecycle/models/pms_folio.py:0
-#, python-format
 msgid "%(name)s rectified as %(refund)s for %(amount)s."
 msgstr "%(name)s rectificada como %(refund)s por %(amount)s."
 
 #. module: pms_downpayment_lifecycle
 #. odoo-python
 #: code:addons/pms_downpayment_lifecycle/models/account_move.py:0
-#, python-format
+msgid ""
+"%(standing)s is standing as down payments on this folio while this invoice "
+"only bills %(billed)s, so which part of it belongs here cannot be told "
+"apart."
+msgstr ""
+"En este folio hay %(standing)s vivos en anticipos y esta factura solo cubre "
+"%(billed)s, así que no se puede distinguir qué parte le corresponde."
+
+#. module: pms_downpayment_lifecycle
+#. odoo-python
+#: code:addons/pms_downpayment_lifecycle/models/account_move.py:0
 msgid ""
 "%s cannot be partially rectified: it does not have exactly one line with an "
 "amount."
@@ -99,7 +109,6 @@ msgstr ""
 #. module: pms_downpayment_lifecycle
 #. odoo-python
 #: code:addons/pms_downpayment_lifecycle/models/account_payment.py:0
-#, python-format
 msgid ""
 "%s of this refund does not correspond to any down payment and was left "
 "unapplied."
@@ -107,9 +116,10 @@ msgstr ""
 "%s de esta devolución no corresponde a ningún anticipo y queda sin aplicar."
 
 #. module: pms_downpayment_lifecycle
-#: model_terms:ir.ui.view,arch_db:pms_downpayment_lifecycle.res_config_settings_view_form
-msgid "<span class=\"o_form_label\">Down payment transfer journal</span>"
-msgstr "<span class=\"o_form_label\">Diario de traspaso de anticipos</span>"
+#. odoo-python
+#: code:addons/pms_downpayment_lifecycle/models/account_move.py:0
+msgid "Applied to invoice %s"
+msgstr "Aplicado a la factura %s"
 
 #. module: pms_downpayment_lifecycle
 #: model:ir.ui.menu,name:pms_downpayment_lifecycle.menu_downpayment_cancel_pending
@@ -129,7 +139,6 @@ msgstr "Folios cancelados cuyo anticipo sigue en pie."
 #. module: pms_downpayment_lifecycle
 #. odoo-python
 #: code:addons/pms_downpayment_lifecycle/models/account_move.py:0
-#, python-format
 msgid ""
 "Cannot build the transfer entry: %(down)s or %(invoice)s does not have "
 "exactly one customer line."
@@ -148,6 +157,15 @@ msgid "Config Settings"
 msgstr "Ajustes de configuración"
 
 #. module: pms_downpayment_lifecycle
+#: model:ir.model.fields,field_description:pms_downpayment_lifecycle.field_account_move__display_name
+#: model:ir.model.fields,field_description:pms_downpayment_lifecycle.field_account_payment__display_name
+#: model:ir.model.fields,field_description:pms_downpayment_lifecycle.field_pms_folio__display_name
+#: model:ir.model.fields,field_description:pms_downpayment_lifecycle.field_res_company__display_name
+#: model:ir.model.fields,field_description:pms_downpayment_lifecycle.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "Nombre para mostrar"
+
+#. module: pms_downpayment_lifecycle
 #: model:ir.model.fields.selection,name:pms_downpayment_lifecycle.selection__account_move__downpayment_transfer_state__done
 #: model:ir.model.fields.selection,name:pms_downpayment_lifecycle.selection__account_payment__downpayment_refund_state__done
 #: model:ir.model.fields.selection,name:pms_downpayment_lifecycle.selection__pms_folio__downpayment_cancel_state__done
@@ -156,16 +174,8 @@ msgstr "Hecho"
 
 #. module: pms_downpayment_lifecycle
 #. odoo-python
-#: code:addons/pms_downpayment_lifecycle/models/account_move.py:0
-#, python-format
-msgid "Down payment %(down)s transferred to %(invoice)s"
-msgstr "Anticipo %(down)s traspasado a %(invoice)s"
-
-#. module: pms_downpayment_lifecycle
-#. odoo-python
 #: code:addons/pms_downpayment_lifecycle/models/pms_folio.py:0
 #: model:ir.model.fields,field_description:pms_downpayment_lifecycle.field_pms_folio__downpayment_cancel_state
-#, python-format
 msgid "Down payment cancellation"
 msgstr "Cancelación de anticipo"
 
@@ -176,9 +186,14 @@ msgstr "Detalle de la cancelación del anticipo"
 
 #. module: pms_downpayment_lifecycle
 #. odoo-python
+#: code:addons/pms_downpayment_lifecycle/models/account_move.py:0
+msgid "Down payment left for review"
+msgstr "Anticipo pendiente de revisión"
+
+#. module: pms_downpayment_lifecycle
+#. odoo-python
 #: code:addons/pms_downpayment_lifecycle/models/account_payment.py:0
 #: model:ir.model.fields,field_description:pms_downpayment_lifecycle.field_account_payment__downpayment_refund_state
-#, python-format
 msgid "Down payment refund"
 msgstr "Devolución de anticipo"
 
@@ -197,28 +212,31 @@ msgstr "Anticipo a reemitir a"
 #: code:addons/pms_downpayment_lifecycle/models/account_move.py:0
 #: model:ir.model.fields,field_description:pms_downpayment_lifecycle.field_account_bank_statement_line__downpayment_transfer_state
 #: model:ir.model.fields,field_description:pms_downpayment_lifecycle.field_account_move__downpayment_transfer_state
-#: model:ir.model.fields,field_description:pms_downpayment_lifecycle.field_account_payment__downpayment_transfer_state
-#, python-format
 msgid "Down payment transfer"
 msgstr "Traspaso de anticipo"
 
 #. module: pms_downpayment_lifecycle
 #: model:ir.model.fields,field_description:pms_downpayment_lifecycle.field_account_bank_statement_line__downpayment_transfer_message
 #: model:ir.model.fields,field_description:pms_downpayment_lifecycle.field_account_move__downpayment_transfer_message
-#: model:ir.model.fields,field_description:pms_downpayment_lifecycle.field_account_payment__downpayment_transfer_message
 msgid "Down payment transfer detail"
 msgstr "Detalle del traspaso del anticipo"
 
 #. module: pms_downpayment_lifecycle
+#. odoo-python
+#: code:addons/pms_downpayment_lifecycle/models/account_move.py:0
+msgid "Down payment transfer failed"
+msgstr "Falló el traspaso del anticipo"
+
+#. module: pms_downpayment_lifecycle
 #: model:ir.model.fields,field_description:pms_downpayment_lifecycle.field_res_company__downpayment_transfer_journal_id
 #: model:ir.model.fields,field_description:pms_downpayment_lifecycle.field_res_config_settings__downpayment_transfer_journal_id
+#: model_terms:ir.ui.view,arch_db:pms_downpayment_lifecycle.res_config_settings_view_form
 msgid "Down payment transfer journal"
 msgstr "Diario de traspaso de anticipos"
 
 #. module: pms_downpayment_lifecycle
 #. odoo-python
 #: code:addons/pms_downpayment_lifecycle/models/account_payment.py:0
-#, python-format
 msgid "Down payment voided: payment %s reset to draft"
 msgstr "Anticipo anulado: el cobro %s ha vuelto a borrador"
 
@@ -250,10 +268,24 @@ msgstr ""
 
 #. module: pms_downpayment_lifecycle
 #. odoo-python
+#: code:addons/pms_downpayment_lifecycle/models/account_move.py:0
+msgid "Folio %(folio)s: down payment %(down)s transferred to %(invoice)s"
+msgstr "Folio %(folio)s: anticipo %(down)s traspasado a %(invoice)s"
+
+#. module: pms_downpayment_lifecycle
+#. odoo-python
 #: code:addons/pms_downpayment_lifecycle/models/pms_folio.py:0
-#, python-format
 msgid "Folio %s cancelled"
 msgstr "Folio %s cancelado"
+
+#. module: pms_downpayment_lifecycle
+#: model:ir.model.fields,field_description:pms_downpayment_lifecycle.field_account_move__id
+#: model:ir.model.fields,field_description:pms_downpayment_lifecycle.field_account_payment__id
+#: model:ir.model.fields,field_description:pms_downpayment_lifecycle.field_pms_folio__id
+#: model:ir.model.fields,field_description:pms_downpayment_lifecycle.field_res_company__id
+#: model:ir.model.fields,field_description:pms_downpayment_lifecycle.field_res_config_settings__id
+msgid "ID"
+msgstr "ID"
 
 #. module: pms_downpayment_lifecycle
 #: model:ir.model,name:pms_downpayment_lifecycle.model_account_move
@@ -263,9 +295,8 @@ msgstr "Asiento contable"
 #. module: pms_downpayment_lifecycle
 #: model_terms:ir.ui.view,arch_db:pms_downpayment_lifecycle.res_config_settings_view_form
 msgid ""
-"Journal for the entry that moves a down payment from the\n"
-"                            customer it was invoiced to onto the customer of the\n"
-"                            final invoice."
+"Journal for the entry that moves a down payment from the customer it was "
+"invoiced to onto the customer of the final invoice."
 msgstr ""
 "Diario del asiento que traspasa un anticipo del cliente al que se facturó al"
 " cliente de la factura final."
@@ -291,7 +322,6 @@ msgstr "Revisión manual"
 #. module: pms_downpayment_lifecycle
 #. odoo-python
 #: code:addons/pms_downpayment_lifecycle/models/account_move.py:0
-#, python-format
 msgid "No journal configured to post the down payment transfer of company %s."
 msgstr ""
 "No hay diario configurado para contabilizar el traspaso de anticipos de la "
@@ -334,7 +364,6 @@ msgstr "Pendientes de traspaso"
 #. module: pms_downpayment_lifecycle
 #. odoo-python
 #: code:addons/pms_downpayment_lifecycle/models/account_payment.py:0
-#, python-format
 msgid "Refunded by payment %s"
 msgstr "Devuelto por el cobro %s"
 
@@ -363,7 +392,6 @@ msgstr ""
 #. module: pms_downpayment_lifecycle
 #: model:ir.model.fields,help:pms_downpayment_lifecycle.field_account_bank_statement_line__downpayment_transfer_state
 #: model:ir.model.fields,help:pms_downpayment_lifecycle.field_account_move__downpayment_transfer_state
-#: model:ir.model.fields,help:pms_downpayment_lifecycle.field_account_payment__downpayment_transfer_state
 msgid ""
 "Set on a final invoice that absorbed a down payment issued to a different "
 "customer. The transfer itself runs in its own job, so that a down payment "
@@ -396,7 +424,6 @@ msgstr ""
 #. module: pms_downpayment_lifecycle
 #. odoo-python
 #: code:addons/pms_downpayment_lifecycle/models/account_move.py:0
-#, python-format
 msgid ""
 "The credit note cannot be posted in journal %(journal)s while these older "
 "drafts are open: %(drafts)s. Validate or cancel them first."
@@ -408,6 +435,15 @@ msgstr ""
 #. module: pms_downpayment_lifecycle
 #. odoo-python
 #: code:addons/pms_downpayment_lifecycle/models/account_move.py:0
-#, python-format
+msgid ""
+"The folio still has %s line(s) left to invoice, so it cannot be told whether"
+" the down payment belongs to this invoice or to the next one."
+msgstr ""
+"Al folio le quedan %s línea(s) por facturar, así que no se puede saber si el"
+" anticipo corresponde a esta factura o a la siguiente."
+
+#. module: pms_downpayment_lifecycle
+#. odoo-python
+#: code:addons/pms_downpayment_lifecycle/models/account_move.py:0
 msgid "Transfer of down payment %s"
 msgstr "Traspaso del anticipo %s"

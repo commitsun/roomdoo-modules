@@ -15,9 +15,12 @@ class TestDownpaymentTransferBlocks(AccountTestInvoicingCommon):
     silently falsify two customers' balances."""
 
     @classmethod
-    def setUpClass(cls, chart_template_ref=None):
-        super().setUpClass(chart_template_ref=chart_template_ref)
+    def setUpClass(cls):
+        super().setUpClass()
         cls.company = cls.company_data["company"]
+        # A credit note copies folio_line_ids, and writing a many2many requires
+        # read access to its model even when it is empty.
+        cls.env.user.group_ids = [(4, cls.env.ref("pms.group_pms_user").id)]
 
     def _invoice(self, partner, amount, post=True, date=TODAY, term=None):
         """Created without a payment term unless one is asked for: an

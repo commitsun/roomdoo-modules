@@ -21,10 +21,26 @@ class DownpaymentCase(TestPms, AccountTestInvoicingCommon):
         # The queue.job.function record is written while this module is being
         # installed, after job_config's ormcache has already been populated in
         # the same registry.
-        cls.env.registry.clear_caches()
+        cls.env.registry.clear_cache()
         cls.anonymous = cls.env.ref("pms.various_pms_partner")
+        # The down payment product without taxes, as pms creates it. Left to
+        # pms here, account would give it, having no company, the default sale
+        # tax of every other company, and VAT would land on top of the amounts
+        # these tests collect.
+        deposit = cls.env["product.product"].create(
+            {
+                "name": "Down payment",
+                "type": "service",
+                "invoice_policy": "order",
+                "company_id": cls.company.id,
+                "taxes_id": [(6, 0, [])],
+            }
+        )
+        cls.env["ir.config_parameter"].sudo().set_param(
+            "sale.default_deposit_product_id", deposit.id
+        )
         income = cls.env["account.account"].search(
-            [("account_type", "=", "income"), ("company_id", "=", cls.company.id)],
+            [("account_type", "=", "income"), ("company_ids", "in", cls.company.id)],
             limit=1,
         )
         cls.sale_journal = cls.env["account.journal"].create(

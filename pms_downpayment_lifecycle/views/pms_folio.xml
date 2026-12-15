@@ -3,7 +3,7 @@
     <record id="action_downpayment_cancel_pending" model="ir.actions.act_window">
         <field name="name">Cancellations pending rectification</field>
         <field name="res_model">pms.folio</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field
             name="domain"
         >[('downpayment_cancel_state', 'in', ('pending', 'failed'))]</field>

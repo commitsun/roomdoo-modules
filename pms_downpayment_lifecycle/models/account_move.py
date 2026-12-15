@@ -1,9 +1,8 @@
 import logging
-from datetime import date
 
 from markupsafe import Markup
 
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_compare, float_is_zero
 
@@ -49,7 +48,9 @@ class AccountMove(models.Model):
 
     def _mark_downpayment_transfer(self):
         for move in self:
-            if move.move_type != "out_invoice" or not move.folio_ids:
+            # Sudo: any accountant posts customer invoices, and reading folio_ids
+            # without access to folios raises instead of coming back empty.
+            if move.move_type != "out_invoice" or not move.sudo().folio_ids:
                 continue
             if move._is_downpayment():
                 continue
@@ -115,7 +116,7 @@ class AccountMove(models.Model):
         rounding = self.company_id.currency_id.rounding
         standing = sum(d._amount_open_to_rectify() for d in downpayments)
         if float_compare(standing, self.amount_total, precision_rounding=rounding) > 0:
-            return _(
+            return self.env._(
                 "%(standing)s is standing as down payments on this folio while "
                 "this invoice only bills %(billed)s, so which part of it belongs "
                 "here cannot be told apart.",
@@ -128,7 +129,7 @@ class AccountMove(models.Model):
             if qty > 0
         }
         if pending:
-            return _(
+            return self.env._(
                 "The folio still has %s line(s) left to invoice, so it cannot be "
                 "told whether the down payment belongs to this invoice or to the "
                 "next one.",
@@ -157,7 +158,7 @@ class AccountMove(models.Model):
             self.downpayment_transfer_message = message
             self.message_post(
                 body=Markup("<p>%s</p><p>%s</p>")
-                % (_("Down payment transfer failed"), message)
+                % (self.env._("Down payment transfer failed"), message)
             )
             _logger.exception("Down payment transfer failed for %s", self.display_name)
             return False
@@ -171,7 +172,7 @@ class AccountMove(models.Model):
             self.downpayment_transfer_message = ambiguity
             self.message_post(
                 body=Markup("<p>%s</p><p>%s</p>")
-                % (_("Down payment left for review"), ambiguity)
+                % (self.env._("Down payment left for review"), ambiguity)
             )
             return True
         notes = []
@@ -183,7 +184,7 @@ class AccountMove(models.Model):
         self.message_post(
             body=Markup("<p>%s</p><ul>%s</ul>")
             % (
-                _("Down payment transfer"),
+                self.env._("Down payment transfer"),
                 Markup("").join(Markup("<li>%s</li>") % n[1] for n in notes),
             )
         )
@@ -200,7 +201,7 @@ class AccountMove(models.Model):
         if not anonymous or downpayment.partner_id != anonymous:
             return (
                 "manual",
-                _(
+                self.env._(
                     "%(name)s is invoiced to %(partner)s, an identified third "
                     "party, so it is left for accounting: rectifying VAT charged "
                     "to a real customer without refunding them is not the same "
@@ -215,7 +216,7 @@ class AccountMove(models.Model):
         if not source or not target:
             return (
                 "manual",
-                _(
+                self.env._(
                     "%(name)s or this invoice does not have exactly one customer "
                     "line, so which balance to move is ambiguous.",
                     name=downpayment.name,
@@ -235,7 +236,7 @@ class AccountMove(models.Model):
         if float_is_zero(amount, precision_rounding=rounding):
             return (
                 "manual",
-                _(
+                self.env._(
                     "%(name)s has nothing left standing against it -- either "
                     "nothing was collected, or what was collected has already "
                     "been given back -- so there is no balance to move.",
@@ -262,7 +263,7 @@ class AccountMove(models.Model):
             (transfer.line_ids.filtered(lambda line: line.credit) | pending).reconcile()
             return (
                 "done",
-                _(
+                self.env._(
                     "%(name)s rectified as %(refund)s and transferred with %(entry)s.",
                     name=downpayment.name,
                     refund=credit_note.name,
@@ -271,7 +272,7 @@ class AccountMove(models.Model):
             )
         return (
             "done",
-            _(
+            self.env._(
                 "%(name)s rectified as %(refund)s and transferred with "
                 "%(entry)s. The final invoice was already settled, so the amount "
                 "is left open in favour of the customer.",
@@ -297,7 +298,7 @@ class AccountMove(models.Model):
         credit_note = downpayment._rectify_downpayment(
             date,
             amount=downpayment._partial_rectification_amount(),
-            ref=_("Applied to invoice %s", self.name),
+            ref=self.env._("Applied to invoice %s", self.name),
         )
         pending = (credit_note.line_ids | self.line_ids).filtered(
             lambda line: (
@@ -311,7 +312,7 @@ class AccountMove(models.Model):
             ).reconcile()
         return (
             "done",
-            _(
+            self.env._(
                 "%(name)s rectified as %(refund)s and applied to this invoice.",
                 name=downpayment.name,
                 refund=credit_note.name,
@@ -350,7 +351,7 @@ class AccountMove(models.Model):
         euro twice."""
         self.ensure_one()
         rectified = sum(
-            self.reversal_move_id.filtered(lambda m: m.state == "posted").mapped(
+            self.reversal_move_ids.filtered(lambda m: m.state == "posted").mapped(
                 "amount_total"
             )
         )
@@ -404,7 +405,7 @@ class AccountMove(models.Model):
                 {
                     "date": date,
                     "invoice_date": date,
-                    "ref": ref or _("Transfer of down payment %s", self.name),
+                    "ref": ref or self.env._("Transfer of down payment %s", self.name),
                 }
             ],
             cancel=False,
@@ -419,7 +420,7 @@ class AccountMove(models.Model):
 
         ``price_unit`` is net of tax, so it is scaled by the ratio rather than
         set to the amount: setting it directly would rectify the amount plus its
-        VAT. Writing on the line is enough to resync the tax line -- in 16.0
+        VAT. Writing on the line is enough to resync the tax line -- in 19.0
         ``account.move.line.write`` runs inside ``_sync_dynamic_lines``."""
         self.ensure_one()
         rounding = self.currency_id.rounding
@@ -428,7 +429,7 @@ class AccountMove(models.Model):
             self.amount_total, precision_rounding=rounding
         ):
             raise UserError(
-                _(
+                self.env._(
                     "%s cannot be partially rectified: it does not have exactly "
                     "one line with an amount.",
                     self.display_name,
@@ -473,7 +474,7 @@ class AccountMove(models.Model):
         blocking = self.env["account.move"].search(domain, limit=3)
         if blocking:
             raise UserError(
-                _(
+                self.env._(
                     "The credit note cannot be posted in journal %(journal)s "
                     "while these older drafts are open: %(drafts)s. Validate or "
                     "cancel them first.",
@@ -491,7 +492,7 @@ class AccountMove(models.Model):
         journal = self.company_id._get_downpayment_transfer_journal()
         if not journal:
             raise UserError(
-                _(
+                self.env._(
                     "No journal configured to post the down payment transfer of "
                     "company %s.",
                     self.company_id.display_name,
@@ -501,7 +502,7 @@ class AccountMove(models.Model):
         target = self._receivable_line_for_transfer()
         if not source or not target:
             raise UserError(
-                _(
+                self.env._(
                     "Cannot build the transfer entry: %(down)s or %(invoice)s "
                     "does not have exactly one customer line.",
                     down=downpayment.display_name,
@@ -509,7 +510,7 @@ class AccountMove(models.Model):
                 )
             )
         folios = ", ".join(self.folio_ids.mapped("name"))
-        label = _(
+        label = self.env._(
             "Folio %(folio)s: down payment %(down)s transferred to %(invoice)s",
             folio=folios,
             down=downpayment.name,
@@ -576,12 +577,15 @@ class AccountMove(models.Model):
         return super(AccountMove, self - locked)._reverse_downpayment_invoices()
 
     def _is_in_locked_period(self):
-        """Read from the company, not from ``_get_user_fiscal_lock_date``: the
-        cron runs as a user that only sees the fiscal year lock, and the
-        closed month is locked through ``period_lock_date``."""
+        """The lock date the company enforces on this entry: the global and
+        hard lock dates, plus the sales lock date on a sales journal, which is
+        where the closed month lives once ``period_lock_date`` is gone.
+
+        Lock date exceptions are ignored, so the cron and the hotel staff see
+        the same closed period: an exception lets a user edit the entries of a
+        closed period, not rewrite its customer balances."""
         self.ensure_one()
-        lock_date = max(
-            self.company_id.period_lock_date or date.min,
-            self.company_id.fiscalyear_lock_date or date.min,
+        lock_date = self.company_id._get_user_fiscal_lock_date(
+            self.journal_id, ignore_exceptions=True
         )
         return self.date <= lock_date
