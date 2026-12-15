@@ -6,7 +6,7 @@ import tempfile
 
 import xlsxwriter
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.misc import find_in_path
 
@@ -56,7 +56,7 @@ class IrActionsReport(models.Model):
             try:
                 lo_bin = find_in_path("soffice")
             except OSError as exc:
-                raise UserError(_("LibreOffice is not installed.")) from exc
+                raise UserError(self.env._("LibreOffice is not installed.")) from exc
 
         with tempfile.TemporaryDirectory() as tmpdir:
             xlsx_path = os.path.join(tmpdir, "report.xlsx")
@@ -72,19 +72,23 @@ class IrActionsReport(models.Model):
                         "--outdir",
                         tmpdir,
                         xlsx_path,
-                        "-env:UserInstallation=file:%s"
-                        % os.path.join(tmpdir, "lo_profile"),
+                        "-env:UserInstallation=file:"
+                        + os.path.join(tmpdir, "lo_profile"),
                     ],
                     stderr=subprocess.STDOUT,
                     timeout=120,
                 )
             except subprocess.CalledProcessError as exc:
                 raise UserError(
-                    _("LibreOffice conversion failed:\n%s")
-                    % exc.output.decode(errors="replace")
+                    self.env._(
+                        "LibreOffice conversion failed:\n%s",
+                        exc.output.decode(errors="replace"),
+                    )
                 ) from exc
             except subprocess.TimeoutExpired as exc:
-                raise UserError(_("LibreOffice conversion timed out.")) from exc
+                raise UserError(
+                    self.env._("LibreOffice conversion timed out.")
+                ) from exc
 
             with open(os.path.join(tmpdir, "report.pdf"), "rb") as fh:
                 return fh.read(), "pdf"

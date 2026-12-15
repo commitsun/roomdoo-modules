@@ -1,7 +1,7 @@
 import math
 from datetime import date
 
-from odoo import _, models
+from odoo import models
 
 COLOR_TITLE = "#1F3864"
 COLOR_FOLIO_HEADER = "#BFBFBF"
@@ -201,7 +201,7 @@ class PmsFolioReportXlsx(models.AbstractModel):
 
     def _sheet_summary(self, workbook, fmt, folios):
         """Sheet 1: one block per folio with its reservations listed below."""
-        ws = workbook.add_worksheet(_("Summary"))
+        ws = workbook.add_worksheet(self.env._("Summary"))
         ws.set_landscape()
         ws.set_paper(9)  # A4
         ws.set_margins(left=0.3, right=0.3, top=0.5, bottom=0.5)
@@ -213,13 +213,13 @@ class PmsFolioReportXlsx(models.AbstractModel):
 
         # Title row
         ws.set_row(0, 30)
-        ws.merge_range(0, 0, 0, 9, _("BOOKING REPORT – SUMMARY"), fmt["title"])
+        ws.merge_range(0, 0, 0, 9, self.env._("BOOKING REPORT – SUMMARY"), fmt["title"])
 
         # Subtitle: property name + generation date
         props = folios.mapped("pms_property_id")
         prop_name = props[0].name if len(props) == 1 else self.env.company.name
         today_str = date.today().strftime("%d/%m/%Y")
-        subtitle = f"{prop_name}  ·  {_('Generated')}: {today_str}"
+        subtitle = f"{prop_name}  ·  {self.env._('Generated')}: {today_str}"
         ws.set_row(1, 18)
         ws.merge_range(1, 0, 1, 9, subtitle, fmt["subtitle"])
 
@@ -229,14 +229,14 @@ class PmsFolioReportXlsx(models.AbstractModel):
             ws.set_row(row, 30)
             for col, lbl in enumerate(
                 [
-                    _("Sequence"),
-                    _("Guest"),
-                    _("Phone"),
-                    _("Channel / Agency"),
-                    _("Total"),
-                    _("Paid"),
-                    _("Pending"),
-                    _("Invoice Status"),
+                    self.env._("Sequence"),
+                    self.env._("Guest"),
+                    self.env._("Phone"),
+                    self.env._("Channel / Agency"),
+                    self.env._("Total"),
+                    self.env._("Paid"),
+                    self.env._("Pending"),
+                    self.env._("Invoice Status"),
                     "",
                     "",
                 ]
@@ -281,7 +281,7 @@ class PmsFolioReportXlsx(models.AbstractModel):
 
             # Comment row (merged across all columns)
             if folio.internal_comment:
-                comment_text = f"{_('Comments')}: {folio.internal_comment}"
+                comment_text = f"{self.env._('Comments')}: {folio.internal_comment}"
                 n_lines = max(1, comment_text.count("\n") + 1)
                 ws.set_row(row, 15 * n_lines)  # 15 pt ≈ one text line at 8 pt font
                 ws.merge_range(row, 0, row, 9, comment_text, fmt["comment"])
@@ -291,16 +291,16 @@ class PmsFolioReportXlsx(models.AbstractModel):
             ws.set_row(row, 30)
             for col, lbl in enumerate(
                 [
-                    _("Res. Code"),
-                    _("Status"),
-                    _("Room"),
-                    _("Check-in"),
-                    _("Check-out"),
-                    _("Nights"),
-                    _("Sold Category"),
-                    _("Adults"),
-                    _("Children"),
-                    _("Res. Total"),
+                    self.env._("Res. Code"),
+                    self.env._("Status"),
+                    self.env._("Room"),
+                    self.env._("Check-in"),
+                    self.env._("Check-out"),
+                    self.env._("Nights"),
+                    self.env._("Sold Category"),
+                    self.env._("Adults"),
+                    self.env._("Children"),
+                    self.env._("Res. Total"),
                 ]
             ):
                 ws.write(row, col, lbl, fmt["col_hdr"])
@@ -351,25 +351,25 @@ class PmsFolioReportXlsx(models.AbstractModel):
 
     def _sheet_reservations(self, workbook, fmt, folios):
         """Sheet 2: flat list with one row per folio (summary view for exports)."""
-        ws = workbook.add_worksheet(_("Reservations"))
+        ws = workbook.add_worksheet(self.env._("Reservations"))
         headers = [
-            _("Reference Code"),
-            _("Status"),
-            _("First Arrival"),
-            _("Last Departure"),
-            _("# Reservations"),
-            _("Room(s)"),
-            _("Guest"),
-            _("Phone"),
-            _("Adults"),
-            _("Children"),
-            _("Channel / Agency"),
-            _("Internal Notes"),
-            _("Total"),
-            _("Paid"),
-            _("Pending"),
-            _("Payment Status"),
-            _("Invoice Status"),
+            self.env._("Reference Code"),
+            self.env._("Status"),
+            self.env._("First Arrival"),
+            self.env._("Last Departure"),
+            self.env._("# Reservations"),
+            self.env._("Room(s)"),
+            self.env._("Guest"),
+            self.env._("Phone"),
+            self.env._("Adults"),
+            self.env._("Children"),
+            self.env._("Channel / Agency"),
+            self.env._("Internal Notes"),
+            self.env._("Total"),
+            self.env._("Paid"),
+            self.env._("Pending"),
+            self.env._("Payment Status"),
+            self.env._("Invoice Status"),
         ]
         # Column widths in characters, same order as headers above
         widths = [14, 12, 12, 12, 6, 20, 22, 14, 6, 6, 18, 30, 12, 12, 12, 14, 16]
@@ -433,23 +433,23 @@ class PmsFolioReportXlsx(models.AbstractModel):
 
     def _sheet_rooms_detail(self, workbook, fmt, folios):
         """Sheet 3: one row per reservation; folios alternate background color."""
-        ws = workbook.add_worksheet(_("Room Detail"))
+        ws = workbook.add_worksheet(self.env._("Room Detail"))
         headers = [
-            _("Res. Code"),
-            _("Res. Status"),
-            _("Check-in"),
-            _("Check-out"),
-            _("Nights"),
-            _("Room(s)"),
-            _("Sold Category"),
-            _("Guest"),
-            _("Phone"),
-            _("Adults"),
-            _("Children"),
-            _("Channel / Agency"),
-            _("Internal Notes"),
-            _("Res. Total"),
-            _("Payment Status"),
+            self.env._("Res. Code"),
+            self.env._("Res. Status"),
+            self.env._("Check-in"),
+            self.env._("Check-out"),
+            self.env._("Nights"),
+            self.env._("Room(s)"),
+            self.env._("Sold Category"),
+            self.env._("Guest"),
+            self.env._("Phone"),
+            self.env._("Adults"),
+            self.env._("Children"),
+            self.env._("Channel / Agency"),
+            self.env._("Internal Notes"),
+            self.env._("Res. Total"),
+            self.env._("Payment Status"),
         ]
         # Column widths in characters, same order as headers above
         widths = [14, 14, 12, 12, 6, 14, 18, 22, 14, 6, 6, 18, 30, 12, 14]

@@ -1,7 +1,6 @@
-/** @odoo-module **/
-
 import {download} from "@web/core/network/download";
 import {registry} from "@web/core/registry";
+import {user} from "@web/core/user";
 
 registry
     .category("ir.actions.report handlers")
@@ -19,9 +18,7 @@ registry
             if (actionContext.active_ids) {
                 url += `/${actionContext.active_ids.join(",")}`;
             }
-            const context = encodeURIComponent(
-                JSON.stringify(env.services.user.context)
-            );
+            const context = encodeURIComponent(JSON.stringify(user.context));
             url += `?context=${context}`;
         }
         env.services.ui.block();
@@ -30,7 +27,7 @@ registry
                 url: "/report/download",
                 data: {
                     data: JSON.stringify([url, action.report_type]),
-                    context: JSON.stringify(env.services.user.context),
+                    context: JSON.stringify(user.context),
                 },
             });
         } finally {

@@ -45,11 +45,13 @@ class XlsxPdfReportController(ReportController):
         return super().report_routes(reportname, docids, converter, **data)
 
     @route()
-    def report_download(self, data, context=None, token=None):
+    def report_download(self, data, context=None, token=None, readonly=True):
         requestcontent = json.loads(data)
         url, report_type = requestcontent[0], requestcontent[1]
         if report_type != "xlsx_pdf":
-            return super().report_download(data, context=context, token=token)
+            return super().report_download(
+                data, context=context, token=token, readonly=readonly
+            )
         try:
             reportname = url.split("/report/xlsx_pdf/")[1].split("?")[0]
             docids = None
@@ -72,14 +74,15 @@ class XlsxPdfReportController(ReportController):
                 )
 
             report = request.env["ir.actions.report"]._get_report_from_name(reportname)
-            filename = "%s.pdf" % report.name
+            filename = f"{report.name}.pdf"
             if docids:
                 ids = [int(x) for x in docids.split(",")]
                 obj = request.env[report.model].browse(ids)
                 if report.print_report_name and not len(obj) > 1:
-                    filename = "%s.pdf" % safe_eval(
+                    report_name = safe_eval(
                         report.print_report_name, {"object": obj, "time": time}
                     )
+                    filename = f"{report_name}.pdf"
             if not response.headers.get("Content-Disposition"):
                 response.headers.add(
                     "Content-Disposition", content_disposition(filename)
