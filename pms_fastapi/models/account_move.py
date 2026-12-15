@@ -1,4 +1,6 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+from odoo.tools.misc import format_date
 
 
 class AccountMove(models.Model):
@@ -109,3 +111,26 @@ class AccountMove(models.Model):
                         or move.pms_property_id.id in j.pms_property_ids.ids
                     )
                 )
+
+    def _raise_older_conflicting_invoices(self):
+        """Name the drafts that block the validation, so they can be found."""
+        self.ensure_one()
+        drafts = self.search(
+            self._get_older_conflicting_invoices_domain(), order="invoice_date, id"
+        )
+        labels = [
+            "{} ({})".format(
+                ", ".join(draft.folio_ids.mapped("name")) or draft.display_name,
+                format_date(self.env, draft.invoice_date),
+            )
+            for draft in drafts
+        ]
+        raise UserError(
+            _(
+                "Chronology conflict: this invoice cannot be validated with date "
+                "%(date)s because there are drafts with an earlier date: "
+                "%(drafts)s. Validate them first or remove their date.",
+                date=format_date(self.env, self.invoice_date),
+                drafts="; ".join(labels),
+            )
+        )

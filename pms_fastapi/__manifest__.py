@@ -14,6 +14,7 @@
         "partner_firstname",
         "phone_validation",
         "account_payment_partner",
+        "account_invoice_constraint_chronology",
         "pms_api_rest",  # temporal
         "pms_partner_identification",
         "partner_identification_unique",

@@ -189,6 +189,16 @@ msgid "Cash session note"
 msgstr "Nota de la sesión de caja"
 
 #. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/models/account_move.py:0
+#, python-format
+msgid ""
+"Chronology conflict: this invoice cannot be validated with date %(date)s "
+"because there are drafts with an earlier date: %(drafts)s. Validate them "
+"first or remove their date."
+msgstr "Conflicto en la cronología: esta factura no se puede validar con fecha %(date)s porque hay proformas con una fecha anterior: %(drafts)s. Valídalas primero o quítales la fecha."
+
+#. module: pms_fastapi
 #: model:ir.model,name:pms_fastapi.model_res_partner
 msgid "Contact"
 msgstr "Contacto"
