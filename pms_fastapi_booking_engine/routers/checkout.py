@@ -9,6 +9,7 @@ from datetime import timedelta
 from typing import Annotated, Any
 from urllib.parse import parse_qsl, urlsplit
 
+import psycopg2
 import pytz
 from fastapi import Header, Request, Response
 from fastapi.responses import RedirectResponse
@@ -565,7 +566,24 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
                 _("Payment method not available"),
                 _("The payment method is not one of the methods of the preview."),
             )
-        folio = self._create_folio(quote, request)
+        try:
+            # Written at once, inside a savepoint: two guests booking the last
+            # room at the same time can both create the availability row of a
+            # night that had none, and the one that loses only has to search
+            # again. Concurrency errors go up instead: Odoo retries the request,
+            # which then finds the room taken.
+            with self.env.cr.savepoint():
+                folio = self._create_folio(quote, request)
+                self.env.flush_all()
+        except psycopg2.IntegrityError:
+            _logger.info(
+                "Booking engine: booking of %s at %s lost to a concurrent one",
+                [unit.offer.id for unit in quote.units],
+                pms_property.name,
+            )
+            return self._offer_unavailable_problem(
+                list(dict.fromkeys(unit.offer.id for unit in quote.units))
+            )
         due_now = preview.payment.dueNow
         hold_minutes = pms_property.booking_engine_hold_minutes or 15
         booking = Booking.create(

@@ -4,6 +4,8 @@ from datetime import timedelta
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
+import psycopg2
+
 from odoo import fields
 from odoo.tests import tagged
 
@@ -414,6 +416,57 @@ class TestCheckout(BookingEngineCase):
         # Not offered in the single
         single_offers = self._offer_id(self.pricelist_flexible, self.single, board)
         self.assertEqual(self._preview([(single_offers, 1)], adults=1).status_code, 409)
+
+    def test_create_lost_to_a_concurrent_booking(self):
+        # Two guests booking the last room at once can both create the
+        # availability row of a night: the one that loses searches again
+        helper_class = type(self.env["pms_booking_engine.checkout_router.helper"])
+        create_folio = helper_class._create_folio
+
+        def racing(helper, quote, request):
+            create_folio(helper, quote, request)
+            raise psycopg2.errors.UniqueViolation("duplicate key value")
+
+        folios = self.env["pms.folio"].search_count([])
+        with patch.object(helper_class, "_create_folio", racing):
+            response = self._create(
+                self._booking_request([(self._flexible_double(), 1)], 206.0, 0.0)
+            )
+
+        self.assertEqual(response.status_code, 409, response.text)
+        self.assertEqual(response.json()["type"], "/errors/offer-unavailable")
+        self.assertEqual(response.json()["offerIds"], [self._flexible_double()])
+        # Nothing of the lost booking is left
+        self.assertEqual(self.env["pms.folio"].search_count([]), folios)
+        self.assertFalse(self.env["pms.booking.engine.booking"].search([]))
+
+    def test_concurrency_error_is_not_taken_for_a_mail_error(self):
+        booking = self._booking(
+            self._create(
+                self._booking_request([(self._flexible_double(), 1)], 206.0, 0.0)
+            )
+        )
+        self.pms_property.property_confirmed_template = self.env.ref(
+            "pms.confirmed_reservation_email"
+        )
+        Template = type(self.env["mail.template"])
+
+        # A failing mail does not undo the booking
+        with patch.object(Template, "send_mail", side_effect=ValueError("SMTP")):
+            with self.assertLogs(
+                "odoo.addons.pms_fastapi_booking_engine.models."
+                "pms_booking_engine_booking",
+                level="ERROR",
+            ):
+                booking._send_confirmation_mail()
+        # A concurrency error goes up, for Odoo to retry the request
+        with patch.object(
+            Template,
+            "send_mail",
+            side_effect=psycopg2.errors.SerializationFailure("concurrent update"),
+        ):
+            with self.assertRaises(psycopg2.OperationalError):
+                booking._send_confirmation_mail()
 
     def test_create_replay_and_key_reused(self):
         body = self._booking_request([(self._flexible_double(), 1)], 206.0, 0.0)

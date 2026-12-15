@@ -5,6 +5,8 @@ import re
 import secrets
 from urllib.parse import urlencode, urlsplit, urlunsplit
 
+import psycopg2
+
 from odoo import _, api, fields, models
 from odoo.tools import consteq
 
@@ -220,6 +222,11 @@ class PmsBookingEngineBooking(models.Model):
         template = folio.pms_property_id.property_confirmed_template
         if not template or not folio.email:
             return
+        # Write the booking first, out of the reach of the mail: a concurrency
+        # error of the booking itself (two guests taking the last room) has to
+        # reach the request, which Odoo retries, instead of being taken for a
+        # failed mail and leaving the transaction aborted.
+        self.env.flush_all()
         try:
             with self.env.cr.savepoint():
                 template.send_mail(
@@ -230,6 +237,8 @@ class PmsBookingEngineBooking(models.Model):
                         "auto_delete": False,
                     },
                 )
+        except psycopg2.OperationalError:
+            raise
         except Exception:
             # The booking is confirmed anyway: the mail can be sent by hand
             _logger.exception(
