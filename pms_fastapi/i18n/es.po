@@ -596,6 +596,13 @@ msgstr "Error al crear la factura"
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #, python-format
+msgid "Invoice date before the refund"
+msgstr "La fecha de la factura es anterior a la del abono"
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
+#, python-format
 msgid "Invoice not deletable"
 msgstr "Factura no eliminable"
 
@@ -1436,6 +1443,15 @@ msgstr "Impuestos no incluidos en el precio"
 #, python-format
 msgid "The contact has no fiscal identification number configured."
 msgstr "El contacto no tiene configurado un número de identificación fiscal."
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
+#, python-format
+msgid ""
+"The corrected invoice cannot be dated %(date)s: the refund of the original "
+"is dated %(refund_date)s and the invoice that replaces it cannot be earlier."
+msgstr "La factura rectificada no puede llevar fecha %(date)s: el abono de la original tiene fecha %(refund_date)s y la factura que la sustituye no puede ser anterior."
 
 #. module: pms_fastapi
 #. odoo-python
