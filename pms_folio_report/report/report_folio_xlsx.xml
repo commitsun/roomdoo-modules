@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-
     <record id="action_report_folio_xlsx" model="ir.actions.report">
         <field name="name">Booking Report (Excel)</field>
         <field name="model">pms.folio</field>
@@ -20,5 +19,4 @@
         <field name="binding_model_id" ref="pms.model_pms_folio" />
         <field name="binding_type">report</field>
     </record>
-
 </odoo>
