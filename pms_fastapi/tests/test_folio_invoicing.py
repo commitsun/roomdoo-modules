@@ -833,6 +833,93 @@ class TestFolioInvoicing(CommonTestPmsApi):
             "The reversal credit note must be rolled back, leaving no orphan move.",
         )
 
+    def _posted_invoice_dated(self, test_client, folio, days_ago):
+        """Create and validate an invoice dated `days_ago` days before today."""
+        invoice_id, line = self._create_draft_invoice(test_client, folio, qty=1)
+        invoice = self.env["account.move"].browse(invoice_id)
+        invoice.invoice_date = fields.Date.context_today(invoice) - datetime.timedelta(
+            days=days_ago
+        )
+        self.assertEqual(
+            test_client.post(f"/invoices/{invoice_id}/validate").status_code,
+            status.HTTP_200_OK,
+        )
+        invoice.invalidate_recordset()
+        return invoice, line
+
+    def test_edit_posted_invoice_replacement_drops_original_dates(self):
+        # The client sends back the dates it loaded from the original. Copied
+        # to the replacement, they would date it before its own refund.
+        folio = self._confirmed_folio()
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice, line = self._posted_invoice_dated(test_client, folio, 3)
+            today = fields.Date.context_today(invoice)
+            payload = self._edit_payload(line, quantity=1)
+            payload["invoiceDate"] = invoice.invoice_date.isoformat()
+            payload["invoiceDateDue"] = invoice.invoice_date_due.isoformat()
+            response = test_client.put(
+                f"/invoices/{invoice.id}?confirmRefund=true", json=payload
+            )
+            self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+            data = response.json()
+            self.assertIsNone(data["invoiceDate"])
+            replacement = self.env["account.move"].browse(data["id"])
+            self.assertFalse(replacement.invoice_date)
+            self.assertGreaterEqual(replacement.invoice_date_due, today)
+            self.assertEqual(invoice.reversal_move_id.invoice_date, today)
+            self.assertEqual(
+                test_client.post(f"/invoices/{replacement.id}/validate").status_code,
+                status.HTTP_200_OK,
+            )
+        replacement.invalidate_recordset()
+        self.assertEqual(replacement.invoice_date, today)
+
+    def test_edit_posted_invoice_replacement_keeps_changed_date(self):
+        folio = self._confirmed_folio()
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice, line = self._posted_invoice_dated(test_client, folio, 3)
+            chosen = fields.Date.context_today(invoice) + datetime.timedelta(days=1)
+            payload = self._edit_payload(line, quantity=1)
+            payload["invoiceDate"] = chosen.isoformat()
+            response = test_client.put(
+                f"/invoices/{invoice.id}?confirmRefund=true", json=payload
+            )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        replacement = self.env["account.move"].browse(response.json()["id"])
+        self.assertEqual(replacement.invoice_date, chosen)
+        self.assertEqual(replacement.date, chosen)
+
+    def test_edit_posted_invoice_replacement_rejects_date_before_refund(self):
+        folio = self._confirmed_folio()
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice, line = self._posted_invoice_dated(test_client, folio, 3)
+            moves_before = self.env["account.move"].search_count(
+                [("company_id", "=", self.test_company.id)]
+            )
+            payload = self._edit_payload(line, quantity=1)
+            payload["invoiceDate"] = (
+                fields.Date.context_today(invoice) - datetime.timedelta(days=1)
+            ).isoformat()
+            response = test_client.put(
+                f"/invoices/{invoice.id}?confirmRefund=true", json=payload
+            )
+        self.assertEqual(
+            response.status_code, status.HTTP_422_UNPROCESSABLE_ENTITY, response.text
+        )
+        self.assertEqual(response.json()["type"], "/errors/invoice-date-before-refund")
+        invoice.invalidate_recordset()
+        self.assertEqual(invoice.state, "posted")
+        self.assertEqual(
+            self.env["account.move"].search_count(
+                [("company_id", "=", self.test_company.id)]
+            ),
+            moves_before,
+            "The original must be left as it was: no refund, no replacement.",
+        )
+
     def test_validate_invoice_rolls_back_on_post_failure(self):
         # If action_post mutates and then raises, the savepoint must roll back
         # so the invoice is not left partially posted.

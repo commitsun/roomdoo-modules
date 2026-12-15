@@ -609,6 +609,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #, python-format
+msgid "Invoice date before the refund"
+msgstr ""
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
+#, python-format
 msgid "Invoice not deletable"
 msgstr ""
 
@@ -1446,6 +1453,15 @@ msgstr ""
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #, python-format
 msgid "The contact has no fiscal identification number configured."
+msgstr ""
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
+#, python-format
+msgid ""
+"The corrected invoice cannot be dated %(date)s: the refund of the original "
+"is dated %(refund_date)s and the invoice that replaces it cannot be earlier."
 msgstr ""
 
 #. module: pms_fastapi
