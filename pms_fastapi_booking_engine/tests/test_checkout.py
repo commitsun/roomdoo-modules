@@ -484,6 +484,8 @@ class TestCheckout(BookingEngineCase):
         self.assertEqual(data["nextAction"], REDIRECT)
         self.assertEqual(data["booking"]["status"], "pendingPayment")
         self.assertTrue(data["booking"]["expiresAt"])
+        # A retry could pay it with the methods of the property
+        self.assertEqual(data["booking"]["payment"]["availableMethods"], ["card"])
         booking = self._booking(response)
         self.assertEqual(booking.folio_id.reservation_ids.state, "draft")
         transaction = booking.transaction_ids
@@ -495,6 +497,7 @@ class TestCheckout(BookingEngineCase):
         pending = self._get(data["booking"]["id"], data["accessToken"]).json()
         self.assertEqual(pending["payment"]["lastAttempt"], {"status": "pending"})
         self.assertEqual(pending["payment"]["paid"], 0.0)
+        self.assertEqual(pending["payment"]["availableMethods"], ["card"])
 
         transaction._set_done()
         # The test provider has no payment method in accounting: the payment
@@ -524,6 +527,7 @@ class TestCheckout(BookingEngineCase):
                 "method": "card",
                 "card": None,
                 "lastAttempt": None,
+                "availableMethods": [],
             },
         )
 
@@ -558,6 +562,7 @@ class TestCheckout(BookingEngineCase):
         ).json()
         self.assertEqual(data["status"], "expired")
         self.assertIsNone(data["expiresAt"])
+        self.assertEqual(data["payment"]["availableMethods"], [])
 
     def test_payment_in_progress_keeps_the_hold(self):
         response = self._create(
