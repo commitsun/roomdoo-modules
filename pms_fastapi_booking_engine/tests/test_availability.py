@@ -88,6 +88,7 @@ class TestAvailability(BookingEngineCase):
         self.assertEqual(double["availableUnits"], 2)
         self.assertEqual(double["photos"], [])
         self.assertIsNone(double["sizeM2"])
+        self.assertIsNone(double["beds"])
         flexible, non_refundable = (
             self.pricelist_flexible,
             self.pricelist_non_refundable,

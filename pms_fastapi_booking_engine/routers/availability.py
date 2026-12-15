@@ -1321,7 +1321,7 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
         )
 
     def _get_room_type_beds(self, room_type):
-        return ""
+        return None
 
     def _get_room_type_size(self, search, room_type):
         return room_type.get_room_type_size(search.pms_property.id) or None
