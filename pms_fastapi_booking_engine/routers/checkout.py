@@ -332,7 +332,6 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
         """Offers selected beyond what the availability can sell, with the
         same limits as the recommended rooms."""
         by_offer = Counter(unit.offer.id for unit in units)
-        by_plan = Counter(unit.offer.plan_key for unit in units)
         by_room_type = Counter(unit.option.room_type.id for unit in units)
         exceeded = []
         for unit in units:
@@ -343,12 +342,8 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
                 by_offer[offer.id] > offer.max_quantity
                 or by_room_type[option.room_type.id] > option.available_units
                 or (
-                    offer.max_avail_limit is not None
-                    and by_plan[offer.plan_key] > offer.max_avail_limit
-                )
-                or (
-                    offer.quota_limit is not None
-                    and by_room_type[option.room_type.id] > offer.quota_limit
+                    offer.inventory_limit is not None
+                    and by_room_type[option.room_type.id] > offer.inventory_limit
                 )
             ):
                 exceeded.append(offer.id)
@@ -464,7 +459,7 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
             ratePlanId=str(offer.pricelist.id),
             boardCode=self._get_board_code(offer.board),
             includedServices=self._get_included_services(
-                offer, unit.adults, unit.children
+                search, offer, unit.adults, unit.children
             ),
             adults=unit.adults,
             children=unit.children,
@@ -634,7 +629,10 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
                 "pms_property_id": pms_property.id,
                 "room_type_id": offer.room_type.id,
                 "pricelist_id": offer.pricelist.id,
-                "board_service_room_id": offer.board.id or False,
+                "board_service_id": offer.board.id or False,
+                # Keep the board service of the offer, Room Only included,
+                # instead of the default one of the pricelist
+                "board_service_manual": True,
                 "checkin": search.check_in,
                 "checkout": search.check_out,
                 "adults": unit.adults,
@@ -647,10 +645,6 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
             }
             if request.arrivalTime:
                 vals["arrival_hour"] = request.arrivalTime
-            if "board_service_room_manual" in Reservation._fields:
-                # Keep the board of the offer, room only included, instead of
-                # the default board of the pricelist
-                vals["board_service_room_manual"] = True
             Reservation.create(vals)
         self._check_folio_amount(folio, quote)
         return folio

@@ -176,17 +176,25 @@ class TestAvailability(BookingEngineCase):
 
         self.assertEqual(json.dumps(price.model_dump()["original"]), "100.57")
 
-    def test_discount_compares_the_same_board_service(self):
-        # Each rate sells the breakfast through a board of its own
-        self.double_breakfast.pricelist_ids = self.pricelist_flexible
-        non_refundable_breakfast = self.env["pms.board.service.room.type"].create(
+    def _create_board(self, name, code=None, **values):
+        return self.env["product.template"].create(
             {
-                "pms_board_service_id": self.board_breakfast.id,
-                "pms_room_type_id": self.double.id,
-                "pms_property_id": self.pms_property.id,
-                "pricelist_ids": [(6, 0, self.pricelist_non_refundable.ids)],
+                "name": name,
+                "default_code": code,
+                "type": "service",
+                "is_board_service": True,
+                "per_day": True,
+                "per_person": True,
+                "consumed_on": "after",
+                "taxes_id": [(6, 0, [])],
+                **values,
             }
         )
+
+    def test_discount_compares_the_same_board_service(self):
+        # A half board only the non refundable rate sells
+        half_board = self._create_board("Half board", "MP", list_price=20.0)
+        self.pricelist_non_refundable.board_service_ids = [(4, half_board.id)]
 
         response = self._get_availability()
 
@@ -194,59 +202,76 @@ class TestAvailability(BookingEngineCase):
             offer["id"]: offer["price"]
             for offer in self._room_type(response, self.double)["offers"]
         }
+        # Nothing to compare it with: no discount
+        price = prices[
+            self._offer_id(self.pricelist_non_refundable, self.double, half_board)
+        ]
+        self.assertIsNone(price["original"])
+        self.assertIsNone(price["discount"])
+        # The breakfast keeps comparing with the flexible breakfast
         price = prices[
             self._offer_id(
-                self.pricelist_non_refundable, self.double, non_refundable_breakfast
+                self.pricelist_non_refundable, self.double, self.board_breakfast
             )
         ]
         self.assertEqual(price["original"], 238.0)
-        self.assertEqual(
-            price["discount"], {"label": "Saving on Flexible", "percent": 8.4}
-        )
 
     def test_included_services_from_the_board(self):
-        self.breakfast.default_code = "BRK"
-        kids_menu = self.env["product.product"].create(
-            {"name": "Kids menu", "taxes_id": [(6, 0, [])]}
+        # A half board with a variant for adults and another for children,
+        # each with its price: the code is on the variants
+        guest = self.env.ref("pms.product_attribute_board_guest")
+        adult = self.env.ref("pms.product_attribute_value_board_guest_adult")
+        child = self.env.ref("pms.product_attribute_value_board_guest_child")
+        half_board = self._create_board(
+            "Half board",
+            attribute_line_ids=[
+                (
+                    0,
+                    0,
+                    {
+                        "attribute_id": guest.id,
+                        "value_ids": [(6, 0, (adult | child).ids)],
+                    },
+                )
+            ],
         )
-        # Children get a breakfast of their own price too: listed once
-        self.double_breakfast.board_service_line_ids = [
-            (0, 0, {"product_id": kids_menu.id, "children": True}),
-            (
-                0,
-                0,
-                {"product_id": self.breakfast.id, "amount": 4.0, "children": True},
-            ),
-        ]
-        board_offer = self._offer_id(
-            self.pricelist_flexible, self.double, self.double_breakfast
-        )
-
-        response = self._get_availability()
-
-        services = {
-            offer["id"]: offer["includedServices"]
-            for offer in self._room_type(response, self.double)["offers"]
-        }
-        # No child sleeps in a double for two adults
-        self.assertEqual(services[board_offer], [{"code": "BRK", "label": "Breakfast"}])
-        self.assertEqual(
-            services[self._offer_id(self.pricelist_flexible, self.double)], []
-        )
+        variants = half_board.product_variant_ids
+        variants.write({"default_code": "MP"})
+        for guest_type, price in (("adults", 20.0), ("children", 10.0)):
+            self.env["product.pricelist.item"].create(
+                {
+                    "pricelist_id": self.pricelist_flexible.id,
+                    "applied_on": "0_product_variant",
+                    "product_id": variants.filtered(
+                        lambda variant, guest_type=guest_type: (
+                            variant.board_guest_type == guest_type
+                        )
+                    ).id,
+                    "compute_price": "fixed",
+                    "fixed_price": price,
+                }
+            )
+        self.pricelist_flexible.board_service_ids = [(4, half_board.id)]
+        offer_id = self._offer_id(self.pricelist_flexible, self.double, half_board)
 
         response = self._get_availability(adults=1, children=1)
 
-        services = {
-            offer["id"]: offer["includedServices"]
+        offer = next(
+            offer
             for offer in self._room_type(response, self.double)["offers"]
-        }
-        # A product without internal reference goes by its id
+            if offer["id"] == offer_id
+        )
+        self.assertEqual(offer["boardCode"], "MP")
+        # Listed once, though adults and children consume a variant each
         self.assertEqual(
-            services[board_offer],
-            [
-                {"code": "BRK", "label": "Breakfast"},
-                {"code": str(kids_menu.id), "label": "Kids menu"},
-            ],
+            offer["includedServices"], [{"code": "MP", "label": "Half board"}]
+        )
+        # Room 200, half board 20 for the adult and 10 for the child every
+        # morning, tourist tax of the adult
+        self.assertEqual(offer["price"]["total"], 263.0)
+        self.assertEqual(
+            self._room_type(response, self.double)["offers"][0]["includedServices"],
+            [],
         )
 
     def test_units_left_only_when_few(self):
@@ -276,11 +301,19 @@ class TestAvailability(BookingEngineCase):
 
         # The single takes one adult and the triple the whole party, whose
         # child has breakfast but no tourist tax.
+        flexible, non_refundable = (
+            self.pricelist_flexible,
+            self.pricelist_non_refundable,
+        )
         self.assertEqual(
             self._offer_totals(self._room_type(response, self.single)),
             {
-                self._offer_id(self.pricelist_flexible, self.single): 123.0,
-                self._offer_id(self.pricelist_non_refundable, self.single): 111.0,
+                self._offer_id(flexible, self.single): 123.0,
+                self._offer_id(non_refundable, self.single): 111.0,
+                self._offer_id(flexible, self.single, self.board_breakfast): 139.0,
+                self._offer_id(
+                    non_refundable, self.single, self.board_breakfast
+                ): 127.0,
             },
         )
         triple = self._offer_totals(self._room_type(response, self.triple))
@@ -395,7 +428,8 @@ class TestAvailability(BookingEngineCase):
                 "availability_plan_id": self.plan_non_refundable.id,
                 "room_type_id": self.double.id,
                 "pms_property_id": self.pms_property.id,
-                "date": self.check_in,
+                "date_from": self.check_in,
+                "date_to": self.check_in,
                 "closed": True,
             }
         )
@@ -408,13 +442,41 @@ class TestAvailability(BookingEngineCase):
             {str(self.pricelist_flexible.id)},
         )
 
+    def test_closed_range_covering_the_stay_hides_its_rate(self):
+        # One rule for a whole season, from before the stay to after it
+        self.env["pms.availability.plan.rule"].create(
+            {
+                "availability_plan_id": self.plan_flexible.id,
+                "room_type_id": self.double.id,
+                "pms_property_id": self.pms_property.id,
+                "date_from": self.check_in - timedelta(days=20),
+                "date_to": self.check_out + timedelta(days=20),
+                "closed": True,
+            }
+        )
+
+        response = self._get_availability()
+
+        double = self._room_type(response, self.double)
+        self.assertEqual(
+            {offer["ratePlanId"] for offer in double["offers"]},
+            {str(self.pricelist_non_refundable.id)},
+        )
+        # Other room types keep the rate
+        single = self._room_type(response, self.single)
+        self.assertIn(
+            str(self.pricelist_flexible.id),
+            {offer["ratePlanId"] for offer in single["offers"]},
+        )
+
     def test_min_stay_hides_the_rate(self):
         self.env["pms.availability.plan.rule"].create(
             {
                 "availability_plan_id": self.plan_flexible.id,
                 "room_type_id": self.double.id,
                 "pms_property_id": self.pms_property.id,
-                "date": self.check_in,
+                "date_from": self.check_in,
+                "date_to": self.check_in,
                 "min_stay": 3,
             }
         )
@@ -427,31 +489,99 @@ class TestAvailability(BookingEngineCase):
             {str(self.pricelist_non_refundable.id)},
         )
 
-    def test_max_avail_limits_the_offer(self):
-        self.env["pms.availability.plan.rule"].create(
+    def _put_on_sale(self, room_type, channel=None, night=None, **limits):
+        return self.env["pms.inventory.rule"].create(
             {
-                "availability_plan_id": self.plan_flexible.id,
-                "room_type_id": self.double.id,
                 "pms_property_id": self.pms_property.id,
-                "date": self.check_in + timedelta(days=1),
-                "max_avail": 1,
+                "room_type_id": room_type.id,
+                "sale_channel_id": channel.id if channel else False,
+                "date_from": night or self.check_in,
+                "date_to": night or self.check_in,
+                **limits,
             }
+        )
+
+    def test_max_avail_of_the_engine_channel_limits_the_offers(self):
+        self._put_on_sale(
+            self.double,
+            channel=self.engine_channel,
+            night=self.check_in + timedelta(days=1),
+            max_avail=1,
         )
 
         response = self._get_availability()
 
         double = self._room_type(response, self.double)
         self.assertEqual(double["availableUnits"], 2)
+        # What the property puts on sale is the same whatever the rate
+        self.assertEqual({offer["maxQuantity"] for offer in double["offers"]}, {1})
+
+    def test_inventory_of_another_channel_does_not_limit(self):
+        self._put_on_sale(self.double, channel=self.door_channel, max_avail=0)
+
+        response = self._get_availability()
+
+        double = self._room_type(response, self.double)
+        self.assertEqual({offer["maxQuantity"] for offer in double["offers"]}, {2})
+
+    def test_general_inventory_closed_hides_the_room_type(self):
+        self._put_on_sale(self.double, max_avail=0)
+
+        response = self._get_availability()
+
+        self.assertIsNone(self._room_type(response, self.double))
+
+    def test_quota_of_the_engine_channel_discounts_its_sales(self):
+        self._put_on_sale(self.double, channel=self.engine_channel, quota=2)
+        self.env["pms.reservation"].create(
+            {
+                "pms_property_id": self.pms_property.id,
+                "room_type_id": self.double.id,
+                "checkin": self.check_in,
+                "checkout": self.check_out,
+                "partner_id": self.guest.id,
+                "adults": 1,
+                "pricelist_id": self.pricelist_flexible.id,
+                "sale_channel_origin_id": self.engine_channel.id,
+            }
+        )
+
+        response = self._get_availability()
+
+        # One double free and one left of the quota of the channel
+        double = self._room_type(response, self.double)
+        self.assertEqual(double["availableUnits"], 1)
+        self.assertEqual({offer["maxQuantity"] for offer in double["offers"]}, {1})
+
+    def test_legacy_inventory_per_availability_plan(self):
+        # A database that keeps the inventory per availability plan, as before
+        # the inventory rules: the plan of the rate decides the nights it has
+        # a row for
+        if "pms.availability.plan.inventory" not in self.env:
+            self.skipTest("No inventory per availability plan")
+        self.env["pms.availability.plan.inventory"].create(
+            {
+                "availability_plan_id": self.plan_non_refundable.id,
+                "pms_property_id": self.pms_property.id,
+                "room_type_id": self.double.id,
+                "date": self.check_in,
+                "quota": 1,
+            }
+        )
+
+        response = self._get_availability()
+
+        double = self._room_type(response, self.double)
         self.assertEqual(
             {offer["ratePlanId"]: offer["maxQuantity"] for offer in double["offers"]},
             {
-                str(self.pricelist_flexible.id): 1,
-                str(self.pricelist_non_refundable.id): 2,
+                str(self.pricelist_flexible.id): 2,
+                str(self.pricelist_non_refundable.id): 1,
             },
         )
 
-    def test_board_restricted_to_other_pricelists(self):
-        self.double_breakfast.pricelist_ids = self.pricelist_non_refundable
+    def test_board_not_sold_by_the_pricelist(self):
+        self.pricelist_flexible.board_service_ids = [(3, self.board_breakfast.id)]
 
         response = self._get_availability()
 
@@ -463,6 +593,84 @@ class TestAvailability(BookingEngineCase):
                 (str(self.pricelist_non_refundable.id), "RO"),
                 (str(self.pricelist_non_refundable.id), "AD"),
             },
+        )
+
+    def test_board_closed_by_the_availability_plan(self):
+        self.env["pms.availability.plan.board.rule"].create(
+            {
+                "availability_plan_id": self.plan_non_refundable.id,
+                "pms_property_id": self.pms_property.id,
+                "board_service_id": self.board_breakfast.id,
+                "date_from": self.check_in + timedelta(days=1),
+                "date_to": self.check_in + timedelta(days=1),
+                "closed": True,
+            }
+        )
+
+        response = self._get_availability()
+
+        double = self._room_type(response, self.double)
+        self.assertEqual(
+            {(offer["ratePlanId"], offer["boardCode"]) for offer in double["offers"]},
+            {
+                (str(self.pricelist_flexible.id), "RO"),
+                (str(self.pricelist_flexible.id), "AD"),
+                (str(self.pricelist_non_refundable.id), "RO"),
+            },
+        )
+
+    def test_room_only_offered_only_when_the_pricelist_sells_it(self):
+        self.pricelist_non_refundable.write(
+            {
+                "default_board_service_id": self.board_breakfast.id,
+                "board_service_ids": [(6, 0, self.board_breakfast.ids)],
+            }
+        )
+
+        response = self._get_availability()
+
+        double = self._room_type(response, self.double)
+        self.assertEqual(
+            {(offer["ratePlanId"], offer["boardCode"]) for offer in double["offers"]},
+            {
+                (str(self.pricelist_flexible.id), "RO"),
+                (str(self.pricelist_flexible.id), "AD"),
+                (str(self.pricelist_non_refundable.id), "AD"),
+            },
+        )
+
+    def test_board_without_code_is_not_offered(self):
+        self.board_breakfast.default_code = False
+
+        response = self._get_availability()
+
+        double = self._room_type(response, self.double)
+        self.assertEqual({offer["boardCode"] for offer in double["offers"]}, {"RO"})
+
+    def test_room_type_with_a_derived_price(self):
+        # A double for single use: the price of the double less 20%, with no
+        # item of its own in any rate
+        single_use = self._create_room_type(
+            self.double.class_id, "Single use", "BE_DUI", 2, 1
+        )
+        single_use.write(
+            {
+                "price_base_room_type_id": self.double.id,
+                "price_derivation_type": "percent",
+                "price_derivation_value": -20.0,
+            }
+        )
+
+        response = self._get_availability(adults=1)
+
+        totals = self._offer_totals(self._room_type(response, single_use))
+        # 80 a night in the flexible rate, 72 in the non refundable one; the
+        # tourist tax of one adult
+        self.assertEqual(
+            totals[self._offer_id(self.pricelist_flexible, single_use)], 163.0
+        )
+        self.assertEqual(
+            totals[self._offer_id(self.pricelist_non_refundable, single_use)], 147.0
         )
 
     def test_only_pricelists_published_for_the_property(self):
@@ -602,36 +810,25 @@ class TestAvailability(BookingEngineCase):
 
     def test_board_product_not_per_day_billed_once(self):
         # A welcome drink per person, served on arrival: pms.service bills one
-        welcome = self.env["product.product"].create(
+        board = self.env["product.template"].create(
             {
                 "name": "Welcome drink",
+                "default_code": "WD",
+                "type": "service",
+                "is_board_service": True,
+                "list_price": 5.0,
                 "per_day": False,
                 "per_person": True,
                 "consumed_on": "checkin",
                 "taxes_id": [(6, 0, [])],
             }
         )
-        board = self.env["pms.board.service"].create(
-            {
-                "name": "Welcome",
-                "default_code": "WD",
-                "board_service_line_ids": [
-                    (0, 0, {"product_id": welcome.id, "amount": 5.0, "adults": True})
-                ],
-            }
-        )
-        board_double = self.env["pms.board.service.room.type"].create(
-            {
-                "pms_board_service_id": board.id,
-                "pms_room_type_id": self.double.id,
-                "pms_property_id": self.pms_property.id,
-            }
-        )
+        self.pricelist_flexible.board_service_ids = [(4, board.id)]
 
         response = self._get_availability()
 
         totals = self._offer_totals(self._room_type(response, self.double))
-        offer_id = self._offer_id(self.pricelist_flexible, self.double, board_double)
+        offer_id = self._offer_id(self.pricelist_flexible, self.double, board)
         self.assertEqual(totals[offer_id], 211.0)
 
     def test_board_price_from_a_pricelist_item(self):
@@ -687,33 +884,16 @@ class TestAvailability(BookingEngineCase):
             totals[self._offer_id(self.pricelist_flexible, self.double)], 105.99
         )
 
-    def test_recommended_respects_the_availability_plan_limit(self):
+    def test_recommended_respects_the_inventory_on_sale(self):
         for room in self.single.room_ids | self.triple.room_ids:
             self._occupy(room, self.check_in, self.check_out)
-        # The flexible rate can sell one double; the other one is closed
-        self.env["pms.availability.plan.rule"].create(
-            {
-                "availability_plan_id": self.plan_flexible.id,
-                "room_type_id": self.double.id,
-                "pms_property_id": self.pms_property.id,
-                "date": self.check_in,
-                "max_avail": 1,
-            }
-        )
-        self.env["pms.availability.plan.rule"].create(
-            {
-                "availability_plan_id": self.plan_non_refundable.id,
-                "room_type_id": self.double.id,
-                "pms_property_id": self.pms_property.id,
-                "date": self.check_in,
-                "closed": True,
-            }
-        )
+        # The engine can sell one double, whatever the rate
+        self._put_on_sale(self.double, channel=self.engine_channel, max_avail=1)
 
         response = self._get_availability(adults=4, rooms=2)
 
-        # Room only and breakfast are two offers of one plan that sells one
-        # unit: two doubles cannot be recommended
+        # Each offer can sell one double, but they share the inventory: two
+        # doubles cannot be recommended
         self.assertIsNone(response.json()["recommended"])
 
     def test_recommended_never_shares_a_room_with_its_parent(self):
@@ -771,9 +951,10 @@ class TestAvailability(BookingEngineCase):
         )
         module = "odoo.addons.pms_fastapi_booking_engine.routers.availability"
 
-        with patch(f"{module}.MAX_RECOMMENDATION_COMBINATIONS", 2), self.assertLogs(
-            module, level="INFO"
-        ) as logs:
+        with (
+            patch(f"{module}.MAX_RECOMMENDATION_COMBINATIONS", 2),
+            self.assertLogs(module, level="INFO") as logs,
+        ):
             response = self._get_availability()
 
         # The deluxe goes because the double already fills the room, and the
@@ -782,38 +963,6 @@ class TestAvailability(BookingEngineCase):
         recommended = response.json()["recommended"]
         self.assertEqual(recommended["items"][0]["roomTypeId"], str(self.double.id))
         self.assertEqual(recommended["price"]["total"], 186.0)
-
-    def test_recommended_quota_shared_by_the_plans(self):
-        for room in self.single.room_ids | self.triple.room_ids:
-            self._occupy(room, self.check_in, self.check_out)
-        # One double left in the quota of the non refundable plan, the cheaper
-        # one, which the reservations of every plan of the room type use up
-        self.env["pms.availability.plan.rule"].create(
-            {
-                "availability_plan_id": self.plan_non_refundable.id,
-                "room_type_id": self.double.id,
-                "pms_property_id": self.pms_property.id,
-                "date": self.check_in,
-                "quota": 1,
-            }
-        )
-
-        response = self._get_availability(adults=4, rooms=2)
-
-        # Mixing one non refundable double with a flexible one would take two
-        # units of a quota of one: both go flexible
-        recommended = response.json()["recommended"]
-        self.assertEqual(
-            recommended["items"],
-            [
-                {
-                    "roomTypeId": str(self.double.id),
-                    "offerId": self._offer_id(self.pricelist_flexible, self.double),
-                    "quantity": 2,
-                }
-            ],
-        )
-        self.assertEqual(recommended["price"]["total"], 412.0)
 
     def test_recommendation_options_keep_what_can_be_sold(self):
         helper = self.env["pms_booking_engine.availability_router.helper"]
@@ -832,10 +981,9 @@ class TestAvailability(BookingEngineCase):
                 id=name,
                 pricelist=self.pricelist_flexible,
                 room_type=self.double,
-                board=self.env["pms.board.service.room.type"],
+                board=self.env["product.template"],
                 max_quantity=max_quantity,
-                max_avail_limit=None,
-                quota_limit=None,
+                inventory_limit=None,
             )
             adults, children = helper._get_unit_occupancy(search, capacity)
             search.unit_amounts[(name, adults, children)] = amount

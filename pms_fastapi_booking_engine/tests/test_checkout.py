@@ -280,13 +280,140 @@ class TestCheckout(BookingEngineCase):
         reservation = folio.reservation_ids
         self.assertEqual(reservation.state, "confirm")
         self.assertEqual(reservation.pricelist_id, self.pricelist_flexible)
-        self.assertFalse(reservation.board_service_room_id)
+        # Room Only: no board service, and the reservation keeps it so
+        self.assertFalse(reservation.board_service_id)
+        self.assertTrue(reservation.board_service_manual)
         self.assertEqual(reservation.arrival_hour, "18:30")
         self.assertTrue(
             reservation.service_ids.filtered(lambda s: s.product_id.is_tourist_tax)
         )
         self.assertAlmostEqual(folio.amount_total, 206.0)
         self.assertTrue(booking.terms_accepted_at)
+
+    def test_create_with_board_bills_what_the_guest_was_shown(self):
+        offer_id = self._offer_id(
+            self.pricelist_flexible, self.double, self.board_breakfast
+        )
+        # Room 200, breakfast 8 per guest and morning, tourist tax 6
+        response = self._create(self._booking_request([(offer_id, 1)], 238.0, 0.0))
+
+        self.assertEqual(response.status_code, 201, response.text)
+        folio = self._booking(response).folio_id
+        reservation = folio.reservation_ids
+        self.assertEqual(reservation.board_service_id, self.board_breakfast)
+        board_services = reservation.service_ids.filtered("is_board_service")
+        self.assertEqual(board_services.product_id, self.breakfast)
+        self.assertEqual(
+            board_services.service_line_ids.mapped("date"),
+            [self.check_in + timedelta(days=1), self.check_out],
+        )
+        self.assertAlmostEqual(folio.amount_total, 238.0)
+
+    def test_create_with_occupancy_price_bills_what_the_guest_was_shown(self):
+        # One adult in a double pays 30 less a night
+        self.double.default_occupancy = 2
+        self.env["pms.pricelist.occupancy"].create(
+            {
+                "pricelist_id": self.pricelist_flexible.id,
+                "room_type_id": self.double.id,
+                "decrease_mode": "amount",
+                "decrease_value": 30.0,
+            }
+        )
+        offer_id = self._flexible_double()
+        preview = self._preview([(offer_id, 1)], adults=1)
+        self.assertEqual(preview.status_code, 200, preview.text)
+        total = preview.json()["price"]["total"]
+        # 70 a night and the tourist tax of one adult
+        self.assertEqual(total, 143.0)
+        body = self._booking_request([(offer_id, 1)], total, 0.0)
+        body["adults"] = 1
+
+        response = self._create(body)
+
+        self.assertEqual(response.status_code, 201, response.text)
+        self.assertAlmostEqual(self._booking(response).folio_id.amount_total, total)
+
+    def test_create_with_legacy_board_bills_what_the_guest_was_shown(self):
+        # Board services migrated from the board services by room type: they
+        # consume products of their own, priced by board service, guest type
+        # and room type, and are offered only in their room types
+        if "board_component_ids" not in self.env["product.template"]._fields:
+            self.skipTest("No board services migrated from the old model")
+        buffet, kids_breakfast = (
+            self.env["product.product"].create(
+                {
+                    "name": name,
+                    "per_day": True,
+                    "per_person": True,
+                    "consumed_on": "after",
+                    "taxes_id": [(6, 0, [])],
+                }
+            )
+            for name in ("Buffet", "Kids breakfast")
+        )
+        board = self.env["product.template"].create(
+            {
+                "name": "Breakfast by room type",
+                "default_code": "ADL",
+                "type": "service",
+                "is_board_service": True,
+                "list_price": 0.0,
+                "taxes_id": [(6, 0, [])],
+                "board_component_ids": [
+                    (0, 0, {"product_id": buffet.id, "board_guest_type": "adults"}),
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": kids_breakfast.id,
+                            "board_guest_type": "children",
+                        },
+                    ),
+                ],
+                "board_room_type_ids": [(6, 0, self.double.ids)],
+            }
+        )
+        Item = self.env["product.pricelist.item"]
+        for product, guest_type, price in (
+            (buffet, "adults", 7.0),
+            (kids_breakfast, "children", 3.0),
+        ):
+            Item.create(
+                {
+                    "pricelist_id": self.pricelist_flexible.id,
+                    "applied_on": "0_product_variant",
+                    "product_id": product.id,
+                    "compute_price": "fixed",
+                    "fixed_price": price,
+                    "board_service_tmpl_id": board.id,
+                    "board_guest_type": guest_type,
+                    "pms_room_type_ids": [(6, 0, self.double.ids)],
+                }
+            )
+        self.pricelist_flexible.board_service_ids = [(4, board.id)]
+        offer_id = self._offer_id(self.pricelist_flexible, self.double, board)
+
+        preview = self._preview([(offer_id, 1)], adults=1, children=1)
+
+        self.assertEqual(preview.status_code, 200, preview.text)
+        total = preview.json()["price"]["total"]
+        # Room 200, buffet 7 and kids breakfast 3 every morning, tourist tax
+        # of the adult
+        self.assertEqual(total, 223.0)
+        body = self._booking_request([(offer_id, 1)], total, 0.0)
+        body.update({"adults": 1, "children": 1})
+        response = self._create(body)
+        self.assertEqual(response.status_code, 201, response.text)
+        folio = self._booking(response).folio_id
+        self.assertEqual(
+            folio.reservation_ids.service_ids.filtered("is_board_service").product_id,
+            buffet | kids_breakfast,
+        )
+        self.assertAlmostEqual(folio.amount_total, total)
+        # Not offered in the single
+        single_offers = self._offer_id(self.pricelist_flexible, self.single, board)
+        self.assertEqual(self._preview([(single_offers, 1)], adults=1).status_code, 409)
 
     def test_create_replay_and_key_reused(self):
         body = self._booking_request([(self._flexible_double(), 1)], 206.0, 0.0)
