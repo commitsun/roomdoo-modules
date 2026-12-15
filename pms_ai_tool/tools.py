@@ -11,7 +11,10 @@
 * for write tools, requires a two-step confirmation. The first call
   (``confirm=false``) returns a preview and a signed token bound to the user,
   the tool, the arguments and the data the preview saw. The second call must
-  present the same arguments and the token, and aborts if anything changed;
+  present the same arguments and the token, and aborts if anything changed.
+  A write tool declared with ``simulate=True`` builds its preview by making
+  the change for real inside a savepoint that is always rolled back, together
+  with the work it queued for after the commit;
 * returns a common envelope (environment, period, definitions, data quality
   warnings and generation time) around the tool result;
 * turns unexpected errors into plain messages, without tracebacks.
@@ -25,6 +28,7 @@ default). The apply method is named in the decorator and receives the plan
 plus the validated arguments.
 """
 
+import copy
 import functools
 import hmac as hmac_lib
 import json
@@ -56,6 +60,9 @@ PARAM_WRITE_ENABLED = "pms_ai_tool.write_enabled"
 
 DEFAULT_TIMEOUT_MS = 15000
 DEFAULT_CONFIRMATION_TTL = 600
+
+# Work that the cursor runs or drops when the transaction ends.
+COMMIT_HOOKS = ("precommit", "postcommit", "prerollback", "postrollback")
 
 SUPPORTED_TYPES = {"string", "integer", "number", "boolean", "array"}
 OUTPUT_KEYS = {"result", "summary", "period", "definitions", "warnings"}
@@ -94,6 +101,7 @@ def guarded_tool(
     apply=None,
     timeout_ms=None,
     log_result=True,
+    simulate=False,
 ):
     """Declare an AI tool with the PMS guardrails.
 
@@ -107,6 +115,11 @@ def guarded_tool(
     :param timeout_ms: statement timeout, overriding the system parameter.
     :param log_result: False keeps only the envelope (no ``result``) in the
         MCP log, for tools that return personal data.
+    :param simulate: for write tools, build the preview by making the change
+        in a writable savepoint that is always rolled back, instead of in a
+        read-only one. The work queued meanwhile for the end of the
+        transaction (``cr.postcommit``...) is dropped as well. The preview
+        must return plain data: the records it creates do not survive it.
     """
     input_schema = dict(input_schema or {})
     required_inputs = list(required_inputs or [])
@@ -115,6 +128,8 @@ def guarded_tool(
         raise ValueError("A write tool needs the name of its apply method")
     if apply and not write:
         raise ValueError("Only write tools have an apply method")
+    if simulate and not write:
+        raise ValueError("Only write tools can simulate their change")
     if write:
         reserved = set(CONFIRM_PROPERTIES) & set(input_schema)
         if reserved:
@@ -133,6 +148,7 @@ def guarded_tool(
         "apply": apply,
         "timeout_ms": timeout_ms,
         "log_result": log_result,
+        "simulate": simulate,
         "input_schema": input_schema,
         "required": required_inputs,
     }
@@ -291,7 +307,11 @@ def _run_guarded(model, func, guard, kwargs):
         env["ir.config_parameter"].sudo().get_param(PARAM_TIMEOUT, DEFAULT_TIMEOUT_MS)
     )
     try:
-        with _guarded_transaction(env, True, timeout_ms):
+        # Previews never keep anything: read-only, or a simulated change that
+        # is rolled back.
+        with _guarded_transaction(
+            env, not guard["simulate"], timeout_ms, rollback=True
+        ):
             output = func(model, **arguments)
         if not guard["write"]:
             return _envelope(env, label, output, OUTPUT_KEYS)
@@ -339,12 +359,16 @@ def _run_guarded(model, func, guard, kwargs):
 
 
 @contextmanager
-def _guarded_transaction(env, read_only, timeout_ms):
+def _guarded_transaction(env, read_only, timeout_ms, rollback=None):
     """Run a block in a savepoint with a statement timeout.
 
-    Read-only blocks are always rolled back, which also restores the
-    timeout. Write blocks are released, so the timeout is reset by hand.
+    The savepoint is rolled back when ``rollback`` is true, which defaults to
+    ``read_only``; the rollback also restores the timeout and the work queued
+    for the end of the transaction (see ``_snapshot_commit_hooks``). Blocks
+    that keep their changes are released, so the timeout is reset by hand.
     """
+    if rollback is None:
+        rollback = read_only
     cr = env.cr
     # Leave nothing pending for the read-only block: flushing some fields can
     # queue the recomputation of others, so flush until nothing is left.
@@ -355,6 +379,7 @@ def _guarded_transaction(env, read_only, timeout_ms):
     cr.execute("SHOW statement_timeout")
     previous_timeout = cr.fetchone()[0]
     savepoint = cr.savepoint()
+    hooks = _snapshot_commit_hooks(cr) if rollback else None
     try:
         if read_only:
             cr.execute("SET LOCAL transaction_read_only = on")
@@ -366,12 +391,48 @@ def _guarded_transaction(env, read_only, timeout_ms):
         env.flush_all()
     except BaseException:
         savepoint.close(rollback=True)
+        if hooks is not None:
+            _restore_commit_hooks(cr, hooks)
         raise
-    savepoint.close(rollback=read_only)
-    if not read_only:
+    savepoint.close(rollback=rollback)
+    if hooks is not None:
+        _restore_commit_hooks(cr, hooks)
+    if not rollback:
         cr.execute(
             "SELECT set_config('statement_timeout', %s, true)", [previous_timeout]
         )
+
+
+def _snapshot_commit_hooks(cr):
+    """The work queued on the cursor for the end of the transaction.
+
+    Rolling back a savepoint undoes its rows but not this queue: what a
+    rolled-back block queued (channel exports, door codes, notifications of
+    the bus...) would still run when the request commits. Odoo empties
+    ``precommit`` on the rollback, the other queues are restored from here.
+    The data is copied, so changes made in place inside the block are lost.
+    """
+    snapshot = {}
+    for name in COMMIT_HOOKS:
+        callbacks = getattr(cr, name)
+        data = {}
+        for key, value in callbacks.data.items():
+            try:
+                data[key] = copy.copy(value)
+            except Exception:  # pragma: no cover - values that refuse a copy
+                data[key] = value
+        # Callbacks keeps its functions in a private deque (Odoo 16).
+        snapshot[name] = (list(callbacks._funcs), data)
+    return snapshot
+
+
+def _restore_commit_hooks(cr, snapshot):
+    for name, (funcs, data) in snapshot.items():
+        callbacks = getattr(cr, name)
+        callbacks._funcs.clear()
+        callbacks._funcs.extend(funcs)
+        callbacks.data.clear()
+        callbacks.data.update(data)
 
 
 def _current_tool(env):

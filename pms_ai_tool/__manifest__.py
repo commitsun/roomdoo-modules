@@ -1,7 +1,7 @@
 {
     "name": "PMS AI Tool",
     "summary": "Guarded AI tools for the PMS, served over MCP",
-    "version": "16.0.1.0.0",
+    "version": "16.0.1.1.0",
     "category": "Generic Modules/Property Management System",
     "author": "Commit [Sun]",
     "website": "https://github.com/commitsun/roomdoo-modules",
