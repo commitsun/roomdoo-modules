@@ -29,5 +29,14 @@ the recommended rooms for the guests searched.
 * **Recommended** is the cheapest way to lodge every guest in the rooms
   searched, with the least spare capacity.
 
+``GET /properties/{propertyId}/calendar`` feeds the date picker, up to three
+months at a time: for each night, whether the party can be lodged, the cheapest
+price of that one night (as the availability prices a one night stay), the
+minimum stay of an arrival and whether arrival is closed. A minimum stay or a
+closed arrival does not take the night out: it is still sold for other stays.
+
 Request errors (invalid search, missing or malformed parameters, unknown
 property or route) are RFC 9457 ``application/problem+json`` responses.
+Availability and calendar answers are reused for a short while (60 seconds by
+default, system parameter ``pms_fastapi_booking_engine.availability_cache_ttl``)
+unless the ARI of the stay changes.

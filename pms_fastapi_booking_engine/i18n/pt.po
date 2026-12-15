@@ -494,3 +494,33 @@ msgstr "Confirmada"
 #: model:ir.model.fields.selection,name:pms_fastapi_booking_engine.selection__pms_booking_engine_booking__state__expired
 msgid "Expired"
 msgstr "Expirada"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model,name:pms_fastapi_booking_engine.model_pms_booking_engine_calendar_router_helper
+msgid "PMS Booking Engine Calendar Router Helper"
+msgstr "Auxiliar do calendário do motor de reservas PMS"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/calendar.py:0
+msgid "Window too long"
+msgstr "Período demasiado longo"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/calendar.py:0
+#, python-format
+msgid "The calendar covers up to %s nights at a time."
+msgstr "O calendário abrange no máximo %s noites de cada vez."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/calendar.py:0
+msgid "The end of the window must be later than its first night."
+msgstr "O fim do período tem de ser posterior à sua primeira noite."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/calendar.py:0
+msgid "The first night is earlier than today at the property."
+msgstr "A primeira noite é anterior a hoje na propriedade."

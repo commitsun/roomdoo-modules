@@ -400,8 +400,16 @@ its rooms there.</li>
 <li><strong>Recommended</strong> is the cheapest way to lodge every guest in the rooms
 searched, with the least spare capacity.</li>
 </ul>
+<p><tt class="docutils literal">GET <span class="pre">/properties/{propertyId}/calendar</span></tt> feeds the date picker, up to three
+months at a time: for each night, whether the party can be lodged, the cheapest
+price of that one night (as the availability prices a one night stay), the
+minimum stay of an arrival and whether arrival is closed. A minimum stay or a
+closed arrival does not take the night out: it is still sold for other stays.</p>
 <p>Request errors (invalid search, missing or malformed parameters, unknown
-property or route) are RFC 9457 <tt class="docutils literal">application/problem+json</tt> responses.</p>
+property or route) are RFC 9457 <tt class="docutils literal">application/problem+json</tt> responses.
+Availability and calendar answers are reused for a short while (60 seconds by
+default, system parameter <tt class="docutils literal">pms_fastapi_booking_engine.availability_cache_ttl</tt>)
+unless the ARI of the stay changes.</p>
 <p><strong>Table of contents</strong></p>
 <div class="contents local topic" id="contents">
 <ul class="simple">
