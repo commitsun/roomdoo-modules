@@ -1,0 +1,496 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pms_fastapi_booking_engine
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 16.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: pt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/availability.py:0
+#, python-format
+msgid "%(field)s must be between %(min)s and %(max)s."
+msgstr "%(field)s tem de estar entre %(min)s e %(max)s."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/availability.py:0
+#, python-format
+msgid "A stay can last up to %s nights."
+msgstr "Uma estadia pode durar no máximo %s noites."
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_fastapi_endpoint__app
+msgid "App"
+msgstr "Aplicação"
+
+#. module: pms_fastapi_booking_engine
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_booking_engine.pms_property_views_form
+msgid "Booking Engine"
+msgstr "Motor de reservas"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_property__booking_engine_sale_channel_id
+msgid "Booking Engine Sale Channel"
+msgstr "Canal de venda do motor de reservas"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/availability.py:0
+#, python-format
+msgid "Check-in in the past"
+msgstr "Check-in no passado"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/availability.py:0
+#, python-format
+msgid "Date out of window"
+msgstr "Data fora do prazo"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/availability.py:0
+#, python-format
+msgid "Every room needs at least one adult."
+msgstr "Cada quarto precisa de pelo menos um adulto."
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model,name:pms_fastapi_booking_engine.model_fastapi_endpoint
+msgid "FastAPI Endpoint"
+msgstr "Endpoint FastAPI"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/availability.py:0
+#, python-format
+msgid "Invalid date range"
+msgstr "Intervalo de datas inválido"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/availability.py:0
+#, python-format
+msgid "Occupancy out of range"
+msgstr "Ocupação fora do intervalo"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields.selection,name:pms_fastapi_booking_engine.selection__fastapi_endpoint__app__pms_booking_engine
+msgid "PMS Booking Engine API"
+msgstr "API do motor de reservas PMS"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model,name:pms_fastapi_booking_engine.model_pms_booking_engine_availability_router_helper
+msgid "PMS Booking Engine Availability Router Helper"
+msgstr "Auxiliar de disponibilidade do motor de reservas PMS"
+
+#. module: pms_fastapi_booking_engine
+#: model:res.groups,name:pms_fastapi_booking_engine.group_pms_booking_engine
+msgid "PMS Booking Engine endpoint"
+msgstr "Endpoint do motor de reservas PMS"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model,name:pms_fastapi_booking_engine.model_pms_property
+msgid "Property"
+msgstr "Propriedade"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/availability.py:0
+#, python-format
+msgid "Property not found"
+msgstr "Propriedade não encontrada"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_property__booking_engine_show_recommended
+msgid "Recommend Rooms in the Booking Engine"
+msgstr "Recomendar quartos no motor de reservas"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_property__booking_engine_sale_channel_id
+msgid ""
+"Sale channel of the web booking engine. When set, the property is bookable "
+"online with the pricelists of this channel available for it."
+msgstr "Canal de venda do motor de reservas web. Quando definido, a propriedade pode ser reservada online com as tarifas deste canal disponíveis para ela."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/availability.py:0
+#, python-format
+msgid "Saving on %s"
+msgstr "Poupança face a %s"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/availability.py:0
+#, python-format
+msgid "Stay too long"
+msgstr "Estadia demasiado longa"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_property__booking_engine_show_recommended
+msgid "Suggest the combination of rooms that best fits the guests searched."
+msgstr "Sugere a combinação de quartos que melhor se ajusta aos hóspedes pesquisados."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/availability.py:0
+#, python-format
+msgid "The check-in date can be up to %s days from today."
+msgstr "A data de check-in pode ser no máximo daqui a %s dias."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/availability.py:0
+#, python-format
+msgid "The check-in date is earlier than today at the property."
+msgstr "A data de check-in é anterior a hoje na propriedade."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/availability.py:0
+#, python-format
+msgid "The check-out date must be later than the check-in date."
+msgstr "A data de check-out tem de ser posterior à de check-in."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/models/pms_property.py:0
+#, python-format
+msgid "The sale channel %(channel)s is not available for %(property)s."
+msgstr "O canal de venda %(channel)s não está disponível para %(property)s."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/availability.py:0
+#, python-format
+msgid "There is no property bookable online with id %s."
+msgstr "Não existe nenhuma propriedade reservável online com o id %s."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "Extra not available"
+msgstr "Extra não disponível"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "The booking engine does not sell extras yet."
+msgstr "O motor de reservas ainda não vende extras."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "Idempotency key reused"
+msgstr "Chave de idempotência reutilizada"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "The Idempotency-Key was already used for another request."
+msgstr "A Idempotency-Key já foi usada noutro pedido."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "Terms not accepted"
+msgstr "Condições não aceites"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "The guest has to accept the booking conditions."
+msgstr "O hóspede tem de aceitar as condições da reserva."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "Price changed"
+msgstr "O preço mudou"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "The price changed since the preview: show the new one."
+msgstr "O preço mudou desde a pré-visualização: mostre o novo."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "Payment method not available"
+msgstr "Método de pagamento não disponível"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "The payment method is not one of the methods of the preview."
+msgstr "O método de pagamento não é um dos da pré-visualização."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "The property does not accept this payment method."
+msgstr "A propriedade não aceita este método de pagamento."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "Booking not payable"
+msgstr "Reserva não pagável"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "Only a booking waiting for its payment can be paid."
+msgstr "Só é possível pagar uma reserva que aguarda o seu pagamento."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "Booking not found"
+msgstr "Reserva não encontrada"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "There is no booking with this id and token."
+msgstr "Não existe nenhuma reserva com este id e este token."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "Occupancy not covered"
+msgstr "Ocupação não coberta"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "The rooms selected cannot lodge the guests, or there are more rooms than adults."
+msgstr "Os quartos escolhidos não podem alojar os hóspedes, ou há mais quartos do que adultos."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "Offer unavailable"
+msgstr "Oferta não disponível"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "Some offers selected cannot be booked any more."
+msgstr "Algumas ofertas escolhidas já não podem ser reservadas."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "Return URL not allowed"
+msgstr "URL de regresso não permitido"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "The return URL is not on a website allowed for the property."
+msgstr "O URL de regresso não está num site permitido para a propriedade."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/models/pms_booking_engine_booking.py:0
+#, python-format
+msgid "Payment %(reference)s of %(amount)s %(currency)s received after the booking engine hold expired. Review the booking and refund the payment if it cannot be kept."
+msgstr "Pagamento %(reference)s de %(amount)s %(currency)s recebido depois de expirar a retenção do motor de reservas. Reveja a reserva e reembolse o pagamento se não for possível mantê-la."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/models/pms_booking_engine_booking.py:0
+msgid "The booking engine hold expired before the payment was done."
+msgstr "A retenção do motor de reservas expirou antes de o pagamento ser feito."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/models/payment_transaction.py:0
+#, python-format
+msgid "The booking engine could not confirm this booking after its payment %s: confirm it by hand."
+msgstr "O motor de reservas não conseguiu confirmar esta reserva após o pagamento %s: confirme-a manualmente."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/models/payment_transaction.py:0
+#, python-format
+msgid "The payment provider %s has no redirection form."
+msgstr "O fornecedor de pagamento %s não tem formulário de redirecionamento."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/models/pms_property.py:0
+msgid "The booking engine hold must last at least one minute."
+msgstr "A retenção do motor de reservas tem de durar pelo menos um minuto."
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_property__booking_engine_hold_minutes
+msgid "Booking Engine Hold (minutes)"
+msgstr "Retenção do motor de reservas (minutos)"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_property__booking_engine_hold_minutes
+msgid "Minutes the rooms of a booking stay held while the guest pays at the gateway. The booking is released if the payment does not arrive by then."
+msgstr "Minutos durante os quais os quartos de uma reserva ficam retidos enquanto o hóspede paga no gateway. A reserva é libertada se o pagamento não chegar até lá."
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_property__booking_engine_allowed_origins
+msgid "Booking Engine Allowed Origins"
+msgstr "Origens permitidas do motor de reservas"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_property__booking_engine_allowed_origins
+msgid "Origins of the websites the guest can come back to from the payment gateway, one per line, e.g. https://www.example.com"
+msgstr "Origens dos sites para os quais o hóspede pode regressar a partir do gateway de pagamento, uma por linha, p. ex. https://www.example.com"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model,name:pms_fastapi_booking_engine.model_pms_booking_engine_booking
+msgid "Booking Engine Booking"
+msgstr "Reserva do motor de reservas"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_booking_engine_booking__public_id
+msgid "Public ID"
+msgstr "ID público"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_booking_engine_booking__public_id
+msgid "Opaque id the booking engine knows the booking by."
+msgstr "Id opaco pelo qual o motor de reservas conhece a reserva."
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_booking_engine_booking__access_token
+msgid "Access Token"
+msgstr "Token de acesso"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_booking_engine_booking__access_token
+msgid "Credential of the guest to read the booking and pay it."
+msgstr "Credencial do hóspede para consultar a reserva e pagá-la."
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_booking_engine_booking__expires_at
+msgid "Hold Expires At"
+msgstr "A retenção expira em"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_booking_engine_booking__expires_at
+msgid "The reservations are released if the payment is not done by then."
+msgstr "As reservas são libertadas se o pagamento não for feito até lá."
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_booking_engine_booking__return_url
+msgid "Return URL"
+msgstr "URL de regresso"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_booking_engine_booking__return_url
+msgid "Page of the booking engine the guest comes back to from the gateway."
+msgstr "Página do motor de reservas para a qual o hóspede regressa a partir do gateway."
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_booking_engine_booking__language
+msgid "Language the guest booked in (BCP 47)."
+msgstr "Idioma em que o hóspede reservou (BCP 47)."
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_booking_engine_booking__holder_first_name
+msgid "Holder First Name"
+msgstr "Nome do titular"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_booking_engine_booking__holder_last_name
+msgid "Holder Last Name"
+msgstr "Apelidos do titular"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_booking_engine_booking__holder_email
+msgid "Holder Email"
+msgstr "Email do titular"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_booking_engine_booking__holder_phone
+msgid "Holder Phone"
+msgstr "Telefone do titular"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_booking_engine_booking__holder_country
+msgid "Holder Country"
+msgstr "País do titular"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_booking_engine_booking__holder_country
+msgid "ISO 3166-1 alpha-2 country code."
+msgstr "Código de país ISO 3166-1 alfa-2."
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_booking_engine_booking__arrival_time
+msgid "Arrival Time"
+msgstr "Hora de chegada"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_booking_engine_booking__requests
+msgid "Requests"
+msgstr "Pedidos"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_booking_engine_booking__marketing_opt_in
+msgid "Accepts Marketing"
+msgstr "Aceita comunicações comerciais"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_booking_engine_booking__terms_accepted_at
+msgid "Terms Accepted At"
+msgstr "Condições aceites em"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_booking_engine_booking__terms_ip
+msgid "Terms Accepted From"
+msgstr "Condições aceites a partir de"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_booking_engine_booking__preview_data
+msgid "Preview Data"
+msgstr "Dados da pré-visualização"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_booking_engine_booking__preview_data
+msgid "Price, rooms and payment plan the guest booked, as JSON."
+msgstr "Preço, quartos e plano de pagamento que o hóspede reservou, em JSON."
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_booking_engine_booking__request_hash
+msgid "Hash of the creation request, to answer its retries the same way."
+msgstr "Hash do pedido de criação, para responder da mesma forma às suas repetições."
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_booking_engine_booking__transaction_ids
+msgid "Transactions"
+msgstr "Transações"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields.selection,name:pms_fastapi_booking_engine.selection__pms_booking_engine_booking__state__pending_payment
+msgid "Pending Payment"
+msgstr "Pagamento pendente"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields.selection,name:pms_fastapi_booking_engine.selection__pms_booking_engine_booking__state__confirmed
+msgid "Confirmed"
+msgstr "Confirmada"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields.selection,name:pms_fastapi_booking_engine.selection__pms_booking_engine_booking__state__expired
+msgid "Expired"
+msgstr "Expirada"
