@@ -193,13 +193,7 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
         helper = self.sudo()
         pms_property = helper._get_bookable_property(property_id)
         if not pms_property:
-            return helper._problem(
-                404,
-                "property-not-found",
-                _("Property not found"),
-                _("There is no property bookable online with id %s.") % property_id,
-                propertyId=property_id,
-            )
+            return helper._property_not_found_problem(property_id)
         helper = helper.with_company(pms_property.company_id)
         today = helper._get_property_today(pms_property)
         problem = helper._check_search(
@@ -236,6 +230,15 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
         ):
             return pms_property
         return self.env["pms.property"]
+
+    def _property_not_found_problem(self, property_id):
+        return self._problem(
+            404,
+            "property-not-found",
+            _("Property not found"),
+            _("There is no property bookable online with id %s.") % property_id,
+            propertyId=property_id,
+        )
 
     def _get_property_today(self, pms_property):
         return datetime.now(pytz.timezone(pms_property.tz or "UTC")).date()
@@ -361,7 +364,12 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
         return f"private, max-age={ttl}" if ttl else "no-store"
 
     def _get_cached_availability_response(self, search):
-        """The availability response of the search, reused for a short while.
+        return self._get_cached_response(
+            "availability", search, self._get_availability_response
+        )
+
+    def _get_cached_response(self, kind, search, compute):
+        """The response compute gives for the search, reused for a short while.
 
         Guests reload and go back and forth between the same searches. A
         response is reused while its time to live lasts and nothing of the ARI
@@ -373,15 +381,15 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
         """
         ttl = self._get_availability_cache_ttl()
         if not ttl:
-            return self._get_availability_response(search)
-        key = self._get_availability_cache_key(search)
+            return compute(search)
+        key = (kind, *self._get_availability_cache_key(search))
         now = monotonic()
         with _availability_cache_lock:
             cached = _availability_cache.get(key)
             if cached and cached[0] > now:
                 _availability_cache.move_to_end(key)
                 return cached[1]
-        response = self._get_availability_response(search)
+        response = compute(search)
         with _availability_cache_lock:
             _availability_cache[key] = (now + ttl, response)
             _availability_cache.move_to_end(key)
