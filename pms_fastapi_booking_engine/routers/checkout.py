@@ -710,9 +710,7 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
                 else {"type": "none"}
             )
             return RetryPaymentResponse(nextAction=self._to_next_action(action))
-        if booking.state != "pending_payment" or (
-            booking.expires_at and booking.expires_at < fields.Datetime.now()
-        ):
+        if not self._is_payable(booking):
             status = self._get_booking_status(booking)
             return self._problem(
                 409,
@@ -816,6 +814,13 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
             manageUrl=None,
         )
 
+    def _is_payable(self, booking):
+        """Whether the booking can still be paid: it waits for its payment and
+        its hold has not run out."""
+        return booking.state == "pending_payment" and not (
+            booking.expires_at and booking.expires_at < fields.Datetime.now()
+        )
+
     def _get_booking_status(self, booking):
         if booking.state == "pending_payment":
             return BookingStatus.pendingPayment
@@ -839,6 +844,15 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
             else None
         )
         attempt = last._get_booking_engine_attempt_status() if last else None
+        available = (
+            list(
+                self._get_payment_providers(
+                    booking.pms_property_id, preview.payment.dueNow, currency
+                )
+            )
+            if self._is_payable(booking)
+            else []
+        )
         return BookingPayment(
             paid=sum(paid.mapped("amount")),
             later=preview.payment.later,
@@ -846,6 +860,7 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
             method=method,
             card=None,
             lastAttempt=LastAttempt(status=attempt) if attempt else None,
+            availableMethods=available,
             _decimal_places=currency.decimal_places,
         )
 

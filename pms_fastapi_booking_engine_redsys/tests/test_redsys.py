@@ -221,6 +221,9 @@ class TestBookingEngineRedsys(BookingEngineCase):
                 headers={"Authorization": f"Bearer {data['accessToken']}"},
             ).json()
         self.assertEqual(status["payment"]["lastAttempt"], {"status": "failed"})
+        # The retry can go with any method of the property, not only the one
+        # that failed
+        self.assertEqual(status["payment"]["availableMethods"], ["card", "bizum"])
         booking.expires_at = fields.Datetime.now() - timedelta(minutes=1)
         self.env["pms.booking.engine.booking"]._cron_expire_holds()
         self.assertEqual(booking.state, "expired")

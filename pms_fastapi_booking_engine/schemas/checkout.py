@@ -196,6 +196,11 @@ class BookingPayment(PmsBaseModel):
     method: PaymentMethod | None = None
     card: Card | None = None
     lastAttempt: LastAttempt | None = None
+    availableMethods: list[PaymentMethod] = Field(
+        default_factory=list,
+        description="Methods a retry can pay the booking with, as the methods of "
+        "the preview; empty unless the booking is waiting for its payment.",
+    )
 
 
 class Booking(PmsBaseModel):
