@@ -106,7 +106,7 @@ class RoomType(PmsBaseModel):
     id: str
     name: str
     photos: list[str] = Field(default_factory=list)
-    beds: str
+    beds: str | None = None
     capacity: int = Field(description="Guests per unit, without extra beds.")
     sizeM2: float | None = None
     amenities: list[str] = Field(default_factory=list)

@@ -30,4 +30,4 @@ class TestAvailabilityGuestTexts(BookingEngineCase):
         self.assertEqual(response.json()["ratePlans"][0]["name"], "Flexible")
         double = self._room_type(response, self.double)
         self.assertEqual(double["name"], "Double")
-        self.assertEqual(double["beds"], "")
+        self.assertIsNone(double["beds"])
