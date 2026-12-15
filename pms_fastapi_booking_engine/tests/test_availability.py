@@ -11,6 +11,9 @@ from PIL import Image
 
 from odoo.tests import tagged
 
+from odoo.addons.pms_fastapi_booking_engine.routers import (
+    availability as availability_module,
+)
 from odoo.addons.pms_fastapi_booking_engine.routers.availability import (
     AvailabilitySearch,
     OfferOption,
@@ -1122,6 +1125,97 @@ class TestAvailability(BookingEngineCase):
 
 
 @tagged("post_install", "-at_install")
+@tagged("post_install", "-at_install")
+class TestAvailabilityCache(BookingEngineCase):
+    def setUp(self):
+        super().setUp()
+        self.env["ir.config_parameter"].sudo().set_param(
+            "pms_fastapi_booking_engine.availability_cache_ttl", 60
+        )
+        availability_module._availability_cache.clear()
+        self.addCleanup(availability_module._availability_cache.clear)
+        helper_class = type(self.env["pms_booking_engine.availability_router.helper"])
+        compute = helper_class._get_availability_response
+        self.computed = []
+
+        def counting(helper, search):
+            self.computed.append((search.adults, search.check_in))
+            return compute(helper, search)
+
+        patcher = patch.object(helper_class, "_get_availability_response", counting)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_same_search_reuses_the_response(self):
+        first = self._get_availability()
+        second = self._get_availability()
+
+        self.assertEqual(second.status_code, 200, second.text)
+        self.assertEqual(second.json(), first.json())
+        self.assertEqual(len(self.computed), 1)
+        self.assertEqual(second.headers["Cache-Control"], "private, max-age=60")
+        # Another occupancy is another search
+        self._get_availability(adults=1)
+        self.assertEqual(len(self.computed), 2)
+
+    def test_a_reservation_of_the_stay_refreshes_it(self):
+        self._get_availability()
+        self._occupy(self.double.room_ids[0], self.check_in, self.check_out)
+
+        response = self._get_availability()
+
+        self.assertEqual(len(self.computed), 2)
+        self.assertEqual(self._room_type(response, self.double)["availableUnits"], 1)
+
+    def test_a_price_change_refreshes_it(self):
+        self._get_availability()
+        item = self.pricelist_flexible.item_ids.filtered(
+            lambda item: item.product_id == self.double.product_id
+        )
+        item.fixed_price = 110.0
+        # Written in a later transaction, as in production: within the one of
+        # the test, write_date stays the same
+        self.env.cr.execute(
+            "UPDATE product_pricelist_item "
+            "SET write_date = write_date + interval '1 second' WHERE id = %s",
+            [item.id],
+        )
+
+        response = self._get_availability()
+
+        self.assertEqual(len(self.computed), 2)
+        totals = self._offer_totals(self._room_type(response, self.double))
+        self.assertEqual(
+            totals[self._offer_id(self.pricelist_flexible, self.double)], 226.0
+        )
+
+    def test_an_expired_response_is_computed_again(self):
+        self._get_availability()
+        later = availability_module.monotonic() + 61
+        with patch.object(availability_module, "monotonic", return_value=later):
+            self._get_availability()
+
+        self.assertEqual(len(self.computed), 2)
+
+    def test_cache_off(self):
+        self.env["ir.config_parameter"].sudo().set_param(
+            "pms_fastapi_booking_engine.availability_cache_ttl", 0
+        )
+
+        self._get_availability()
+        response = self._get_availability()
+
+        self.assertEqual(len(self.computed), 2)
+        self.assertEqual(response.headers["Cache-Control"], "no-store")
+
+    def test_problems_are_not_cached(self):
+        response = self._get_availability(rooms=0)
+
+        self.assertEqual(response.status_code, 400)
+        self.assertNotIn("Cache-Control", response.headers)
+        self.assertFalse(self.computed)
+
+
 class TestAvailabilityErrors(BookingEngineCase):
     def _assert_problem(self, response, status, error_type, **members):
         self.assertEqual(response.status_code, status, response.text)
