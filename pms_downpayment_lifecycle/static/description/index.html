@@ -377,10 +377,11 @@ or the amount collected was simply wrong. What <tt class="docutils literal">pms<
 those cases either rewrites a period that has already been filed or
 destroys the invoice without issuing a replacement.</p>
 <p>This module takes over the four of them. In all of them the rule is the
-same: <strong>the payment is never unreconciled from its down payment</strong>, and
-nothing is posted into a closed period. Whatever has to change is done
-with a credit note dated in an open period, which is how it is settled
-in law and the only way it survives an audit.</p>
+same: <strong>the payment is never unreconciled from its down payment</strong>,
+except when the payment itself goes back to draft, and nothing is posted
+into a closed period. Whatever has to change is done with a credit note
+dated in an open period, which is how it is settled in law and the only
+way it survives an audit.</p>
 <p><strong>An invoice that never discounted the down payment.</strong> pms discounts a
 down payment by putting a line in the invoice that points back at it,
 and it does so when the invoice is built. An invoice drafted before the
@@ -416,9 +417,11 @@ service line — is billed as its own document and takes its part.</p>
 <tt class="docutils literal">cancel=True</tt>, which unreconciles the payment and can rewrite a closed
 period, or unlinks it outright, and in neither case does it issue a
 replacement: the folio is left short of an invoice nobody notices is
-missing. The module rectifies it instead, settles the credit note
-against it, and issues the down payment again for the amount the payment
-ended up having.</p>
+missing. The module rectifies it instead: it releases the payment from
+that down payment – which resetting a payment to draft did by itself up
+to 18.0, and no longer does in 19.0 –, settles the credit note against
+it, and issues the down payment again for the amount the payment ended
+up having.</p>
 <p><strong>Table of contents</strong></p>
 <div class="contents local topic" id="contents">
 <ul class="simple">

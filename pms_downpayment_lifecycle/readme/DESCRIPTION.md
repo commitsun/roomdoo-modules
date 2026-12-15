@@ -6,8 +6,9 @@ those cases either rewrites a period that has already been filed or
 destroys the invoice without issuing a replacement.
 
 This module takes over the four of them. In all of them the rule is the
-same: **the payment is never unreconciled from its down payment**, and
-nothing is posted into a closed period. Whatever has to change is done
+same: **the payment is never unreconciled from its down payment**,
+except when the payment itself goes back to draft, and nothing is posted
+into a closed period. Whatever has to change is done
 with a credit note dated in an open period, which is how it is settled
 in law and the only way it survives an audit.
 
@@ -51,6 +52,8 @@ service line — is billed as its own document and takes its part.
 `cancel=True`, which unreconciles the payment and can rewrite a closed
 period, or unlinks it outright, and in neither case does it issue a
 replacement: the folio is left short of an invoice nobody notices is
-missing. The module rectifies it instead, settles the credit note
-against it, and issues the down payment again for the amount the payment
-ended up having.
+missing. The module rectifies it instead: it releases the payment from
+that down payment -- which resetting a payment to draft did by itself up
+to 18.0, and no longer does in 19.0 --, settles the credit note against
+it, and issues the down payment again for the amount the payment ended
+up having.
