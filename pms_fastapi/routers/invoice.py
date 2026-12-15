@@ -164,6 +164,10 @@ async def edit_invoice(
     back unchanged, or null, they leave it undated, and it takes the current
     date when it is validated. A different invoiceDate is kept, and refused
     with 422 if it is earlier than the refund.
+
+    A validated invoice whose only change is `narration` is not refunded:
+    the notes are written on the invoice itself (same id) and confirmRefund
+    is not needed.
     """
     return (
         env["pms_api_invoice.invoice_router.helper"]
@@ -607,6 +611,13 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                         _("Invoice not editable"),
                         _("Cancelled invoices cannot be edited."),
                     )
+                if invoice.state == "posted" and self._edit_changes_only_narration(
+                    invoice, payload
+                ):
+                    # The notes are not part of what the invoice bills, so
+                    # they are corrected on the invoice itself.
+                    invoice.write({"narration": payload.narration})
+                    return InvoiceDetail.from_account_move(invoice)
                 if invoice.state == "posted" and not confirm_refund:
                     self._raise_problem(
                         409,
@@ -644,6 +655,47 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
         except _ApiProblem as problem:
             return problem.response
         return InvoiceDetail.from_account_move(result)
+
+    def _edit_changes_only_narration(self, invoice, payload):
+        """Tell whether the request leaves the invoice as it is, notes aside.
+
+        The request is a full replacement, so it is compared with what the
+        invoice holds now, as the client read it: customer, folio lines with
+        their quantity and description, down payments and dates. Anything
+        that cannot be matched counts as a change, and the invoice is then
+        refunded and replaced as usual.
+        """
+        various = self.env.ref("pms.various_pms_partner", raise_if_not_found=False)
+        if payload.partner is None:
+            if not various or invoice.partner_id.commercial_partner_id != various:
+                return False
+        elif payload.partner != invoice.partner_id.id:
+            return False
+        if payload.invoiceDate and payload.invoiceDate != invoice.invoice_date:
+            return False
+        due_date = payload.invoiceDateDue
+        if due_date and due_date != invoice.invoice_date_due:
+            return False
+        current = InvoiceDetail.from_account_move(invoice)
+        if sorted(payload.downpaymentLines) != sorted(current.downpaymentLines):
+            return False
+        current_lines = {line.id: line for line in current.folioLines}
+        if sorted(line.id for line in payload.folioLines) != sorted(current_lines):
+            return False
+        precision = self.env["decimal.precision"].precision_get(
+            "Product Unit of Measure"
+        )
+        for line in payload.folioLines:
+            current_line = current_lines.get(line.id)
+            if (
+                not current_line
+                or line.description != current_line.description
+                or tools.float_compare(
+                    line.quantity, current_line.quantity, precision_digits=precision
+                )
+            ):
+                return False
+        return True
 
     def _edit_resolve_sale_lines(self, payload):
         line_ids = [fl.id for fl in payload.folioLines]
