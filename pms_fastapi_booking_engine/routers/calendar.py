@@ -1,7 +1,7 @@
 # Copyright 2026 Roomdoo
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import itertools
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from typing import Annotated
 
@@ -319,27 +319,60 @@ class PmsBookingEngineCalendarRouterHelper(models.AbstractModel):
     def _get_calendar_night(self, window, night, pricelists):
         search = self._get_night_search(window, night)
         options = self._get_night_options(window, search, pricelists)
-        total = self._get_cheapest_lodging(search, options)
-        if total is None:
-            return self._unavailable_night(night)
-        rules = [
-            window.rules[offer.pricelist.availability_plan_id.id].get(
+        rules = {
+            offer.id: window.rules[offer.pricelist.availability_plan_id.id].get(
                 (offer.room_type.id, night)
             )
             for option in options
             for offer in option.offers
-        ]
-        min_nights = min(
-            max(rule.min_stay, rule.min_stay_arrival) if rule else 0 for rule in rules
-        )
+        }
+        min_stays = {
+            offer_id: max(rule.min_stay, rule.min_stay_arrival, 1) if rule else 1
+            for offer_id, rule in rules.items()
+        }
+        lodging = self._get_shortest_lodging(search, options, min_stays)
+        if lodging is None:
+            return self._unavailable_night(night)
+        min_nights, total = lodging
         currency = options[0].offers[0].pricelist.currency_id
         return CalendarNight(
             date=night,
             available=True,
             fromPrice=json_float_round(total, currency.decimal_places),
             minNights=min_nights if min_nights > 1 else None,
-            closedToArrival=all(rule and rule.closed_arrival for rule in rules),
+            closedToArrival=all(
+                rule and rule.closed_arrival for rule in rules.values()
+            ),
         )
+
+    def _get_shortest_lodging(self, search, options, min_stays):
+        """(nights, total) of the shortest stay from the night that can lodge
+        the party, and of the cheapest way to lodge it in that stay; None when
+        no stay can.
+
+        An offer asking for a longer stay does not price a shorter one: the
+        guest searching that stay would not find it.
+
+        :param min_stays: minimum stay of each offer, by offer id
+        """
+        for nights in sorted(set(min_stays.values())):
+            allowed = [
+                replace(
+                    option,
+                    offers=[
+                        offer
+                        for offer in option.offers
+                        if min_stays[offer.id] <= nights
+                    ],
+                )
+                for option in options
+            ]
+            total = self._get_cheapest_lodging(
+                search, [option for option in allowed if option.offers]
+            )
+            if total is not None:
+                return nights, total
+        return None
 
     def _unavailable_night(self, night):
         return CalendarNight(

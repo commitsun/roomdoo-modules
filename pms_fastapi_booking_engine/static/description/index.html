@@ -401,10 +401,11 @@ its rooms there.</li>
 searched, with the least spare capacity.</li>
 </ul>
 <p><tt class="docutils literal">GET <span class="pre">/properties/{propertyId}/calendar</span></tt> feeds the date picker, up to three
-months at a time: for each night, whether the party can be lodged, the cheapest
-price of that one night (as the availability prices a one night stay), the
-minimum stay of an arrival and whether arrival is closed. A minimum stay or a
-closed arrival does not take the night out: it is still sold for other stays.</p>
+months at a time: for each night, whether the party can be lodged, the shortest
+stay from that night that can lodge it, the cheapest price of that one night
+among the offers allowing that stay (as the availability prices a one night
+stay) and whether arrival is closed. A minimum stay or a closed arrival does not
+take the night out: it is still sold for other stays.</p>
 <p>Request errors (invalid search, missing or malformed parameters, unknown
 property or route) are RFC 9457 <tt class="docutils literal">application/problem+json</tt> responses.
 Availability and calendar answers are reused for a short while (60 seconds by

@@ -32,10 +32,11 @@ class TestCalendar(BookingEngineCase):
             night for night in response.json()["nights"] if night["date"] == str(day)
         )
 
-    def _close(self, day, plans=None, **values):
-        """A rule on the night for every room type sold, in the plans given."""
+    def _close(self, day, plans=None, room_types=None, **values):
+        """A rule on the night for the room types given (every one sold by
+        default), in the plans given (both by default)."""
         for plan in plans or (self.plan_flexible | self.plan_non_refundable):
-            for room_type in self.double | self.single | self.triple:
+            for room_type in room_types or (self.double | self.single | self.triple):
                 self.env["pms.availability.plan.rule"].create(
                     {
                         "availability_plan_id": plan.id,
@@ -157,6 +158,36 @@ class TestCalendar(BookingEngineCase):
         self.assertIsNone(
             self._night(response, self.check_in + timedelta(days=1))["minNights"]
         )
+
+    def test_from_price_of_the_shortest_stay_that_lodges_the_party(self):
+        party = {"adults": 3, "children": 0, "rooms": 2}
+        unrestricted = self._night(
+            self._get_calendar(nights=1, **party), self.check_in
+        )["fromPrice"]
+        # The single, the cheapest way to lodge the third adult, from 3 nights
+        self._close(self.check_in, room_types=self.single, min_stay=3)
+
+        night = self._night(self._get_calendar(nights=1, **party), self.check_in)
+
+        # A one night stay without it: the price the guest finds searching it
+        stay = self._get_availability(
+            checkIn=self.check_in.isoformat(),
+            checkOut=(self.check_in + timedelta(days=1)).isoformat(),
+            **party,
+        ).json()
+        self.assertIsNone(night["minNights"])
+        self.assertEqual(night["fromPrice"], stay["recommended"]["price"]["total"])
+        self.assertGreater(night["fromPrice"], unrestricted)
+
+        # The others from 2 nights: the shortest stay is 2 nights, still
+        # without the single
+        self._close(self.check_in, room_types=self.double | self.triple, min_stay=2)
+
+        longer = self._night(self._get_calendar(nights=1, **party), self.check_in)
+
+        self.assertTrue(longer["available"])
+        self.assertEqual(longer["minNights"], 2)
+        self.assertEqual(longer["fromPrice"], night["fromPrice"])
 
     def test_closed_to_arrival_only_when_every_rate_closes_it(self):
         self._close(self.check_in, plans=self.plan_flexible, closed_arrival=True)
