@@ -26,6 +26,7 @@ class TestBookingEngineRedsys(BookingEngineCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls._setup_accounting()
         cls.pms_property.booking_engine_allowed_origins = "https://booking.example.com"
         journal = cls.env["account.journal"].create(
             {"name": "Redsys", "type": "bank", "code": "BERS"}
@@ -47,6 +48,37 @@ class TestBookingEngineRedsys(BookingEngineCase):
             dict(common, name="Redsys Bizum", redsys_pay_method="z", sequence=20)
         )
         cls.offer_id = cls._offer_id(cls.pricelist_non_refundable, cls.double)
+
+    @classmethod
+    def _setup_accounting(cls):
+        """A notification posts the payment of the booking. Without a chart of
+        accounts (the CI of the repository installs none), give the company
+        the accounts the payment needs."""
+        company = cls.env.company
+        if company.chart_template_id:
+            return
+        Account = cls.env["account.account"]
+        receivable = Account.create(
+            {
+                "name": "Booking engine receivable",
+                "code": "BE.REC",
+                "account_type": "asset_receivable",
+                "reconcile": True,
+                "company_id": company.id,
+            }
+        )
+        company.account_journal_payment_debit_account_id = Account.create(
+            {
+                "name": "Booking engine outstanding receipts",
+                "code": "BE.OUT",
+                "account_type": "asset_current",
+                "reconcile": True,
+                "company_id": company.id,
+            }
+        )
+        cls.env["ir.property"]._set_default(
+            "property_account_receivable_id", "res.partner", receivable, company
+        )
 
     def _create(self, method="card"):
         body = {
