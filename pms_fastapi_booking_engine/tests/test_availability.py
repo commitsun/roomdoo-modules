@@ -1173,6 +1173,7 @@ class TestAvailabilityCache(BookingEngineCase):
             lambda item: item.product_id == self.double.product_id
         )
         item.fixed_price = 110.0
+        item.flush_recordset()
         # Written in a later transaction, as in production: within the one of
         # the test, write_date stays the same
         self.env.cr.execute(

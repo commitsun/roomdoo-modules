@@ -140,6 +140,10 @@ class AvailabilitySearch:
     room_prices: dict = field(default_factory=dict)
     board_prices: dict = field(default_factory=dict)
     price_base_products: dict = field(default_factory=dict)
+    # Ids of the pricelists sold and of the ones they are based on
+    priced_pricelist_ids: list | None = None
+    # Whether the room prices depend on the adults (occupancy pricing)
+    priced_by_occupancy: bool | None = None
     tourist_tax_prices: dict = field(default_factory=dict)
     unit_amounts: dict = field(default_factory=dict)
     tourist_tax_products: Any = None
@@ -406,12 +410,13 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
         pricelists), the restrictions, the inventory rules and the board
         service rules. Any write moves the last change and any deletion the
         number of rows."""
+        self.env.flush_all()
         params = {
             "property": search.pms_property.id,
             "first": search.check_in,
             "last": search.nights[-1],
             "checkout": search.check_out,
-            "pricelists": self._get_priced_pricelist_ids(search.pms_property),
+            "pricelists": self._get_priced_pricelist_ids(search),
         }
         sources = [
             (
@@ -452,17 +457,35 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
         self.env.cr.execute(query, params)  # pylint: disable=sql-injection
         return tuple(self.env.cr.fetchall())
 
-    def _get_priced_pricelist_ids(self, pms_property):
+    def _get_priced_pricelist_ids(self, search):
         """Ids of the pricelists the engine sells at the property and of the
-        ones they are based on."""
-        pricelists = self._get_published_pricelists(pms_property)
-        result = pricelists
-        for _depth in range(MAX_PRICELIST_CHAIN):
-            pricelists = pricelists.item_ids.base_pricelist_id - result
-            if not pricelists:
-                break
-            result |= pricelists
-        return result.ids
+        ones they are based on. In SQL: a pricelist can have thousands of
+        items, one per room type and night."""
+        if search.priced_pricelist_ids is None:
+            self.env["product.pricelist.item"].flush_model(
+                ["pricelist_id", "base", "base_pricelist_id"]
+            )
+            self.env.cr.execute(
+                """
+                WITH RECURSIVE chain(id, depth) AS (
+                    SELECT unnest(%(ids)s::int[]), 0
+                    UNION
+                    SELECT item.base_pricelist_id, chain.depth + 1
+                    FROM product_pricelist_item item
+                    JOIN chain ON item.pricelist_id = chain.id
+                    WHERE item.base = 'pricelist'
+                        AND item.base_pricelist_id IS NOT NULL
+                        AND chain.depth < %(depth)s
+                )
+                SELECT DISTINCT id FROM chain
+                """,
+                {
+                    "ids": self._get_published_pricelists(search.pms_property).ids,
+                    "depth": MAX_PRICELIST_CHAIN,
+                },
+            )
+            search.priced_pricelist_ids = [row[0] for row in self.env.cr.fetchall()]
+        return search.priced_pricelist_ids
 
     # Response
 
@@ -778,29 +801,45 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
     def _get_room_price(self, search, pricelist, room_type, night, adults):
         """Price of one night of the room type for that many adults; None when
         the pricelist sets no price for it that night."""
-        if (pricelist.id, adults) not in search.loaded_room_prices:
-            self._load_room_prices(search, pricelist, adults)
-        return search.room_prices.get((pricelist.id, room_type.id, night, adults))
+        occupancy = adults if self._is_priced_by_occupancy(search) else None
+        if (pricelist.id, occupancy) not in search.loaded_room_prices:
+            self._load_room_prices(search, pricelist, occupancy)
+        return search.room_prices.get((pricelist.id, room_type.id, night, occupancy))
 
-    def _load_room_prices(self, search, pricelist, adults):
-        """Price of every room type and night under the pricelist for that
-        many adults, as pms.reservation.line prices a night: the occupancy is
-        the adults of the reservation. A night with no price set is missing."""
+    def _is_priced_by_occupancy(self, search):
+        """Whether the room prices depend on the adults: only when a pricelist
+        sold, or one it is based on, has occupancy modifiers. Otherwise the
+        prices are loaded once for every occupancy."""
+        if search.priced_by_occupancy is None:
+            search.priced_by_occupancy = bool(
+                "pms.pricelist.occupancy" in self.env
+                and self.env["pms.pricelist.occupancy"].search_count(
+                    [("pricelist_id", "in", self._get_priced_pricelist_ids(search))],
+                    limit=1,
+                )
+            )
+        return search.priced_by_occupancy
+
+    def _load_room_prices(self, search, pricelist, occupancy):
+        """Price of every room type and night under the pricelist, as
+        pms.reservation.line prices a night: for the adults of the reservation
+        as occupancy, when given. A night with no price set is missing."""
         products = search.room_types.product_id
+        kwargs = {"occupancy": occupancy} if occupancy is not None else {}
         for night in search.nights:
             results = self._compute_price_rule(
-                search, pricelist, products, night, occupancy=adults
+                search, pricelist, products, night, **kwargs
             )
             priced = self._get_priced_products(
-                search, pricelist, products, night, results, occupancy=adults
+                search, pricelist, products, night, results, **kwargs
             )
             for room_type in search.room_types:
                 product = room_type.product_id
                 if product in priced:
                     search.room_prices[
-                        (pricelist.id, room_type.id, night, adults)
+                        (pricelist.id, room_type.id, night, occupancy)
                     ] = results[product.id][0]
-        search.loaded_room_prices.add((pricelist.id, adults))
+        search.loaded_room_prices.add((pricelist.id, occupancy))
 
     def _compute_price_rule(self, search, pricelist, products, night, qty=1.0, **kw):
         return pricelist._compute_price_rule(
