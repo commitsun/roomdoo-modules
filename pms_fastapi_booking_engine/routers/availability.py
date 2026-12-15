@@ -4,14 +4,16 @@ import hashlib
 import itertools
 import logging
 import math
-from collections import Counter, defaultdict
+import threading
+from collections import Counter, OrderedDict, defaultdict
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from http import HTTPStatus
+from time import monotonic
 from typing import Annotated, Any
 
 import pytz
-from fastapi import Query
+from fastapi import Query, Response
 from fastapi.responses import JSONResponse
 
 from odoo import _, models
@@ -56,6 +58,13 @@ MAX_PRICELIST_CHAIN = 5
 ROOM_ONLY_CODE = "RO"
 # Offers with this many units left or fewer carry a scarcity warning.
 SCARCITY_UNITS = 3
+# Availability responses already computed, shared by the requests of a worker.
+# See _get_cached_availability_response.
+AVAILABILITY_CACHE_SIZE = 512
+AVAILABILITY_CACHE_TTL_PARAM = "pms_fastapi_booking_engine.availability_cache_ttl"
+DEFAULT_AVAILABILITY_CACHE_TTL = 60
+_availability_cache = OrderedDict()
+_availability_cache_lock = threading.Lock()
 
 
 @booking_engine_router.get(
@@ -76,6 +85,7 @@ SCARCITY_UNITS = 3
 )
 async def get_availability(
     env: PublicEnv,
+    response: Response,
     propertyId: int,
     checkIn: Annotated[date, Query(description="Arrival date (YYYY-MM-DD).")],
     checkOut: Annotated[
@@ -91,11 +101,13 @@ async def get_availability(
 ) -> AvailabilityResponse:
     """Room types and rates bookable for a stay at a property, priced with
     taxes included. Public: it needs no token."""
-    return (
-        env["pms_booking_engine.availability_router.helper"]
-        .new()
-        .get_availability(propertyId, checkIn, checkOut, adults, children, rooms)
+    helper = env["pms_booking_engine.availability_router.helper"].new()
+    result = helper.get_availability(
+        propertyId, checkIn, checkOut, adults, children, rooms
     )
+    if not isinstance(result, JSONResponse):
+        response.headers["Cache-Control"] = helper._get_availability_cache_control()
+    return result
 
 
 @dataclass(eq=False)
@@ -200,7 +212,7 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
             rooms=rooms,
             today=today,
         )
-        return helper._get_availability_response(search)
+        return helper._get_cached_availability_response(search)
 
     # Request
 
@@ -326,6 +338,132 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
             max=maximum,
         )
 
+    # Cache
+
+    def _get_availability_cache_ttl(self):
+        """Seconds an availability response is reused; 0 turns the cache off."""
+        try:
+            ttl = int(
+                self.env["ir.config_parameter"]
+                .sudo()
+                .get_param(AVAILABILITY_CACHE_TTL_PARAM, DEFAULT_AVAILABILITY_CACHE_TTL)
+            )
+        except ValueError:
+            ttl = DEFAULT_AVAILABILITY_CACHE_TTL
+        return max(ttl, 0)
+
+    def _get_availability_cache_control(self):
+        ttl = self._get_availability_cache_ttl()
+        return f"private, max-age={ttl}" if ttl else "no-store"
+
+    def _get_cached_availability_response(self, search):
+        """The availability response of the search, reused for a short while.
+
+        Guests reload and go back and forth between the same searches. A
+        response is reused while its time to live lasts and nothing of the ARI
+        of the stay changed: the key carries a fingerprint of it, so a change
+        made by any worker is seen at once by all. What the fingerprint leaves
+        out (taxes, products, the configuration of the property) shows up
+        within the time to live. Bookings never read from here: they price the
+        stay again.
+        """
+        ttl = self._get_availability_cache_ttl()
+        if not ttl:
+            return self._get_availability_response(search)
+        key = self._get_availability_cache_key(search)
+        now = monotonic()
+        with _availability_cache_lock:
+            cached = _availability_cache.get(key)
+            if cached and cached[0] > now:
+                _availability_cache.move_to_end(key)
+                return cached[1]
+        response = self._get_availability_response(search)
+        with _availability_cache_lock:
+            _availability_cache[key] = (now + ttl, response)
+            _availability_cache.move_to_end(key)
+            while len(_availability_cache) > AVAILABILITY_CACHE_SIZE:
+                _availability_cache.popitem(last=False)
+        return response
+
+    def _get_availability_cache_key(self, search):
+        return (
+            self.env.cr.dbname,
+            search.pms_property.id,
+            search.check_in,
+            search.check_out,
+            search.adults,
+            search.children,
+            search.rooms,
+            search.today,
+            self.env.lang,
+            self._get_ari_fingerprint(search),
+        )
+
+    def _get_ari_fingerprint(self, search):
+        """Last change and number of rows of what sets the availability, the
+        rates and the inventory of the stay at the property: its reservation
+        nights, the items of the pricelists it sells (and of their base
+        pricelists), the restrictions, the inventory rules and the board
+        service rules. Any write moves the last change and any deletion the
+        number of rows."""
+        params = {
+            "property": search.pms_property.id,
+            "first": search.check_in,
+            "last": search.nights[-1],
+            "checkout": search.check_out,
+            "pricelists": self._get_priced_pricelist_ids(search.pms_property),
+        }
+        sources = [
+            (
+                "pms_reservation_line",
+                "pms_property_id = %(property)s "
+                "AND date BETWEEN %(first)s AND %(last)s",
+            ),
+            ("product_pricelist_item", "pricelist_id = ANY(%(pricelists)s)"),
+            (
+                "pms_availability_plan_rule",
+                "pms_property_id = %(property)s AND date_from <= %(checkout)s "
+                "AND date_to >= %(first)s",
+            ),
+            (
+                "pms_inventory_rule",
+                "pms_property_id = %(property)s AND date_from <= %(last)s "
+                "AND date_to >= %(first)s",
+            ),
+            (
+                "pms_availability_plan_board_rule",
+                "pms_property_id = %(property)s AND date_from <= %(last)s "
+                "AND date_to >= %(first)s",
+            ),
+        ]
+        if "pms.availability.plan.inventory" in self.env:
+            # The inventory per availability plan kept by some databases
+            sources.append(
+                (
+                    "pms_availability_plan_inventory",
+                    "pms_property_id = %(property)s "
+                    "AND date BETWEEN %(first)s AND %(last)s",
+                )
+            )
+        query = " UNION ALL ".join(
+            f"(SELECT max(write_date), count(*) FROM {table} WHERE {where})"
+            for table, where in sources
+        )
+        self.env.cr.execute(query, params)  # pylint: disable=sql-injection
+        return tuple(self.env.cr.fetchall())
+
+    def _get_priced_pricelist_ids(self, pms_property):
+        """Ids of the pricelists the engine sells at the property and of the
+        ones they are based on."""
+        pricelists = self._get_published_pricelists(pms_property)
+        result = pricelists
+        for _depth in range(MAX_PRICELIST_CHAIN):
+            pricelists = pricelists.item_ids.base_pricelist_id - result
+            if not pricelists:
+                break
+            result |= pricelists
+        return result.ids
+
     # Response
 
     def _get_availability_response(self, search):
@@ -379,8 +517,9 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
             ]
         )
         return room_types.filtered(
-            lambda room_type: room_type.overnight_room
-            and room_type in rooms.room_type_id
+            lambda room_type: (
+                room_type.overnight_room and room_type in rooms.room_type_id
+            )
         ).sorted(lambda room_type: (room_type.sequence, room_type.id))
 
     def _get_room_type_options(self, search, pricelists, room_types):
@@ -1316,8 +1455,7 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
         # public group; ``unique`` lets them cache it until the image changes.
         unique = hashlib.sha512(str(image.write_date).encode()).hexdigest()[:7]
         return (
-            f"{base_url}/web/image/{image._name}/{image.id}/image_1024"
-            f"?unique={unique}"
+            f"{base_url}/web/image/{image._name}/{image.id}/image_1024?unique={unique}"
         )
 
     def _get_room_type_beds(self, room_type):
@@ -1328,10 +1466,12 @@ class PmsBookingEngineAvailabilityRouterHelper(models.AbstractModel):
 
     def _get_room_type_amenities(self, search, room_type):
         return room_type.room_amenity_ids.filtered(
-            lambda amenity: amenity.default_code
-            and (
-                not amenity.pms_property_ids
-                or search.pms_property in amenity.pms_property_ids
+            lambda amenity: (
+                amenity.default_code
+                and (
+                    not amenity.pms_property_ids
+                    or search.pms_property in amenity.pms_property_ids
+                )
             )
         ).mapped("default_code")
 

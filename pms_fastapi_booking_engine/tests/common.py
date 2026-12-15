@@ -25,6 +25,10 @@ class BookingEngineCase(FastAPITransactionCase):
         # The endpoint answers in the language of its user, whatever the
         # default language of the database is.
         cls.default_fastapi_running_user.lang = "en_US"
+        # Every test computes its availability: the cache has tests of its own
+        cls.env["ir.config_parameter"].sudo().set_param(
+            "pms_fastapi_booking_engine.availability_cache_ttl", 0
+        )
         cls.env["product.product"].search([("is_tourist_tax", "=", True)]).write(
             {"active": False}
         )
