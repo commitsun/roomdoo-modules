@@ -512,14 +512,16 @@ class PmsCalendarService(Component):
         the days a room type has none, its list price. A room type deriving
         its price from another one has no items on the days it follows that
         room type: the pricing engine derives its price when the pricelist
-        has no rule for it. Those rows get the price the engine sells instead,
-        computed for all the room types of a date at once. A row with an item
-        of the room type is an override and keeps its price.
+        has no rule of its own for it (on its variant or its product);
+        category and global rules do not price it where it derives. Those
+        rows get the price the engine sells instead, computed for all the
+        room types of a date at once. A row with an item of the room type is
+        an override and keeps its price.
 
         Updates ``rows``, the rows of the query, adding to every one:
 
         - ``price_derived``: the price is derived, as the pricelist has no
-          rule for the room type that day
+          rule of its own for the room type that day
         - ``price_base_room_type_id``: the room type the price is derived
           from in the pricelist, None when it is not derived there (null, as
           ``pricelist_item_id`` with no item and in the room type info)
@@ -566,8 +568,8 @@ class PmsCalendarService(Component):
             for row in date_rows:
                 price, rule_id = prices[product_ids[row["room_type_id"]]]
                 row["price"] = pricelist.currency_id.round(price)
-                # Any rule of the pricelist covering the room type that day,
-                # such as a category or a global one, wins over the derivation
+                # A rule of the room type itself (its variant or its product)
+                # wins over the derivation; category and global rules do not
                 row["price_derived"] = not rule_id
 
     @restapi.method(
