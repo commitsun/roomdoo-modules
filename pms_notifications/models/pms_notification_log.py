@@ -1,7 +1,7 @@
 import logging
 import re
 
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -188,7 +188,9 @@ class PmsNotificationLog(models.Model):
         self.ensure_one()
         record = self.env[self.origin_model].browse(self.origin_res_id).exists()
         if not record:
-            raise UserError(_("The origin record does not exist or was deleted."))
+            raise UserError(
+                self.env._("The origin record does not exist or was deleted.")
+            )
         return record
 
     def _parse_recipient_emails(self):
@@ -221,8 +223,10 @@ class PmsNotificationLog(models.Model):
         if other_logs:
             # If you see this error, you installed a channel but not its sender module.
             raise UserError(
-                _("Unsupported channel(s) in this database: %s")
-                % ", ".join(sorted(set(other_logs.mapped("channel"))))
+                self.env._(
+                    "Unsupported channel(s) in this database: %s",
+                    ", ".join(sorted(set(other_logs.mapped("channel")))),
+                )
             )
 
         return True
@@ -247,7 +251,7 @@ class PmsNotificationLog(models.Model):
                 template = log.template_id
                 if not template or not template.mail_template_id:
                     raise ValidationError(
-                        _("Email channel requires template.mail_template_id.")
+                        self.env._("Email channel requires template.mail_template_id.")
                     )
 
                 record = log._get_record_to_notify()
@@ -266,7 +270,9 @@ class PmsNotificationLog(models.Model):
 
                     if not partners_with_email and not extra_emails:
                         raise UserError(
-                            _("Cannot send email: no valid recipients were provided.")
+                            self.env._(
+                                "Cannot send email: no valid recipients were provided."
+                            )
                         )
 
                     # Override recipients

@@ -33,7 +33,7 @@
                                 placeholder="Select partners..."
                             />
                         </group>
-                        <group attrs="{'invisible': [('channel','!=','email')]}">
+                        <group invisible="channel != 'email'">
                             <field
                                 name="recipient_emails"
                                 placeholder="email1@example.com; email2@example.com"

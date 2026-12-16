@@ -9,7 +9,7 @@ Manual send wizard:
    which creates the log (source of truth)
 """
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 
@@ -61,7 +61,9 @@ class PmsNotificationManualSendWizard(models.TransientModel):
         self.ensure_one()
         record = self.env[self.res_model].browse(self.res_id).exists()
         if not record:
-            raise UserError(_("The origin record does not exist or was deleted."))
+            raise UserError(
+                self.env._("The origin record does not exist or was deleted.")
+            )
         return record
 
     def _compute_recipient_mode(self):
@@ -89,7 +91,7 @@ class PmsNotificationManualSendWizard(models.TransientModel):
         if self.channel == "email":
             if not self.template_id.mail_template_id:
                 raise UserError(
-                    _(
+                    self.env._(
                         "This notification template "
                         "is not configured with a Mail Template."
                     )
@@ -106,7 +108,7 @@ class PmsNotificationManualSendWizard(models.TransientModel):
                 and not has_emails
             ):
                 raise UserError(
-                    _(
+                    self.env._(
                         "Cannot send email: all selected partners have no "
                         "email address.\n"
                         "Please add an email to at least one partner or "
@@ -138,11 +140,11 @@ class PmsNotificationManualSendWizard(models.TransientModel):
         if partners_no_email:
             return {
                 "warning": {
-                    "title": _("Some partners have no email"),
-                    "message": _(
+                    "title": self.env._("Some partners have no email"),
+                    "message": self.env._(
                         "These partners do not have an email address and "
-                        "will be ignored for email sending:\n- %s"
-                    )
-                    % ("\n- ".join(partners_no_email.mapped("display_name"))),
+                        "will be ignored for email sending:\n- %s",
+                        "\n- ".join(partners_no_email.mapped("display_name")),
+                    ),
                 }
             }

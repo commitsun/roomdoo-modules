@@ -8,7 +8,7 @@
         <field name="name">pms.notification.template.tree</field>
         <field name="model">pms.notification.template</field>
         <field name="arch" type="xml">
-            <tree string="Notification Templates">
+            <list string="Notification Templates">
                 <field name="name" />
                 <field name="code" />
                 <field name="model_id" />
@@ -20,7 +20,7 @@
                 <field name="apply_domain" optional="hide" />
                 <field name="mail_template_id" />
                 <field name="active" />
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -52,15 +52,15 @@
                         <page string="Rules" name="rules">
                             <field
                                 name="notification_rule_ids"
-                                context="{'default_template_id': active_id}"
+                                context="{'default_template_id': id}"
                             >
-                                <tree string="Rules">
+                                <list string="Rules">
                                     <field name="name" />
                                     <field name="active" />
                                     <field name="rule_type" />
                                     <field name="channel" />
                                     <field name="send_immediately" />
-                                </tree>
+                                </list>
                             </field>
                         </page>
                     </notebook>
@@ -72,7 +72,7 @@
     <record id="action_pms_notification_template" model="ir.actions.act_window">
         <field name="name">Notification Templates</field>
         <field name="res_model">pms.notification.template</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
 
     <!-- Root menu (base module) -->

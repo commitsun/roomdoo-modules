@@ -4,8 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0+e\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 11:57+0000\n"
+"PO-Revision-Date: 2026-12-16 11:57+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -17,24 +19,24 @@ msgstr ""
 #: model:mail.template,body_html:pms_notifications.mail_template_pms_folio_confirmation
 msgid ""
 "<div style=\"margin:0; padding:0;\">\n"
-"                <t t-set=\"o\" t-value=\"object\"></t>\n"
-"                <t t-set=\"property\" t-value=\"o.pms_property_id\"></t>\n"
-"                <t t-set=\"customer\" t-value=\"o.partner_id\"></t>\n"
-"                <t t-set=\"company\" t-value=\"o.company_id\"></t>\n"
-"                <t t-set=\"currency\" t-value=\"o.currency_id\"></t>\n"
+"                <t t-set=\"o\" t-value=\"object\"/>\n"
+"                <t t-set=\"property\" t-value=\"o.pms_property_id\"/>\n"
+"                <t t-set=\"customer\" t-value=\"o.partner_id\"/>\n"
+"                <t t-set=\"company\" t-value=\"o.company_id\"/>\n"
+"                <t t-set=\"currency\" t-value=\"o.currency_id\"/>\n"
 "\n"
 "                <p style=\"margin: 0 0 12px 0;\">\n"
 "                    <t t-if=\"customer and customer.name\">\n"
-"                        Hello <strong><t t-out=\"customer.name\"></t></strong>,\n"
+"                        Hello <strong t-out=\"customer.name\"/>,\n"
 "                    </t>\n"
 "                    <t t-else=\"\">Hello,</t>\n"
-"                    <br>\n"
+"                    <br/>\n"
 "                    Your reservation has been confirmed.\n"
 "                </p>\n"
 "\n"
 "                <t t-if=\"property and property.welcome_message\">\n"
 "                    <div style=\"margin: 0 0 14px 0; padding: 10px 12px; border-left: 3px solid #ddd; background: #fafafa;\">\n"
-"                        <t t-out=\"property.welcome_message\"></t>\n"
+"                        <t t-out=\"property.welcome_message\"/>\n"
 "                    </div>\n"
 "                </t>\n"
 "\n"
@@ -44,36 +46,38 @@ msgid ""
 "                    <tbody>\n"
 "                        <tr>\n"
 "                            <td style=\"padding: 2px 0; width: 170px; color: #666;\">Booking reference</td>\n"
-"                            <td style=\"padding: 2px 0;\"><t t-out=\"o.name or ''\"></t></td>\n"
+"                            <td style=\"padding: 2px 0;\">\n"
+"                                <t t-out=\"o.name or ''\"/>\n"
+"                            </td>\n"
 "                        </tr>\n"
 "                        <tr>\n"
 "                            <td style=\"padding: 2px 0; width: 170px; color: #666;\">Check-in</td>\n"
 "                            <td style=\"padding: 2px 0;\">\n"
-"                                <t t-out=\"format_date(o.first_checkin) if o.first_checkin else ''\"></t>\n"
+"                                <t t-out=\"format_date(o.first_checkin) if o.first_checkin else ''\"/>\n"
 "                                <t t-if=\"property and property.checkin_time_info\">\n"
-"                                     (<t t-out=\"property.checkin_time_info\"></t>)\n"
+"                                    &nbsp;(<t t-out=\"property.checkin_time_info\"/>)\n"
 "                                </t>\n"
 "                            </td>\n"
 "                        </tr>\n"
 "                        <tr>\n"
 "                            <td style=\"padding: 2px 0; width: 170px; color: #666;\">Check-out</td>\n"
 "                            <td style=\"padding: 2px 0;\">\n"
-"                                <t t-out=\"format_date(o.last_checkout) if o.last_checkout else ''\"></t>\n"
+"                                <t t-out=\"format_date(o.last_checkout) if o.last_checkout else ''\"/>\n"
 "                                <t t-if=\"property and property.checkout_time_info\">\n"
-"                                     (<t t-out=\"property.checkout_time_info\"></t>)\n"
+"                                    &nbsp;(<t t-out=\"property.checkout_time_info\"/>)\n"
 "                                </t>\n"
 "                            </td>\n"
 "                        </tr>\n"
 "                        <tr>\n"
 "                            <td style=\"padding: 2px 0; width: 170px; color: #666;\">Total</td>\n"
 "                            <td style=\"padding: 2px 0;\">\n"
-"                                <t t-out=\"format_amount(o.amount_total, currency)\"></t>\n"
+"                                <t t-out=\"format_amount(o.amount_total, currency)\"/>\n"
 "                            </td>\n"
 "                        </tr>\n"
 "                        <tr>\n"
 "                            <td style=\"padding: 2px 0; width: 170px; color: #666;\">Amount due</td>\n"
 "                            <td style=\"padding: 2px 0;\">\n"
-"                                <t t-out=\"format_amount(o.pending_amount, currency)\"></t>\n"
+"                                <t t-out=\"format_amount(o.pending_amount, currency)\"/>\n"
 "                            </td>\n"
 "                        </tr>\n"
 "                    </tbody>\n"
@@ -83,16 +87,20 @@ msgid ""
 "\n"
 "                <t t-if=\"o.reservation_ids\">\n"
 "                    <t t-foreach=\"o.reservation_ids\" t-as=\"r\">\n"
-"                        <t t-set=\"room_type\" t-value=\"r.room_type_id\"></t>\n"
-"                        <t t-set=\"rate\" t-value=\"r.pricelist_id\"></t>\n"
+"                        <t t-set=\"room_type\" t-value=\"r.room_type_id\"/>\n"
+"                        <t t-set=\"rate\" t-value=\"r.pricelist_id\"/>\n"
 "                        <!-- In your case the cancellation rule is on pricelist (NOT on reservation) -->\n"
-"                        <t t-set=\"cancel_rule\" t-value=\"rate.cancelation_rule_id\"></t>\n"
+"                        <t t-set=\"cancel_rule\" t-value=\"rate.cancelation_rule_id\"/>\n"
 "\n"
 "                        <div style=\"margin: 0 0 12px 0; padding: 12px; border: 1px solid #eee; border-radius: 8px;\">\n"
 "                            <div style=\"margin: 0 0 8px 0;\">\n"
 "                                <strong>\n"
-"                                    <t t-if=\"room_type and room_type.guest_display_name\"><t t-out=\"room_type.guest_display_name\"></t></t>\n"
-"                                    <t t-elif=\"room_type and room_type.name\"><t t-out=\"room_type.name\"></t></t>\n"
+"                                    <t t-if=\"room_type and room_type.guest_display_name\">\n"
+"                                        <t t-out=\"room_type.guest_display_name\"/>\n"
+"                                    </t>\n"
+"                                    <t t-elif=\"room_type and room_type.name\">\n"
+"                                        <t t-out=\"room_type.name\"/>\n"
+"                                    </t>\n"
 "                                    <t t-else=\"\">Room</t>\n"
 "                                </strong>\n"
 "                            </div>\n"
@@ -102,16 +110,16 @@ msgid ""
 "                                    <tr>\n"
 "                                        <td style=\"padding: 2px 0; width: 170px; color: #666;\">Dates</td>\n"
 "                                        <td style=\"padding: 2px 0;\">\n"
-"                                            <t t-out=\"format_date(r.checkin) if r.checkin else ''\"></t>\n"
-"                                             → \n"
-"                                            <t t-out=\"format_date(r.checkout) if r.checkout else ''\"></t>\n"
+"                                            <t t-out=\"format_date(r.checkin) if r.checkin else ''\"/>\n"
+"                                            &nbsp;→&nbsp;\n"
+"                                            <t t-out=\"format_date(r.checkout) if r.checkout else ''\"/>\n"
 "                                        </td>\n"
 "                                    </tr>\n"
 "                                    <tr>\n"
 "                                        <td style=\"padding: 2px 0; width: 170px; color: #666;\">Guests</td>\n"
 "                                        <td style=\"padding: 2px 0;\">\n"
-"                                            <t t-out=\"(r.adults or 0)\"></t> adults\n"
-"                                            <t t-if=\"(r.children or 0) &gt; 0\">, <t t-out=\"r.children\"></t> children</t>\n"
+"                                            <t t-out=\"(r.adults or 0)\"/> adults\n"
+"                                            <t t-if=\"(r.children or 0) &gt; 0\">, <t t-out=\"r.children\"/> children</t>\n"
 "                                        </td>\n"
 "                                    </tr>\n"
 "\n"
@@ -119,8 +127,12 @@ msgid ""
 "                                        <tr>\n"
 "                                            <td style=\"padding: 2px 0; width: 170px; color: #666;\">Rate</td>\n"
 "                                            <td style=\"padding: 2px 0;\">\n"
-"                                                <t t-if=\"rate.guest_rate_name\"><t t-out=\"rate.guest_rate_name\"></t></t>\n"
-"                                                <t t-else=\"\"><t t-out=\"rate.name\"></t></t>\n"
+"                                                <t t-if=\"rate.guest_rate_name\">\n"
+"                                                    <t t-out=\"rate.guest_rate_name\"/>\n"
+"                                                </t>\n"
+"                                                <t t-else=\"\">\n"
+"                                                    <t t-out=\"rate.name\"/>\n"
+"                                                </t>\n"
 "                                            </td>\n"
 "                                        </tr>\n"
 "                                    </t>\n"
@@ -128,14 +140,18 @@ msgid ""
 "                                    <t t-if=\"room_type and room_type.guest_short_description\">\n"
 "                                        <tr>\n"
 "                                            <td style=\"padding: 2px 0; width: 170px; color: #666;\">Room details</td>\n"
-"                                            <td style=\"padding: 2px 0;\"><t t-out=\"room_type.guest_short_description\"></t></td>\n"
+"                                            <td style=\"padding: 2px 0;\">\n"
+"                                                <t t-out=\"room_type.guest_short_description\"/>\n"
+"                                            </td>\n"
 "                                        </tr>\n"
 "                                    </t>\n"
 "\n"
 "                                    <t t-if=\"room_type and room_type.amenities_summary\">\n"
 "                                        <tr>\n"
 "                                            <td style=\"padding: 2px 0; width: 170px; color: #666;\">Amenities</td>\n"
-"                                            <td style=\"padding: 2px 0;\"><t t-out=\"room_type.amenities_summary\"></t></td>\n"
+"                                            <td style=\"padding: 2px 0;\">\n"
+"                                                <t t-out=\"room_type.amenities_summary\"/>\n"
+"                                            </td>\n"
 "                                        </tr>\n"
 "                                    </t>\n"
 "\n"
@@ -145,7 +161,7 @@ msgid ""
 "                                            <td style=\"padding: 2px 0;\">\n"
 "                                                <t t-foreach=\"r.service_ids\" t-as=\"s\">\n"
 "                                                    <span style=\"display: inline-block; margin: 0 6px 6px 0; padding: 2px 8px; border: 1px solid #eee; border-radius: 999px;\">\n"
-"                                                        <t t-out=\"s.name\"></t>\n"
+"                                                        <t t-out=\"s.name\"/>\n"
 "                                                    </span>\n"
 "                                                </t>\n"
 "                                            </td>\n"
@@ -157,27 +173,35 @@ msgid ""
 "                            <t t-if=\"rate and rate.guest_rate_description\">\n"
 "                                <div style=\"margin: 10px 0 0 0; color: #444;\">\n"
 "                                    <strong>Rate details:</strong>\n"
-"                                    <div><t t-out=\"rate.guest_rate_description\"></t></div>\n"
+"                                    <div>\n"
+"                                        <t t-out=\"rate.guest_rate_description\"/>\n"
+"                                    </div>\n"
 "                                </div>\n"
 "                            </t>\n"
 "\n"
 "                            <t t-if=\"rate and rate.payment_terms_text\">\n"
 "                                <div style=\"margin: 10px 0 0 0; color: #444;\">\n"
 "                                    <strong>Payment terms:</strong>\n"
-"                                    <div><t t-out=\"rate.payment_terms_text\"></t></div>\n"
+"                                    <div>\n"
+"                                        <t t-out=\"rate.payment_terms_text\"/>\n"
+"                                    </div>\n"
 "                                </div>\n"
 "                            </t>\n"
 "\n"
 "                            <t t-if=\"rate and rate.cancellation_terms_text_override\">\n"
 "                                <div style=\"margin: 10px 0 0 0; color: #444;\">\n"
 "                                    <strong>Cancellation policy:</strong>\n"
-"                                    <div><t t-out=\"rate.cancellation_terms_text_override\"></t></div>\n"
+"                                    <div>\n"
+"                                        <t t-out=\"rate.cancellation_terms_text_override\"/>\n"
+"                                    </div>\n"
 "                                </div>\n"
 "                            </t>\n"
 "                            <t t-elif=\"cancel_rule and cancel_rule.short_policy_text\">\n"
 "                                <div style=\"margin: 10px 0 0 0; color: #444;\">\n"
 "                                    <strong>Cancellation policy:</strong>\n"
-"                                    <div><t t-out=\"cancel_rule.short_policy_text\"></t></div>\n"
+"                                    <div>\n"
+"                                        <t t-out=\"cancel_rule.short_policy_text\"/>\n"
+"                                    </div>\n"
 "                                </div>\n"
 "                            </t>\n"
 "                        </div>\n"
@@ -192,29 +216,33 @@ msgid ""
 "\n"
 "                    <t t-if=\"property.arrival_instructions\">\n"
 "                        <div style=\"margin: 0 0 10px 0;\">\n"
-"                            <strong>Arrival instructions</strong><br>\n"
-"                            <t t-out=\"property.arrival_instructions\"></t>\n"
+"                            <strong>Arrival instructions</strong>\n"
+"                            <br/>\n"
+"                            <t t-out=\"property.arrival_instructions\"/>\n"
 "                        </div>\n"
 "                    </t>\n"
 "\n"
 "                    <t t-if=\"property.parking_info\">\n"
 "                        <div style=\"margin: 0 0 10px 0;\">\n"
-"                            <strong>Parking</strong><br>\n"
-"                            <t t-out=\"property.parking_info\"></t>\n"
+"                            <strong>Parking</strong>\n"
+"                            <br/>\n"
+"                            <t t-out=\"property.parking_info\"/>\n"
 "                        </div>\n"
 "                    </t>\n"
 "\n"
 "                    <t t-if=\"property.digital_checkin_help\">\n"
 "                        <div style=\"margin: 0 0 10px 0;\">\n"
-"                            <strong>Digital check-in</strong><br>\n"
-"                            <t t-out=\"property.digital_checkin_help\"></t>\n"
+"                            <strong>Digital check-in</strong>\n"
+"                            <br/>\n"
+"                            <t t-out=\"property.digital_checkin_help\"/>\n"
 "                        </div>\n"
 "                    </t>\n"
 "\n"
 "                    <t t-if=\"property.prearrival_extra_info\">\n"
 "                        <div style=\"margin: 0 0 10px 0;\">\n"
-"                            <strong>Before you arrive</strong><br>\n"
-"                            <t t-out=\"property.prearrival_extra_info\"></t>\n"
+"                            <strong>Before you arrive</strong>\n"
+"                            <br/>\n"
+"                            <t t-out=\"property.prearrival_extra_info\"/>\n"
 "                        </div>\n"
 "                    </t>\n"
 "                </t>\n"
@@ -222,27 +250,35 @@ msgid ""
 "                <t t-if=\"property and property.critical_contact_phone\">\n"
 "                    <p style=\"margin: 12px 0 0 0;\">\n"
 "                        For urgent matters, you can reach us at:\n"
-"                        <strong><t t-out=\"property.critical_contact_phone\"></t></strong>\n"
+"                        <strong>\n"
+"                        <t t-out=\"property.critical_contact_phone\"/>\n"
+"                    </strong>\n"
 "                    </p>\n"
 "                </t>\n"
 "\n"
 "                <t t-if=\"company and (company.privacy_policy_text or company.terms_and_conditions_text or company.legal_notice_text)\">\n"
 "                    <div style=\"margin-top: 18px; padding-top: 12px; border-top: 1px solid #eee; color: #666; font-size: 12px;\">\n"
 "                        <t t-if=\"company.privacy_policy_text\">\n"
-"                            <div style=\"margin: 0 0 8px 0;\"><t t-out=\"company.privacy_policy_text\"></t></div>\n"
+"                            <div style=\"margin: 0 0 8px 0;\">\n"
+"                                <t t-out=\"company.privacy_policy_text\"/>\n"
+"                            </div>\n"
 "                        </t>\n"
 "                        <t t-if=\"company.terms_and_conditions_text\">\n"
-"                            <div style=\"margin: 0 0 8px 0;\"><t t-out=\"company.terms_and_conditions_text\"></t></div>\n"
+"                            <div style=\"margin: 0 0 8px 0;\">\n"
+"                                <t t-out=\"company.terms_and_conditions_text\"/>\n"
+"                            </div>\n"
 "                        </t>\n"
 "                        <t t-if=\"company.legal_notice_text\">\n"
-"                            <div style=\"margin: 0;\"><t t-out=\"company.legal_notice_text\"></t></div>\n"
+"                            <div style=\"margin: 0;\">\n"
+"                                <t t-out=\"company.legal_notice_text\"/>\n"
+"                            </div>\n"
 "                        </t>\n"
 "                    </div>\n"
 "                </t>\n"
 "\n"
 "                <t t-if=\"property and property.default_email_signature\">\n"
 "                    <div style=\"margin-top: 18px;\">\n"
-"                        <t t-raw=\"property.default_email_signature\"></t>\n"
+"                        <t t-raw=\"property.default_email_signature\"/>\n"
 "                    </div>\n"
 "                </t>\n"
 "            </div>\n"
@@ -253,16 +289,16 @@ msgstr ""
 #: model:mail.template,body_html:pms_notifications.mail_template_pms_reservation_thank_you_review
 msgid ""
 "<div style=\"margin:0; padding:0;\">\n"
-"                <t t-set=\"property\" t-value=\"object.pms_property_id\"></t>\n"
-"                <t t-set=\"customer\" t-value=\"object.partner_id\"></t>\n"
+"                <t t-set=\"property\" t-value=\"object.pms_property_id\"/>\n"
+"                <t t-set=\"customer\" t-value=\"object.partner_id\"/>\n"
 "\n"
 "                <p style=\"margin: 0 0 12px 0;\">\n"
 "                    <t t-if=\"customer and customer.name\">\n"
-"                        Hello <strong><t t-out=\"customer.name\"></t></strong>,\n"
+"                        Hello <strong t-out=\"customer.name\"/>,\n"
 "                    </t>\n"
 "                    <t t-else=\"\">Hello,</t>\n"
-"                    <br>\n"
-"                    Thank you for choosing <t t-out=\"property.name if property else ''\"></t>. We hope you had a great stay.\n"
+"                    <br/>\n"
+"                    Thank you for choosing <t t-out=\"property.name if property else ''\"/>. We hope you had a great stay.\n"
 "                </p>\n"
 "\n"
 "                <h3 style=\"margin: 0 0 8px 0; padding: 0; font-size: 16px; font-weight: 600;\">Your stay</h3>\n"
@@ -271,11 +307,15 @@ msgid ""
 "                    <tbody>\n"
 "                        <tr>\n"
 "                            <td style=\"padding: 2px 0; width: 170px; color: #666;\">Check-in</td>\n"
-"                            <td style=\"padding: 2px 0;\"><t t-out=\"format_date(object.checkin)\"></t></td>\n"
+"                            <td style=\"padding: 2px 0;\">\n"
+"                                <t t-out=\"format_date(object.checkin)\"/>\n"
+"                            </td>\n"
 "                        </tr>\n"
 "                        <tr>\n"
 "                            <td style=\"padding: 2px 0; width: 170px; color: #666;\">Check-out</td>\n"
-"                            <td style=\"padding: 2px 0;\"><t t-out=\"format_date(object.checkout)\"></t></td>\n"
+"                            <td style=\"padding: 2px 0;\">\n"
+"                                <t t-out=\"format_date(object.checkout)\"/>\n"
+"                            </td>\n"
 "                        </tr>\n"
 "                    </tbody>\n"
 "                </table>\n"
@@ -291,13 +331,15 @@ msgid ""
 "                <t t-if=\"property and property.critical_contact_phone\">\n"
 "                    <p style=\"margin: 12px 0 0 0;\">\n"
 "                        For urgent matters, you can reach us at:\n"
-"                        <strong><t t-out=\"property.critical_contact_phone\"></t></strong>\n"
+"                        <strong>\n"
+"                        <t t-out=\"property.critical_contact_phone\"/>\n"
+"                    </strong>\n"
 "                    </p>\n"
 "                </t>\n"
 "\n"
 "                <t t-if=\"property and property.default_email_signature\">\n"
 "                    <div style=\"margin-top: 18px;\">\n"
-"                        <t t-raw=\"property.default_email_signature\"></t>\n"
+"                        <t t-raw=\"property.default_email_signature\"/>\n"
 "                    </div>\n"
 "                </t>\n"
 "            </div>\n"
@@ -308,15 +350,15 @@ msgstr ""
 #: model:mail.template,body_html:pms_notifications.mail_template_pms_reservation_checkout_reminder
 msgid ""
 "<div style=\"margin:0; padding:0;\">\n"
-"                <t t-set=\"property\" t-value=\"object.pms_property_id\"></t>\n"
-"                <t t-set=\"customer\" t-value=\"object.partner_id\"></t>\n"
+"                <t t-set=\"property\" t-value=\"object.pms_property_id\"/>\n"
+"                <t t-set=\"customer\" t-value=\"object.partner_id\"/>\n"
 "\n"
 "                <p style=\"margin: 0 0 12px 0;\">\n"
 "                    <t t-if=\"customer and customer.name\">\n"
-"                        Hello <strong><t t-out=\"customer.name\"></t></strong>,\n"
+"                        Hello <strong t-out=\"customer.name\"/>,\n"
 "                    </t>\n"
 "                    <t t-else=\"\">Hello,</t>\n"
-"                    <br>\n"
+"                    <br/>\n"
 "                    This is a friendly reminder that your checkout is scheduled for tomorrow. Below you’ll find the main checkout information.\n"
 "                </p>\n"
 "\n"
@@ -327,25 +369,25 @@ msgid ""
 "                        <tr>\n"
 "                            <td style=\"padding: 2px 0; width: 170px; color: #666;\">Check-out</td>\n"
 "                            <td style=\"padding: 2px 0;\">\n"
-"                                <t t-out=\"format_date(object.checkout)\"></t>\n"
+"                                <t t-out=\"format_date(object.checkout)\"/>\n"
 "                                <t t-if=\"property and property.checkout_time_info\">\n"
-"                                     (<t t-out=\"property.checkout_time_info\"></t>)\n"
+"                                    &nbsp;(<t t-out=\"property.checkout_time_info\"/>)\n"
 "                                </t>\n"
 "                            </td>\n"
 "                        </tr>\n"
 "                        <tr>\n"
 "                            <td style=\"padding: 2px 0; width: 170px; color: #666;\">Check-in</td>\n"
 "                            <td style=\"padding: 2px 0;\">\n"
-"                                <t t-out=\"format_date(object.checkin)\"></t>\n"
+"                                <t t-out=\"format_date(object.checkin)\"/>\n"
 "                                <t t-if=\"property and property.checkin_time_info\">\n"
-"                                     (<t t-out=\"property.checkin_time_info\"></t>)\n"
+"                                    &nbsp;(<t t-out=\"property.checkin_time_info\"/>)\n"
 "                                </t>\n"
 "                            </td>\n"
 "                        </tr>\n"
 "                        <tr t-if=\"object.room_type_id\">\n"
 "                            <td style=\"padding: 2px 0; width: 170px; color: #666;\">Room type</td>\n"
 "                            <td style=\"padding: 2px 0;\">\n"
-"                                <t t-out=\"object.room_type_id.guest_display_name or object.room_type_id.name\"></t>\n"
+"                                <t t-out=\"object.room_type_id.guest_display_name or object.room_type_id.name\"/>\n"
 "                            </td>\n"
 "                        </tr>\n"
 "                    </tbody>\n"
@@ -353,8 +395,9 @@ msgid ""
 "\n"
 "                <t t-if=\"property and property.checkout_time_info\">\n"
 "                    <div style=\"margin: 0 0 10px 0;\">\n"
-"                        <strong>Checkout time</strong><br>\n"
-"                        <t t-out=\"property.checkout_time_info\"></t>\n"
+"                        <strong>Checkout time</strong>\n"
+"                        <br/>\n"
+"                        <t t-out=\"property.checkout_time_info\"/>\n"
 "                    </div>\n"
 "                </t>\n"
 "\n"
@@ -365,13 +408,15 @@ msgid ""
 "                <t t-if=\"property and property.critical_contact_phone\">\n"
 "                    <p style=\"margin: 12px 0 0 0;\">\n"
 "                        For urgent matters, you can reach us at:\n"
-"                        <strong><t t-out=\"property.critical_contact_phone\"></t></strong>\n"
+"                        <strong>\n"
+"                        <t t-out=\"property.critical_contact_phone\"/>\n"
+"                    </strong>\n"
 "                    </p>\n"
 "                </t>\n"
 "\n"
 "                <t t-if=\"property and property.default_email_signature\">\n"
 "                    <div style=\"margin-top: 18px;\">\n"
-"                        <t t-raw=\"property.default_email_signature\"></t>\n"
+"                        <t t-raw=\"property.default_email_signature\"/>\n"
 "                    </div>\n"
 "                </t>\n"
 "            </div>\n"
@@ -382,15 +427,15 @@ msgstr ""
 #: model:mail.template,body_html:pms_notifications.mail_template_pms_reservation_prearrival
 msgid ""
 "<div style=\"margin:0; padding:0;\">\n"
-"                <t t-set=\"property\" t-value=\"object.pms_property_id\"></t>\n"
-"                <t t-set=\"customer\" t-value=\"object.partner_id\"></t>\n"
+"                <t t-set=\"property\" t-value=\"object.pms_property_id\"/>\n"
+"                <t t-set=\"customer\" t-value=\"object.partner_id\"/>\n"
 "\n"
 "                <p style=\"margin: 0 0 12px 0;\">\n"
 "                    <t t-if=\"customer and customer.name\">\n"
-"                        Hello <strong><t t-out=\"customer.name\"></t></strong>,\n"
+"                        Hello <strong t-out=\"customer.name\"/>,\n"
 "                    </t>\n"
 "                    <t t-else=\"\">Hello,</t>\n"
-"                    <br>\n"
+"                    <br/>\n"
 "                    We look forward to welcoming you soon. Here is some useful information to help you prepare your arrival.\n"
 "                </p>\n"
 "\n"
@@ -401,31 +446,31 @@ msgid ""
 "                        <tr>\n"
 "                            <td style=\"padding: 2px 0; width: 170px; color: #666;\">Check-in</td>\n"
 "                            <td style=\"padding: 2px 0;\">\n"
-"                                <t t-out=\"format_date(object.checkin)\"></t>\n"
+"                                <t t-out=\"format_date(object.checkin)\"/>\n"
 "                                <t t-if=\"property and property.checkin_time_info\">\n"
-"                                     (<t t-out=\"property.checkin_time_info\"></t>)\n"
+"                                    &nbsp;(<t t-out=\"property.checkin_time_info\"/>)\n"
 "                                </t>\n"
 "                            </td>\n"
 "                        </tr>\n"
 "                        <tr>\n"
 "                            <td style=\"padding: 2px 0; width: 170px; color: #666;\">Check-out</td>\n"
 "                            <td style=\"padding: 2px 0;\">\n"
-"                                <t t-out=\"format_date(object.checkout)\"></t>\n"
+"                                <t t-out=\"format_date(object.checkout)\"/>\n"
 "                                <t t-if=\"property and property.checkout_time_info\">\n"
-"                                     (<t t-out=\"property.checkout_time_info\"></t>)\n"
+"                                    &nbsp;(<t t-out=\"property.checkout_time_info\"/>)\n"
 "                                </t>\n"
 "                            </td>\n"
 "                        </tr>\n"
 "                        <tr t-if=\"object.room_type_id\">\n"
 "                            <td style=\"padding: 2px 0; width: 170px; color: #666;\">Room type</td>\n"
 "                            <td style=\"padding: 2px 0;\">\n"
-"                                <t t-out=\"object.room_type_id.guest_display_name or object.room_type_id.name\"></t>\n"
+"                                <t t-out=\"object.room_type_id.guest_display_name or object.room_type_id.name\"/>\n"
 "                            </td>\n"
 "                        </tr>\n"
 "                        <tr t-if=\"object.pricelist_id\">\n"
 "                            <td style=\"padding: 2px 0; width: 170px; color: #666;\">Rate</td>\n"
 "                            <td style=\"padding: 2px 0;\">\n"
-"                                <t t-out=\"object.pricelist_id.guest_rate_name or object.pricelist_id.name\"></t>\n"
+"                                <t t-out=\"object.pricelist_id.guest_rate_name or object.pricelist_id.name\"/>\n"
 "                            </td>\n"
 "                        </tr>\n"
 "                    </tbody>\n"
@@ -436,29 +481,33 @@ msgid ""
 "\n"
 "                    <t t-if=\"property.arrival_instructions\">\n"
 "                        <div style=\"margin: 0 0 10px 0;\">\n"
-"                            <strong>Arrival instructions</strong><br>\n"
-"                            <t t-out=\"property.arrival_instructions\"></t>\n"
+"                            <strong>Arrival instructions</strong>\n"
+"                            <br/>\n"
+"                            <t t-out=\"property.arrival_instructions\"/>\n"
 "                        </div>\n"
 "                    </t>\n"
 "\n"
 "                    <t t-if=\"property.parking_info\">\n"
 "                        <div style=\"margin: 0 0 10px 0;\">\n"
-"                            <strong>Parking</strong><br>\n"
-"                            <t t-out=\"property.parking_info\"></t>\n"
+"                            <strong>Parking</strong>\n"
+"                            <br/>\n"
+"                            <t t-out=\"property.parking_info\"/>\n"
 "                        </div>\n"
 "                    </t>\n"
 "\n"
 "                    <t t-if=\"property.digital_checkin_help\">\n"
 "                        <div style=\"margin: 0 0 10px 0;\">\n"
-"                            <strong>Digital check-in</strong><br>\n"
-"                            <t t-out=\"property.digital_checkin_help\"></t>\n"
+"                            <strong>Digital check-in</strong>\n"
+"                            <br/>\n"
+"                            <t t-out=\"property.digital_checkin_help\"/>\n"
 "                        </div>\n"
 "                    </t>\n"
 "\n"
 "                    <t t-if=\"property.prearrival_extra_info\">\n"
 "                        <div style=\"margin: 0 0 10px 0;\">\n"
-"                            <strong>Before you arrive</strong><br>\n"
-"                            <t t-out=\"property.prearrival_extra_info\"></t>\n"
+"                            <strong>Before you arrive</strong>\n"
+"                            <br/>\n"
+"                            <t t-out=\"property.prearrival_extra_info\"/>\n"
 "                        </div>\n"
 "                    </t>\n"
 "                </t>\n"
@@ -466,7 +515,9 @@ msgid ""
 "                <t t-if=\"property and property.critical_contact_phone\">\n"
 "                    <p style=\"margin: 12px 0 0 0;\">\n"
 "                        For urgent matters, you can reach us at:\n"
-"                        <strong><t t-out=\"property.critical_contact_phone\"></t></strong>\n"
+"                        <strong>\n"
+"                        <t t-out=\"property.critical_contact_phone\"/>\n"
+"                    </strong>\n"
 "                    </p>\n"
 "                </t>\n"
 "\n"
@@ -476,7 +527,7 @@ msgid ""
 "\n"
 "                <t t-if=\"property and property.default_email_signature\">\n"
 "                    <div style=\"margin-top: 18px;\">\n"
-"                        <t t-raw=\"property.default_email_signature\"></t>\n"
+"                        <t t-raw=\"property.default_email_signature\"/>\n"
 "                    </div>\n"
 "                </t>\n"
 "            </div>\n"
@@ -487,15 +538,15 @@ msgstr ""
 #: model:mail.template,body_html:pms_notifications.mail_template_pms_reservation_digital_checkin_reminder
 msgid ""
 "<div style=\"margin:0; padding:0;\">\n"
-"                <t t-set=\"property\" t-value=\"object.pms_property_id\"></t>\n"
-"                <t t-set=\"customer\" t-value=\"object.partner_id\"></t>\n"
+"                <t t-set=\"property\" t-value=\"object.pms_property_id\"/>\n"
+"                <t t-set=\"customer\" t-value=\"object.partner_id\"/>\n"
 "\n"
 "                <p style=\"margin: 0 0 12px 0;\">\n"
 "                    <t t-if=\"customer and customer.name\">\n"
-"                        Hello <strong><t t-out=\"customer.name\"></t></strong>,\n"
+"                        Hello <strong t-out=\"customer.name\"/>,\n"
 "                    </t>\n"
 "                    <t t-else=\"\">Hello,</t>\n"
-"                    <br>\n"
+"                    <br/>\n"
 "                    Your check-in date is coming up. We recommend completing the digital check-in in advance to make your arrival faster and easier.\n"
 "                </p>\n"
 "\n"
@@ -506,25 +557,25 @@ msgid ""
 "                        <tr>\n"
 "                            <td style=\"padding: 2px 0; width: 170px; color: #666;\">Check-in</td>\n"
 "                            <td style=\"padding: 2px 0;\">\n"
-"                                <t t-out=\"format_date(object.checkin)\"></t>\n"
+"                                <t t-out=\"format_date(object.checkin)\"/>\n"
 "                                <t t-if=\"property and property.checkin_time_info\">\n"
-"                                     (<t t-out=\"property.checkin_time_info\"></t>)\n"
+"                                    &nbsp;(<t t-out=\"property.checkin_time_info\"/>)\n"
 "                                </t>\n"
 "                            </td>\n"
 "                        </tr>\n"
 "                        <tr>\n"
 "                            <td style=\"padding: 2px 0; width: 170px; color: #666;\">Check-out</td>\n"
 "                            <td style=\"padding: 2px 0;\">\n"
-"                                <t t-out=\"format_date(object.checkout)\"></t>\n"
+"                                <t t-out=\"format_date(object.checkout)\"/>\n"
 "                                <t t-if=\"property and property.checkout_time_info\">\n"
-"                                     (<t t-out=\"property.checkout_time_info\"></t>)\n"
+"                                    &nbsp;(<t t-out=\"property.checkout_time_info\"/>)\n"
 "                                </t>\n"
 "                            </td>\n"
 "                        </tr>\n"
 "                        <tr t-if=\"object.room_type_id\">\n"
 "                            <td style=\"padding: 2px 0; width: 170px; color: #666;\">Room type</td>\n"
 "                            <td style=\"padding: 2px 0;\">\n"
-"                                <t t-out=\"object.room_type_id.guest_display_name or object.room_type_id.name\"></t>\n"
+"                                <t t-out=\"object.room_type_id.guest_display_name or object.room_type_id.name\"/>\n"
 "                            </td>\n"
 "                        </tr>\n"
 "                    </tbody>\n"
@@ -532,8 +583,9 @@ msgid ""
 "\n"
 "                <t t-if=\"property and property.digital_checkin_help\">\n"
 "                    <div style=\"margin: 0 0 10px 0;\">\n"
-"                        <strong>How to complete digital check-in</strong><br>\n"
-"                        <t t-out=\"property.digital_checkin_help\"></t>\n"
+"                        <strong>How to complete digital check-in</strong>\n"
+"                        <br/>\n"
+"                        <t t-out=\"property.digital_checkin_help\"/>\n"
 "                    </div>\n"
 "                </t>\n"
 "                <t t-else=\"\">\n"
@@ -545,7 +597,9 @@ msgid ""
 "                <t t-if=\"property and property.critical_contact_phone\">\n"
 "                    <p style=\"margin: 12px 0 0 0;\">\n"
 "                        For urgent matters, you can reach us at:\n"
-"                        <strong><t t-out=\"property.critical_contact_phone\"></t></strong>\n"
+"                        <strong>\n"
+"                        <t t-out=\"property.critical_contact_phone\"/>\n"
+"                    </strong>\n"
 "                    </p>\n"
 "                </t>\n"
 "\n"
@@ -555,7 +609,7 @@ msgid ""
 "\n"
 "                <t t-if=\"property and property.default_email_signature\">\n"
 "                    <div style=\"margin-top: 18px;\">\n"
-"                        <t t-raw=\"property.default_email_signature\"></t>\n"
+"                        <t t-raw=\"property.default_email_signature\"/>\n"
 "                    </div>\n"
 "                </t>\n"
 "            </div>\n"
@@ -592,7 +646,6 @@ msgstr ""
 #. module: pms_notifications
 #. odoo-python
 #: code:addons/pms_notifications/models/pms_notification_template.py:0
-#, python-format
 msgid "Apply domain on template '%s' must evaluate to a list or tuple."
 msgstr ""
 
@@ -640,7 +693,6 @@ msgstr ""
 #. module: pms_notifications
 #. odoo-python
 #: code:addons/pms_notifications/wizards/pms_notification_manual_send_wizard.py:0
-#, python-format
 msgid ""
 "Cannot send email: all selected partners have no email address.\n"
 "Please add an email to at least one partner or provide Recipient Emails."
@@ -649,7 +701,6 @@ msgstr ""
 #. module: pms_notifications
 #. odoo-python
 #: code:addons/pms_notifications/models/pms_notification_log.py:0
-#, python-format
 msgid "Cannot send email: no valid recipients were provided."
 msgstr ""
 
@@ -749,6 +800,12 @@ msgid "Date + Local Hour"
 msgstr ""
 
 #. module: pms_notifications
+#. odoo-python
+#: code:addons/pms_notifications/models/pms_property_notification_rule.py:0
+msgid "Date + Local Hour mode requires a Date/Datetime field (rule '%s')."
+msgstr ""
+
+#. module: pms_notifications
 #: model:ir.model.fields,help:pms_notifications.field_pms_property_notification_rule__offset_days
 msgid ""
 "Days offset relative to the time field (negative=before, positive=after)."
@@ -762,6 +819,23 @@ msgstr ""
 #. module: pms_notifications
 #: model:ir.model.fields,help:pms_notifications.field_pms_property__default_email_signature
 msgid "Default signature for PMS-generated emails."
+msgstr ""
+
+#. module: pms_notifications
+#: model:ir.model.fields,field_description:pms_notifications.field_pms_property_notification_rule__event_delay_minutes
+msgid "Delay (minutes)"
+msgstr ""
+
+#. module: pms_notifications
+#. odoo-python
+#: code:addons/pms_notifications/models/pms_property_notification_rule.py:0
+msgid "Delay (minutes) can only be set on event-based rules (rule '%s')."
+msgstr ""
+
+#. module: pms_notifications
+#. odoo-python
+#: code:addons/pms_notifications/models/pms_property_notification_rule.py:0
+msgid "Delay (minutes) must be >= 0 (rule '%s')."
 msgstr ""
 
 #. module: pms_notifications
@@ -790,10 +864,21 @@ msgid "Digital check-in reminder - {{ object.pms_property_id.name }}"
 msgstr ""
 
 #. module: pms_notifications
+#: model:ir.model.fields,field_description:pms_notifications.field_account_move__display_name
+#: model:ir.model.fields,field_description:pms_notifications.field_account_payment__display_name
+#: model:ir.model.fields,field_description:pms_notifications.field_pms_cancelation_rule__display_name
+#: model:ir.model.fields,field_description:pms_notifications.field_pms_folio__display_name
 #: model:ir.model.fields,field_description:pms_notifications.field_pms_notification_log__display_name
 #: model:ir.model.fields,field_description:pms_notifications.field_pms_notification_manual_send_wizard__display_name
+#: model:ir.model.fields,field_description:pms_notifications.field_pms_notification_mixin__display_name
 #: model:ir.model.fields,field_description:pms_notifications.field_pms_notification_template__display_name
+#: model:ir.model.fields,field_description:pms_notifications.field_pms_property__display_name
 #: model:ir.model.fields,field_description:pms_notifications.field_pms_property_notification_rule__display_name
+#: model:ir.model.fields,field_description:pms_notifications.field_pms_reservation__display_name
+#: model:ir.model.fields,field_description:pms_notifications.field_pms_room__display_name
+#: model:ir.model.fields,field_description:pms_notifications.field_pms_room_type__display_name
+#: model:ir.model.fields,field_description:pms_notifications.field_product_pricelist__display_name
+#: model:ir.model.fields,field_description:pms_notifications.field_res_company__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -821,7 +906,6 @@ msgstr ""
 #. module: pms_notifications
 #. odoo-python
 #: code:addons/pms_notifications/models/pms_notification_log.py:0
-#, python-format
 msgid "Email channel requires template.mail_template_id."
 msgstr ""
 
@@ -857,6 +941,19 @@ msgid "Event Domain"
 msgstr ""
 
 #. module: pms_notifications
+#: model:ir.model.fields,field_description:pms_notifications.field_pms_property_notification_rule__event_pre_domain
+msgid "Event Pre-Domain"
+msgstr ""
+
+#. module: pms_notifications
+#. odoo-python
+#: code:addons/pms_notifications/models/pms_property_notification_rule.py:0
+msgid ""
+"Event Pre-Domain can only be configured when Event Type is 'On Write' (rule "
+"'%s')."
+msgstr ""
+
+#. module: pms_notifications
 #: model:ir.model.fields,field_description:pms_notifications.field_pms_property_notification_rule__event_type
 msgid "Event Type"
 msgstr ""
@@ -881,7 +978,6 @@ msgstr ""
 #. module: pms_notifications
 #. odoo-python
 #: code:addons/pms_notifications/models/pms_property_notification_rule.py:0
-#, python-format
 msgid "Event-based rules require an Event Type (on_create/on_write)."
 msgstr ""
 
@@ -962,6 +1058,15 @@ msgstr ""
 #. module: pms_notifications
 #: model:ir.model.fields,help:pms_notifications.field_pms_property__welcome_message
 msgid "Generic welcome message that can be reused across multiple templates."
+msgstr ""
+
+#. module: pms_notifications
+#: model:ir.model.fields,help:pms_notifications.field_pms_property_notification_rule__event_delay_minutes
+msgid ""
+"Grace period after the event before sending. When > 0, the log is held until"
+" scheduled_date is reached, then event_domain is re-evaluated against the "
+"record's current state. If the domain no longer matches, the log is marked "
+"as skipped. Only applies to event-based rules."
 msgstr ""
 
 #. module: pms_notifications
@@ -1061,10 +1166,21 @@ msgid "Human-friendly name shown to guests, e.g. 'Double Room with Sea View'."
 msgstr ""
 
 #. module: pms_notifications
+#: model:ir.model.fields,field_description:pms_notifications.field_account_move__id
+#: model:ir.model.fields,field_description:pms_notifications.field_account_payment__id
+#: model:ir.model.fields,field_description:pms_notifications.field_pms_cancelation_rule__id
+#: model:ir.model.fields,field_description:pms_notifications.field_pms_folio__id
 #: model:ir.model.fields,field_description:pms_notifications.field_pms_notification_log__id
 #: model:ir.model.fields,field_description:pms_notifications.field_pms_notification_manual_send_wizard__id
+#: model:ir.model.fields,field_description:pms_notifications.field_pms_notification_mixin__id
 #: model:ir.model.fields,field_description:pms_notifications.field_pms_notification_template__id
+#: model:ir.model.fields,field_description:pms_notifications.field_pms_property__id
 #: model:ir.model.fields,field_description:pms_notifications.field_pms_property_notification_rule__id
+#: model:ir.model.fields,field_description:pms_notifications.field_pms_reservation__id
+#: model:ir.model.fields,field_description:pms_notifications.field_pms_room__id
+#: model:ir.model.fields,field_description:pms_notifications.field_pms_room_type__id
+#: model:ir.model.fields,field_description:pms_notifications.field_product_pricelist__id
+#: model:ir.model.fields,field_description:pms_notifications.field_res_company__id
 msgid "ID"
 msgstr ""
 
@@ -1124,28 +1240,30 @@ msgstr ""
 #. module: pms_notifications
 #. odoo-python
 #: code:addons/pms_notifications/models/pms_property_notification_rule.py:0
-#, python-format
 msgid "Invalid Event Domain on rule '%s'."
 msgstr ""
 
 #. module: pms_notifications
 #. odoo-python
 #: code:addons/pms_notifications/models/pms_property_notification_rule.py:0
-#, python-format
+msgid "Invalid Event Pre-Domain on rule '%s'."
+msgstr ""
+
+#. module: pms_notifications
+#. odoo-python
+#: code:addons/pms_notifications/models/pms_property_notification_rule.py:0
 msgid "Invalid Scheduled Domain on rule '%s'."
 msgstr ""
 
 #. module: pms_notifications
 #. odoo-python
 #: code:addons/pms_notifications/models/pms_notification_template.py:0
-#, python-format
 msgid "Invalid apply domain on template '%s'."
 msgstr ""
 
 #. module: pms_notifications
 #. odoo-python
 #: code:addons/pms_notifications/models/pms_notification_template.py:0
-#, python-format
 msgid "Invalid apply domain structure on template '%s'."
 msgstr ""
 
@@ -1157,14 +1275,6 @@ msgstr ""
 #. module: pms_notifications
 #: model:ir.model,name:pms_notifications.model_account_move
 msgid "Journal Entry"
-msgstr ""
-
-#. module: pms_notifications
-#: model:ir.model.fields,field_description:pms_notifications.field_pms_notification_log____last_update
-#: model:ir.model.fields,field_description:pms_notifications.field_pms_notification_manual_send_wizard____last_update
-#: model:ir.model.fields,field_description:pms_notifications.field_pms_notification_template____last_update
-#: model:ir.model.fields,field_description:pms_notifications.field_pms_property_notification_rule____last_update
-msgid "Last Modified on"
 msgstr ""
 
 #. module: pms_notifications
@@ -1316,6 +1426,14 @@ msgid "Offset Hours"
 msgstr ""
 
 #. module: pms_notifications
+#. odoo-python
+#: code:addons/pms_notifications/models/pms_property_notification_rule.py:0
+msgid ""
+"Offset Hours is not supported in 'Date + Local Hour' mode (rule '%s'). Use "
+"Offset Days instead."
+msgstr ""
+
+#. module: pms_notifications
 #: model:ir.model.fields.selection,name:pms_notifications.selection__pms_property_notification_rule__event_type__on_create
 msgid "On Create"
 msgstr ""
@@ -1326,10 +1444,30 @@ msgid "On Write"
 msgstr ""
 
 #. module: pms_notifications
+#: model:ir.model.fields,field_description:pms_notifications.field_pms_property_notification_rule__on_write_field_ids
+msgid "On Write Fields"
+msgstr ""
+
+#. module: pms_notifications
+#. odoo-python
+#: code:addons/pms_notifications/models/pms_property_notification_rule.py:0
+msgid ""
+"On Write Fields can only be configured when Event Type is 'On Write' (rule "
+"'%s')."
+msgstr ""
+
+#. module: pms_notifications
 #: model:ir.model.fields,help:pms_notifications.field_pms_notification_template__apply_domain
 msgid ""
 "Optional Odoo domain evaluated on pms.folio to decide if this template "
 "applies. Empty or [] means it always applies."
+msgstr ""
+
+#. module: pms_notifications
+#: model:ir.model.fields,help:pms_notifications.field_pms_property_notification_rule__event_pre_domain
+msgid ""
+"Optional domain (string) evaluated BEFORE write operations. Only records "
+"matching this pre-domain before the change are eligible to trigger the rule."
 msgstr ""
 
 #. module: pms_notifications
@@ -1339,6 +1477,13 @@ msgid ""
 "        used instead of the default cancellation rule\n"
 "        text when this rate has special conditions.\n"
 "        "
+msgstr ""
+
+#. module: pms_notifications
+#: model:ir.model.fields,help:pms_notifications.field_pms_property_notification_rule__on_write_field_ids
+msgid ""
+"Optional list of fields that must be present in vals for on_write rules to "
+"trigger. Empty = trigger on any write."
 msgstr ""
 
 #. module: pms_notifications
@@ -1401,13 +1546,11 @@ msgstr ""
 
 #. module: pms_notifications
 #: model:ir.actions.server,name:pms_notifications.ir_cron_pms_notifications_scheduled_rules_ir_actions_server
-#: model:ir.cron,cron_name:pms_notifications.ir_cron_pms_notifications_scheduled_rules
 msgid "PMS Notifications: Run Scheduled Rules"
 msgstr ""
 
 #. module: pms_notifications
 #: model:ir.actions.server,name:pms_notifications.ir_cron_pms_notifications_sender_ir_actions_server
-#: model:ir.cron,cron_name:pms_notifications.ir_cron_pms_notifications_sender
 msgid "PMS Notifications: Send Pending Email Notifications"
 msgstr ""
 
@@ -1598,7 +1741,6 @@ msgstr ""
 #. module: pms_notifications
 #. odoo-python
 #: code:addons/pms_notifications/models/pms_property_notification_rule.py:0
-#, python-format
 msgid ""
 "Rule '%(rule)s' targets '%(target)s' but template '%(tpl)s' is configured "
 "for '%(tpl_model)s'."
@@ -1644,7 +1786,6 @@ msgstr ""
 #. module: pms_notifications
 #. odoo-python
 #: code:addons/pms_notifications/models/pms_property_notification_rule.py:0
-#, python-format
 msgid "Scheduled Local Hour must be between 0 and 23 (rule '%s')."
 msgstr ""
 
@@ -1656,7 +1797,6 @@ msgstr ""
 #. module: pms_notifications
 #. odoo-python
 #: code:addons/pms_notifications/models/pms_property_notification_rule.py:0
-#, python-format
 msgid "Scheduled Local Minute must be between 0 and 59 (rule '%s')."
 msgstr ""
 
@@ -1668,7 +1808,6 @@ msgstr ""
 #. module: pms_notifications
 #. odoo-python
 #: code:addons/pms_notifications/models/pms_property_notification_rule.py:0
-#, python-format
 msgid "Scheduled rules require a Time Field Name."
 msgstr ""
 
@@ -1764,7 +1903,6 @@ msgstr ""
 #. module: pms_notifications
 #. odoo-python
 #: code:addons/pms_notifications/wizards/pms_notification_manual_send_wizard.py:0
-#, python-format
 msgid "Some partners have no email"
 msgstr ""
 
@@ -1826,14 +1964,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pms_notifications/models/pms_notification_log.py:0
 #: code:addons/pms_notifications/wizards/pms_notification_manual_send_wizard.py:0
-#, python-format
 msgid "The origin record does not exist or was deleted."
 msgstr ""
 
 #. module: pms_notifications
 #. odoo-python
 #: code:addons/pms_notifications/wizards/pms_notification_manual_send_wizard.py:0
-#, python-format
 msgid ""
 "These partners do not have an email address and will be ignored for email sending:\n"
 "- %s"
@@ -1842,13 +1978,18 @@ msgstr ""
 #. module: pms_notifications
 #. odoo-python
 #: code:addons/pms_notifications/wizards/pms_notification_manual_send_wizard.py:0
-#, python-format
 msgid "This notification template is not configured with a Mail Template."
 msgstr ""
 
 #. module: pms_notifications
 #: model:ir.model.fields,field_description:pms_notifications.field_pms_property_notification_rule__time_field_name
 msgid "Time Field Name"
+msgstr ""
+
+#. module: pms_notifications
+#. odoo-python
+#: code:addons/pms_notifications/models/pms_property_notification_rule.py:0
+msgid "Time Field Name '%s' does not exist on target model."
 msgstr ""
 
 #. module: pms_notifications
@@ -1869,7 +2010,6 @@ msgstr ""
 #. module: pms_notifications
 #. odoo-python
 #: code:addons/pms_notifications/models/pms_notification_log.py:0
-#, python-format
 msgid "Unsupported channel(s) in this database: %s"
 msgstr ""
 
@@ -1900,7 +2040,6 @@ msgstr ""
 #. module: pms_notifications
 #. odoo-python
 #: code:addons/pms_notifications/models/pms_property_notification_rule.py:0
-#, python-format
 msgid ""
 "When channel is 'Email', the selected notification template must have an "
 "associated mail template."
@@ -1925,9 +2064,8 @@ msgstr ""
 #: model:ir.model.fields,help:pms_notifications.field_pms_property_notification_rule__scheduled_timing_mode
 msgid ""
 "Window: legacy datetime window logic using offset days/hours. Date + Local "
-"Hour: for date fields, triggers when (time_field + offset_days) equals "
-"today in property timezone and local time is inside the configured hour "
-"window."
+"Hour: for date fields, triggers when (time_field + offset_days) equals today"
+" in property timezone and local time is inside the configured hour window."
 msgstr ""
 
 #. module: pms_notifications
@@ -1943,6 +2081,11 @@ msgstr ""
 #. module: pms_notifications
 #: model_terms:ir.ui.view,arch_db:pms_notifications.view_pms_property_notification_rule_form
 msgid "[('state','=','confirm')]"
+msgstr ""
+
+#. module: pms_notifications
+#: model_terms:ir.ui.view,arch_db:pms_notifications.view_pms_property_notification_rule_form
+msgid "[('state','=','draft')]"
 msgstr ""
 
 #. module: pms_notifications

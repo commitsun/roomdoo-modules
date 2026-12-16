@@ -29,9 +29,7 @@
 
                 <p style="margin: 0 0 12px 0;">
                     <t t-if="customer and customer.name">
-                        Hello <strong>
-                    <t t-out="customer.name" />
-                </strong>,
+                        Hello <strong t-out="customer.name" />,
                     </t>
                     <t t-else="">Hello,</t>
                     <br />
@@ -377,9 +375,7 @@
 
                 <p style="margin: 0 0 12px 0;">
                     <t t-if="customer and customer.name">
-                        Hello <strong>
-                    <t t-out="customer.name" />
-                </strong>,
+                        Hello <strong t-out="customer.name" />,
                     </t>
                     <t t-else="">Hello,</t>
                     <br />
@@ -528,9 +524,7 @@
 
                 <p style="margin: 0 0 12px 0;">
                     <t t-if="customer and customer.name">
-                        Hello <strong>
-                    <t t-out="customer.name" />
-                </strong>,
+                        Hello <strong t-out="customer.name" />,
                     </t>
                     <t t-else="">Hello,</t>
                     <br />
@@ -639,9 +633,7 @@
 
                 <p style="margin: 0 0 12px 0;">
                     <t t-if="customer and customer.name">
-                        Hello <strong>
-                    <t t-out="customer.name" />
-                </strong>,
+                        Hello <strong t-out="customer.name" />,
                     </t>
                     <t t-else="">Hello,</t>
                     <br />
@@ -745,9 +737,7 @@
 
                 <p style="margin: 0 0 12px 0;">
                     <t t-if="customer and customer.name">
-                        Hello <strong>
-                    <t t-out="customer.name" />
-                </strong>,
+                        Hello <strong t-out="customer.name" />,
                     </t>
                     <t t-else="">Hello,</t>
                     <br />

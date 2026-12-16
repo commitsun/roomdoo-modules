@@ -8,7 +8,7 @@
         <field name="name">pms.property.notification.rule.tree</field>
         <field name="model">pms.property.notification.rule</field>
         <field name="arch" type="xml">
-            <tree string="Notification Rules">
+            <list string="Notification Rules">
                 <field name="name" />
                 <field name="active" />
                 <field name="rule_type" />
@@ -17,7 +17,7 @@
                 <field name="target_model_id" />
                 <field name="send_immediately" />
                 <field name="max_sends_per_record" />
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -55,13 +55,13 @@
                         <page
                             string="Event"
                             name="event"
-                            attrs="{'invisible': [('rule_type','!=','event')]}"
+                            invisible="rule_type != 'event'"
                         >
                             <group>
                                 <field name="event_type" />
                                 <field
                                     name="event_pre_domain"
-                                    attrs="{'invisible': [('event_type','!=','on_write')]}"
+                                    invisible="event_type != 'on_write'"
                                     placeholder="[('state','=','draft')]"
                                 />
                                 <field
@@ -73,7 +73,7 @@
                                     name="on_write_field_ids"
                                     widget="many2many_tags"
                                     options="{'no_create': True}"
-                                    attrs="{'invisible': [('event_type','!=','on_write')]}"
+                                    invisible="event_type != 'on_write'"
                                 />
                             </group>
                         </page>
@@ -81,23 +81,23 @@
                         <page
                             string="Scheduled"
                             name="scheduled"
-                            attrs="{'invisible': [('rule_type','!=','scheduled')]}"
+                            invisible="rule_type != 'scheduled'"
                         >
                             <group>
                                 <field name="time_field_name" placeholder="checkin" />
                                 <field name="offset_days" />
                                 <field
                                     name="offset_hours"
-                                    attrs="{'invisible': [('scheduled_timing_mode','=','date_local_hour')]}"
+                                    invisible="scheduled_timing_mode == 'date_local_hour'"
                                 />
                                 <field name="scheduled_timing_mode" />
                                 <field
                                     name="scheduled_run_hour"
-                                    attrs="{'invisible': [('scheduled_timing_mode','!=','date_local_hour')]}"
+                                    invisible="scheduled_timing_mode != 'date_local_hour'"
                                 />
                                 <field
                                     name="scheduled_run_minute"
-                                    attrs="{'invisible': [('scheduled_timing_mode','!=','date_local_hour')]}"
+                                    invisible="scheduled_timing_mode != 'date_local_hour'"
                                 />
                                 <field name="time_window_minutes" />
                             </group>
@@ -117,7 +117,7 @@
     <record id="action_pms_property_notification_rule" model="ir.actions.act_window">
         <field name="name">Notification Rules</field>
         <field name="res_model">pms.property.notification.rule</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
 
     <menuitem

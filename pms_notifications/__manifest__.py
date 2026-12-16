@@ -4,7 +4,7 @@
         Base notification framework for PMS
         (email templates, rules and logs), channel-agnostic.
     """,
-    "version": "16.0.1.0.0",
+    "version": "19.0.1.0.0",
     "category": "PMS Management",
     "author": "Commitsun, Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/pms",

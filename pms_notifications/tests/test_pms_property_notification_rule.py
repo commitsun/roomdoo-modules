@@ -395,11 +395,11 @@ class TestEventDelayMinutes(TestPms):
 class TestScheduledMaxSends(TestPms):
     """max_sends_per_record on the *scheduled* path.
 
-    The event path (_is_under_max_sends) counts with search_count and was
-    covered; the scheduled path groups with read_group and was not, which is
-    how a crash in it went unnoticed: it only runs when some record of the
-    batch already has a log for the rule, and the shipped setup ran these
-    rules once a day over fresh records.
+    The event path (_is_under_max_sends) counts with search_count; the
+    scheduled path groups the logs instead. It only filters when some record
+    of the batch already has a log for the rule, and the shipped setup ran
+    these rules once a day over fresh records, so a crash in it went
+    unnoticed.
     """
 
     @classmethod
@@ -449,7 +449,7 @@ class TestScheduledMaxSends(TestPms):
             .sudo()
             .create(
                 {
-                    "name": "Log %s" % folio.id,
+                    "name": f"Log {folio.id}",
                     "state": state,
                     "template_id": self.notification_template.id,
                     "rule_id": self.rule.id,
@@ -462,12 +462,7 @@ class TestScheduledMaxSends(TestPms):
         )
 
     def test_filters_out_records_already_sent(self):
-        """A record that already reached its max is dropped from the batch.
-
-        Without the read_group fix this raises TypeError, because a grouped
-        Integer field is returned as a plain value and the code subscripted
-        it as if it were an (id, name) pair.
-        """
+        """A record that already reached its max is dropped from the batch."""
         already = self._create_folio("Already Notified")
         pending = self._create_folio("Not Notified Yet")
         self._create_log(already)

@@ -9,9 +9,9 @@ Functional notification template:
 A template can be used by multiple rules (each rule chooses a single channel).
 """
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
-from odoo.osv import expression
+from odoo.fields import Domain
 from odoo.tools.safe_eval import safe_eval
 
 
@@ -79,9 +79,10 @@ class PmsNotificationTemplate(models.Model):
         ),
     )
 
-    _sql_constraints = [
-        ("code_unique", "unique (code)", "Template code must be unique."),
-    ]
+    _code_unique = models.Constraint(
+        "unique (code)",
+        "Template code must be unique.",
+    )
 
     @api.constrains("mail_template_id", "notification_rule_ids")
     def _check_mail_template_for_email_rules(self):
@@ -123,20 +124,24 @@ class PmsNotificationTemplate(models.Model):
             domain = safe_eval(domain_expr, {})
         except Exception as err:
             raise ValidationError(
-                _("Invalid apply domain on template '%s'.") % self.display_name
+                self.env._("Invalid apply domain on template '%s'.", self.display_name)
             ) from err
 
         if not isinstance(domain, list | tuple):
             raise ValidationError(
-                _("Apply domain on template '%s' must evaluate to a list or tuple.")
-                % self.display_name
+                self.env._(
+                    "Apply domain on template '%s' must evaluate to a list or tuple.",
+                    self.display_name,
+                )
             )
         try:
-            expression.normalize_domain(domain)
+            Domain(domain)
         except Exception as err:
             raise ValidationError(
-                _("Invalid apply domain structure on template '%s'.")
-                % self.display_name
+                self.env._(
+                    "Invalid apply domain structure on template '%s'.",
+                    self.display_name,
+                )
             ) from err
         return list(domain)
 

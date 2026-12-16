@@ -92,3 +92,10 @@ class TestPmsNotificationTemplate(TestPms):
                 "invalid_apply_domain",
                 apply_domain="not_a_domain",
             )
+
+    def test_malformed_apply_domain_raises_validation_error(self):
+        with self.assertRaises(ValidationError):
+            self._create_template(
+                "malformed_apply_domain",
+                apply_domain="['|', ('state', '=', 'confirm')]",
+            )

@@ -8,7 +8,7 @@
         <field name="name">pms.notification.log.tree</field>
         <field name="model">pms.notification.log</field>
         <field name="arch" type="xml">
-            <tree string="Notification Logs">
+            <list string="Notification Logs">
                 <field name="create_date" />
                 <field name="name" />
                 <field name="state" />
@@ -19,7 +19,7 @@
                 <field name="origin_model" />
                 <field name="origin_res_id" />
                 <field name="sent_date" />
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -34,19 +34,19 @@
                         type="object"
                         string="Send Now"
                         class="btn-primary"
-                        attrs="{'invisible': [('state', 'in', ('sent','cancelled'))]}"
+                        invisible="state in ('sent', 'cancelled')"
                     />
                     <button
                         name="action_retry"
                         type="object"
                         string="Retry"
-                        attrs="{'invisible': [('state', '!=', 'error')]}"
+                        invisible="state != 'error'"
                     />
                     <button
                         name="action_cancel"
                         type="object"
                         string="Cancel"
-                        attrs="{'invisible': [('state', 'in', ('sent','cancelled'))]}"
+                        invisible="state in ('sent', 'cancelled')"
                     />
                     <field
                         name="state"
@@ -120,7 +120,7 @@
     <record id="action_pms_notification_log" model="ir.actions.act_window">
         <field name="name">Notification Logs</field>
         <field name="res_model">pms.notification.log</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
 
     <menuitem

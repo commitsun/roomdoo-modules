@@ -11,10 +11,6 @@
         <!-- Execute every 5 minutes -->
         <field name="interval_number">5</field>
         <field name="interval_type">minutes</field>
-
-        <!-- Start immediately -->
-        <field name="numbercall">-1</field>
-        <field name="doall">False</field>
     </record>
 
     <record id="ir_cron_pms_notifications_scheduled_rules" model="ir.cron">
@@ -25,7 +21,5 @@
         <field name="active">True</field>
         <field name="interval_number">1</field>
         <field name="interval_type">hours</field>
-        <field name="numbercall">-1</field>
-        <field name="doall">False</field>
     </record>
 </odoo>

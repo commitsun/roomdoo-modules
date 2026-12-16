@@ -20,7 +20,7 @@ import json
 import logging
 from datetime import timedelta
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools.safe_eval import safe_eval
 
@@ -267,16 +267,14 @@ class PmsPropertyNotificationRule(models.Model):
             if rule.template_id and rule.template_id.model_id and rule.target_model_id:
                 if rule.template_id.model_id != rule.target_model_id:
                     raise ValidationError(
-                        _(
+                        self.env._(
                             "Rule '%(rule)s' targets '%(target)s' but template "
-                            "'%(tpl)s' is configured for '%(tpl_model)s'."
+                            "'%(tpl)s' is configured for '%(tpl_model)s'.",
+                            rule=rule.name,
+                            target=rule.target_model_id.display_name,
+                            tpl=rule.template_id.name,
+                            tpl_model=rule.template_id.model_id.display_name,
                         )
-                        % {
-                            "rule": rule.name,
-                            "target": rule.target_model_id.display_name,
-                            "tpl": rule.template_id.name,
-                            "tpl_model": rule.template_id.model_id.display_name,
-                        }
                     )
 
     @api.constrains(
@@ -292,37 +290,39 @@ class PmsPropertyNotificationRule(models.Model):
         for rule in self:
             if rule.rule_type != "event" and (rule.event_delay_minutes or 0) != 0:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "Delay (minutes) can only be set on event-based rules "
-                        "(rule '%s')."
+                        "(rule '%s').",
+                        rule.name,
                     )
-                    % rule.name
                 )
             if rule.rule_type != "event":
                 continue
             if not rule.event_type:
                 raise ValidationError(
-                    _("Event-based rules require an Event Type (on_create/on_write).")
+                    self.env._(
+                        "Event-based rules require an Event Type (on_create/on_write)."
+                    )
                 )
             try:
                 safe_eval(rule.event_domain or "[]")
             except Exception as err:
                 raise ValidationError(
-                    _("Invalid Event Domain on rule '%s'.") % rule.name
+                    self.env._("Invalid Event Domain on rule '%s'.", rule.name)
                 ) from err
             try:
                 safe_eval(rule.event_pre_domain or "[]")
             except Exception as err:
                 raise ValidationError(
-                    _("Invalid Event Pre-Domain on rule '%s'.") % rule.name
+                    self.env._("Invalid Event Pre-Domain on rule '%s'.", rule.name)
                 ) from err
             if rule.event_type != "on_write" and rule.on_write_field_ids:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "On Write Fields can only be configured when Event Type "
-                        "is 'On Write' (rule '%s')."
+                        "is 'On Write' (rule '%s').",
+                        rule.name,
                     )
-                    % rule.name
                 )
             if (
                 rule.event_type != "on_write"
@@ -330,15 +330,15 @@ class PmsPropertyNotificationRule(models.Model):
                 and (rule.event_pre_domain or "").strip() != "[]"
             ):
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "Event Pre-Domain can only be configured when Event Type "
-                        "is 'On Write' (rule '%s')."
+                        "is 'On Write' (rule '%s').",
+                        rule.name,
                     )
-                    % rule.name
                 )
             if (rule.event_delay_minutes or 0) < 0:
                 raise ValidationError(
-                    _("Delay (minutes) must be >= 0 (rule '%s').") % rule.name
+                    self.env._("Delay (minutes) must be >= 0 (rule '%s').", rule.name)
                 )
 
     @api.constrains(
@@ -356,37 +356,43 @@ class PmsPropertyNotificationRule(models.Model):
             if rule.rule_type != "scheduled":
                 continue
             if not rule.time_field_name:
-                raise ValidationError(_("Scheduled rules require a Time Field Name."))
+                raise ValidationError(
+                    self.env._("Scheduled rules require a Time Field Name.")
+                )
             try:
                 safe_eval(rule.scheduled_domain or "[]")
             except Exception as err:
                 raise ValidationError(
-                    _("Invalid Scheduled Domain on rule '%s'.") % rule.name
+                    self.env._("Invalid Scheduled Domain on rule '%s'.", rule.name)
                 ) from err
             if rule.scheduled_timing_mode == "date_local_hour" and not (
                 0 <= int(rule.scheduled_run_hour or 0) <= 23
             ):
                 raise ValidationError(
-                    _("Scheduled Local Hour must be between 0 and 23 (rule '%s').")
-                    % rule.name
+                    self.env._(
+                        "Scheduled Local Hour must be between 0 and 23 (rule '%s').",
+                        rule.name,
+                    )
                 )
             if rule.scheduled_timing_mode == "date_local_hour" and not (
                 0 <= int(rule.scheduled_run_minute or 0) <= 59
             ):
                 raise ValidationError(
-                    _("Scheduled Local Minute must be between 0 and 59 (rule '%s').")
-                    % rule.name
+                    self.env._(
+                        "Scheduled Local Minute must be between 0 and 59 (rule '%s').",
+                        rule.name,
+                    )
                 )
             if (
                 rule.scheduled_timing_mode == "date_local_hour"
                 and (rule.offset_hours or 0) != 0
             ):
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "Offset Hours is not supported in 'Date + Local Hour' mode "
-                        "(rule '%s'). Use Offset Days instead."
+                        "(rule '%s'). Use Offset Days instead.",
+                        rule.name,
                     )
-                    % rule.name
                 )
 
     @api.constrains(
@@ -399,19 +405,21 @@ class PmsPropertyNotificationRule(models.Model):
             field_def = rule._scheduled_get_time_field_def()
             if not field_def:
                 raise ValidationError(
-                    _("Time Field Name '%s' does not exist on target model.")
-                    % rule.time_field_name
+                    self.env._(
+                        "Time Field Name '%s' does not exist on target model.",
+                        rule.time_field_name,
+                    )
                 )
             if (
                 rule.scheduled_timing_mode == "date_local_hour"
                 and field_def.type not in ("date", "datetime")
             ):
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "Date + Local Hour mode requires a Date/Datetime field "
-                        "(rule '%s')."
+                        "(rule '%s').",
+                        rule.name,
                     )
-                    % rule.name
                 )
 
     @api.constrains("channel", "template_id")
@@ -421,7 +429,7 @@ class PmsPropertyNotificationRule(models.Model):
             if rule.channel == "email":
                 if not rule.template_id or not rule.template_id.mail_template_id:
                     raise ValidationError(
-                        _(
+                        self.env._(
                             "When channel is 'Email', the selected notification "
                             "template must have an associated mail template."
                         )
@@ -755,15 +763,7 @@ class PmsPropertyNotificationRule(models.Model):
             ("state", "not in", ("cancelled", "skipped")),
         ]
 
-        # origin_res_id is an Integer, not a Many2one: read_group returns the
-        # value itself, not an (id, name) pair. And "__count" is only present
-        # with lazy=False; the lazy grouping names it "<field>_count".
-        grouped = Log.read_group(
-            domain, ["origin_res_id"], ["origin_res_id"], lazy=False
-        )
-        counts = {
-            g["origin_res_id"]: g["__count"] for g in grouped if g.get("origin_res_id")
-        }
+        counts = dict(Log._read_group(domain, ["origin_res_id"], ["__count"]))
 
         allowed_ids = [
             rid for rid in records.ids if counts.get(rid, 0) < self.max_sends_per_record
