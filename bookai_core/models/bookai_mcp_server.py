@@ -194,11 +194,19 @@ class BookaiMcpServer(models.Model):
                 ],
                 limit=1,
             )
+            schema = tool_data.get("inputSchema") or {}
             vals = {
                 "description": tool_data.get("description", ""),
-                "input_schema": json.dumps(tool_data.get("inputSchema", {})),
+                "input_schema": json.dumps(schema),
             }
+            # A tool that takes ``confirm`` is a two-step tool: it previews
+            # and, once confirmed, writes. Left as "none" BooKAI would run it
+            # as a read: no proposal in shadow, no approval asked to anybody.
+            # So it is at least sensitive; what a person raised stays.
+            two_step = "confirm" in (schema.get("properties") or {})
             if existing:
+                if two_step and existing.action_sensitivity in (False, "none"):
+                    vals["action_sensitivity"] = "sensitive"
                 existing.write(vals)
                 updated += 1
             else:
@@ -211,6 +219,8 @@ class BookaiMcpServer(models.Model):
                         "active": True,
                     }
                 )
+                if two_step:
+                    vals["action_sensitivity"] = "sensitive"
                 Tool.create(vals)
                 created += 1
 
