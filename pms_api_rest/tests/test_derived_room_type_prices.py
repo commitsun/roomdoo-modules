@@ -215,9 +215,10 @@ class TestDerivedRoomTypePrices(TestPms):
         self.assertNotIn((twin.id, self.date), grid)
         self._assert_derived(grid[twin_superior.id, self.date], 100.0, twin)
 
-    def test_generic_rule_wins_over_the_derivation(self):
-        """A rule of the pricelist covering the derived room type (here a
-        global one) wins: its price is shown, and it is not derived."""
+    def test_derivation_wins_over_a_generic_rule(self):
+        """A global or category rule of the pricelist does not price a room
+        type where it derives its price (pms): the grid shows the derived
+        price, flagged as derived, and the base room type keeps its item."""
         self.env["product.pricelist.item"].create(
             {
                 "pricelist_id": self.pricelist1.id,
@@ -231,11 +232,7 @@ class TestDerivedRoomTypePrices(TestPms):
         )
         grid = self._grid(self.pricelist1.id)
         self.assertEqual(grid[self.double.id, self.date]["price"], 100.0)
-        cell = grid[self.superior.id, self.date]
-        self.assertEqual(cell["price"], 77.0, "The price the engine sells")
-        self.assertIs(cell["priceDerived"], False)
-        self.assertEqual(cell["priceBaseRoomTypeId"], self.double.id)
-        self.assertIsNone(cell["pricelistItemId"])
+        self._assert_derived(grid[self.superior.id, self.date], 110.0, self.double)
         self._assert_derived(grid[self.superior.id, self.next_date], 130.0, self.double)
 
     def test_derivation_restricted_to_other_pricelists(self):
