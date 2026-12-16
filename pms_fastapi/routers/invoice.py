@@ -155,6 +155,8 @@ async def edit_invoice(
 ):
     """Edit an existing invoice as a full replacement.
 
+    Supports lines from multiple folios of the same property.
+
     Drafts are rewritten in-place (same id). Validated invoices, when
     confirmRefund=true, generate a full refund that cancels the original
     and a new corrected invoice in draft (different id) whose `replaces`
@@ -641,6 +643,14 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 self._edit_check_quantities(
                     payload, sale_lines, current_invoice=invoice
                 )
+                if payload.partner is None:
+                    limit_problem = self._simplified_limit_problem(
+                        sale_lines,
+                        {line.id: line.quantity for line in payload.folioLines},
+                        pms_property,
+                    )
+                    if limit_problem:
+                        raise _ApiProblem(limit_problem)
                 self._edit_check_composition(
                     sale_lines, downpayment_lines, current_invoice=invoice
                 )
@@ -924,6 +934,8 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 _("Invoice creation failed"),
                 _("No invoice could be built from the provided composition."),
             )
+        # There is one item per folio: merge them, as _create_invoices does.
+        vals_list = folios._get_group_vals_list(vals_list)
         if len(vals_list) > 1:
             self._raise_problem(
                 422,
@@ -939,6 +951,7 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
     def _edit_draft_invoice(
         self, invoice, payload, sale_lines, downpayment_lines, partner
     ):
+        folios_changed = sale_lines.folio_id != invoice.folio_ids
         # Release the quantity held by this draft before recomputing the
         # composition, so folio lines fully invoiced by this very draft can be
         # re-invoiced (otherwise their qty_to_invoice is 0 at compute time and
@@ -955,6 +968,10 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
         }
         if payload.invoiceDateDue:
             write_vals["invoice_date_due"] = payload.invoiceDateDue
+        if folios_changed:
+            # These fields name the folios of the invoice.
+            for field in ("ref", "invoice_origin", "payment_reference"):
+                write_vals[field] = vals[field]
         invoice.write(write_vals)
         return invoice
 
@@ -1155,6 +1172,33 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 "Taxes are configured as not included in the price. Contact "
                 "support to configure them correctly."
             ),
+        )
+
+    def _simplified_limit_problem(self, sale_lines, quantities, pms_property):
+        """Return an RFC 9457 problem if a simplified invoice exceeds its limit.
+
+        `quantities` maps the id of each sale line to the quantity to invoice.
+        Returns None when the total is within the limit of the property.
+        Shared by the create and edit flows.
+        """
+        limit = pms_property.max_amount_simplified_invoice
+        if not limit:
+            return None
+        invoice_total = sum(
+            quantities[line.id] * line.price_reduce_taxinc for line in sale_lines
+        )
+        if invoice_total <= limit:
+            return None
+        return build_problem(
+            422,
+            "/errors/simplified-invoice-limit-exceeded",
+            _("Simplified invoice limit exceeded"),
+            _(
+                "The invoice total exceeds the simplified invoice limit "
+                "configured for this property."
+            ),
+            invoiceTotal=round(invoice_total, 2),
+            simplifiedInvoiceLimit=limit,
         )
 
     # -- Invoice report helpers --

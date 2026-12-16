@@ -641,6 +641,23 @@ class TestFolioInvoicing(CommonTestPmsApi):
             "downpaymentLines": [],
         }
 
+    def _create_two_folio_invoice(self, test_client):
+        # Different dates so the single test room stays available.
+        lines = self._room_line(self._confirmed_folio()) | self._room_line(
+            self._confirmed_folio(days_ahead=30)
+        )
+        payload = self._create_payload(lines[0], customer_id=self.customer.id)
+        payload["lines"] += self._create_payload(lines[1])["lines"]
+        response = self._post_invoice(test_client, payload)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.text)
+        return self.env["account.move"].browse(response.json()["id"]), lines
+
+    def _edit_lines_payload(self, lines):
+        payload = self._edit_payload(lines[0], quantity=2)
+        for line in lines[1:]:
+            payload["folioLines"] += self._edit_payload(line, quantity=2)["folioLines"]
+        return payload
+
     def test_edit_invoice_not_found(self):
         folio = self._confirmed_folio()
         line = self._room_line(folio)
@@ -666,6 +683,87 @@ class TestFolioInvoicing(CommonTestPmsApi):
         self.assertEqual(data["state"], "draft")
         folio_line = next(fl for fl in data["folioLines"] if fl["id"] == line.id)
         self.assertEqual(folio_line["quantity"], 1)
+
+    def test_edit_draft_invoice_with_two_folios(self):
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice, lines = self._create_two_folio_invoice(test_client)
+            response = test_client.put(
+                f"/invoices/{invoice.id}", json=self._edit_lines_payload(lines)
+            )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        data = response.json()
+        self.assertEqual(data["id"], invoice.id)
+        self.assertCountEqual(
+            [(line["id"], line["description"]) for line in data["folioLines"]],
+            [(line.id, "Edited") for line in lines],
+        )
+        # Each folio keeps its section right before its lines.
+        self.assertEqual(
+            invoice.invoice_line_ids.sorted("sequence").mapped(
+                lambda line: (line.display_type, line.folio_line_ids.folio_id.id)
+            ),
+            [
+                (display_type, folio.id)
+                for folio in lines.folio_id
+                for display_type in ("line_section", "product")
+            ],
+        )
+
+    def test_edit_draft_invoice_references_follow_the_folios(self):
+        folio_a = self._confirmed_folio()
+        folio_b = self._confirmed_folio(days_ahead=30)
+        line_b = self._room_line(folio_b)
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice_id, line_a = self._create_draft_invoice(test_client, folio_a)
+            invoice = self.env["account.move"].browse(invoice_id)
+            response = test_client.put(
+                f"/invoices/{invoice_id}",
+                json=self._edit_lines_payload(line_a | line_b),
+            )
+            self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+            names = {folio_a.name, folio_b.name}
+            self.assertEqual(set(invoice.ref.split(", ")), names)
+            self.assertEqual(set(invoice.invoice_origin.split(", ")), names)
+            self.assertFalse(invoice.payment_reference)
+            response = test_client.put(
+                f"/invoices/{invoice_id}", json=self._edit_lines_payload(line_b)
+            )
+            self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        self.assertEqual(invoice.ref, folio_b.name)
+        self.assertEqual(invoice.invoice_origin, folio_b.name)
+        self.assertEqual(invoice.payment_reference, folio_b.name)
+
+    def test_edit_draft_invoice_same_folio_keeps_reference(self):
+        folio = self._confirmed_folio()
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice_id, line = self._create_draft_invoice(test_client, folio)
+            invoice = self.env["account.move"].browse(invoice_id)
+            invoice.ref = "Customer order 42"
+            response = test_client.put(
+                f"/invoices/{invoice_id}", json=self._edit_payload(line)
+            )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        self.assertEqual(invoice.ref, "Customer order 42")
+
+    def test_edit_invoice_simplified_limit_exceeded(self):
+        folio = self._confirmed_folio()
+        line_b = self._room_line(self._confirmed_folio(days_ahead=30))
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice_id, line_a = self._create_draft_invoice(test_client, folio)
+            payload = self._edit_lines_payload(line_a | line_b)
+            payload["partner"] = None
+            self.test_property.max_amount_simplified_invoice = 300
+            response = test_client.put(f"/invoices/{invoice_id}", json=payload)
+        self.assertEqual(
+            response.status_code, status.HTTP_422_UNPROCESSABLE_ENTITY, response.text
+        )
+        self.assertEqual(
+            response.json()["type"], "/errors/simplified-invoice-limit-exceeded"
+        )
 
     def test_edit_draft_invoice_null_date_clears_it(self):
         folio = self._confirmed_folio()
@@ -718,6 +816,22 @@ class TestFolioInvoicing(CommonTestPmsApi):
         self.assertNotEqual(data["id"], invoice_id)
         self.assertIsNotNone(data["replaces"])
         self.assertEqual(data["replaces"]["id"], invoice_id)
+
+    def test_edit_posted_invoice_with_two_folios(self):
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice, lines = self._create_two_folio_invoice(test_client)
+            validate = test_client.post(f"/invoices/{invoice.id}/validate")
+            self.assertEqual(validate.status_code, status.HTTP_200_OK, validate.text)
+            response = test_client.put(
+                f"/invoices/{invoice.id}",
+                params={"confirmRefund": True},
+                json=self._edit_lines_payload(lines),
+            )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        data = response.json()
+        self.assertEqual(data["replaces"]["id"], invoice.id)
+        self.assertCountEqual([line["id"] for line in data["folioLines"]], lines.ids)
 
     def test_edit_invoice_composition_already_invoiced(self):
         folio = self._confirmed_folio()

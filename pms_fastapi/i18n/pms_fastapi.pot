@@ -1392,7 +1392,7 @@ msgstr ""
 
 #. module: pms_fastapi
 #. odoo-python
-#: code:addons/pms_fastapi/routers/pms_folio.py:0
+#: code:addons/pms_fastapi/routers/invoice.py:0
 #, python-format
 msgid "Simplified invoice limit exceeded"
 msgstr ""
@@ -1531,7 +1531,7 @@ msgstr ""
 
 #. module: pms_fastapi
 #. odoo-python
-#: code:addons/pms_fastapi/routers/pms_folio.py:0
+#: code:addons/pms_fastapi/routers/invoice.py:0
 #, python-format
 msgid ""
 "The invoice total exceeds the simplified invoice limit configured for this "
