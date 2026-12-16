@@ -7,6 +7,8 @@ from odoo import _, api, fields, models
 
 from odoo.addons.queue_job.job import identity_exact
 
+from ..common.ota_payment import PAYMENT_COLLECT, channex_amount, payment_collect
+
 
 def _channex_datetime(value):
     """Channex stamps revisions in UTC, which is what Odoo stores, only in ISO
@@ -135,6 +137,24 @@ class ChannelChannexBookingRevision(models.Model):
     departure_date = fields.Date(readonly=True)
     amount = fields.Float(readonly=True)
     currency = fields.Char(readonly=True, help="As the OTA sold it.")
+    payment_collect = fields.Selection(
+        selection=PAYMENT_COLLECT,
+        string="Collected by",
+        readonly=True,
+        help="Who charges the guest, as the message says: the OTA when the "
+        "guest already paid it. Empty when Channex does not say, which usually "
+        "means the property.",
+    )
+    payment_type = fields.Char(
+        readonly=True,
+        help="As Channex states it, e.g. credit_card or bank_transfer.",
+    )
+    ota_commission = fields.Float(
+        string="OTA commission",
+        readonly=True,
+        help="What the OTA charges the hotel for the booking. Channex reports it "
+        "for Booking.com and Airbnb only.",
+    )
     inserted_at = fields.Datetime(
         string="Issued at",
         readonly=True,
@@ -279,6 +299,9 @@ class ChannelChannexBookingRevision(models.Model):
             "departure_date": values.get("departure_date"),
             "amount": values.get("amount") or 0.0,
             "currency": values.get("currency"),
+            "payment_collect": payment_collect(values),
+            "payment_type": values.get("payment_type") or False,
+            "ota_commission": channex_amount(values.get("ota_commission")),
             "inserted_at": _channex_datetime(values.get("inserted_at")),
         }
 

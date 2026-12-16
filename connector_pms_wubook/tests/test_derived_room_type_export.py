@@ -944,6 +944,76 @@ class TestDerivedPricesListeners(DerivedRoomTypeCase):
             self.env.cr.precommit.run()
         trap.assert_jobs_count(0)
 
+    def _user_without_binding_access(self, *group_xmlids):
+        """A user of the property with the given groups, who is no connector
+        manager and so can read no Wubook binding."""
+        user = self.env["res.users"].create(
+            {
+                "name": "Hotel manager",
+                "login": "derived.prices.manager@example.com",
+                "company_id": self.company.id,
+                "company_ids": [(6, 0, self.company.ids)],
+                "pms_property_id": self.pms_property.id,
+                "pms_property_ids": [(6, 0, self.pms_property.ids)],
+                "groups_id": [
+                    (6, 0, [self.env.ref(xmlid).id for xmlid in group_xmlids])
+                ],
+            }
+        )
+        for model in (
+            "channel.wubook.pms.room.type",
+            "channel.wubook.product.pricelist",
+        ):
+            self.assertFalse(
+                self.env[model]
+                .with_user(user)
+                .check_access_rights("read", raise_exception=False)
+            )
+        return user
+
+    def test_derivation_change_by_a_user_who_cannot_read_the_bindings(self):
+        """A hotel manager changes how a room type derives its price: the
+        change is not refused, and the derived prices are pushed all the same,
+        by a job that does not depend on the access of that user."""
+        manager = self._user_without_binding_access(
+            "base.group_user", "pms.group_pms_manager"
+        )
+        with trap_jobs() as trap:
+            self.child.with_user(manager).price_derivation_value = 15.0
+            self.env.cr.precommit.run()
+        trap.assert_jobs_count(1)
+        trap.assert_enqueued_job(
+            self.pricelist_binding.export_derived_prices,
+            kwargs={"room_type_ids": sorted([self.child.id, self.grandchild.id])},
+            properties={"identity_key": identity_exact},
+        )
+        self.assertTrue(trap.enqueued_jobs[0].recordset.env.su)
+
+    def test_price_change_by_a_user_who_cannot_read_the_bindings(self):
+        """Prices changed by a user who can change them but is no connector
+        manager are pushed as anyone else's, derived ones included."""
+        user = self._user_without_binding_access(
+            "base.group_user", "base.group_system", "pms.group_pms_manager"
+        )
+        with trap_jobs() as trap:
+            self.mother_items[0].with_user(user).fixed_price = 105.0
+            self.env.cr.precommit.run()
+        trap.assert_jobs_count(2)
+        trap.assert_enqueued_job(
+            self.pricelist_binding.export_record,
+            args=(self.backend, self.pricelist),
+        )
+        trap.assert_enqueued_job(
+            self.pricelist_binding.export_derived_prices,
+            kwargs={
+                "date_from": self.d1,
+                "date_to": self.d1,
+                "room_type_ids": sorted([self.child.id, self.grandchild.id]),
+            },
+            properties={"identity_key": identity_exact},
+        )
+        self.assertTrue(all(job.recordset.env.su for job in trap.enqueued_jobs))
+
     def test_pms_without_price_derivation(self):
         """The connector may be updated before ``pms``: until ``pms`` derives
         room type prices, nothing is derived nor pushed as such."""

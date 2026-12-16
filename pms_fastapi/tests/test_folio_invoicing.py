@@ -6,6 +6,7 @@ from fastapi import status
 from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.tests import tagged
+from odoo.tools.misc import format_date
 
 from odoo.addons.pms_fastapi.tests.common import CommonTestPmsApi
 
@@ -666,6 +667,26 @@ class TestFolioInvoicing(CommonTestPmsApi):
         folio_line = next(fl for fl in data["folioLines"] if fl["id"] == line.id)
         self.assertEqual(folio_line["quantity"], 1)
 
+    def test_edit_draft_invoice_null_date_clears_it(self):
+        folio = self._confirmed_folio()
+        line = self._room_line(folio)
+        payload = self._create_payload(line, customer_id=self.customer.id)
+        payload["invoiceDate"] = fields.Date.to_string(
+            fields.Date.today() - datetime.timedelta(days=3)
+        )
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            created = self._post_invoice(test_client, payload)
+            self.assertEqual(created.status_code, status.HTTP_201_CREATED, created.text)
+            invoice = self.env["account.move"].browse(created.json()["id"])
+            self.assertTrue(invoice.invoice_date)
+            response = test_client.put(
+                f"/invoices/{invoice.id}", json=self._edit_payload(line)
+            )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        self.assertIsNone(response.json()["invoiceDate"])
+        self.assertFalse(invoice.invoice_date)
+
     def test_edit_posted_invoice_requires_refund_confirmation(self):
         folio = self._confirmed_folio()
         with self._create_test_client() as test_client:
@@ -812,6 +833,154 @@ class TestFolioInvoicing(CommonTestPmsApi):
             "The reversal credit note must be rolled back, leaving no orphan move.",
         )
 
+    def _posted_invoice_dated(self, test_client, folio, days_ago):
+        """Create and validate an invoice dated `days_ago` days before today."""
+        invoice_id, line = self._create_draft_invoice(test_client, folio, qty=1)
+        invoice = self.env["account.move"].browse(invoice_id)
+        invoice.invoice_date = fields.Date.context_today(invoice) - datetime.timedelta(
+            days=days_ago
+        )
+        self.assertEqual(
+            test_client.post(f"/invoices/{invoice_id}/validate").status_code,
+            status.HTTP_200_OK,
+        )
+        invoice.invalidate_recordset()
+        return invoice, line
+
+    def test_edit_posted_invoice_replacement_drops_original_dates(self):
+        # The client sends back the dates it loaded from the original. Copied
+        # to the replacement, they would date it before its own refund.
+        folio = self._confirmed_folio()
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice, line = self._posted_invoice_dated(test_client, folio, 3)
+            today = fields.Date.context_today(invoice)
+            payload = self._edit_payload(line, quantity=1)
+            payload["invoiceDate"] = invoice.invoice_date.isoformat()
+            payload["invoiceDateDue"] = invoice.invoice_date_due.isoformat()
+            response = test_client.put(
+                f"/invoices/{invoice.id}?confirmRefund=true", json=payload
+            )
+            self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+            data = response.json()
+            self.assertIsNone(data["invoiceDate"])
+            replacement = self.env["account.move"].browse(data["id"])
+            self.assertFalse(replacement.invoice_date)
+            self.assertGreaterEqual(replacement.invoice_date_due, today)
+            self.assertEqual(invoice.reversal_move_id.invoice_date, today)
+            self.assertEqual(
+                test_client.post(f"/invoices/{replacement.id}/validate").status_code,
+                status.HTTP_200_OK,
+            )
+        replacement.invalidate_recordset()
+        self.assertEqual(replacement.invoice_date, today)
+
+    def test_edit_posted_invoice_replacement_keeps_changed_date(self):
+        folio = self._confirmed_folio()
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice, line = self._posted_invoice_dated(test_client, folio, 3)
+            chosen = fields.Date.context_today(invoice) + datetime.timedelta(days=1)
+            payload = self._edit_payload(line, quantity=1)
+            payload["invoiceDate"] = chosen.isoformat()
+            response = test_client.put(
+                f"/invoices/{invoice.id}?confirmRefund=true", json=payload
+            )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        replacement = self.env["account.move"].browse(response.json()["id"])
+        self.assertEqual(replacement.invoice_date, chosen)
+        self.assertEqual(replacement.date, chosen)
+
+    def test_edit_posted_invoice_replacement_rejects_date_before_refund(self):
+        folio = self._confirmed_folio()
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice, line = self._posted_invoice_dated(test_client, folio, 3)
+            moves_before = self.env["account.move"].search_count(
+                [("company_id", "=", self.test_company.id)]
+            )
+            payload = self._edit_payload(line, quantity=1)
+            payload["invoiceDate"] = (
+                fields.Date.context_today(invoice) - datetime.timedelta(days=1)
+            ).isoformat()
+            response = test_client.put(
+                f"/invoices/{invoice.id}?confirmRefund=true", json=payload
+            )
+        self.assertEqual(
+            response.status_code, status.HTTP_422_UNPROCESSABLE_ENTITY, response.text
+        )
+        self.assertEqual(response.json()["type"], "/errors/invoice-date-before-refund")
+        invoice.invalidate_recordset()
+        self.assertEqual(invoice.state, "posted")
+        self.assertEqual(
+            self.env["account.move"].search_count(
+                [("company_id", "=", self.test_company.id)]
+            ),
+            moves_before,
+            "The original must be left as it was: no refund, no replacement.",
+        )
+
+    def _payload_from_detail(self, test_client, invoice_id):
+        """Build the edit request a client sends back after reading an invoice."""
+        detail = test_client.get(f"/invoices/{invoice_id}").json()
+        return {
+            "partner": detail["partner"]["id"] if detail["partner"] else None,
+            "invoiceDate": detail["invoiceDate"],
+            "invoiceDateDue": detail["invoiceDateDue"],
+            "narration": detail["narration"],
+            "folioLines": detail["folioLines"],
+            "downpaymentLines": detail["downpaymentLines"],
+        }
+
+    def test_edit_posted_invoice_only_narration_is_written_in_place(self):
+        folio = self._confirmed_folio()
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice, _line = self._posted_invoice_dated(test_client, folio, 3)
+            moves_before = self.env["account.move"].search_count(
+                [("company_id", "=", self.test_company.id)]
+            )
+            payload = self._payload_from_detail(test_client, invoice.id)
+            payload["narration"] = "New terms"
+            response = test_client.put(f"/invoices/{invoice.id}", json=payload)
+            self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+            self.assertEqual(response.json()["id"], invoice.id)
+            # A client that still asks for the refund gets the same answer.
+            payload["narration"] = "Newer terms"
+            response = test_client.put(
+                f"/invoices/{invoice.id}?confirmRefund=true", json=payload
+            )
+            self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+            self.assertEqual(response.json()["id"], invoice.id)
+        invoice.invalidate_recordset()
+        self.assertEqual(invoice.state, "posted")
+        self.assertIn("Newer terms", invoice.narration)
+        self.assertFalse(invoice.reversal_move_id)
+        self.assertEqual(
+            self.env["account.move"].search_count(
+                [("company_id", "=", self.test_company.id)]
+            ),
+            moves_before,
+            "No refund and no replacement: only the notes change.",
+        )
+
+    def test_edit_posted_invoice_narration_and_line_still_refunds(self):
+        folio = self._confirmed_folio()
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice, _line = self._posted_invoice_dated(test_client, folio, 3)
+            payload = self._payload_from_detail(test_client, invoice.id)
+            payload["narration"] = "New terms"
+            payload["folioLines"][0]["description"] = "Another concept"
+            response = test_client.put(f"/invoices/{invoice.id}", json=payload)
+        self.assertEqual(response.status_code, status.HTTP_409_CONFLICT, response.text)
+        self.assertEqual(
+            response.json()["type"],
+            "/errors/invoice-refund-confirmation-required",
+        )
+        invoice.invalidate_recordset()
+        self.assertNotIn("New terms", invoice.narration or "")
+
     def test_validate_invoice_rolls_back_on_post_failure(self):
         # If action_post mutates and then raises, the savepoint must roll back
         # so the invoice is not left partially posted.
@@ -838,6 +1007,36 @@ class TestFolioInvoicing(CommonTestPmsApi):
             marker,
             "The write done before the post failure must be rolled back.",
         )
+
+    # ------------------------------------------------------------------
+    # Chronology — a dated draft blocks the later invoices of its journal
+    # ------------------------------------------------------------------
+    def test_validate_invoice_names_the_draft_that_blocks_it(self):
+        dated_folio = self._confirmed_folio()
+        # Different dates so the single test room stays available.
+        folio = self._confirmed_folio(days_ahead=30)
+        year = fields.Date.today().year
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            dated_id, dated_line = self._create_draft_invoice(test_client, dated_folio)
+            invoice_id, _line = self._create_draft_invoice(test_client, folio)
+            dated = self.env["account.move"].browse(dated_id)
+            invoice = self.env["account.move"].browse(invoice_id)
+            dated.journal_id.check_chronology = True
+            dated.invoice_date = datetime.date(year, 1, 1)
+            invoice.invoice_date = datetime.date(year, 1, 2)
+
+            blocked = test_client.post(f"/invoices/{invoice_id}/validate")
+            test_client.put(
+                f"/invoices/{dated_id}", json=self._edit_payload(dated_line)
+            )
+            validated = test_client.post(f"/invoices/{invoice_id}/validate")
+        self.assertEqual(blocked.status_code, status.HTTP_400_BAD_REQUEST, blocked.text)
+        self.assertIn(
+            f"{dated_folio.name} ({format_date(self.env, datetime.date(year, 1, 1))})",
+            blocked.json()["detail"],
+        )
+        self.assertEqual(validated.status_code, status.HTTP_200_OK, validated.text)
 
     # ------------------------------------------------------------------
     # Price-excluded taxes safeguard — a setup error we refuse to invoice

@@ -6,6 +6,7 @@ What is covered here is that translation in both directions, which is the
 only place where the two shapes meet.
 """
 from datetime import date, timedelta
+from unittest import mock
 
 from odoo.tests.common import tagged
 
@@ -152,6 +153,42 @@ class TestPlanRuleRangeExport(RangeCase):
     def test_room_type_the_plan_never_configured_is_left_alone(self):
         self._stage(self.today, self.today + timedelta(days=2))
         self.assertFalse(self._items())
+
+    def test_an_archived_room_type_is_left_out(self):
+        """The exporter gets the plan binding from the binder, which looks it
+        up with active_test=False. An archived room type may have no room on
+        Wubook any more, and one unknown room makes Wubook refuse the whole
+        update, so it stays out of the export all the same."""
+        self._make_rule(
+            self.today + timedelta(days=10), self.today + timedelta(days=12), min_stay=3
+        )
+        self._stage(self.today + timedelta(days=10), self.today + timedelta(days=12))
+        binding = self.plan_binding.with_context(active_test=False)
+        with self.backend.work_on("channel.wubook.pms.availability.plan") as work:
+            mapper = work.component(usage="export.mapper")
+        self.assertEqual(len(mapper.map_record(binding).values()["items"]), 3)
+
+        self.room_type_a.with_context(connector_no_export=True).active = False
+        self.assertFalse(binding._wubook_export_room_types())
+        self.assertFalse(mapper.map_record(binding).values().get("items"))
+
+    def test_an_archived_room_type_is_not_exported_as_a_dependency(self):
+        self._make_rule(
+            self.today + timedelta(days=10), self.today + timedelta(days=12), min_stay=3
+        )
+        with self.backend.work_on("channel.wubook.pms.availability.plan") as work:
+            exporter = work.component(usage="direct.record.exporter")
+        exporter.binding = self.plan_binding.with_context(active_test=False)
+        with mock.patch.object(exporter, "_export_dependency") as export_dependency:
+            exporter._export_dependencies()
+        export_dependency.assert_called_once_with(
+            self.room_type_a, "channel.wubook.pms.room.type"
+        )
+
+        self.room_type_a.with_context(connector_no_export=True).active = False
+        with mock.patch.object(exporter, "_export_dependency") as export_dependency:
+            exporter._export_dependencies()
+        export_dependency.assert_not_called()
 
     def test_a_child_plan_exports_what_it_inherits(self):
         """A plan that inherits configures what its parents configure. The

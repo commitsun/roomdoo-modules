@@ -23,6 +23,9 @@
                 <field name="departure_date" />
                 <field name="amount" />
                 <field name="currency" />
+                <field name="payment_collect" optional="show" />
+                <field name="payment_type" optional="hide" />
+                <field name="ota_commission" optional="hide" />
                 <field name="channel_id" />
                 <field name="ota_reservation_code" optional="hide" />
                 <field name="booking_id" optional="hide" />

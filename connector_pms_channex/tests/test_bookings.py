@@ -219,6 +219,53 @@ class ChannexBookingCase(ChannexFeedCase):
             ],
         )
 
+    def _seed_channel(self, agency=None, active=True):
+        channel = self.env["channel.channex.channel"].create(
+            {
+                "backend_id": self.backend.id,
+                "external_id": "chn-1",
+                "code": "BookingCom",
+                "title": "BookingCom - Channex Property",
+                "active": active,
+                "ota_id": self.env["channel.channex.ota"]
+                ._channex_of_code("BookingCom")
+                .id,
+            }
+        )
+        if agency:
+            channel.agency_id = agency
+        return channel
+
+    def _agency(self):
+        sale_channel = self.env["pms.sale.channel"].create(
+            {"name": "An OTA", "channel_type": "indirect"}
+        )
+        # An agency in pms needs an indirect sale channel and a pricelist that
+        # is available for pms, which in turn needs an availability plan.
+        self.pricelist.write(
+            {
+                "is_pms_available": True,
+                "availability_plan_id": self.env["pms.availability.plan"]
+                .create({"name": "Channex AP"})
+                .id,
+            }
+        )
+        # The pricelist of a partner is per company, so the agency has to be
+        # created in the one this property belongs to.
+        agency = (
+            self.env["res.partner"]
+            .with_company(self.company)
+            .create(
+                {
+                    "name": "An agency",
+                    "is_agency": True,
+                    "sale_channel_id": sale_channel.id,
+                    "property_product_pricelist": self.pricelist.id,
+                }
+            )
+        )
+        return agency, sale_channel
+
     def _revision(self, external_id="r1"):
         return self.env["channel.channex.booking.revision"].search(
             [("backend_id", "=", self.backend.id), ("external_id", "=", external_id)]
@@ -469,53 +516,6 @@ class TestChannexBookingImport(ChannexBookingCase):
         self.assertEqual(self._revision().state, "applied")
 
     # -- the agency --------------------------------------------------------
-
-    def _seed_channel(self, agency=None, active=True):
-        channel = self.env["channel.channex.channel"].create(
-            {
-                "backend_id": self.backend.id,
-                "external_id": "chn-1",
-                "code": "BookingCom",
-                "title": "BookingCom - Channex Property",
-                "active": active,
-                "ota_id": self.env["channel.channex.ota"]
-                ._channex_of_code("BookingCom")
-                .id,
-            }
-        )
-        if agency:
-            channel.agency_id = agency
-        return channel
-
-    def _agency(self):
-        sale_channel = self.env["pms.sale.channel"].create(
-            {"name": "An OTA", "channel_type": "indirect"}
-        )
-        # An agency in pms needs an indirect sale channel and a pricelist that
-        # is available for pms, which in turn needs an availability plan.
-        self.pricelist.write(
-            {
-                "is_pms_available": True,
-                "availability_plan_id": self.env["pms.availability.plan"]
-                .create({"name": "Channex AP"})
-                .id,
-            }
-        )
-        # The pricelist of a partner is per company, so the agency has to be
-        # created in the one this property belongs to.
-        agency = (
-            self.env["res.partner"]
-            .with_company(self.company)
-            .create(
-                {
-                    "name": "An agency",
-                    "is_agency": True,
-                    "sale_channel_id": sale_channel.id,
-                    "property_product_pricelist": self.pricelist.id,
-                }
-            )
-        )
-        return agency, sale_channel
 
     def test_the_agency_comes_from_the_channel_of_the_message(self):
         agency, sale_channel = self._agency()

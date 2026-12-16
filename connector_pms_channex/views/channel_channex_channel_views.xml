@@ -35,6 +35,14 @@
           class="fa fa-upload"
           attrs="{'invisible': [('agency_id', '=', False)]}"
         />
+                <field name="register_ota_payments" optional="show" />
+                <field name="company_id" invisible="1" />
+                <field
+          name="payment_method_line_id"
+          optional="show"
+          options="{'no_create': True}"
+          attrs="{'required': [('register_ota_payments', '=', True)]}"
+        />
                 <field name="sync_date" optional="hide" readonly="1" />
                 <field name="external_id" optional="hide" readonly="1" />
                 <field name="active" optional="hide" readonly="1" />
