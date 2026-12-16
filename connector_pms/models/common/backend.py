@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import logging
 
-from odoo import _, api, fields, models, tools
+from odoo import api, fields, models, tools
 from odoo.exceptions import ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -81,7 +81,7 @@ class ChannelBackend(models.Model):
         )
         if len(child_backends) > 1:
             raise ValidationError(
-                _(
+                self.env._(
                     "Inconsistency detected. More than one "
                     "backend's child found for the same parent"
                 )

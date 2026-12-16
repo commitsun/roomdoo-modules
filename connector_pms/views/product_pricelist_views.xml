@@ -14,7 +14,7 @@
                     string="Connectors"
                     name="connector"
                     groups="connector.group_connector_manager"
-                    attrs="{'invisible': [('channel_can_connect', '=', False), ('channel_connection_state', '!=', 'connected')]}"
+                    invisible="not channel_can_connect and channel_connection_state != 'connected'"
                 >
                     <group name="channel_connect">
                         <field name="channel_connection_state" widget="badge" />
@@ -26,14 +26,14 @@
                                 type="object"
                                 string="Connect to a channel"
                                 class="btn-primary"
-                                attrs="{'invisible': [('channel_can_connect', '=', False)]}"
+                                invisible="not channel_can_connect"
                             />
                             <button
                                 name="action_view_channel_connections"
                                 type="object"
                                 string="View connections"
                                 class="btn-secondary"
-                                attrs="{'invisible': [('channel_connection_state', '!=', 'connected')]}"
+                                invisible="channel_connection_state != 'connected'"
                             />
                         </div>
                     </group>

@@ -30,13 +30,13 @@
         <field name="name">channel.backend.log.tree</field>
         <field name="model">channel.backend.log</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="backend_id" />
                 <field name="timestamp" />
                 <field name="method_id" />
                 <field name="arguments" />
                 <field name="response_code" />
-            </tree>
+            </list>
         </field>
     </record>
 

@@ -4,7 +4,7 @@ import collections.abc
 import logging
 import uuid
 
-from odoo import _, fields
+from odoo import fields
 from odoo.exceptions import ValidationError
 
 from odoo.addons.component.core import AbstractComponent
@@ -50,8 +50,7 @@ class Mapper(AbstractComponent):
                     continue
                 if not isinstance(values, dict):
                     raise ValueError(
-                        "%s: invalid return value for the "
-                        "mapping method %s" % (values, meth)
+                        f"{values}: invalid return value for the mapping method {meth}"
                     )
                 result.update(values)
 
@@ -76,7 +75,9 @@ class Mapper(AbstractComponent):
             else:
                 if to_attr in fields:
                     if to_attr in result:
-                        raise ValidationError(_("Field '%s' mapping defined twice"))
+                        raise ValidationError(
+                            self.env._("Field '%s' mapping defined twice")
+                        )
                     result[to_attr] = from_attr
 
         # TODO: create a new decorator to write the field mapping manually
@@ -91,7 +92,9 @@ class Mapper(AbstractComponent):
         for from_attr, to_attr, _model_name in self.children:
             if to_attr in fields:
                 if to_attr in result:
-                    raise ValidationError(_("Field '%s' mapping defined twice"))
+                    raise ValidationError(
+                        self.env._("Field '%s' mapping defined twice")
+                    )
                 result[to_attr] = from_attr
 
         return list(set(result.values()))

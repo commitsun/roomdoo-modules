@@ -5,8 +5,6 @@ from contextlib import contextmanager
 
 import psycopg2
 
-from odoo import _
-
 from odoo.addons.component.core import AbstractComponent
 from odoo.addons.connector.exception import IDMissingInBackend, RetryableJobError
 
@@ -99,7 +97,7 @@ class GenericExporterCustom(AbstractComponent):
             internal_fields = None  # should be created with all the fields
 
         if self._has_to_skip():
-            return _("Nothing to export")
+            return self.env._("Nothing to export")
 
         # export the missing linked resources
         self._export_dependencies()
@@ -116,15 +114,15 @@ class GenericExporterCustom(AbstractComponent):
         if self.external_id:
             values = self._update_data(map_record, fields=internal_fields, **opts)
             if not values:
-                return _("Nothing to export")
+                return self.env._("Nothing to export")
             self._update(values)
         else:
             values = self._create_data(map_record, fields=internal_fields, **opts)
             if not values:
-                return _("Nothing to export")
+                return self.env._("Nothing to export")
             self.external_id = self._create(values)
 
-        return _("Record exported with ID %s on Backend.") % self.external_id
+        return self.env._("Record exported with ID %s on Backend.", self.external_id)
 
     def _after_export(self):
         """Can do several actions after exporting a record on the backend"""
@@ -145,7 +143,7 @@ class GenericExporterCustom(AbstractComponent):
         on the binding record it has to export.
 
         """
-        sql = "SELECT id FROM %s WHERE ID = %%s FOR UPDATE NOWAIT" % self.model._table
+        sql = f"SELECT id FROM {self.model._table} WHERE ID = %s FOR UPDATE NOWAIT"
         try:
             self.env.cr.execute(sql, (self.binding.id,), log_exceptions=False)
         except psycopg2.OperationalError as err:
@@ -157,8 +155,8 @@ class GenericExporterCustom(AbstractComponent):
             )
             raise RetryableJobError(
                 "A concurrent job is already exporting the same record "
-                "(%s with id %s). The job will be retried later."
-                % (self.model._name, self.binding.id)
+                f"({self.model._name} with id {self.binding.id}). The job will be "
+                "retried later."
             ) from err
 
     def _has_to_skip(self):
@@ -190,9 +188,9 @@ class GenericExporterCustom(AbstractComponent):
             if err.pgcode == psycopg2.errorcodes.UNIQUE_VIOLATION:
                 raise RetryableJobError(
                     "A database error caused the failure of the job:\n"
-                    "%s\n\n"
+                    f"{err}\n\n"
                     "Likely due to 2 concurrent jobs wanting to create "
-                    "the same record. The job will be retried later." % err
+                    "the same record. The job will be retried later."
                 ) from err
             else:
                 raise
@@ -297,7 +295,8 @@ class GenericExporterCustom(AbstractComponent):
         # if self.backend_record.export_disabled:
         #     _logger.info(
         #         _(
-        #             "The backend record creation is not allowed. Export is disabled, data: %s"
+        #             "The backend record creation is not allowed. "
+        #             "Export is disabled, data: %s"
         #         )
         #         % data
         #     )
@@ -316,7 +315,8 @@ class GenericExporterCustom(AbstractComponent):
         # if self.backend_record.export_disabled:
         #     _logger.info(
         #         _(
-        #             "The backend record update is not allowed. Export is disabled, data: %s"
+        #             "The backend record update is not allowed. "
+        #             "Export is disabled, data: %s"
         #         )
         #         % data
         #     )

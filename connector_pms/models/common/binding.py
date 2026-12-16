@@ -45,19 +45,15 @@ class ChannelBinding(models.AbstractModel):
         for rec in self:
             rec.synced_export = rec._is_synced_export()
 
-    _sql_constraints = [
-        (
-            "channel_external_uniq",
-            "unique(backend_id, external_id)",
-            "A binding already exists with the same External (Channel) ID.",
-        ),
-        (
-            "channel_internal_uniq",
-            "EXCLUDE (backend_id WITH =, odoo_id WITH =) "
-            "WHERE (no_export = False or no_export IS NULL)",
-            "A binding already exists with the same Internal (Odoo) ID.",
-        ),
-    ]
+    _channel_external_uniq = models.Constraint(
+        "unique(backend_id, external_id)",
+        "A binding already exists with the same External (Channel) ID.",
+    )
+    _channel_internal_uniq = models.Constraint(
+        "EXCLUDE (backend_id WITH =, odoo_id WITH =) "
+        "WHERE (no_export = False or no_export IS NULL)",
+        "A binding already exists with the same Internal (Odoo) ID.",
+    )
 
     @api.model
     def _backend_in_job_context(self, backend_record):

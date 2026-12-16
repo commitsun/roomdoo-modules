@@ -10,7 +10,7 @@
             <field name="sale_channel_origin_id" position="after">
                 <field
                     name="ota_reservation_code"
-                    attrs="{'invisible': [('ota_reservation_code', '=', False)]}"
+                    invisible="not ota_reservation_code"
                 />
             </field>
         </field>

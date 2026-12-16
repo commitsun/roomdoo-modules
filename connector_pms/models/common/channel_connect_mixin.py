@@ -3,7 +3,7 @@
 
 import logging
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from .backend import binding_one2many_fields
@@ -132,7 +132,7 @@ class ChannelConnectMixin(models.AbstractModel):
         candidates = self._channel_candidate_backends()
         if not candidates:
             raise UserError(
-                _(
+                self.env._(
                     "No channel manager is configured for the properties of "
                     "this record. Create a backend first."
                 )
@@ -140,7 +140,7 @@ class ChannelConnectMixin(models.AbstractModel):
         backends = candidates - self._channel_connected_backends()
         if not backends:
             raise UserError(
-                _(
+                self.env._(
                     "This record is already connected to every channel manager "
                     "available to it."
                 )
@@ -170,11 +170,13 @@ class ChannelConnectMixin(models.AbstractModel):
         self.ensure_one()
         bindings = self._channel_bindings()
         if not bindings:
-            raise UserError(_("This record is not connected to any channel yet."))
+            raise UserError(
+                self.env._("This record is not connected to any channel yet.")
+            )
         if len(bindings) == 1 and len(bindings[0]) == 1:
             return {
                 "type": "ir.actions.act_window",
-                "name": _("Channel Connection"),
+                "name": self.env._("Channel Connection"),
                 "res_model": bindings[0]._name,
                 "res_id": bindings[0].id,
                 "view_mode": "form",
@@ -183,15 +185,15 @@ class ChannelConnectMixin(models.AbstractModel):
         if len(bindings) == 1:
             return {
                 "type": "ir.actions.act_window",
-                "name": _("Channel Connections"),
+                "name": self.env._("Channel Connections"),
                 "res_model": bindings[0]._name,
-                "view_mode": "tree,form",
+                "view_mode": "list,form",
                 "domain": [("id", "in", bindings[0].ids)],
             }
         return {
             "type": "ir.actions.act_window",
-            "name": _("Connected channels"),
+            "name": self.env._("Connected channels"),
             "res_model": "channel.backend",
-            "view_mode": "tree,form",
+            "view_mode": "list,form",
             "domain": [("id", "in", self._channel_connected_backends().ids)],
         }

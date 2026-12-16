@@ -1,5 +1,5 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -22,7 +22,9 @@ class PmsPricelistOccupancy(models.Model):
         parts = super()._summary_parts()
         if self.children_fee:
             parts.append(
-                _("child +%s") % self._format_modifier("amount", self.children_fee)
+                self.env._(
+                    "child +%s", self._format_modifier("amount", self.children_fee)
+                )
             )
         return parts
 
@@ -30,4 +32,4 @@ class PmsPricelistOccupancy(models.Model):
     def _check_children_fee_not_negative(self):
         for record in self:
             if record.children_fee < 0:
-                raise ValidationError(_("The children fee can't be negative."))
+                raise ValidationError(self.env._("The children fee can't be negative."))

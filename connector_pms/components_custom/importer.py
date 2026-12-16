@@ -5,12 +5,11 @@ from contextlib import contextmanager
 
 import psycopg2
 
-from odoo import _
 from odoo.exceptions import ValidationError
 
 from odoo.addons.component.core import AbstractComponent
 from odoo.addons.connector.exception import IDMissingInBackend
-from odoo.addons.queue_job.exception import NothingToDoJob, RetryableJobError
+from odoo.addons.queue_job.exception import RetryableJobError
 
 _logger = logging.getLogger(__name__)
 
@@ -43,9 +42,9 @@ class GenericImporterCustom(AbstractComponent):
             if err.pgcode == psycopg2.errorcodes.UNIQUE_VIOLATION:
                 raise RetryableJobError(
                     "A database error caused the failure of the job:\n"
-                    "%s\n\n"
+                    f"{err}\n\n"
                     "Likely due to 2 concurrent jobs wanting to create "
-                    "the same record. The job will be retried later." % err
+                    "the same record. The job will be retried later."
                 ) from err
             else:
                 raise
@@ -87,32 +86,19 @@ class GenericImporterCustom(AbstractComponent):
             filter(lambda x: always or not binder.to_internal(x), external_ids)
         )
         if len(external_ids) == 1:
-            try:
-                importer.run(external_ids[0])
-            except NothingToDoJob:
-                _logger.info(
-                    "Dependency import of %s(%s) has been ignored.",
-                    binding_model._name,
-                    external_ids[0],
-                )
+            importer.run(external_ids[0])
         elif len(external_ids) > 1:
             if adapter is None:
                 adapter = self.component(
                     usage="backend.adapter", model_name=binding_model
                 )
             if not hasattr(adapter, "_id"):
-                raise ValidationError(_("No Id field (_id) defined on backend"))
+                raise ValidationError(
+                    self.env._("No Id field (_id) defined on backend")
+                )
             records = adapter.search_read([(adapter._id, "in", external_ids)])
             for rec in records:
-                external_id = rec[adapter._id]
-                try:
-                    importer.run(external_id, external_data=rec)
-                except NothingToDoJob:
-                    _logger.info(
-                        "Dependency import of %s(%s) has been ignored.",
-                        binding_model._name,
-                        external_ids,
-                    )
+                importer.run(rec[adapter._id], external_data=rec)
 
     def _import_dependencies(self, external_data, external_fields):
         """Import the dependencies for the record
@@ -160,7 +146,10 @@ class GenericImporterCustom(AbstractComponent):
     def run(self, external_id, external_data=None, external_fields=None):
         if not external_data:
             external_data = {}
-        lock_name = f"import({self.backend_record._name}, {self.backend_record.id}, {self.work.model_name}, {external_id})"
+        lock_name = (
+            f"import({self.backend_record._name}, {self.backend_record.id}, "
+            f"{self.work.model_name}, {external_id})"
+        )
         # Keep a lock on this import until the transaction is committed
         # The lock is kept since we have detected that the informations
         # will be updated into Odoo
@@ -171,8 +160,10 @@ class GenericImporterCustom(AbstractComponent):
             external_data = self.backend_adapter.read(external_id)
             if not external_data:
                 raise IDMissingInBackend(
-                    _("Record with external_id '%s' does not exist in Backend")
-                    % (external_id,)
+                    self.env._(
+                        "Record with external_id '%s' does not exist in Backend",
+                        external_id,
+                    )
                 )
 
         # REVIEW: Avoid import modified folios

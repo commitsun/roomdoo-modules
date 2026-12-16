@@ -2,7 +2,6 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import datetime
 
-from odoo import _
 from odoo.exceptions import ValidationError
 
 from odoo.addons.component.core import AbstractComponent
@@ -40,23 +39,23 @@ class ChannelAdapter(AbstractComponent):
         def _match(record, clause):
             field, op, value = clause
             if field not in record:
-                raise ValidationError(_("Key %s does not exist") % field)
+                raise ValidationError(self.env._("Key %s does not exist", field))
             actual = record[field]
             if op in scalar_ops:
                 return scalar_ops[op](actual, value)
             if op == "in":
                 if not isinstance(value, list | tuple):
                     raise ValidationError(
-                        _("The value %s should be a list or tuple") % value
+                        self.env._("The value %s should be a list or tuple", value)
                     )
                 return actual in value
             if op == "not in":
                 if not isinstance(value, list | tuple):
                     raise ValidationError(
-                        _("The value %s should be a list or tuple") % value
+                        self.env._("The value %s should be a list or tuple", value)
                     )
                 return actual not in value
-            raise ValidationError(_("Operator %s not supported") % op)
+            raise ValidationError(self.env._("Operator %s not supported", op))
 
         return [r for r in values if all(_match(r, c) for c in domain)]
 
@@ -91,7 +90,7 @@ class ChannelAdapter(AbstractComponent):
                     if current_path in mapper:
                         elem[k] = mapper[current_path](v)
                 else:
-                    raise NotImplementedError("Type %s not implemented" % type(v))
+                    raise NotImplementedError(f"Type {type(v)} not implemented")
         elif isinstance(elem, (tuple, list)):
             for ch in elem:
                 self._convert_format(ch, mapper, path)
@@ -100,7 +99,7 @@ class ChannelAdapter(AbstractComponent):
         ):
             pass
         else:
-            raise NotImplementedError("Type %s not implemented" % type(elem))
+            raise NotImplementedError(f"Type {type(elem)} not implemented")
 
 
 class ChannelAdapterError(Exception):

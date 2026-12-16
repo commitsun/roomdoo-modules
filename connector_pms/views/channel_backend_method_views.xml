@@ -26,12 +26,12 @@
         <field name="name">channel.backend.method.tree</field>
         <field name="model">channel.backend.method</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="backend_type_id" />
                 <field name="name" />
                 <field name="max_calls" />
                 <field name="time_window" />
-            </tree>
+            </list>
         </field>
     </record>
 

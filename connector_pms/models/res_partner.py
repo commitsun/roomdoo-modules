@@ -1,7 +1,7 @@
 # Copyright 2026 Roomdoo
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -46,13 +46,13 @@ class ResPartner(models.Model):
             value = partner.ota_price_modifier_value
             if modifier_type and value <= 0:
                 raise ValidationError(
-                    _("The OTA rate value must be greater than zero.")
+                    self.env._("The OTA rate value must be greater than zero.")
                 )
             if value and not modifier_type:
                 raise ValidationError(
-                    _("Choose the rate logic for the OTA rate value.")
+                    self.env._("Choose the rate logic for the OTA rate value.")
                 )
             if modifier_type == "decrease_percent" and value >= 100:
                 raise ValidationError(
-                    _("An OTA rate cannot be decreased by 100% or more.")
+                    self.env._("An OTA rate cannot be decreased by 100% or more.")
                 )

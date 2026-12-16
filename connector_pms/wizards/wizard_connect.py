@@ -3,7 +3,7 @@
 
 import logging
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
@@ -122,8 +122,11 @@ class ChannelConnectWizard(models.TransientModel):
         self.ensure_one()
         if not self.binding_model:
             raise UserError(
-                _("%(model)s cannot be connected to %(backend)s.")
-                % {"model": self.res_model, "backend": self.backend_id.name}
+                self.env._(
+                    "%(model)s cannot be connected to %(backend)s.",
+                    model=self.res_model,
+                    backend=self.backend_id.name,
+                )
             )
         return self.env[self.binding_model]
 
@@ -155,7 +158,7 @@ class ChannelConnectWizard(models.TransientModel):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Connect to a channel manager"),
+            "name": self.env._("Connect to a channel manager"),
             "res_model": self._name,
             "res_id": self.id,
             "view_mode": "form",
@@ -179,8 +182,11 @@ class ChannelConnectWizard(models.TransientModel):
             except Exception as e:  # pylint: disable=broad-except
                 _logger.exception("Channel candidate fetch failed")
                 raise UserError(
-                    _("Could not fetch candidates from %(backend)s: %(error)s")
-                    % {"backend": wiz.backend_id.name, "error": e}
+                    self.env._(
+                        "Could not fetch candidates from %(backend)s: %(error)s",
+                        backend=wiz.backend_id.name,
+                        error=e,
+                    )
                 ) from e
             already_bound = set(
                 wiz._binding()
@@ -218,7 +224,7 @@ class ChannelConnectWizard(models.TransientModel):
         binding_model = self._binding()
         record = self._source_record()
         if not record:
-            raise UserError(_("Source record does not exist."))
+            raise UserError(self.env._("Source record does not exist."))
         if binding_model.search_count(
             [
                 ("odoo_id", "=", self.res_id),
@@ -226,29 +232,29 @@ class ChannelConnectWizard(models.TransientModel):
             ]
         ):
             raise UserError(
-                _("This record is already connected to the selected channel.")
+                self.env._("This record is already connected to the selected channel.")
             )
 
         if self.mode == "new":
             return self._action_create_new(record)
         if self.mode == "existing":
             if not self.selected_candidate_id:
-                raise UserError(_("Pick a record from the list."))
+                raise UserError(self.env._("Pick a record from the list."))
             if self.selected_candidate_id.backend_id != self.backend_id:
                 raise UserError(
-                    _(
+                    self.env._(
                         "The record picked was listed by another channel manager. "
-                        "Load the records of %(backend)s and pick again."
+                        "Load the records of %(backend)s and pick again.",
+                        backend=self.backend_id.name,
                     )
-                    % {"backend": self.backend_id.name}
                 )
             external_id = self.selected_candidate_id.external_id
         elif self.mode == "manual":
             if not self.manual_external_id:
-                raise UserError(_("Provide an external ID."))
+                raise UserError(self.env._("Provide an external ID."))
             external_id = self.manual_external_id
         else:
-            raise UserError(_("Unknown mode."))
+            raise UserError(self.env._("Unknown mode."))
         return self._action_bind_to_existing(record, external_id)
 
     def _cast_external_id(self, external_id):
@@ -261,8 +267,10 @@ class ChannelConnectWizard(models.TransientModel):
                 return int(external_id)
             except (TypeError, ValueError) as e:
                 raise UserError(
-                    _("%(backend)s expects a numeric external ID.")
-                    % {"backend": self.backend_id.name}
+                    self.env._(
+                        "%(backend)s expects a numeric external ID.",
+                        backend=self.backend_id.name,
+                    )
                 ) from e
         return str(external_id)
 

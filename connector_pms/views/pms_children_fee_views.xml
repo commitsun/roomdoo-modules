@@ -34,10 +34,7 @@
         <field name="inherit_id" ref="pms.pms_reservation_view_form" />
         <field name="arch" type="xml">
             <xpath expr="//field[@name='children']" position="after">
-                <field
-                    name="children_ages"
-                    attrs="{'invisible': [('children', '=', 0)]}"
-                />
+                <field name="children_ages" invisible="children == 0" />
             </xpath>
         </field>
     </record>

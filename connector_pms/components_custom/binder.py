@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import logging
 
-from odoo import _, fields, models, tools
+from odoo import fields, models
 from odoo.exceptions import ValidationError
 
 from odoo.addons.component.core import AbstractComponent
@@ -29,12 +29,7 @@ class BinderCustom(AbstractComponent):
         """
         # Prevent False, None, or "", but not 0
         assert (external_id or external_id == 0) and binding, (
-            "external_id or binding missing, "
-            "got: %s, %s"
-            % (
-                external_id,
-                binding,
-            )
+            f"external_id or binding missing, got: {external_id}, {binding}"
         )
         # avoid to trigger the export when we modify the `external_id`
         now_fmt = fields.Datetime.now()
@@ -44,7 +39,7 @@ class BinderCustom(AbstractComponent):
             binding = self.model.browse(binding)
         binding.with_context(connector_no_export=True).write(
             {
-                self._external_field: tools.ustr(external_id),
+                self._external_field: str(external_id),
                 export
                 and self._sync_date_export_field
                 or self._sync_date_field: now_fmt,
@@ -74,11 +69,11 @@ class BinderCustom(AbstractComponent):
 
         if self.model._name == relation._name:
             raise Exception(
-                _(
-                    "The object '%s' is already wrapped, it's already a binding object. "
-                    "You can only wrap Odoo objects"
+                self.env._(
+                    "The object '%s' is already wrapped, it's already a binding "
+                    "object. You can only wrap Odoo objects",
+                    relation,
                 )
-                % (relation)
             )
 
         binding = self.model.with_context(active_test=False).search(
@@ -110,11 +105,13 @@ class BinderCustom(AbstractComponent):
                 for e in value:
                     if isinstance(e, (tuple, list, set, dict)):
                         raise ValidationError(
-                            _(
+                            self.env._(
                                 "Wrong domain value type '%(type)s' "
-                                "on value '%(value)s' of field '%(field)s'"
+                                "on value '%(value)s' of field '%(field)s'",
+                                type=type(e),
+                                value=e,
+                                field=field,
                             )
-                            % {"type": type(e), "value": e, "field": field}
                         )
 
     def _get_internal_record_domain(self, values):
@@ -137,8 +134,8 @@ class BinderCustom(AbstractComponent):
             all_values = mapper.values(for_create=True)
             if any([x not in all_values for x in internal_alt_id]):
                 raise InvalidDataError(
-                    "The alternative id (_internal_alt_id) '%s' must exist on mapper"
-                    % internal_alt_id
+                    f"The alternative id (_internal_alt_id) '{internal_alt_id}' "
+                    "must exist on mapper"
                 )
             model_name = self.unwrap_model()
             id_values = {x: all_values[x] for x in internal_alt_id}
@@ -146,8 +143,7 @@ class BinderCustom(AbstractComponent):
             if len(record) > 1:
                 raise InvalidDataError(
                     "More than one internal records found. "
-                    "The alternate internal id field '%s' is not unique"
-                    % (internal_alt_id,)
+                    f"The alternate internal id field '{internal_alt_id}' is not unique"
                 )
             if record:
                 binding = self.wrap_record(record)
@@ -159,9 +155,9 @@ class BinderCustom(AbstractComponent):
                     if self._odoo_field in values:
                         if values[self._odoo_field] != record.id:
                             raise InvalidDataError(
-                                "The id found on the mapper ('%i') "
-                                "is not the one expected ('%i')"
-                                % (values[self._odoo_field], record.id)
+                                "The id found on the mapper "
+                                f"('{values[self._odoo_field]:d}') "
+                                f"is not the one expected ('{record.id:d}')"
                             )
                     else:
                         values[self._odoo_field] = record.id
@@ -206,8 +202,10 @@ class BinderCustom(AbstractComponent):
         )
         if not id_fields:
             raise ValidationError(
-                _("External alternative id '%s' not found in export mapper")
-                % (ext_alt_id,)
+                self.env._(
+                    "External alternative id '%s' not found in export mapper",
+                    ext_alt_id,
+                )
             )
         id_values = mapper_external_data.values(for_create=True, fields=id_fields)
         record = self._get_external_record_alt(id_values)
@@ -215,8 +213,8 @@ class BinderCustom(AbstractComponent):
             if len(record) > 1:
                 raise InvalidDataError(
                     "More than one external records found. "
-                    "The alternate external id field '%s' is not "
-                    "unique in the backend" % (ext_alt_id,)
+                    f"The alternate external id field '{ext_alt_id}' is not "
+                    "unique in the backend"
                 )
             record = record[0]
 
@@ -231,9 +229,9 @@ class BinderCustom(AbstractComponent):
                 else:
                     if current_external_id != external_id:
                         raise InvalidDataError(
-                            "Integrity error: The current external_id '%s' "
-                            "should be the same as the one we are trying "
-                            "to assign '%s'" % (current_external_id, external_id)
+                            "Integrity error: The current external_id "
+                            f"'{current_external_id}' should be the same as the "
+                            f"one we are trying to assign '{external_id}'"
                         )
                     _logger.debug("%d already binded to Backend", binding)
                 # return binding
@@ -248,8 +246,8 @@ class BinderCustom(AbstractComponent):
 
             if not binding:
                 raise InvalidDataError(
-                    "The binding with external id '%s' "
-                    "not found and it should be" % external_id
+                    f"The binding with external id '{external_id}' "
+                    "not found and it should be"
                 )
             _logger.debug("%d linked to Backend", binding)
             return binding

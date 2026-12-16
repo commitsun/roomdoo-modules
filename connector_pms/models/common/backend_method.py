@@ -31,10 +31,7 @@ class ChannelBackendMethod(models.Model):
         help="Time window in seconds",
     )
 
-    _sql_constraints = [
-        (
-            "method_backend_type",
-            "unique(name, backend_type_id)",
-            "Only one method with the same name is allowed per Backend Type",
-        ),
-    ]
+    _method_backend_type = models.Constraint(
+        "unique(name, backend_type_id)",
+        "Only one method with the same name is allowed per Backend Type",
+    )

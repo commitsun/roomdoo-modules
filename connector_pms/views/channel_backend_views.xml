@@ -10,11 +10,7 @@
                 <header />
                 <sheet>
                     <field name="id" invisible="1" />
-                    <div
-                        class="oe_button_box"
-                        name="button_box"
-                        attrs="{'invisible': [('id','=',False)]}"
-                    >
+                    <div class="oe_button_box" name="button_box" invisible="not id">
                         <button
                             name="channel_config"
                             type="object"
@@ -49,7 +45,7 @@
         <field name="name">channel.backend.tree</field>
         <field name="model">channel.backend</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name" />
                 <field name="backend_type_id" />
                 <field name="pms_property_id" />
@@ -58,8 +54,9 @@
                     type="object"
                     class="oe_stat_button"
                     icon="fa-cogs"
+                    title="Configuration"
                 />
-            </tree>
+            </list>
         </field>
     </record>
 

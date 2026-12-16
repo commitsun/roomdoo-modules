@@ -23,10 +23,10 @@
                         <field
                             name="mode"
                             widget="radio"
-                            attrs="{'invisible': [('connects_to_existing', '=', False)]}"
+                            invisible="not connects_to_existing"
                         />
                     </group>
-                    <group attrs="{'invisible': [('mode', '!=', 'existing')]}">
+                    <group invisible="mode != 'existing'">
                         <!-- Not required in the view: the reload button saves the
                              wizard first, and right after switching the backend
                              nothing is selected. action_connect requires it. -->
@@ -45,13 +45,10 @@
                             colspan="2"
                         />
                     </group>
-                    <group attrs="{'invisible': [('mode', '!=', 'manual')]}">
-                        <field
-                            name="manual_external_id"
-                            attrs="{'required': [('mode', '=', 'manual')]}"
-                        />
+                    <group invisible="mode != 'manual'">
+                        <field name="manual_external_id" required="mode == 'manual'" />
                     </group>
-                    <group attrs="{'invisible': [('mode', '!=', 'new')]}">
+                    <group invisible="mode != 'new'">
                         <div>
                             <p>
                                 A new record will be created on the channel manager
