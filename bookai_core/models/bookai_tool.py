@@ -103,13 +103,26 @@ class BookaiTool(models.Model):
         help="Internal BooKAI function reference.",
     )
 
-    _sql_constraints = [
-        (
-            "name_type_unique",
-            "unique(name, tool_type)",
-            "Tool name must be unique per type.",
-        ),
-    ]
+    def init(self):
+        """Unique names: per type, and per server for the tools of an MCP server.
+
+        The same MCP server can be registered more than once (one entry per
+        agent, each with the agent's own key), so two entries bring tools with
+        the same names. A plain ``unique(name, tool_type)`` cannot tell them
+        apart, and a partial unique index cannot be an SQL constraint.
+        """
+        self.env.cr.execute(
+            """
+            ALTER TABLE bookai_tool
+                DROP CONSTRAINT IF EXISTS bookai_tool_name_type_unique;
+            CREATE UNIQUE INDEX IF NOT EXISTS bookai_tool_name_type_uniq
+                ON bookai_tool (name, tool_type)
+                WHERE tool_type != 'mcp';
+            CREATE UNIQUE INDEX IF NOT EXISTS bookai_tool_name_mcp_server_uniq
+                ON bookai_tool (name, mcp_server_id)
+                WHERE tool_type = 'mcp';
+            """
+        )
 
     # ------------------------------------------------------------------
     # Webhook payload

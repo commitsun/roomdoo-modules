@@ -45,6 +45,49 @@ class TestBookaiTool(TestBookaiCommon):
         )
         self.assertTrue(tool2.id)
 
+    def _mcp_tool(self, server, name="whoami"):
+        return self.env["bookai.tool"].create(
+            {
+                "name": name,
+                "description": "From an MCP server",
+                "tool_type": "mcp",
+                "mcp_server_id": server.id,
+                "mcp_tool_name": name,
+            }
+        )
+
+    def _mcp_server(self, name):
+        return self.env["bookai.mcp.server"].create(
+            {
+                "name": name,
+                "transport_type": "http",
+                "url": "https://mcp.example.com/mcp",
+            }
+        )
+
+    def test_mcp_tool_name_repeats_across_servers(self):
+        """One entry of the same server per agent: same tool names in each."""
+        first = self._mcp_tool(self._mcp_server("Connector · support"))
+        second = self._mcp_tool(self._mcp_server("Connector · monitor"))
+        self.assertEqual(first.name, second.name)
+        self.assertNotEqual(first.mcp_server_id, second.mcp_server_id)
+
+    @mute_logger("odoo.sql_db")
+    def test_mcp_tool_name_unique_within_a_server(self):
+        server = self._mcp_server("Connector · support")
+        self._mcp_tool(server)
+        with self.assertRaises(IntegrityError), self.cr.savepoint():
+            self._mcp_tool(server)
+
+    def test_servers_with_the_same_tools_can_be_deleted(self):
+        """Deleting a server empties mcp_server_id: orphans must not collide."""
+        servers = self._mcp_server("Connector · support") | self._mcp_server(
+            "Connector · monitor"
+        )
+        tools = self._mcp_tool(servers[0]) | self._mcp_tool(servers[1])
+        servers.unlink()
+        self.assertFalse(tools.mapped("mcp_server_id"))
+
     def test_compute_agent_count(self):
         self.env["bookai.agent.tool.binding"].create(
             {"agent_id": self.agent.id, "tool_id": self.tool_sdk.id}

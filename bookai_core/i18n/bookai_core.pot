@@ -2245,11 +2245,6 @@ msgid "Tool Type"
 msgstr ""
 
 #. module: bookai_core
-#: model:ir.model.constraint,message:bookai_core.constraint_bookai_tool_name_type_unique
-msgid "Tool name must be unique per type."
-msgstr ""
-
-#. module: bookai_core
 #: model_terms:ir.ui.view,arch_db:bookai_core.view_bookai_tool_form
 msgid "Tool name..."
 msgstr ""
