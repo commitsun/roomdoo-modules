@@ -17,6 +17,7 @@ from odoo.addons.base_rest_datamodel.restapi import Datamodel
 from odoo.addons.component.core import Component
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
+from ..models.pms_api_listing_limits import PARAM_MAX_UNPAGED_RESERVATIONS
 from ..pms_api_rest_utils import (
     pms_api_check_access,
     precheckin_share_url,
@@ -885,6 +886,8 @@ class PmsReservationService(Component):
         auth="jwt_api_pms",
     )
     def get_reservations(self, pms_search_param):
+        limits = self.env["pms.api.listing.limits"]
+        limits.check_page_size(pms_search_param.limit)
         domain = list()
         res_reservations = []
         if pms_search_param.pmsPropertyId:
@@ -939,7 +942,23 @@ class PmsReservationService(Component):
                 )
             )
 
-        reservations = self.env["pms.reservation"].sudo().search(domain)
+        if not pms_search_param.limit and limits._limit(PARAM_MAX_UNPAGED_RESERVATIONS):
+            limits.check_unpaged_count(
+                self.env["pms.reservation"].sudo().search_count(domain),
+                pms_search_param.limit,
+                key=PARAM_MAX_UNPAGED_RESERVATIONS,
+            )
+        # Pages need a stable order; without them the usual order is kept.
+        reservations = (
+            self.env["pms.reservation"]
+            .sudo()
+            .search(
+                domain,
+                order="id" if pms_search_param.limit else None,
+                limit=pms_search_param.limit,
+                offset=pms_search_param.offset,
+            )
+        )
         pms_api_check_access(user=self.env.user, records=reservations)
         PmsReservationInfo = self.env.datamodels["pms.reservation.info"]
         if not reservations:

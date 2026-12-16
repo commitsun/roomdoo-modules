@@ -38,6 +38,8 @@ class PmsInvoiceService(Component):
         auth="jwt_api_pms",
     )
     def get_invoices(self, pms_invoice_search_param):
+        limits = self.env["pms.api.listing.limits"]
+        limits.check_page_size(pms_invoice_search_param.limit)
         order_by_param = False
         result_invoices = []
 
@@ -98,6 +100,7 @@ class PmsInvoiceService(Component):
         PmsInvoiceInfo = self.env.datamodels["pms.invoice.info"]
         PmsInvoiceLineInfo = self.env.datamodels["pms.invoice.line.info"]
         total_invoices = self.env["account.move"].sudo().search_count(domain)
+        limits.check_unpaged_count(total_invoices, pms_invoice_search_param.limit)
         if pms_invoice_search_param.orderBy:
             order_by_param = self._get_mapped_order_by_field(
                 pms_invoice_search_param.orderBy

@@ -88,6 +88,8 @@ class PmsPartnerService(Component):
     )
     # flake8: noqa: C901
     def get_partners(self, pms_partner_search_params):
+        limits = self.env["pms.api.listing.limits"]
+        limits.check_page_size(pms_partner_search_params.limit)
         result_partners = []
         domain = []
         if pms_partner_search_params.housedNow:
@@ -207,6 +209,7 @@ class PmsPartnerService(Component):
         PmsPartnerResults = self.env.datamodels["pms.partner.results"]
         PmsPartnerInfo = self.env.datamodels["pms.partner.info"]
         total_partners = self.env["res.partner"].sudo().search_count(domain)
+        limits.check_unpaged_count(total_partners, pms_partner_search_params.limit)
         partners = (
             self.env["res.partner"]
             .sudo()
