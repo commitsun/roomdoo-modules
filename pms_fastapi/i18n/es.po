@@ -1389,7 +1389,7 @@ msgstr "Las secciones, notas y anticipos no se pueden enviar como folioLines."
 
 #. module: pms_fastapi
 #. odoo-python
-#: code:addons/pms_fastapi/routers/pms_folio.py:0
+#: code:addons/pms_fastapi/routers/invoice.py:0
 #, python-format
 msgid "Simplified invoice limit exceeded"
 msgstr "Límite de factura simplificada superado"
@@ -1530,7 +1530,7 @@ msgstr "El estado de la factura no permite deshacer conciliaciones."
 
 #. module: pms_fastapi
 #. odoo-python
-#: code:addons/pms_fastapi/routers/pms_folio.py:0
+#: code:addons/pms_fastapi/routers/invoice.py:0
 #, python-format
 msgid ""
 "The invoice total exceeds the simplified invoice limit configured for this "

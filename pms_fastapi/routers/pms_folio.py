@@ -397,7 +397,16 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
                 self._check_quantities(payload, sale_lines)
                 partner = self._resolve_invoice_partner(payload, pms_property)
                 if payload.customerId is None:
-                    self._check_simplified_limit(payload, sale_lines, pms_property)
+                    limit_problem = invoice_helper._simplified_limit_problem(
+                        sale_lines,
+                        {
+                            line.saleLineId: line.quantityToInvoice
+                            for line in payload.lines
+                        },
+                        pms_property,
+                    )
+                    if limit_problem:
+                        raise _InvoiceCreationProblem(limit_problem)
                 invoice = self._build_and_create_invoice(
                     payload, sale_lines, downpayment_lines, partner
                 )
@@ -558,31 +567,6 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
                 errors=contact_errors,
             )
         return partner
-
-    def _check_simplified_limit(
-        self, payload: FolioInvoiceCreate, sale_lines, pms_property
-    ):
-        limit = pms_property.max_amount_simplified_invoice
-        if not limit:
-            return
-        sale_lines_by_id = {sl.id: sl for sl in sale_lines}
-        invoice_total = sum(
-            line.quantityToInvoice
-            * sale_lines_by_id[line.saleLineId].price_reduce_taxinc
-            for line in payload.lines
-        )
-        if invoice_total > limit:
-            self._raise_problem(
-                422,
-                "/errors/simplified-invoice-limit-exceeded",
-                _("Simplified invoice limit exceeded"),
-                _(
-                    "The invoice total exceeds the simplified invoice limit "
-                    "configured for this property."
-                ),
-                invoiceTotal=round(invoice_total, 2),
-                simplifiedInvoiceLimit=limit,
-            )
 
     def _build_lines_to_invoice(
         self, payload: FolioInvoiceCreate, sale_lines, downpayment_lines
