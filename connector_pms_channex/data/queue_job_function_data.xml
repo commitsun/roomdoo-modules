@@ -12,17 +12,17 @@
         <field name="channel_id" ref="channel_channex_masters" />
     </record>
     <record
-    id="job_function_room_type_binding_export_record"
-    model="queue.job.function"
-  >
+        id="job_function_room_type_binding_export_record"
+        model="queue.job.function"
+    >
         <field name="model_id" ref="model_channel_channex_pms_room_type" />
         <field name="method">export_record</field>
         <field name="channel_id" ref="channel_channex_masters" />
     </record>
     <record
-    id="job_function_room_type_binding_export_delete_record"
-    model="queue.job.function"
-  >
+        id="job_function_room_type_binding_export_delete_record"
+        model="queue.job.function"
+    >
         <field name="model_id" ref="model_channel_channex_pms_room_type" />
         <field name="method">export_delete_record</field>
         <field name="channel_id" ref="channel_channex_masters" />
@@ -44,9 +44,9 @@
     </record>
     <!-- bookings -->
     <record
-    id="job_function_backend_import_booking_revisions"
-    model="queue.job.function"
-  >
+        id="job_function_backend_import_booking_revisions"
+        model="queue.job.function"
+    >
         <field name="model_id" ref="model_channel_channex_backend" />
         <field name="method">channex_import_booking_revisions</field>
         <field name="channel_id" ref="channel_channex_bookings" />

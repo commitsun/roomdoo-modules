@@ -237,9 +237,11 @@ class TestChannexAdapter(ChannexConnectorCase):
                 "backend_type_id": self.backend.backend_type_id.id,
             }
         )
-        with patch.object(
-            type(Method), "search", return_value=Method.browse()
-        ), mute_logger("odoo.sql_db"), self.assertRaises(RetryableJobError) as caught:
+        with (
+            patch.object(type(Method), "search", return_value=Method.browse()),
+            mute_logger("odoo.sql_db"),
+            self.assertRaises(RetryableJobError) as caught,
+        ):
             self._adapter(PROPERTIES).search_read([])
         self.assertTrue(caught.exception.ignore_retry)
         self.assertFalse(self.server.calls_to("GET"))

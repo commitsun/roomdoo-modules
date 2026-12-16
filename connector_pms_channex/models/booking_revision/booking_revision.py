@@ -370,8 +370,7 @@ class ChannelChannexBookingRevision(models.Model):
         )
         if invoiced:
             return _(
-                "The folio is invoiced by %s, which would no longer say what "
-                "was sold."
+                "The folio is invoiced by %s, which would no longer say what was sold."
             ) % ", ".join(invoiced.mapped("name"))
         if _channex_cancels(payload):
             return self._channex_cancellation_problem(backend, payload, binding)
@@ -463,8 +462,7 @@ class ChannelChannexBookingRevision(models.Model):
         )
         if dropped:
             return _(
-                "The change drops %s, and a stay already under way cannot be "
-                "cancelled."
+                "The change drops %s, and a stay already under way cannot be cancelled."
             ) % ", ".join(dropped.mapped("name"))
         return False
 

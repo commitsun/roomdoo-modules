@@ -22,81 +22,81 @@ const CHANNELS_MODEL = "channel.channex.channel";
  * hotelier.
  */
 export class ChannexChannelsAction extends Component {
-  setup() {
-    // A client action gets no view config, and both Layout and View read what
-    // they render from there.
-    useSubEnv({
-      config: {
-        ...getDefaultConfig(),
-        ...this.env.config,
-      },
-    });
-    useSetupAction();
-    this.orm = useService("orm");
-    this.params = this.props.action.params || {};
-    this.state = useState({
-      step: this.params.step === "map" ? "map" : "connect",
-      url: null,
-      busy: false,
-    });
-    onWillStart(async () => {
-      if (this.state.step === "map") {
-        await this.sync();
-      } else {
-        await this.loadUrl();
-      }
-    });
-  }
-
-  get listProps() {
-    return {
-      resModel: CHANNELS_MODEL,
-      type: "list",
-      views: [[false, "list"]],
-      domain: [["backend_id", "=", this.params.backend_id]],
-      context: {},
-      display: {controlPanel: false},
-      allowSelectors: false,
-    };
-  }
-
-  /**
-   * Minted per load: Channex drops the token on first use, so coming back to
-   * the first step needs a new one.
-   */
-  async loadUrl() {
-    this.state.url = await this.orm.call(
-      "channel.channex.backend",
-      "channex_iframe_url",
-      [[this.params.backend_id], "/channels"]
-    );
-  }
-
-  async sync() {
-    await this.orm.call("channel.channex.backend", "channex_sync_channels", [
-      [this.params.backend_id],
-    ]);
-  }
-
-  async toMap() {
-    this.state.busy = true;
-    try {
-      await this.sync();
-      this.state.step = "map";
-    } finally {
-      this.state.busy = false;
+    setup() {
+        // A client action gets no view config, and both Layout and View read what
+        // they render from there.
+        useSubEnv({
+            config: {
+                ...getDefaultConfig(),
+                ...this.env.config,
+            },
+        });
+        useSetupAction();
+        this.orm = useService("orm");
+        this.params = this.props.action.params || {};
+        this.state = useState({
+            step: this.params.step === "map" ? "map" : "connect",
+            url: null,
+            busy: false,
+        });
+        onWillStart(async () => {
+            if (this.state.step === "map") {
+                await this.sync();
+            } else {
+                await this.loadUrl();
+            }
+        });
     }
-  }
 
-  async toConnect() {
-    this.state.busy = true;
-    try {
-      await this.loadUrl();
-      this.state.step = "connect";
-    } finally {
-      this.state.busy = false;
+    get listProps() {
+        return {
+            resModel: CHANNELS_MODEL,
+            type: "list",
+            views: [[false, "list"]],
+            domain: [["backend_id", "=", this.params.backend_id]],
+            context: {},
+            display: {controlPanel: false},
+            allowSelectors: false,
+        };
     }
-  }
+
+    /**
+     * Minted per load: Channex drops the token on first use, so coming back to
+     * the first step needs a new one.
+     */
+    async loadUrl() {
+        this.state.url = await this.orm.call(
+            "channel.channex.backend",
+            "channex_iframe_url",
+            [[this.params.backend_id], "/channels"]
+        );
+    }
+
+    async sync() {
+        await this.orm.call("channel.channex.backend", "channex_sync_channels", [
+            [this.params.backend_id],
+        ]);
+    }
+
+    async toMap() {
+        this.state.busy = true;
+        try {
+            await this.sync();
+            this.state.step = "map";
+        } finally {
+            this.state.busy = false;
+        }
+    }
+
+    async toConnect() {
+        this.state.busy = true;
+        try {
+            await this.loadUrl();
+            this.state.step = "connect";
+        } finally {
+            this.state.busy = false;
+        }
+    }
 }
 
 ChannexChannelsAction.components = {Layout, View};

@@ -17,11 +17,11 @@
                     </tree>
                 </field>
                 <field
-          name="channex_rate_plan_ids"
-          nolabel="1"
-          readonly="1"
-          context="{'tree_view_ref': 'connector_pms_channex.channel_channex_rate_plan_view_tree'}"
-        />
+                    name="channex_rate_plan_ids"
+                    nolabel="1"
+                    readonly="1"
+                    context="{'tree_view_ref': 'connector_pms_channex.channel_channex_rate_plan_view_tree'}"
+                />
             </xpath>
         </field>
     </record>

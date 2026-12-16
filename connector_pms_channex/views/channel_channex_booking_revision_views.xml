@@ -7,11 +7,11 @@
         <field name="model">channel.channex.booking.revision</field>
         <field name="arch" type="xml">
             <tree
-        string="Channex Booking Revisions"
-        create="false"
-        delete="false"
-        decoration-danger="state == 'error'"
-      >
+                string="Channex Booking Revisions"
+                create="false"
+                delete="false"
+                decoration-danger="state == 'error'"
+            >
                 <field name="inserted_at" />
                 <field name="unique_id" />
                 <field name="ota_name" />

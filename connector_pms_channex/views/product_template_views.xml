@@ -9,10 +9,10 @@
         <field name="arch" type="xml">
             <field name="board_show_detail_report" position="after">
                 <field
-          name="channex_meal_type"
-          groups="connector.group_connector_manager"
-          attrs="{'invisible': [('is_board_service', '=', False)]}"
-        />
+                    name="channex_meal_type"
+                    groups="connector.group_connector_manager"
+                    attrs="{'invisible': [('is_board_service', '=', False)]}"
+                />
             </field>
         </field>
     </record>
