@@ -61,7 +61,6 @@ class ChannelWubookPmsRoomTypeBinding(models.Model):
     @api.depends("default_quota", "default_max_avail", "total_rooms_count")
     def _compute_default_availability(self):
         for rec in self:
-
             rec.default_availability = min(
                 filter(
                     lambda x: x != -1,
@@ -137,8 +136,7 @@ class ChannelWubookPmsRoomTypeBinding(models.Model):
         places only children can take add to the ones anyone can."""
         for record in self:
             property_rooms = record.room_ids.filtered(
-                lambda r: r.pms_property_id
-                == record.backend_id.pms_property_id
+                lambda r: r.pms_property_id == record.backend_id.pms_property_id
             )
             record.occupancy = min(
                 (room.capacity + room.children_capacity for room in property_rooms),

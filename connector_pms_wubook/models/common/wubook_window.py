@@ -5,6 +5,7 @@
 Restrictions and availability are both written night by night and both are
 refused outside this window, so the exporters clip what they push to it.
 """
+
 import datetime
 
 from odoo import fields

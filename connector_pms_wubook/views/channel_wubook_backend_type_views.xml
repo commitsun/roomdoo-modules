@@ -36,7 +36,7 @@
                                     />
                                 </tree>
                             </field>
-                             <separator string="OTAs" />
+                            <separator string="OTAs" />
                             <field name="ota_ids" nolabel="1">
                                 <tree editable="bottom">
                                     <field name="wubook_ota" />

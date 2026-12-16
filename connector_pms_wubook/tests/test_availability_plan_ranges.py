@@ -5,6 +5,7 @@
 What is covered here is that translation in both directions, which is the
 only place where the two shapes meet.
 """
+
 from datetime import date, timedelta
 
 from odoo.tests.common import tagged

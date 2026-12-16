@@ -947,9 +947,14 @@ class TestDerivedPricesListeners(DerivedRoomTypeCase):
     def test_pms_without_price_derivation(self):
         """The connector may be updated before ``pms``: until ``pms`` derives
         room type prices, nothing is derived nor pushed as such."""
-        with mock.patch.object(
-            type(self.env["pms.room.type"]), "_has_price_derivation", return_value=False
-        ), trap_jobs() as trap:
+        with (
+            mock.patch.object(
+                type(self.env["pms.room.type"]),
+                "_has_price_derivation",
+                return_value=False,
+            ),
+            trap_jobs() as trap,
+        ):
             self.mother_items[0].fixed_price = 105.0
             self.env.cr.precommit.run()
             self.backend.export_pricelists()
@@ -1026,9 +1031,12 @@ class TestDerivedPricesListeners(DerivedRoomTypeCase):
                 connector_no_export=True
             ).external_id = 9999
 
-        with mock.patch.object(
-            type(PricelistBinding), "export_record", side_effect=fake_export_record
-        ), trap_jobs() as trap:
+        with (
+            mock.patch.object(
+                type(PricelistBinding), "export_record", side_effect=fake_export_record
+            ),
+            trap_jobs() as trap,
+        ):
             wizard.action_connect()
         binding = PricelistBinding.search([("odoo_id", "=", pricelist.id)])
         trap.assert_jobs_count(1)

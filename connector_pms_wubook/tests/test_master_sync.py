@@ -692,7 +692,7 @@ class TestExportRecordIdentityKey(TransactionComponentCase):
             self.env.cr.precommit.run()
         trap.assert_jobs_count(1)
         expected_key = (
-            f"wubook_export_record:{self.plan_binding._name}" f":{self.plan_binding.id}"
+            f"wubook_export_record:{self.plan_binding._name}:{self.plan_binding.id}"
         )
         trap.assert_enqueued_job(
             self.plan_binding.export_record,

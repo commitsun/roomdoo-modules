@@ -8,6 +8,7 @@ those tables identified per night was a uuid generated on this side, not
 anything Wubook knows about, and the window to push is rebuilt from the
 records themselves.
 """
+
 import logging
 
 from openupgradelib import openupgrade

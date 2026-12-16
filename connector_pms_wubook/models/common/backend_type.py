@@ -12,7 +12,7 @@ class ChannelBackend(models.Model):
 
     @api.model
     def _get_channel_backend_type_model_names(self):
-        res = super(ChannelBackend, self)._get_channel_backend_type_model_names()
+        res = super()._get_channel_backend_type_model_names()
         res.append("channel.wubook.backend.type")
         return res
 

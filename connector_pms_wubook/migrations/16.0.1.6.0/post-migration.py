@@ -7,6 +7,7 @@ ceiling of every night with no inventory declared, where before every night
 had a restriction of its own. A limit nobody set was stored empty and read
 as 0, which would close the room type on Wubook.
 """
+
 from openupgradelib import openupgrade
 
 

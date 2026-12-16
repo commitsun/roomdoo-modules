@@ -573,8 +573,10 @@ class TestMiraiBookingData(TransactionComponentCase):
 
             return mock.patch.object(bindings, name, wrapper)
 
-        with spy("_get_channel_note_lines"), spy("_sync_channel_extras"), spy(
-            "_sync_channel_payments"
+        with (
+            spy("_get_channel_note_lines"),
+            spy("_sync_channel_extras"),
+            spy("_sync_channel_payments"),
         ):
             binding = self._import(booking)[0]
             plain = self._import(

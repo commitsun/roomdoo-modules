@@ -9,6 +9,7 @@ manager left the binding looking in sync and its export found nothing to
 push. An HTTP request flushes once more before committing, which is why
 changes made from the front never showed it.
 """
+
 from datetime import timedelta
 
 from psycopg2 import sql

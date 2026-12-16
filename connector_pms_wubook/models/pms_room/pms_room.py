@@ -23,10 +23,6 @@ class PmsRoom(models.Model):
     def write(self, vals):
         snapshot_fields = {"room_type_id", "pms_property_id"}
         if self and snapshot_fields & set(vals):
-            snapshot = {
-                r.id: (r.pms_property_id.id, r.room_type_id.id) for r in self
-            }
-            self = self.with_context(
-                **{self._WUBOOK_AVAIL_SNAPSHOT_KEY: snapshot}
-            )
+            snapshot = {r.id: (r.pms_property_id.id, r.room_type_id.id) for r in self}
+            self = self.with_context(**{self._WUBOOK_AVAIL_SNAPSHOT_KEY: snapshot})
         return super().write(vals)

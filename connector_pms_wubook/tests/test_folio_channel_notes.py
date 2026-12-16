@@ -60,8 +60,7 @@ CLUB_LINE = "Loyalty club member"
 CLUB_LINE_ES = "Socio del club de fidelización"
 # formatLang glues the amount and the currency symbol with a no-break space
 UPSELLING_LINE = (
-    "Upselling applied: 29.07\xa0€ (according to Mirai, the guest pays it at the"
-    " hotel)"
+    "Upselling applied: 29.07\xa0€ (according to Mirai, the guest pays it at the hotel)"
 )
 UPSELLING_LINE_ES = (
     "Upselling aplicado: 29,07\xa0€ (según Mirai, lo paga el huésped en el hotel)"
@@ -452,9 +451,12 @@ class TestMiraiNotesMapping(TransactionCase):
         self.mirai_ota.import_channel_notes = False
         self._ota(2, import_channel_notes=True)
         for case, binding in (("creation", self.no_folio), ("update", _Binding(folio))):
-            with self.subTest(case=case), mock.patch.object(
-                self.folio_model, "_get_channel_note_lines"
-            ) as get_lines:
+            with (
+                self.subTest(case=case),
+                mock.patch.object(
+                    self.folio_model, "_get_channel_note_lines"
+                ) as get_lines,
+            ):
                 self.assertEqual(self._map(booking, binding), {})
                 get_lines.assert_not_called()
         # Neither without a mapping row for Mirai at all
@@ -488,12 +490,15 @@ class TestMiraiNotesMapping(TransactionCase):
         )
 
     def test_an_unreadable_mapping_leaves_the_note_alone(self):
-        with mock.patch.object(
-            type(self.backend_type.parent_id),
-            "child_id",
-            new_callable=mock.PropertyMock,
-            side_effect=ValidationError("More than one backend type child"),
-        ), self.assertLogs(MAPPER_LOGGER, "ERROR"):
+        with (
+            mock.patch.object(
+                type(self.backend_type.parent_id),
+                "child_id",
+                new_callable=mock.PropertyMock,
+                side_effect=ValidationError("More than one backend type child"),
+            ),
+            self.assertLogs(MAPPER_LOGGER, "ERROR"),
+        ):
             values = self._map(mirai_booking(CLUB_NEW), self.no_folio)
         self.assertEqual(values, {})
 
@@ -635,14 +640,17 @@ class TestMiraiNotesMapping(TransactionCase):
 
     def test_a_failing_warning_does_not_break_the_import_either(self):
         folio = self._create_folio("staff")
-        with mock.patch.object(
-            self.folio_model,
-            "_get_channel_note_lines",
-            side_effect=ValueError("unexpected payload"),
-        ), mock.patch.object(
-            type(self.env["pms.folio"]),
-            "message_post",
-            side_effect=ValueError("cannot post"),
+        with (
+            mock.patch.object(
+                self.folio_model,
+                "_get_channel_note_lines",
+                side_effect=ValueError("unexpected payload"),
+            ),
+            mock.patch.object(
+                type(self.env["pms.folio"]),
+                "message_post",
+                side_effect=ValueError("cannot post"),
+            ),
         ):
             with self.assertLogs("odoo.addons.connector_pms_wubook", "ERROR") as logs:
                 values = self._map(mirai_booking(CLUB_EXISTING), _Binding(folio))
@@ -659,11 +667,14 @@ class TestMiraiNotesMapping(TransactionCase):
             raise RuntimeError("pending work of the import")
 
         self.env.cr.precommit.add(pending_work)
-        with mock.patch.object(
-            self.folio_model,
-            "_get_channel_note_lines",
-            side_effect=ValueError("unexpected payload"),
-        ), self.assertLogs(MAPPER_LOGGER, "ERROR"):
+        with (
+            mock.patch.object(
+                self.folio_model,
+                "_get_channel_note_lines",
+                side_effect=ValueError("unexpected payload"),
+            ),
+            self.assertLogs(MAPPER_LOGGER, "ERROR"),
+        ):
             with self.assertRaisesRegex(RuntimeError, "pending work"):
                 self._map(mirai_booking(CLUB_EXISTING), _Binding(folio))
 
@@ -817,9 +828,12 @@ class TestMiraiNotesImport(TransactionComponentCase):
             # The old code of a modified booking: Wubook marks it as such
             return {"reservation_code": external_id, "was_modified": 1}
 
-        with mock.patch.object(ChannelWubookPmsFolioAdapter, "read", read), mock.patch(
-            "xmlrpc.client.Server", side_effect=AssertionError("Wubook reached")
-        ) as server:
+        with (
+            mock.patch.object(ChannelWubookPmsFolioAdapter, "read", read),
+            mock.patch(
+                "xmlrpc.client.Server", side_effect=AssertionError("Wubook reached")
+            ) as server,
+        ):
             self.env["channel.wubook.pms.folio"].import_record(
                 self.backend, booking["reservation_code"], external_data=booking
             )
@@ -898,11 +912,14 @@ class TestMiraiNotesImport(TransactionComponentCase):
     def test_a_failure_neither_breaks_the_import_nor_repeats_the_warning(self):
         folio = self._import(self._booking(1700000301, CLUB_EXISTING)).odoo_id
         modified = self._booking(1700000302, CLUB_NEW, UPSELLING, modified=[1700000301])
-        with mock.patch.object(
-            self.folio_model,
-            "_get_channel_note_lines",
-            side_effect=ValueError("unexpected payload"),
-        ), self.assertLogs(MAPPER_LOGGER, "ERROR") as logs:
+        with (
+            mock.patch.object(
+                self.folio_model,
+                "_get_channel_note_lines",
+                side_effect=ValueError("unexpected payload"),
+            ),
+            self.assertLogs(MAPPER_LOGGER, "ERROR") as logs,
+        ):
             # The modification and two re-imports of it (push, cron...)
             for _import in range(3):
                 self.assertEqual(self._import(modified).odoo_id, folio)
@@ -912,11 +929,14 @@ class TestMiraiNotesImport(TransactionComponentCase):
         self.assertEqual(len(self._warnings(folio)), 1)
 
     def test_a_failure_on_creation_leaves_only_the_log(self):
-        with mock.patch.object(
-            self.folio_model,
-            "_get_channel_note_lines",
-            side_effect=ValueError("unexpected payload"),
-        ), self.assertLogs(MAPPER_LOGGER, "ERROR") as logs:
+        with (
+            mock.patch.object(
+                self.folio_model,
+                "_get_channel_note_lines",
+                side_effect=ValueError("unexpected payload"),
+            ),
+            self.assertLogs(MAPPER_LOGGER, "ERROR") as logs,
+        ):
             folio = self._import(self._booking(1700000401, CLUB_EXISTING)).odoo_id
         self.assertEqual(len(logs.records), 1)
         self.assertTrue(folio)

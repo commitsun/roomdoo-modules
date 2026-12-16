@@ -2,7 +2,6 @@
 <!-- Copyright 2021 Dario Lodeiros <dario@roomdoo.com>
      License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
 <odoo>
-
     <record id="pms_reservation_view_search" model="ir.ui.view">
         <field name="name">pms.reservation.view.search</field>
         <field name="model">pms.reservation</field>
@@ -13,5 +12,4 @@
             </xpath>
         </field>
     </record>
-
 </odoo>

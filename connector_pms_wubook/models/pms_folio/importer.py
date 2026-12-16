@@ -267,8 +267,7 @@ class ChannelWubookPmsFolioImporter(Component):
             raise
         except Exception as error:
             _logger.exception(
-                "Folio %s: the payment reported by the channel could not be "
-                "registered",
+                "Folio %s: the payment reported by the channel could not be registered",
                 folio.id,
             )
             try:

@@ -271,8 +271,9 @@ class TestChannelPaymentParsing(TransactionCase):
             booking = mirai_booking(paid=paid, due=due)
             if due is None:
                 del booking["ancillary"]["Due amount"]
-            with self.subTest(paid=paid, due=due), self.assertLogs(
-                PAYMENTS_LOGGER, level="WARNING"
+            with (
+                self.subTest(paid=paid, due=due),
+                self.assertLogs(PAYMENTS_LOGGER, level="WARNING"),
             ):
                 self.assertEqual(
                     channel_payment_values(booking, "UTC"),
@@ -466,10 +467,11 @@ class TestFolioChannelPayments(TransactionComponentCase):
             fetched.append(args[0])
             return [copy.deepcopy(versions[args[0]])]
 
-        with mock.patch.object(
-            type(self._adapter()), "_exec", fetch
-        ), mock.patch.object(
-            xmlrpc.client, "Server", side_effect=AssertionError("Wubook called")
+        with (
+            mock.patch.object(type(self._adapter()), "_exec", fetch),
+            mock.patch.object(
+                xmlrpc.client, "Server", side_effect=AssertionError("Wubook called")
+            ),
         ):
             yield fetched
 
@@ -529,11 +531,14 @@ class TestFolioChannelPayments(TransactionComponentCase):
         )
 
     def test_mapper_never_fails_the_import(self):
-        with mock.patch(
-            "odoo.addons.connector_pms_wubook.models.pms_folio.mapper_import."
-            "channel_payment_values",
-            side_effect=TypeError("unexpected"),
-        ), mute_logger("odoo.addons.connector_pms_wubook.models.pms_folio"):
+        with (
+            mock.patch(
+                "odoo.addons.connector_pms_wubook.models.pms_folio.mapper_import."
+                "channel_payment_values",
+                side_effect=TypeError("unexpected"),
+            ),
+            mute_logger("odoo.addons.connector_pms_wubook.models.pms_folio"),
+        ):
             self.assertEqual(self._mapper().channel_payment(mirai_booking()), {})
 
     def test_folio_mapper_maps_the_channel_payment(self):
@@ -888,13 +893,15 @@ class TestFolioChannelPayments(TransactionComponentCase):
     def test_failure_does_not_fail_the_import(self):
         folio, binding = self._new_folio()
         importer = self._importer()
-        with mock.patch.object(
-            type(self.env["pms.folio"]),
-            "do_payment",
-            side_effect=UserError("No outstanding receipts account"),
-        ), mock.patch.object(
-            importer, "_refresh_availability_export"
-        ) as refresh, mute_logger(IMPORTER_LOGGER):
+        with (
+            mock.patch.object(
+                type(self.env["pms.folio"]),
+                "do_payment",
+                side_effect=UserError("No outstanding receipts account"),
+            ),
+            mock.patch.object(importer, "_refresh_availability_export") as refresh,
+            mute_logger(IMPORTER_LOGGER),
+        ):
             binding.write(
                 self._mapper().channel_payment(
                     mirai_booking(paid=self._amount(150), due=self._amount(0))
@@ -946,8 +953,9 @@ class TestFolioChannelPayments(TransactionComponentCase):
                     external_id=1780000200 + number,
                 )
                 posted.clear()
-                with mock.patch.object(model_class, method, failure), mute_logger(
-                    IMPORTER_LOGGER
+                with (
+                    mock.patch.object(model_class, method, failure),
+                    mute_logger(IMPORTER_LOGGER),
                 ):
                     self._import(binding, paid=self._amount(150), due=self._amount(0))
                 # It failed with the payment posted, and nothing is left
@@ -983,9 +991,10 @@ class TestFolioChannelPayments(TransactionComponentCase):
         )
         importer = self._importer()
         hook = mock.Mock(side_effect=RuntimeError("Pending work failed"))
-        with mock.patch.object(
-            importer, "_refresh_availability_export"
-        ), self.assertRaisesRegex(RuntimeError, "Pending work failed"):
+        with (
+            mock.patch.object(importer, "_refresh_availability_export"),
+            self.assertRaisesRegex(RuntimeError, "Pending work failed"),
+        ):
             self.env.cr.precommit.add(hook)
             importer._after_import(binding)
         hook.assert_called_once_with()
@@ -1000,9 +1009,13 @@ class TestFolioChannelPayments(TransactionComponentCase):
             psycopg2.errors.SerializationFailure("could not serialize access"),
             RetryableJobError("locked"),
         ):
-            with self.subTest(error=error), mock.patch.object(
-                type(self.env["pms.folio"]), "do_payment", side_effect=error
-            ), self.assertRaises(type(error)):
+            with (
+                self.subTest(error=error),
+                mock.patch.object(
+                    type(self.env["pms.folio"]), "do_payment", side_effect=error
+                ),
+                self.assertRaises(type(error)),
+            ):
                 self._import(binding, paid=self._amount(150), due=self._amount(0))
         self.assertFalse(folio.payment_ids)
 

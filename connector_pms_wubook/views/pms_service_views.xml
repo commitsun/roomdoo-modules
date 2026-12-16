@@ -9,9 +9,9 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='default_invoice_to']" position="after">
                 <field
-          name="channel_extra_name"
-          attrs="{'invisible': [('channel_extra_name', '=', False)]}"
-        />
+                    name="channel_extra_name"
+                    attrs="{'invisible': [('channel_extra_name', '=', False)]}"
+                />
             </xpath>
         </field>
     </record>

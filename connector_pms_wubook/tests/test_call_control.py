@@ -217,9 +217,12 @@ class TestCallControl(TransactionComponentCase):
             .import_data(backend_record=self.backend)
         )
         job = Job.load(self.env(context={}), delayed.uuid)
-        with mock.patch(
-            "xmlrpc.client.Server",
-            side_effect=AssertionError("the limit let the call out to Wubook"),
-        ), self.assertRaises(RetryableJobError):
+        with (
+            mock.patch(
+                "xmlrpc.client.Server",
+                side_effect=AssertionError("the limit let the call out to Wubook"),
+            ),
+            self.assertRaises(RetryableJobError),
+        ):
             job.perform()
         self.assertEqual(job.retry, 0)

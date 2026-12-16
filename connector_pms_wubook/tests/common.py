@@ -132,7 +132,7 @@ class TestWubookConnector(TransactionComponentCase):
         }
         cls.test_credentials = {}
         try:
-            with open("wubook_auth.json", "r") as f:
+            with open("wubook_auth.json") as f:
                 cls.test_credentials = json.load(f)
         except FileNotFoundError:
             _logger.warning("wubook_auth.json not found, using fake credentials")

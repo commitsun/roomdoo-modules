@@ -218,9 +218,7 @@ class ChannelWubookProductPriceBinding(models.Model):
             return None, None
         return date_from, date_to
 
-    def _compute_flatten_payload_items(
-        self, date_from, date_to, room_type_ids=None
-    ):
+    def _compute_flatten_payload_items(self, date_from, date_to, room_type_ids=None):
         """Build the adapter-shaped item dicts for a flatten export.
 
         Each entry is ``{"date": <date>, "price": <float>, "rid": <int>}``,
@@ -237,9 +235,7 @@ class ChannelWubookProductPriceBinding(models.Model):
         bound_room_types = self._get_flatten_export_room_types()
         if room_type_ids:
             requested = set(room_type_ids)
-            room_types = bound_room_types.filtered(
-                lambda rt: rt.id in requested
-            )
+            room_types = bound_room_types.filtered(lambda rt: rt.id in requested)
         else:
             room_types = bound_room_types
         if not room_types:
@@ -290,15 +286,12 @@ class ChannelWubookProductPriceBinding(models.Model):
             chain_max = self.odoo_id._get_flatten_chain_max_date()
             if chain_max and date_to > chain_max:
                 date_to = chain_max
-            wubook_ceiling = (
-                fields.Date.today()
-                + relativedelta(days=WUBOOK_MAX_DAYS_AHEAD)
+            wubook_ceiling = fields.Date.today() + relativedelta(
+                days=WUBOOK_MAX_DAYS_AHEAD
             )
             if date_to > wubook_ceiling:
                 date_to = wubook_ceiling
-        items = self._compute_flatten_payload_items(
-            date_from, date_to, room_type_ids
-        )
+        items = self._compute_flatten_payload_items(date_from, date_to, room_type_ids)
         if not items:
             return _("Nothing to export")
         with self.backend_id.work_on(self._name) as work:

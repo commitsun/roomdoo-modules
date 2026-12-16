@@ -2,8 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
 import logging
-
-import mock
+from unittest import mock
 
 _logger = logging.getLogger(__name__)
 
@@ -50,10 +49,7 @@ class MockWubookServer:
         if lcode not in self.data:
             return -1, "The property '%s' does not exist" % lcode
         if rcode not in self.data[lcode]:
-            return -2, "The room type '{}' does not exist on property '{}'".format(
-                rcode,
-                lcode,
-            )
+            return -2, f"The room type '{rcode}' does not exist on property '{lcode}'"
         return 0, [self.data[lcode][rcode]]
 
     def new_room_mock(self, *args):
@@ -74,7 +70,7 @@ class MockWubookServer:
             "min_price",
             "max_price",
         ]
-        data = dict(list(zip(fields, args)))
+        data = dict(list(zip(fields, args, strict=False)))
         lcode = data["lcode"]
         data.update({k: False for k in set(self.all_fields.keys()) - set(fields)})
         for k in self._meta_fields:
@@ -107,7 +103,7 @@ class MockWubookServer:
             "rtype",
             "woodoo",
         ]
-        data = dict(list(zip(fields, args)))
+        data = dict(list(zip(fields, args, strict=False)))
         lcode = data["lcode"]
         rid = data[self._id]
         for k in self._meta_fields:
@@ -115,10 +111,7 @@ class MockWubookServer:
         if lcode not in self.data:
             return -1, "The property '%s' does not exist" % lcode
         if rid not in self.data[lcode]:
-            return -2, "The room type '{}' does not exist on property '{}'".format(
-                rid,
-                lcode,
-            )
+            return -2, f"The room type '{rid}' does not exist on property '{lcode}'"
         res, info = self._check_unique_keys(lcode, data, exclude=True)
         if res:
             return res, info
