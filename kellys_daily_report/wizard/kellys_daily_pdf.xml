@@ -1,11 +1,10 @@
 <?xml version="1.0" ?>
 <odoo>
-    <act_window
-        id="report_kellys_act"
-        name="Kellys Daily Report Wizard"
-        res_model="kellysreport"
-        view_mode="form"
-    />
+    <record id="report_kellys_act" model="ir.actions.act_window">
+        <field name="name">Kellys Daily Report Wizard</field>
+        <field name="res_model">kellysreport</field>
+        <field name="view_mode">form</field>
+    </record>
 
     <record model="ir.ui.view" id="kellys_report_view">
         <field name="name">kellys_daily_report_view</field>

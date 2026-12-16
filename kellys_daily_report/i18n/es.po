@@ -4,21 +4,282 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-30 00:00+0000\n"
-"PO-Revision-Date: 2026-09-30 00:00+0000\n"
+"POT-Creation-Date: 2026-12-16 11:29+0000\n"
+"PO-Revision-Date: 2026-12-16 11:29+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
 
 #. module: kellys_daily_report
+#: model_terms:ir.ui.view,arch_db:kellys_daily_report.template_kellysrooms
+msgid ""
+"<br/>\n"
+"                                Habitaciones<br/>"
+msgstr ""
+
+#. module: kellys_daily_report
+#. odoo-python
+#: code:addons/kellys_daily_report/wizard/kellys_daily_pdf.py:0
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysrooms__adults
+msgid "Adultos"
+msgstr ""
+
+#. module: kellys_daily_report
+#. odoo-python
+#: code:addons/kellys_daily_report/wizard/kellys_daily_pdf.py:0
+msgid "Asignado"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysrooms__kelly
+msgid "Asignado a:"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model:ir.model.fields.selection,name:kellys_daily_report.selection__kellysrooms__tipo__5
+msgid "Averia"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model_terms:ir.ui.view,arch_db:kellys_daily_report.template_kellysrooms
+msgid "CLIENTE"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model:ir.model.fields.selection,name:kellys_daily_report.selection__kellysreport__order__kelly_asc
+msgid "Calendario"
+msgstr ""
+
+#. module: kellys_daily_report
 #: model:ir.model.fields,field_description:kellys_daily_report.field_pms_room__cleaning_sequence
 msgid "Cleaning Order"
 msgstr "Orden de limpieza"
+
+#. module: kellys_daily_report
+#: model:ir.model.fields.selection,name:kellys_daily_report.selection__kellysrooms__tipo__2
+msgid "Cliente"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysnames__create_uid
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysreport__create_uid
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysrooms__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: kellys_daily_report
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysnames__create_date
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysreport__create_date
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysrooms__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: kellys_daily_report
+#: model_terms:ir.ui.view,arch_db:kellys_daily_report.template_kellysrooms
+msgid "Del"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysnames__display_name
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysreport__display_name
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysrooms__display_name
+#: model:ir.model.fields,field_description:kellys_daily_report.field_pms_room__display_name
+msgid "Display Name"
+msgstr "Nombre a mostrar"
+
+#. module: kellys_daily_report
+#. odoo-python
+#: code:addons/kellys_daily_report/wizard/kellys_daily_pdf.py:0
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysrooms__checkin
+#: model_terms:ir.ui.view,arch_db:kellys_daily_report.template_kellysrooms
+msgid "Entrada"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model:ir.model.fields,help:kellys_daily_report.field_kellysreport__order
+msgid "Establece el orden en el que se imprimira el listado"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model_terms:ir.ui.view,arch_db:kellys_daily_report.kellys_report_view
+msgid "Export To Excel"
+msgstr "Exportar a Excel"
+
+#. module: kellys_daily_report
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysreport__xls_binary
+msgid "Export data"
+msgstr "Datos exportados"
+
+#. module: kellys_daily_report
+#. odoo-python
+#: code:addons/kellys_daily_report/wizard/kellys_daily_pdf.py:0
+msgid "Extras: %s"
+msgstr "Extras: %s"
+
+#. module: kellys_daily_report
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysreport__date_start
+msgid "Fecha del listado"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model_terms:ir.ui.view,arch_db:kellys_daily_report.kellys_report_view
+msgid "Generar PDF de limpieza a fecha:"
+msgstr ""
+
+#. module: kellys_daily_report
+#. odoo-python
+#: code:addons/kellys_daily_report/wizard/kellys_daily_pdf.py:0
+msgid "Habitacion"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model_terms:ir.ui.view,arch_db:kellys_daily_report.template_kellysrooms
+msgid "Habitaciones:"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysrooms__habitacion
+msgid "Habitación"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysrooms__habitacionid
+msgid "Habitación ID"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysnames__id
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysreport__id
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysrooms__id
+#: model:ir.model.fields,field_description:kellys_daily_report.field_pms_room__id
+msgid "ID"
+msgstr "ID"
+
+#. module: kellys_daily_report
+#: model_terms:ir.ui.view,arch_db:kellys_daily_report.template_kellysrooms
+msgid "Impreso el"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model:ir.actions.act_window,name:kellys_daily_report.report_kellys_act
+msgid "Kellys Daily Report Wizard"
+msgstr "Listado de limpieza"
+
+#. module: kellys_daily_report
+#: model:ir.actions.act_window,name:kellys_daily_report.names_kellys_act
+msgid "Kellys Names"
+msgstr "Personal de limpieza"
+
+#. module: kellys_daily_report
+#. odoo-python
+#: code:addons/kellys_daily_report/wizard/kellys_daily_pdf.py:0
+msgid "Kellys Report"
+msgstr "Listado de limpieza"
+
+#. module: kellys_daily_report
+#: model:ir.model,name:kellys_daily_report.model_kellysnames
+msgid "Kellys names"
+msgstr "Personal de limpieza"
+
+#. module: kellys_daily_report
+#: model:ir.model,name:kellys_daily_report.model_kellysreport
+msgid "Kellys report"
+msgstr "Listado de limpieza"
+
+#. module: kellys_daily_report
+#: model:ir.model,name:kellys_daily_report.model_kellysrooms
+msgid "Kellys rooms"
+msgstr "Habitaciones del listado de limpieza"
+
+#. module: kellys_daily_report
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysnames__write_uid
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysreport__write_uid
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysrooms__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: kellys_daily_report
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysnames__write_date
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysreport__write_date
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysrooms__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: kellys_daily_report
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysnames__name
+msgid "Limpiador/a"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysrooms__tipo
+msgid "Limpiar como"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model:ir.model.fields.selection,name:kellys_daily_report.selection__kellysreport__order__kelly_asc,_tipo_asc,_checkin_asc
+msgid "Limpiar como... y Hora de entrada"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model:ir.model.fields.selection,name:kellys_daily_report.selection__kellysreport__order__kelly_asc,_tipo_asc
+msgid "Limpiar como... y orden en el Calendario"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysrooms__clean_date
+msgid "Limpiar fecha"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysreport__habitaciones
+msgid "Limpieza:"
+msgstr ""
+
+#. module: kellys_daily_report
+#. odoo-python
+#: code:addons/kellys_daily_report/wizard/kellys_daily_pdf.py:0
+msgid "Listado de limpieza"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model:ir.ui.menu,name:kellys_daily_report.menu_hotel_kellys_report
+msgid "Listado limpieza habitaciones"
+msgstr ""
+
+#. module: kellys_daily_report
+#. odoo-python
+#: code:addons/kellys_daily_report/wizard/kellys_daily_pdf.py:0
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysrooms__children
+msgid "Niños"
+msgstr ""
+
+#. module: kellys_daily_report
+#. odoo-python
+#: code:addons/kellys_daily_report/wizard/kellys_daily_pdf.py:0
+msgid "Notas"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysrooms__notas
+msgid "Notas limpieza"
+msgstr ""
+
+#. module: kellys_daily_report
+#. odoo-python
+#: code:addons/kellys_daily_report/wizard/kellys_daily_pdf.py:0
+msgid "Notes: %s"
+msgstr "Notas: %s"
+
+#. module: kellys_daily_report
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysreport__order
+msgid "Orden de impresión"
+msgstr ""
 
 #. module: kellys_daily_report
 #: model:ir.model.fields,help:kellys_daily_report.field_pms_room__cleaning_sequence
@@ -33,15 +294,92 @@ msgstr ""
 "se listan por nombre."
 
 #. module: kellys_daily_report
-#. odoo-python
-#: code:addons/kellys_daily_report/wizard/kellys_daily_pdf.py:0
-#, python-format
-msgid "Extras: %s"
-msgstr "Extras: %s"
+#: model:ir.ui.menu,name:kellys_daily_report.menu_hotel_kellys_names
+msgid "Personal de limieza"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model_terms:ir.ui.view,arch_db:kellys_daily_report.kellys_report_view
+msgid "Print in PDF"
+msgstr "Imprimir PDF"
+
+#. module: kellys_daily_report
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysreport__pms_property_id
+msgid "Property"
+msgstr "Hotel"
+
+#. module: kellys_daily_report
+#: model:ir.model,name:kellys_daily_report.model_pms_room
+msgid "Property Room"
+msgstr "Habitación"
+
+#. module: kellys_daily_report
+#: model_terms:ir.ui.view,arch_db:kellys_daily_report.template_kellysrooms
+msgid "REVISAR"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model_terms:ir.ui.view,arch_db:kellys_daily_report.kellys_report_view
+msgid "Recalcular"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model:ir.actions.report,name:kellys_daily_report.report_kellysrooms
+msgid "Reporte kellysrooms"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model:ir.model.fields.selection,name:kellys_daily_report.selection__kellysrooms__tipo__3
+msgid "Revisar"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model_terms:ir.ui.view,arch_db:kellys_daily_report.template_kellysrooms
+msgid "SALIDA"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model_terms:ir.ui.view,arch_db:kellys_daily_report.template_kellysrooms
+msgid "STAFF"
+msgstr ""
 
 #. module: kellys_daily_report
 #. odoo-python
 #: code:addons/kellys_daily_report/wizard/kellys_daily_pdf.py:0
-#, python-format
-msgid "Notes: %s"
-msgstr "Notas: %s"
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysrooms__checkout
+#: model:ir.model.fields.selection,name:kellys_daily_report.selection__kellysrooms__tipo__1
+msgid "Salida"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model:ir.model.fields.selection,name:kellys_daily_report.selection__kellysrooms__tipo__4
+msgid "Staff"
+msgstr ""
+
+#. module: kellys_daily_report
+#. odoo-python
+#: code:addons/kellys_daily_report/wizard/kellys_daily_pdf.py:0
+msgid "Tipo L."
+msgstr ""
+
+#. module: kellys_daily_report
+#. odoo-python
+#: code:addons/kellys_daily_report/wizard/kellys_daily_pdf.py:0
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysrooms__total_pax
+msgid "Total"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model:ir.model.fields,field_description:kellys_daily_report.field_kellysreport__xls_filename
+msgid "Xls Filename"
+msgstr "Nombre del fichero Xls"
+
+#. module: kellys_daily_report
+#: model_terms:ir.ui.view,arch_db:kellys_daily_report.template_kellysrooms
+msgid "al"
+msgstr ""
+
+#. module: kellys_daily_report
+#: model_terms:ir.ui.view,arch_db:kellys_daily_report.kellys_report_view
+msgid "kellys Daily Report"
+msgstr "Listado de limpieza"

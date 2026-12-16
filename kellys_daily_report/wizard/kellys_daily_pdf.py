@@ -23,7 +23,7 @@ from io import BytesIO
 
 import xlsxwriter
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class KellysWizard(models.TransientModel):
@@ -214,10 +214,10 @@ class KellysWizard(models.TransientModel):
         )
         extra_names = list(dict.fromkeys(extras.mapped("name")))
         if extra_names:
-            parts.append(_("Extras: %s") % ", ".join(extra_names))
+            parts.append(self.env._("Extras: %s", ", ".join(extra_names)))
         comment = " ".join((reservation.folio_id.internal_comment or "").split())
         if comment:
-            parts.append(_("Notes: %s") % comment)
+            parts.append(self.env._("Notes: %s", comment))
         return ". ".join(parts)
 
     def _get_sorted_rooms(self):
@@ -268,17 +268,17 @@ class KellysWizard(models.TransientModel):
             {"bg_color": "#CCCCCC", "bold": True, "align": "center"}
         )
 
-        worksheet = workbook.add_worksheet(_("Kellys Report"))
+        worksheet = workbook.add_worksheet(self.env._("Kellys Report"))
 
-        worksheet.write("A1", _("Habitacion"), xls_cell_format_header)
-        worksheet.write("B1", _("Tipo L."), xls_cell_format_header)
-        worksheet.write("C1", _("Notas"), xls_cell_format_header)
-        worksheet.write("D1", _("Entrada"), xls_cell_format_header)
-        worksheet.write("E1", _("Salida"), xls_cell_format_header)
-        worksheet.write("F1", _("Asignado"), xls_cell_format_header)
-        worksheet.write("G1", _("Adultos"), xls_cell_format_header)
-        worksheet.write("H1", _("Niños"), xls_cell_format_header)
-        worksheet.write("I1", _("Total"), xls_cell_format_header)
+        worksheet.write("A1", self.env._("Habitacion"), xls_cell_format_header)
+        worksheet.write("B1", self.env._("Tipo L."), xls_cell_format_header)
+        worksheet.write("C1", self.env._("Notas"), xls_cell_format_header)
+        worksheet.write("D1", self.env._("Entrada"), xls_cell_format_header)
+        worksheet.write("E1", self.env._("Salida"), xls_cell_format_header)
+        worksheet.write("F1", self.env._("Asignado"), xls_cell_format_header)
+        worksheet.write("G1", self.env._("Adultos"), xls_cell_format_header)
+        worksheet.write("H1", self.env._("Niños"), xls_cell_format_header)
+        worksheet.write("I1", self.env._("Total"), xls_cell_format_header)
 
         worksheet.set_column("A:A", 10)
         worksheet.set_column("B:B", 10)
@@ -315,7 +315,7 @@ class KellysWizard(models.TransientModel):
     def excel_rooms_report(self):
         self.write(self._excel_export())
         return {
-            "name": _("Listado de limpieza"),
+            "name": self.env._("Listado de limpieza"),
             "res_id": self.id,
             "res_model": "kellysreport",
             "type": "ir.actions.act_window",

@@ -21,7 +21,7 @@
 
 {
     "name": "Hotel Kellys Daily Report",
-    "version": "16.0.1.2.0",
+    "version": "19.0.1.0.0",
     "author": "Jose Luis Algara <osotranquilo@gmail.com>,"
     "Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/pms",
@@ -40,7 +40,6 @@
         "report/report_kellys.xml",
         "security/ir.model.access.csv",
     ],
-    "css": ["static/src/css/kellys_daily_report.css"],
     "installable": True,
     "auto_install": False,
     "application": False,

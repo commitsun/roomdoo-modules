@@ -1,14 +1,15 @@
 <?xml version="1.0" ?>
 <odoo>
-    <report
-        id="report_kellysrooms"
-        string="Reporte kellysrooms"
-        model="kellysrooms"
-        report_type="qweb-pdf"
-        name="kellys_daily_report.template_kellysrooms"
-        file="kellys_daily_report.template_kellysrooms"
-        paperformat="report_kellys_paperformat"
-    />
+    <record id="report_kellysrooms" model="ir.actions.report">
+        <field name="name">Reporte kellysrooms</field>
+        <field name="model">kellysrooms</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">kellys_daily_report.template_kellysrooms</field>
+        <field name="report_file">kellys_daily_report.template_kellysrooms</field>
+        <field name="paperformat_id" ref="report_kellys_paperformat" />
+        <field name="binding_model_id" ref="model_kellysrooms" />
+        <field name="binding_type">report</field>
+    </record>
 
     <template id="template_kellysrooms_css">
         <style>
