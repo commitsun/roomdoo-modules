@@ -1,0 +1,24 @@
+<?xml version="1.0" ?>
+<odoo>
+    <record id="tree_kellysnames" model="ir.ui.view">
+        <field name="model">kellysnames</field>
+        <field name="name">kellysnames.tree.view</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" />
+            </list>
+        </field>
+    </record>
+    <record id="names_kellys_act" model="ir.actions.act_window">
+        <field name="name">Kellys Names</field>
+        <field name="res_model">kellysnames</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem
+        id="menu_hotel_kellys_names"
+        name="Personal de limieza"
+        parent="pms.pms_configuration_menu"
+        action="names_kellys_act"
+        sequence="75"
+    />
+</odoo>
