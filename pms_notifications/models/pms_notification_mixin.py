@@ -177,8 +177,7 @@ class PmsNotificationMixin(models.AbstractModel):
                 log.action_send_by_channel()
         except Exception as err:
             _logger.exception(
-                "Immediate notification send failed "
-                "(rule=%s, model=%s, id=%s, log=%s)",
+                "Immediate notification send failed (rule=%s, model=%s, id=%s, log=%s)",
                 rule.id,
                 rec._name,
                 rec.id,

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <odoo noupdate="1">
-
     <!-- =========================================================
          Mail Template record (mail.template) for confirmation folio
          ========================================================= -->
@@ -9,12 +8,12 @@
         <field name="model_id" ref="pms.model_pms_folio" />
 
         <field
-      name="subject"
-    >Your booking is confirmed - {{ object.pms_property_id.name }}</field>
+            name="subject"
+        >Your booking is confirmed - {{ object.pms_property_id.name }}</field>
 
         <field
-      name="email_from"
-    >{{ (object.pms_property_id.email_formatted or user.email_formatted) if object.pms_property_id else user.email_formatted }}</field>
+            name="email_from"
+        >{{ (object.pms_property_id.email_formatted or user.email_formatted) if object.pms_property_id else user.email_formatted }}</field>
         <field name="email_to">{{ object.email or '' }}</field>
         <field name="lang">{{ object.lang or user.lang }}</field>
 
@@ -30,7 +29,9 @@
 
                 <p style="margin: 0 0 12px 0;">
                     <t t-if="customer and customer.name">
-                        Hello <strong><t t-out="customer.name" /></strong>,
+                        Hello <strong>
+                    <t t-out="customer.name" />
+                </strong>,
                     </t>
                     <t t-else="">Hello,</t>
                     <br />
@@ -39,34 +40,36 @@
 
                 <t t-if="property and property.welcome_message">
                     <div
-            style="margin: 0 0 14px 0; padding: 10px 12px; border-left: 3px solid #ddd; background: #fafafa;"
-          >
+                        style="margin: 0 0 14px 0; padding: 10px 12px; border-left: 3px solid #ddd; background: #fafafa;"
+                    >
                         <t t-out="property.welcome_message" />
                     </div>
                 </t>
 
                 <h3
-          style="margin: 0 0 8px 0; padding: 0; font-size: 16px; font-weight: 600;"
-        >Booking summary</h3>
+                    style="margin: 0 0 8px 0; padding: 0; font-size: 16px; font-weight: 600;"
+                >Booking summary</h3>
 
                 <table
-          style="width: 100%; border-collapse: collapse; margin: 0 0 16px 0;"
-        >
+                    style="width: 100%; border-collapse: collapse; margin: 0 0 16px 0;"
+                >
                     <tbody>
                         <tr>
                             <td
-                style="padding: 2px 0; width: 170px; color: #666;"
-              >Booking reference</td>
-                            <td style="padding: 2px 0;"><t t-out="o.name or ''" /></td>
+                                style="padding: 2px 0; width: 170px; color: #666;"
+                            >Booking reference</td>
+                            <td style="padding: 2px 0;">
+                                <t t-out="o.name or ''" />
+                            </td>
                         </tr>
                         <tr>
                             <td
-                style="padding: 2px 0; width: 170px; color: #666;"
-              >Check-in</td>
+                                style="padding: 2px 0; width: 170px; color: #666;"
+                            >Check-in</td>
                             <td style="padding: 2px 0;">
                                 <t
-                  t-out="format_date(o.first_checkin) if o.first_checkin else ''"
-                />
+                                    t-out="format_date(o.first_checkin) if o.first_checkin else ''"
+                                />
                                 <t t-if="property and property.checkin_time_info">
                                     &#160;(<t t-out="property.checkin_time_info" />)
                                 </t>
@@ -74,12 +77,12 @@
                         </tr>
                         <tr>
                             <td
-                style="padding: 2px 0; width: 170px; color: #666;"
-              >Check-out</td>
+                                style="padding: 2px 0; width: 170px; color: #666;"
+                            >Check-out</td>
                             <td style="padding: 2px 0;">
                                 <t
-                  t-out="format_date(o.last_checkout) if o.last_checkout else ''"
-                />
+                                    t-out="format_date(o.last_checkout) if o.last_checkout else ''"
+                                />
                                 <t t-if="property and property.checkout_time_info">
                                     &#160;(<t t-out="property.checkout_time_info" />)
                                 </t>
@@ -87,16 +90,16 @@
                         </tr>
                         <tr>
                             <td
-                style="padding: 2px 0; width: 170px; color: #666;"
-              >Total</td>
+                                style="padding: 2px 0; width: 170px; color: #666;"
+                            >Total</td>
                             <td style="padding: 2px 0;">
                                 <t t-out="format_amount(o.amount_total, currency)" />
                             </td>
                         </tr>
                         <tr>
                             <td
-                style="padding: 2px 0; width: 170px; color: #666;"
-              >Amount due</td>
+                                style="padding: 2px 0; width: 170px; color: #666;"
+                            >Amount due</td>
                             <td style="padding: 2px 0;">
                                 <t t-out="format_amount(o.pending_amount, currency)" />
                             </td>
@@ -105,8 +108,8 @@
                 </table>
 
                 <h3
-          style="margin: 0 0 8px 0; padding: 0; font-size: 16px; font-weight: 600;"
-        >Rooms</h3>
+                    style="margin: 0 0 8px 0; padding: 0; font-size: 16px; font-weight: 600;"
+                >Rooms</h3>
 
                 <t t-if="o.reservation_ids">
                     <t t-foreach="o.reservation_ids" t-as="r">
@@ -116,16 +119,18 @@
                         <t t-set="cancel_rule" t-value="rate.cancelation_rule_id" />
 
                         <div
-              style="margin: 0 0 12px 0; padding: 12px; border: 1px solid #eee; border-radius: 8px;"
-            >
+                            style="margin: 0 0 12px 0; padding: 12px; border: 1px solid #eee; border-radius: 8px;"
+                        >
                             <div style="margin: 0 0 8px 0;">
                                 <strong>
                                     <t
-                    t-if="room_type and room_type.guest_display_name"
-                  ><t t-out="room_type.guest_display_name" /></t>
-                                    <t t-elif="room_type and room_type.name"><t
-                      t-out="room_type.name"
-                    /></t>
+                                        t-if="room_type and room_type.guest_display_name"
+                                    >
+                                        <t t-out="room_type.guest_display_name" />
+                                    </t>
+                                    <t t-elif="room_type and room_type.name">
+                                        <t t-out="room_type.name" />
+                                    </t>
                                     <t t-else="">Room</t>
                                 </strong>
                             </div>
@@ -134,78 +139,84 @@
                                 <tbody>
                                     <tr>
                                         <td
-                      style="padding: 2px 0; width: 170px; color: #666;"
-                    >Dates</td>
+                                            style="padding: 2px 0; width: 170px; color: #666;"
+                                        >Dates</td>
                                         <td style="padding: 2px 0;">
                                             <t
-                        t-out="format_date(r.checkin) if r.checkin else ''"
-                      />
+                                            t-out="format_date(r.checkin) if r.checkin else ''"
+                                        />
                                             &#160;→&#160;
                                             <t
-                        t-out="format_date(r.checkout) if r.checkout else ''"
-                      />
+                                            t-out="format_date(r.checkout) if r.checkout else ''"
+                                        />
                                         </td>
                                     </tr>
                                     <tr>
                                         <td
-                      style="padding: 2px 0; width: 170px; color: #666;"
-                    >Guests</td>
+                                            style="padding: 2px 0; width: 170px; color: #666;"
+                                        >Guests</td>
                                         <td style="padding: 2px 0;">
                                             <t t-out="(r.adults or 0)" /> adults
                                             <t t-if="(r.children or 0) &gt; 0">, <t
-                          t-out="r.children"
-                        /> children</t>
+                                            t-out="r.children"
+                                        /> children</t>
                                         </td>
                                     </tr>
 
                                     <t t-if="rate">
                                         <tr>
                                             <td
-                        style="padding: 2px 0; width: 170px; color: #666;"
-                      >Rate</td>
+                                                style="padding: 2px 0; width: 170px; color: #666;"
+                                            >Rate</td>
                                             <td style="padding: 2px 0;">
-                                                <t t-if="rate.guest_rate_name"><t
-                            t-out="rate.guest_rate_name"
-                          /></t>
-                                                <t t-else=""><t t-out="rate.name" /></t>
+                                                <t t-if="rate.guest_rate_name">
+                                                    <t t-out="rate.guest_rate_name" />
+                                                </t>
+                                                <t t-else="">
+                                                    <t t-out="rate.name" />
+                                                </t>
                                             </td>
                                         </tr>
                                     </t>
 
                                     <t
-                    t-if="room_type and room_type.guest_short_description"
-                  >
+                                        t-if="room_type and room_type.guest_short_description"
+                                    >
                                         <tr>
                                             <td
-                        style="padding: 2px 0; width: 170px; color: #666;"
-                      >Room details</td>
-                                            <td style="padding: 2px 0;"><t
-                          t-out="room_type.guest_short_description"
-                        /></td>
+                                                style="padding: 2px 0; width: 170px; color: #666;"
+                                            >Room details</td>
+                                            <td style="padding: 2px 0;">
+                                                <t
+                                                    t-out="room_type.guest_short_description"
+                                                />
+                                            </td>
                                         </tr>
                                     </t>
 
                                     <t t-if="room_type and room_type.amenities_summary">
                                         <tr>
                                             <td
-                        style="padding: 2px 0; width: 170px; color: #666;"
-                      >Amenities</td>
-                                            <td style="padding: 2px 0;"><t
-                          t-out="room_type.amenities_summary"
-                        /></td>
+                                                style="padding: 2px 0; width: 170px; color: #666;"
+                                            >Amenities</td>
+                                            <td style="padding: 2px 0;">
+                                                <t
+                                                    t-out="room_type.amenities_summary"
+                                                />
+                                            </td>
                                         </tr>
                                     </t>
 
                                     <t t-if="r.service_ids">
                                         <tr>
                                             <td
-                        style="padding: 2px 0; width: 170px; color: #666;"
-                      >Services</td>
+                                                style="padding: 2px 0; width: 170px; color: #666;"
+                                            >Services</td>
                                             <td style="padding: 2px 0;">
                                                 <t t-foreach="r.service_ids" t-as="s">
                                                     <span
-                            style="display: inline-block; margin: 0 6px 6px 0; padding: 2px 8px; border: 1px solid #eee; border-radius: 999px;"
-                          >
+                                                        style="display: inline-block; margin: 0 6px 6px 0; padding: 2px 8px; border: 1px solid #eee; border-radius: 999px;"
+                                                    >
                                                         <t t-out="s.name" />
                                                     </span>
                                                 </t>
@@ -218,31 +229,37 @@
                             <t t-if="rate and rate.guest_rate_description">
                                 <div style="margin: 10px 0 0 0; color: #444;">
                                     <strong>Rate details:</strong>
-                                    <div><t t-out="rate.guest_rate_description" /></div>
+                                    <div>
+                                        <t t-out="rate.guest_rate_description" />
+                                    </div>
                                 </div>
                             </t>
 
                             <t t-if="rate and rate.payment_terms_text">
                                 <div style="margin: 10px 0 0 0; color: #444;">
                                     <strong>Payment terms:</strong>
-                                    <div><t t-out="rate.payment_terms_text" /></div>
+                                    <div>
+                                        <t t-out="rate.payment_terms_text" />
+                                    </div>
                                 </div>
                             </t>
 
                             <t t-if="rate and rate.cancellation_terms_text_override">
                                 <div style="margin: 10px 0 0 0; color: #444;">
                                     <strong>Cancellation policy:</strong>
-                                    <div><t
-                      t-out="rate.cancellation_terms_text_override"
-                    /></div>
+                                    <div>
+                                        <t
+                                            t-out="rate.cancellation_terms_text_override"
+                                        />
+                                    </div>
                                 </div>
                             </t>
                             <t t-elif="cancel_rule and cancel_rule.short_policy_text">
                                 <div style="margin: 10px 0 0 0; color: #444;">
                                     <strong>Cancellation policy:</strong>
-                                    <div><t
-                      t-out="cancel_rule.short_policy_text"
-                    /></div>
+                                    <div>
+                                        <t t-out="cancel_rule.short_policy_text" />
+                                    </div>
                                 </div>
                             </t>
                         </div>
@@ -250,41 +267,45 @@
                 </t>
                 <t t-else="">
                     <p
-            style="margin: 0 0 16px 0;"
-          >No rooms were found for this booking.</p>
+                        style="margin: 0 0 16px 0;"
+                    >No rooms were found for this booking.</p>
                 </t>
 
                 <t
-          t-if="property and (property.arrival_instructions or property.parking_info or property.prearrival_extra_info or property.digital_checkin_help)"
-        >
+                    t-if="property and (property.arrival_instructions or property.parking_info or property.prearrival_extra_info or property.digital_checkin_help)"
+                >
                     <h3
-            style="margin: 0 0 8px 0; padding: 0; font-size: 16px; font-weight: 600;"
-          >Useful information</h3>
+                        style="margin: 0 0 8px 0; padding: 0; font-size: 16px; font-weight: 600;"
+                    >Useful information</h3>
 
                     <t t-if="property.arrival_instructions">
                         <div style="margin: 0 0 10px 0;">
-                            <strong>Arrival instructions</strong><br />
+                            <strong>Arrival instructions</strong>
+                            <br />
                             <t t-out="property.arrival_instructions" />
                         </div>
                     </t>
 
                     <t t-if="property.parking_info">
                         <div style="margin: 0 0 10px 0;">
-                            <strong>Parking</strong><br />
+                            <strong>Parking</strong>
+                            <br />
                             <t t-out="property.parking_info" />
                         </div>
                     </t>
 
                     <t t-if="property.digital_checkin_help">
                         <div style="margin: 0 0 10px 0;">
-                            <strong>Digital check-in</strong><br />
+                            <strong>Digital check-in</strong>
+                            <br />
                             <t t-out="property.digital_checkin_help" />
                         </div>
                     </t>
 
                     <t t-if="property.prearrival_extra_info">
                         <div style="margin: 0 0 10px 0;">
-                            <strong>Before you arrive</strong><br />
+                            <strong>Before you arrive</strong>
+                            <br />
                             <t t-out="property.prearrival_extra_info" />
                         </div>
                     </t>
@@ -293,30 +314,32 @@
                 <t t-if="property and property.critical_contact_phone">
                     <p style="margin: 12px 0 0 0;">
                         For urgent matters, you can reach us at:
-                        <strong><t t-out="property.critical_contact_phone" /></strong>
+                        <strong>
+                        <t t-out="property.critical_contact_phone" />
+                    </strong>
                     </p>
                 </t>
 
                 <t
-          t-if="company and (company.privacy_policy_text or company.terms_and_conditions_text or company.legal_notice_text)"
-        >
+                    t-if="company and (company.privacy_policy_text or company.terms_and_conditions_text or company.legal_notice_text)"
+                >
                     <div
-            style="margin-top: 18px; padding-top: 12px; border-top: 1px solid #eee; color: #666; font-size: 12px;"
-          >
+                        style="margin-top: 18px; padding-top: 12px; border-top: 1px solid #eee; color: #666; font-size: 12px;"
+                    >
                         <t t-if="company.privacy_policy_text">
-                            <div style="margin: 0 0 8px 0;"><t
-                  t-out="company.privacy_policy_text"
-                /></div>
+                            <div style="margin: 0 0 8px 0;">
+                                <t t-out="company.privacy_policy_text" />
+                            </div>
                         </t>
                         <t t-if="company.terms_and_conditions_text">
-                            <div style="margin: 0 0 8px 0;"><t
-                  t-out="company.terms_and_conditions_text"
-                /></div>
+                            <div style="margin: 0 0 8px 0;">
+                                <t t-out="company.terms_and_conditions_text" />
+                            </div>
                         </t>
                         <t t-if="company.legal_notice_text">
-                            <div style="margin: 0;"><t
-                  t-out="company.legal_notice_text"
-                /></div>
+                            <div style="margin: 0;">
+                                <t t-out="company.legal_notice_text" />
+                            </div>
                         </t>
                     </div>
                 </t>
@@ -339,11 +362,11 @@
         <field name="name">PMS: Pre-arrival Information</field>
         <field name="model_id" ref="pms.model_pms_reservation" />
         <field
-      name="subject"
-    >Your upcoming stay - {{ object.pms_property_id.name }}</field>
+            name="subject"
+        >Your upcoming stay - {{ object.pms_property_id.name }}</field>
         <field
-      name="email_from"
-    >{{ (object.pms_property_id.email_formatted or user.email_formatted) if object.pms_property_id else user.email_formatted }}</field>
+            name="email_from"
+        >{{ (object.pms_property_id.email_formatted or user.email_formatted) if object.pms_property_id else user.email_formatted }}</field>
         <field name="email_to">{{ object.email or '' }}</field>
         <field name="lang">{{ object.lang or user.lang }}</field>
         <field name="auto_delete" eval="True" />
@@ -354,7 +377,9 @@
 
                 <p style="margin: 0 0 12px 0;">
                     <t t-if="customer and customer.name">
-                        Hello <strong><t t-out="customer.name" /></strong>,
+                        Hello <strong>
+                    <t t-out="customer.name" />
+                </strong>,
                     </t>
                     <t t-else="">Hello,</t>
                     <br />
@@ -362,17 +387,17 @@
                 </p>
 
                 <h3
-          style="margin: 0 0 8px 0; padding: 0; font-size: 16px; font-weight: 600;"
-        >Your stay</h3>
+                    style="margin: 0 0 8px 0; padding: 0; font-size: 16px; font-weight: 600;"
+                >Your stay</h3>
 
                 <table
-          style="width: 100%; border-collapse: collapse; margin: 0 0 16px 0;"
-        >
+                    style="width: 100%; border-collapse: collapse; margin: 0 0 16px 0;"
+                >
                     <tbody>
                         <tr>
                             <td
-                style="padding: 2px 0; width: 170px; color: #666;"
-              >Check-in</td>
+                                style="padding: 2px 0; width: 170px; color: #666;"
+                            >Check-in</td>
                             <td style="padding: 2px 0;">
                                 <t t-out="format_date(object.checkin)" />
                                 <t t-if="property and property.checkin_time_info">
@@ -382,8 +407,8 @@
                         </tr>
                         <tr>
                             <td
-                style="padding: 2px 0; width: 170px; color: #666;"
-              >Check-out</td>
+                                style="padding: 2px 0; width: 170px; color: #666;"
+                            >Check-out</td>
                             <td style="padding: 2px 0;">
                                 <t t-out="format_date(object.checkout)" />
                                 <t t-if="property and property.checkout_time_info">
@@ -393,58 +418,62 @@
                         </tr>
                         <tr t-if="object.room_type_id">
                             <td
-                style="padding: 2px 0; width: 170px; color: #666;"
-              >Room type</td>
+                                style="padding: 2px 0; width: 170px; color: #666;"
+                            >Room type</td>
                             <td style="padding: 2px 0;">
                                 <t
-                  t-out="object.room_type_id.guest_display_name or object.room_type_id.name"
-                />
+                                    t-out="object.room_type_id.guest_display_name or object.room_type_id.name"
+                                />
                             </td>
                         </tr>
                         <tr t-if="object.pricelist_id">
                             <td
-                style="padding: 2px 0; width: 170px; color: #666;"
-              >Rate</td>
+                                style="padding: 2px 0; width: 170px; color: #666;"
+                            >Rate</td>
                             <td style="padding: 2px 0;">
                                 <t
-                  t-out="object.pricelist_id.guest_rate_name or object.pricelist_id.name"
-                />
+                                    t-out="object.pricelist_id.guest_rate_name or object.pricelist_id.name"
+                                />
                             </td>
                         </tr>
                     </tbody>
                 </table>
 
                 <t
-          t-if="property and (property.arrival_instructions or property.parking_info or property.digital_checkin_help or property.prearrival_extra_info)"
-        >
+                    t-if="property and (property.arrival_instructions or property.parking_info or property.digital_checkin_help or property.prearrival_extra_info)"
+                >
                     <h3
-            style="margin: 0 0 8px 0; padding: 0; font-size: 16px; font-weight: 600;"
-          >Useful information</h3>
+                        style="margin: 0 0 8px 0; padding: 0; font-size: 16px; font-weight: 600;"
+                    >Useful information</h3>
 
                     <t t-if="property.arrival_instructions">
                         <div style="margin: 0 0 10px 0;">
-                            <strong>Arrival instructions</strong><br />
+                            <strong>Arrival instructions</strong>
+                            <br />
                             <t t-out="property.arrival_instructions" />
                         </div>
                     </t>
 
                     <t t-if="property.parking_info">
                         <div style="margin: 0 0 10px 0;">
-                            <strong>Parking</strong><br />
+                            <strong>Parking</strong>
+                            <br />
                             <t t-out="property.parking_info" />
                         </div>
                     </t>
 
                     <t t-if="property.digital_checkin_help">
                         <div style="margin: 0 0 10px 0;">
-                            <strong>Digital check-in</strong><br />
+                            <strong>Digital check-in</strong>
+                            <br />
                             <t t-out="property.digital_checkin_help" />
                         </div>
                     </t>
 
                     <t t-if="property.prearrival_extra_info">
                         <div style="margin: 0 0 10px 0;">
-                            <strong>Before you arrive</strong><br />
+                            <strong>Before you arrive</strong>
+                            <br />
                             <t t-out="property.prearrival_extra_info" />
                         </div>
                     </t>
@@ -453,7 +482,9 @@
                 <t t-if="property and property.critical_contact_phone">
                     <p style="margin: 12px 0 0 0;">
                         For urgent matters, you can reach us at:
-                        <strong><t t-out="property.critical_contact_phone" /></strong>
+                        <strong>
+                        <t t-out="property.critical_contact_phone" />
+                    </strong>
                     </p>
                 </t>
 
@@ -476,17 +507,17 @@
         ========================================================= -->
 
     <record
-    id="mail_template_pms_reservation_digital_checkin_reminder"
-    model="mail.template"
-  >
+        id="mail_template_pms_reservation_digital_checkin_reminder"
+        model="mail.template"
+    >
         <field name="name">PMS: Digital Check-in Reminder</field>
         <field name="model_id" ref="pms.model_pms_reservation" />
         <field
-      name="subject"
-    >Digital check-in reminder - {{ object.pms_property_id.name }}</field>
+            name="subject"
+        >Digital check-in reminder - {{ object.pms_property_id.name }}</field>
         <field
-      name="email_from"
-    >{{ (object.pms_property_id.email_formatted or user.email_formatted) if object.pms_property_id else user.email_formatted }}</field>
+            name="email_from"
+        >{{ (object.pms_property_id.email_formatted or user.email_formatted) if object.pms_property_id else user.email_formatted }}</field>
         <field name="email_to">{{ object.email or '' }}</field>
         <field name="lang">{{ object.lang or user.lang }}</field>
         <field name="auto_delete" eval="True" />
@@ -497,7 +528,9 @@
 
                 <p style="margin: 0 0 12px 0;">
                     <t t-if="customer and customer.name">
-                        Hello <strong><t t-out="customer.name" /></strong>,
+                        Hello <strong>
+                    <t t-out="customer.name" />
+                </strong>,
                     </t>
                     <t t-else="">Hello,</t>
                     <br />
@@ -505,17 +538,17 @@
                 </p>
 
                 <h3
-          style="margin: 0 0 8px 0; padding: 0; font-size: 16px; font-weight: 600;"
-        >Your stay</h3>
+                    style="margin: 0 0 8px 0; padding: 0; font-size: 16px; font-weight: 600;"
+                >Your stay</h3>
 
                 <table
-          style="width: 100%; border-collapse: collapse; margin: 0 0 16px 0;"
-        >
+                    style="width: 100%; border-collapse: collapse; margin: 0 0 16px 0;"
+                >
                     <tbody>
                         <tr>
                             <td
-                style="padding: 2px 0; width: 170px; color: #666;"
-              >Check-in</td>
+                                style="padding: 2px 0; width: 170px; color: #666;"
+                            >Check-in</td>
                             <td style="padding: 2px 0;">
                                 <t t-out="format_date(object.checkin)" />
                                 <t t-if="property and property.checkin_time_info">
@@ -525,8 +558,8 @@
                         </tr>
                         <tr>
                             <td
-                style="padding: 2px 0; width: 170px; color: #666;"
-              >Check-out</td>
+                                style="padding: 2px 0; width: 170px; color: #666;"
+                            >Check-out</td>
                             <td style="padding: 2px 0;">
                                 <t t-out="format_date(object.checkout)" />
                                 <t t-if="property and property.checkout_time_info">
@@ -536,12 +569,12 @@
                         </tr>
                         <tr t-if="object.room_type_id">
                             <td
-                style="padding: 2px 0; width: 170px; color: #666;"
-              >Room type</td>
+                                style="padding: 2px 0; width: 170px; color: #666;"
+                            >Room type</td>
                             <td style="padding: 2px 0;">
                                 <t
-                  t-out="object.room_type_id.guest_display_name or object.room_type_id.name"
-                />
+                                    t-out="object.room_type_id.guest_display_name or object.room_type_id.name"
+                                />
                             </td>
                         </tr>
                     </tbody>
@@ -549,7 +582,8 @@
 
                 <t t-if="property and property.digital_checkin_help">
                     <div style="margin: 0 0 10px 0;">
-                        <strong>How to complete digital check-in</strong><br />
+                        <strong>How to complete digital check-in</strong>
+                        <br />
                         <t t-out="property.digital_checkin_help" />
                     </div>
                 </t>
@@ -562,7 +596,9 @@
                 <t t-if="property and property.critical_contact_phone">
                     <p style="margin: 12px 0 0 0;">
                         For urgent matters, you can reach us at:
-                        <strong><t t-out="property.critical_contact_phone" /></strong>
+                        <strong>
+                        <t t-out="property.critical_contact_phone" />
+                    </strong>
                     </p>
                 </t>
 
@@ -579,7 +615,6 @@
         </field>
     </record>
 
-
     <!-- =========================================================
         Mail Template record (mail.template) for pms.reservation
         Checkout reminder (1 day before checkout)
@@ -589,11 +624,11 @@
         <field name="name">PMS: Checkout Reminder</field>
         <field name="model_id" ref="pms.model_pms_reservation" />
         <field
-      name="subject"
-    >Checkout reminder - {{ object.pms_property_id.name }}</field>
+            name="subject"
+        >Checkout reminder - {{ object.pms_property_id.name }}</field>
         <field
-      name="email_from"
-    >{{ (object.pms_property_id.email_formatted or user.email_formatted) if object.pms_property_id else user.email_formatted }}</field>
+            name="email_from"
+        >{{ (object.pms_property_id.email_formatted or user.email_formatted) if object.pms_property_id else user.email_formatted }}</field>
         <field name="email_to">{{ object.email or '' }}</field>
         <field name="lang">{{ object.lang or user.lang }}</field>
         <field name="auto_delete" eval="True" />
@@ -604,7 +639,9 @@
 
                 <p style="margin: 0 0 12px 0;">
                     <t t-if="customer and customer.name">
-                        Hello <strong><t t-out="customer.name" /></strong>,
+                        Hello <strong>
+                    <t t-out="customer.name" />
+                </strong>,
                     </t>
                     <t t-else="">Hello,</t>
                     <br />
@@ -612,17 +649,17 @@
                 </p>
 
                 <h3
-          style="margin: 0 0 8px 0; padding: 0; font-size: 16px; font-weight: 600;"
-        >Your stay</h3>
+                    style="margin: 0 0 8px 0; padding: 0; font-size: 16px; font-weight: 600;"
+                >Your stay</h3>
 
                 <table
-          style="width: 100%; border-collapse: collapse; margin: 0 0 16px 0;"
-        >
+                    style="width: 100%; border-collapse: collapse; margin: 0 0 16px 0;"
+                >
                     <tbody>
                         <tr>
                             <td
-                style="padding: 2px 0; width: 170px; color: #666;"
-              >Check-out</td>
+                                style="padding: 2px 0; width: 170px; color: #666;"
+                            >Check-out</td>
                             <td style="padding: 2px 0;">
                                 <t t-out="format_date(object.checkout)" />
                                 <t t-if="property and property.checkout_time_info">
@@ -632,8 +669,8 @@
                         </tr>
                         <tr>
                             <td
-                style="padding: 2px 0; width: 170px; color: #666;"
-              >Check-in</td>
+                                style="padding: 2px 0; width: 170px; color: #666;"
+                            >Check-in</td>
                             <td style="padding: 2px 0;">
                                 <t t-out="format_date(object.checkin)" />
                                 <t t-if="property and property.checkin_time_info">
@@ -643,12 +680,12 @@
                         </tr>
                         <tr t-if="object.room_type_id">
                             <td
-                style="padding: 2px 0; width: 170px; color: #666;"
-              >Room type</td>
+                                style="padding: 2px 0; width: 170px; color: #666;"
+                            >Room type</td>
                             <td style="padding: 2px 0;">
                                 <t
-                  t-out="object.room_type_id.guest_display_name or object.room_type_id.name"
-                />
+                                    t-out="object.room_type_id.guest_display_name or object.room_type_id.name"
+                                />
                             </td>
                         </tr>
                     </tbody>
@@ -656,7 +693,8 @@
 
                 <t t-if="property and property.checkout_time_info">
                     <div style="margin: 0 0 10px 0;">
-                        <strong>Checkout time</strong><br />
+                        <strong>Checkout time</strong>
+                        <br />
                         <t t-out="property.checkout_time_info" />
                     </div>
                 </t>
@@ -668,7 +706,9 @@
                 <t t-if="property and property.critical_contact_phone">
                     <p style="margin: 12px 0 0 0;">
                         For urgent matters, you can reach us at:
-                        <strong><t t-out="property.critical_contact_phone" /></strong>
+                        <strong>
+                        <t t-out="property.critical_contact_phone" />
+                    </strong>
                     </p>
                 </t>
 
@@ -681,7 +721,6 @@
         </field>
     </record>
 
-
     <!-- =========================================================
         Mail Template record (mail.template) for pms.reservation
         Thank you + review request (1 day after checkout)
@@ -691,11 +730,11 @@
         <field name="name">PMS: Thank You Review Request</field>
         <field name="model_id" ref="pms.model_pms_reservation" />
         <field
-      name="subject"
-    >Thank you for staying with us - {{ object.pms_property_id.name }}</field>
+            name="subject"
+        >Thank you for staying with us - {{ object.pms_property_id.name }}</field>
         <field
-      name="email_from"
-    >{{ (object.pms_property_id.email_formatted or user.email_formatted) if object.pms_property_id else user.email_formatted }}</field>
+            name="email_from"
+        >{{ (object.pms_property_id.email_formatted or user.email_formatted) if object.pms_property_id else user.email_formatted }}</field>
         <field name="email_to">{{ object.email or '' }}</field>
         <field name="lang">{{ object.lang or user.lang }}</field>
         <field name="auto_delete" eval="True" />
@@ -706,38 +745,40 @@
 
                 <p style="margin: 0 0 12px 0;">
                     <t t-if="customer and customer.name">
-                        Hello <strong><t t-out="customer.name" /></strong>,
+                        Hello <strong>
+                    <t t-out="customer.name" />
+                </strong>,
                     </t>
                     <t t-else="">Hello,</t>
                     <br />
                     Thank you for choosing <t
-            t-out="property.name if property else ''"
-          />. We hope you had a great stay.
+                    t-out="property.name if property else ''"
+                />. We hope you had a great stay.
                 </p>
 
                 <h3
-          style="margin: 0 0 8px 0; padding: 0; font-size: 16px; font-weight: 600;"
-        >Your stay</h3>
+                    style="margin: 0 0 8px 0; padding: 0; font-size: 16px; font-weight: 600;"
+                >Your stay</h3>
 
                 <table
-          style="width: 100%; border-collapse: collapse; margin: 0 0 16px 0;"
-        >
+                    style="width: 100%; border-collapse: collapse; margin: 0 0 16px 0;"
+                >
                     <tbody>
                         <tr>
                             <td
-                style="padding: 2px 0; width: 170px; color: #666;"
-              >Check-in</td>
-                            <td style="padding: 2px 0;"><t
-                  t-out="format_date(object.checkin)"
-                /></td>
+                                style="padding: 2px 0; width: 170px; color: #666;"
+                            >Check-in</td>
+                            <td style="padding: 2px 0;">
+                                <t t-out="format_date(object.checkin)" />
+                            </td>
                         </tr>
                         <tr>
                             <td
-                style="padding: 2px 0; width: 170px; color: #666;"
-              >Check-out</td>
-                            <td style="padding: 2px 0;"><t
-                  t-out="format_date(object.checkout)"
-                /></td>
+                                style="padding: 2px 0; width: 170px; color: #666;"
+                            >Check-out</td>
+                            <td style="padding: 2px 0;">
+                                <t t-out="format_date(object.checkout)" />
+                            </td>
                         </tr>
                     </tbody>
                 </table>
@@ -753,7 +794,9 @@
                 <t t-if="property and property.critical_contact_phone">
                     <p style="margin: 12px 0 0 0;">
                         For urgent matters, you can reach us at:
-                        <strong><t t-out="property.critical_contact_phone" /></strong>
+                        <strong>
+                        <t t-out="property.critical_contact_phone" />
+                    </strong>
                     </p>
                 </t>
 
@@ -765,6 +808,4 @@
             </div>
         </field>
     </record>
-
-
 </odoo>

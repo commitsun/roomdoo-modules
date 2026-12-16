@@ -45,70 +45,67 @@
 
                     <group>
                         <field
-              name="pms_property_ids"
-              widget="many2many_tags"
-              options="{'no_create': True}"
-            />
+                            name="pms_property_ids"
+                            widget="many2many_tags"
+                            options="{'no_create': True}"
+                        />
                     </group>
 
                     <notebook>
                         <page
-              string="Event"
-              name="event"
-              attrs="{'invisible': [('rule_type','!=','event')]}"
-            >
+                            string="Event"
+                            name="event"
+                            attrs="{'invisible': [('rule_type','!=','event')]}"
+                        >
                             <group>
                                 <field name="event_type" />
                                 <field
-                  name="event_pre_domain"
-                  attrs="{'invisible': [('event_type','!=','on_write')]}"
-                  placeholder="[('state','=','draft')]"
-                />
+                                    name="event_pre_domain"
+                                    attrs="{'invisible': [('event_type','!=','on_write')]}"
+                                    placeholder="[('state','=','draft')]"
+                                />
                                 <field
-                  name="event_domain"
-                  placeholder="[('state','=','confirm')]"
-                />
+                                    name="event_domain"
+                                    placeholder="[('state','=','confirm')]"
+                                />
                                 <field name="event_delay_minutes" />
                                 <field
-                  name="on_write_field_ids"
-                  widget="many2many_tags"
-                  options="{'no_create': True}"
-                  attrs="{'invisible': [('event_type','!=','on_write')]}"
-                />
+                                    name="on_write_field_ids"
+                                    widget="many2many_tags"
+                                    options="{'no_create': True}"
+                                    attrs="{'invisible': [('event_type','!=','on_write')]}"
+                                />
                             </group>
                         </page>
 
                         <page
-              string="Scheduled"
-              name="scheduled"
-              attrs="{'invisible': [('rule_type','!=','scheduled')]}"
-            >
+                            string="Scheduled"
+                            name="scheduled"
+                            attrs="{'invisible': [('rule_type','!=','scheduled')]}"
+                        >
                             <group>
-                                <field
-                  name="time_field_name"
-                  placeholder="checkin"
-                />
+                                <field name="time_field_name" placeholder="checkin" />
                                 <field name="offset_days" />
                                 <field
-                  name="offset_hours"
-                  attrs="{'invisible': [('scheduled_timing_mode','=','date_local_hour')]}"
-                />
+                                    name="offset_hours"
+                                    attrs="{'invisible': [('scheduled_timing_mode','=','date_local_hour')]}"
+                                />
                                 <field name="scheduled_timing_mode" />
                                 <field
-                  name="scheduled_run_hour"
-                  attrs="{'invisible': [('scheduled_timing_mode','!=','date_local_hour')]}"
-                />
+                                    name="scheduled_run_hour"
+                                    attrs="{'invisible': [('scheduled_timing_mode','!=','date_local_hour')]}"
+                                />
                                 <field
-                  name="scheduled_run_minute"
-                  attrs="{'invisible': [('scheduled_timing_mode','!=','date_local_hour')]}"
-                />
+                                    name="scheduled_run_minute"
+                                    attrs="{'invisible': [('scheduled_timing_mode','!=','date_local_hour')]}"
+                                />
                                 <field name="time_window_minutes" />
                             </group>
                             <group>
                                 <field
-                  name="scheduled_domain"
-                  placeholder="[('state','=','confirm')]"
-                />
+                                    name="scheduled_domain"
+                                    placeholder="[('state','=','confirm')]"
+                                />
                             </group>
                         </page>
                     </notebook>
@@ -117,20 +114,17 @@
         </field>
     </record>
 
-    <record
-    id="action_pms_property_notification_rule"
-    model="ir.actions.act_window"
-  >
+    <record id="action_pms_property_notification_rule" model="ir.actions.act_window">
         <field name="name">Notification Rules</field>
         <field name="res_model">pms.property.notification.rule</field>
         <field name="view_mode">tree,form</field>
     </record>
 
     <menuitem
-    id="menu_pms_property_notification_rule"
-    name="Notification Rules"
-    parent="menu_pms_notifications_root"
-    action="action_pms_property_notification_rule"
-    sequence="20"
-  />
+        id="menu_pms_property_notification_rule"
+        name="Notification Rules"
+        parent="menu_pms_notifications_root"
+        action="action_pms_property_notification_rule"
+        sequence="20"
+    />
 </odoo>

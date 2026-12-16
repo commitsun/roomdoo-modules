@@ -24,7 +24,7 @@ class PmsNotificationManualSendWizard(models.TransientModel):
         "pms.notification.template",
         string="Notification Template",
         required=True,
-        domain=("[('active','=',True), " "('target_model_name','=',res_model)]"),
+        domain=("[('active','=',True), ('target_model_name','=',res_model)]"),
     )
 
     channel = fields.Selection(

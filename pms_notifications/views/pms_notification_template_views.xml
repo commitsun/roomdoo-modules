@@ -13,10 +13,10 @@
                 <field name="code" />
                 <field name="model_id" />
                 <field
-          name="pms_property_ids"
-          widget="many2many_tags"
-          optional="hide"
-        />
+                    name="pms_property_ids"
+                    widget="many2many_tags"
+                    optional="hide"
+                />
                 <field name="apply_domain" optional="hide" />
                 <field name="mail_template_id" />
                 <field name="active" />
@@ -51,9 +51,9 @@
                     <notebook>
                         <page string="Rules" name="rules">
                             <field
-                name="notification_rule_ids"
-                context="{'default_template_id': active_id}"
-              >
+                                name="notification_rule_ids"
+                                context="{'default_template_id': active_id}"
+                            >
                                 <tree string="Rules">
                                     <field name="name" />
                                     <field name="active" />
@@ -77,17 +77,17 @@
 
     <!-- Root menu (base module) -->
     <menuitem
-    id="menu_pms_notifications_root"
-    name="PMS Notifications"
-    parent="pms.pms_configuration_menu"
-    sequence="90"
-  />
+        id="menu_pms_notifications_root"
+        name="PMS Notifications"
+        parent="pms.pms_configuration_menu"
+        sequence="90"
+    />
 
     <menuitem
-    id="menu_pms_notification_template"
-    name="Notification Templates"
-    parent="menu_pms_notifications_root"
-    action="action_pms_notification_template"
-    sequence="10"
-  />
+        id="menu_pms_notification_template"
+        name="Notification Templates"
+        parent="menu_pms_notifications_root"
+        action="action_pms_notification_template"
+        sequence="10"
+    />
 </odoo>

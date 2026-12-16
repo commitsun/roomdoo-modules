@@ -76,9 +76,7 @@ class PmsPropertyNotificationRule(models.Model):
         string="Target Model",
         required=True,
         ondelete="cascade",
-        help=(
-            "Model where this rule applies, e.g. pms.folio, " "pms.reservation, etc."
-        ),
+        help=("Model where this rule applies, e.g. pms.folio, pms.reservation, etc."),
     )
 
     target_model_name = fields.Char(
@@ -157,8 +155,7 @@ class PmsPropertyNotificationRule(models.Model):
     offset_days = fields.Integer(
         string="Offset Days",
         help=(
-            "Days offset relative to the time field "
-            "(negative=before, positive=after)."
+            "Days offset relative to the time field (negative=before, positive=after)."
         ),
     )
 
@@ -370,7 +367,7 @@ class PmsPropertyNotificationRule(models.Model):
                 0 <= int(rule.scheduled_run_hour or 0) <= 23
             ):
                 raise ValidationError(
-                    _("Scheduled Local Hour must be between 0 and 23 " "(rule '%s').")
+                    _("Scheduled Local Hour must be between 0 and 23 (rule '%s').")
                     % rule.name
                 )
             if rule.scheduled_timing_mode == "date_local_hour" and not (

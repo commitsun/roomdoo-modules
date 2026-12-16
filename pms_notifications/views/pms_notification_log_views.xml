@@ -30,29 +30,29 @@
             <form string="Notification Log">
                 <header>
                     <button
-            name="action_send_by_channel"
-            type="object"
-            string="Send Now"
-            class="btn-primary"
-            attrs="{'invisible': [('state', 'in', ('sent','cancelled'))]}"
-          />
+                        name="action_send_by_channel"
+                        type="object"
+                        string="Send Now"
+                        class="btn-primary"
+                        attrs="{'invisible': [('state', 'in', ('sent','cancelled'))]}"
+                    />
                     <button
-            name="action_retry"
-            type="object"
-            string="Retry"
-            attrs="{'invisible': [('state', '!=', 'error')]}"
-          />
+                        name="action_retry"
+                        type="object"
+                        string="Retry"
+                        attrs="{'invisible': [('state', '!=', 'error')]}"
+                    />
                     <button
-            name="action_cancel"
-            type="object"
-            string="Cancel"
-            attrs="{'invisible': [('state', 'in', ('sent','cancelled'))]}"
-          />
+                        name="action_cancel"
+                        type="object"
+                        string="Cancel"
+                        attrs="{'invisible': [('state', 'in', ('sent','cancelled'))]}"
+                    />
                     <field
-            name="state"
-            widget="statusbar"
-            statusbar_visible="pending,scheduled,sent,error,cancelled,skipped"
-          />
+                        name="state"
+                        widget="statusbar"
+                        statusbar_visible="pending,scheduled,sent,error,cancelled,skipped"
+                    />
                 </header>
 
                 <sheet>
@@ -76,13 +76,13 @@
                             <group>
                                 <field name="recipient_mode" />
                                 <field
-                  name="recipient_partner_ids"
-                  widget="many2many_tags"
-                />
+                                    name="recipient_partner_ids"
+                                    widget="many2many_tags"
+                                />
                                 <field
-                  name="recipient_emails"
-                  placeholder="email1@example.com; email2@example.com"
-                />
+                                    name="recipient_emails"
+                                    placeholder="email1@example.com; email2@example.com"
+                                />
                             </group>
                         </page>
 
@@ -124,10 +124,10 @@
     </record>
 
     <menuitem
-    id="menu_pms_notification_log"
-    name="Notification Logs"
-    parent="menu_pms_notifications_root"
-    action="action_pms_notification_log"
-    sequence="30"
-  />
+        id="menu_pms_notification_log"
+        name="Notification Logs"
+        parent="menu_pms_notifications_root"
+        action="action_pms_notification_log"
+        sequence="30"
+    />
 </odoo>
