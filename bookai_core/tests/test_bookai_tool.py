@@ -79,14 +79,25 @@ class TestBookaiTool(TestBookaiCommon):
         with self.assertRaises(IntegrityError), self.cr.savepoint():
             self._mcp_tool(server)
 
-    def test_servers_with_the_same_tools_can_be_deleted(self):
-        """Deleting a server empties mcp_server_id: orphans must not collide."""
-        servers = self._mcp_server("Connector · support") | self._mcp_server(
-            "Connector · monitor"
+    def test_deleting_a_server_takes_its_tools_and_their_bindings(self):
+        """A tool without its server would be looked up by name, that is,
+        through the entry of another agent."""
+        gone = self._mcp_server("Connector · support")
+        kept = self._mcp_server("Connector · monitor")
+        tool_gone = self._mcp_tool(gone)
+        tool_kept = self._mcp_tool(kept)
+        archived = self._mcp_tool(gone, name="old_tool")
+        archived.active = False
+        binding = self.env["bookai.agent.tool.binding"].create(
+            {"agent_id": self.agent.id, "tool_id": tool_gone.id}
         )
-        tools = self._mcp_tool(servers[0]) | self._mcp_tool(servers[1])
-        servers.unlink()
-        self.assertFalse(tools.mapped("mcp_server_id"))
+
+        gone.unlink()
+
+        self.assertFalse((tool_gone | archived).exists())
+        self.assertFalse(binding.exists())
+        self.assertTrue(tool_kept.exists())
+        self.assertEqual(tool_kept.mcp_server_id, kept)
 
     def test_compute_agent_count(self):
         self.env["bookai.agent.tool.binding"].create(
