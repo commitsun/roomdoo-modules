@@ -5,12 +5,33 @@ from odoo.tests import tagged
 
 from odoo.addons.pms.tests.common import TestPms
 
+AGGREGATES = [
+    "rooms_sold:sum",
+    "total_revenue:sum",
+    "number_of_rooms:sum",
+    "adr:sum",
+    "occupancy:sum",
+]
+
+
+def _by_field_name(groups):
+    return [
+        {key.split(":")[0]: value for key, value in group.items()} for group in groups
+    ]
+
 
 @tagged("post_install", "-at_install")
 class TestRoomTypeDailySummary(TestPms):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.tax_group = cls.env["account.tax.group"].create(
+            {
+                "name": "VAT 10%",
+                "company_id": cls.company1.id,
+                "country_id": cls.env.ref("base.es").id,
+            }
+        )
         cls.tax_included = cls._create_tax("Room VAT 10% included", True)
         cls.tax_excluded = cls._create_tax("Room VAT 10% excluded", False)
         cls.room_type = cls.env["pms.room.type"].create(
@@ -39,6 +60,9 @@ class TestRoomTypeDailySummary(TestPms):
         cls.sale_channel = cls.env["pms.sale.channel"].create(
             {"name": "Direct Summary", "channel_type": "direct"}
         )
+        cls.other_channel = cls.env["pms.sale.channel"].create(
+            {"name": "Phone Summary", "channel_type": "direct"}
+        )
         cls.closure_reason = cls.env["room.closure.reason"].create(
             {"name": "Maintenance", "description": "Room under maintenance"}
         )
@@ -52,13 +76,16 @@ class TestRoomTypeDailySummary(TestPms):
                 "amount": 10,
                 "amount_type": "percent",
                 "type_tax_use": "sale",
-                "price_include": price_include,
+                "price_include_override": (
+                    "tax_included" if price_include else "tax_excluded"
+                ),
+                "tax_group_id": cls.tax_group.id,
                 "company_id": cls.company1.id,
                 "country_id": cls.env.ref("base.es").id,
             }
         )
 
-    def _create_reservation(self, room, reservation_type="normal"):
+    def _create_reservation(self, room, reservation_type="normal", sale_channel=None):
         vals = {
             "pms_property_id": self.pms_property1.id,
             "checkin": self.day,
@@ -67,22 +94,47 @@ class TestRoomTypeDailySummary(TestPms):
             "room_type_id": self.room_type.id,
             "preferred_room_id": room.id,
             "partner_id": self.partner.id,
-            "sale_channel_origin_id": self.sale_channel.id,
+            "sale_channel_origin_id": (sale_channel or self.sale_channel).id,
             "reservation_type": reservation_type,
         }
         if reservation_type == "out":
             vals["closure_reason_id"] = self.closure_reason.id
         return self.env["pms.reservation"].create(vals)
 
-    def _summary(self):
+    def _domain(self, domain):
+        return [
+            ("pms_property_id", "=", self.pms_property1.id),
+            ("day", "=", self.day),
+            *domain,
+        ]
+
+    def _grouping_sets(self, grouping_sets, domain=()):
+        """The groups as the pivots of the dashboards read them."""
         self.env.flush_all()
-        groups = self.env["hotel.room.type.daily.summary"].read_group(
-            [("pms_property_id", "=", self.pms_property1.id), ("day", "=", self.day)],
-            ["rooms_sold", "total_revenue", "number_of_rooms", "adr", "occupancy"],
-            ["pms_property_id"],
+        groups_list = self.env[
+            "hotel.room.type.daily.summary"
+        ].formatted_read_grouping_sets(self._domain(domain), grouping_sets, AGGREGATES)
+        return [_by_field_name(groups) for groups in groups_list]
+
+    def _groups(self, groupby, domain=()):
+        """The groups as the pivots and the charts of the dashboards read
+        them, which must agree."""
+        [groups] = self._grouping_sets([groupby], domain)
+        chart_groups = self.env["hotel.room.type.daily.summary"].formatted_read_group(
+            self._domain(domain), groupby, AGGREGATES
         )
-        self.assertEqual(len(groups), 1)
-        return groups[0]
+        self.assertEqual(_by_field_name(chart_groups), groups)
+        return groups
+
+    def _summary(self, domain=()):
+        [summary] = self._groups(["pms_property_id"], domain)
+        return summary
+
+    def _by_channel(self, groups):
+        return {
+            group["sale_channel_id"] and group["sale_channel_id"][0]: group
+            for group in groups
+        }
 
     def test_out_of_service_and_staff_are_not_sold(self):
         """Blocked and staff rooms are neither sold rooms nor revenue, so they
@@ -155,3 +207,47 @@ class TestRoomTypeDailySummary(TestPms):
         self._set_revenue_with_taxes(False)
         self._create_reservation(self.rooms[0])
         self.assertAlmostEqual(self._summary()["total_revenue"], 100.0)
+
+    def test_every_channel_counts_all_the_rooms(self):
+        """Rooms available are not sold through any channel: grouped by
+        channel, each one is measured against all the rooms of the hotel."""
+        self._create_reservation(self.rooms[0])
+        self._create_reservation(self.rooms[1])
+        self._create_reservation(self.rooms[2], sale_channel=self.other_channel)
+        groups = self._by_channel(self._groups(["sale_channel_id"]))
+        self.assertEqual(set(groups), {self.sale_channel.id, self.other_channel.id})
+        direct = groups[self.sale_channel.id]
+        self.assertEqual(direct["number_of_rooms"], 4)
+        self.assertEqual(direct["rooms_sold"], 2)
+        self.assertAlmostEqual(direct["occupancy"], 50.0)
+        self.assertAlmostEqual(direct["adr"], 100.0)
+        other = groups[self.other_channel.id]
+        self.assertEqual(other["number_of_rooms"], 4)
+        self.assertEqual(other["rooms_sold"], 1)
+        self.assertAlmostEqual(other["occupancy"], 25.0)
+
+    def test_channel_filter_keeps_all_the_rooms(self):
+        """The channel filter of the dashboards narrows the rooms sold, not
+        the rooms available."""
+        self._create_reservation(self.rooms[0])
+        self._create_reservation(self.rooms[1], sale_channel=self.other_channel)
+        summary = self._summary([("sale_channel_id", "in", [self.other_channel.id])])
+        self.assertEqual(summary["number_of_rooms"], 4)
+        self.assertEqual(summary["rooms_sold"], 1)
+        self.assertAlmostEqual(summary["occupancy"], 25.0)
+        self.assertAlmostEqual(summary["adr"], 100.0)
+
+    def test_pivot_totals_and_channels_in_one_read(self):
+        """A pivot reads its total and its channel columns at once: the total
+        adds up every channel, and each channel still counts all the rooms."""
+        self._create_reservation(self.rooms[0])
+        self._create_reservation(self.rooms[1], sale_channel=self.other_channel)
+        [total], channel_groups = self._grouping_sets([[], ["sale_channel_id"]])
+        self.assertEqual(total["number_of_rooms"], 4)
+        self.assertEqual(total["rooms_sold"], 2)
+        self.assertAlmostEqual(total["occupancy"], 50.0)
+        groups = self._by_channel(channel_groups)
+        self.assertEqual(set(groups), {self.sale_channel.id, self.other_channel.id})
+        for group in groups.values():
+            self.assertEqual(group["number_of_rooms"], 4)
+            self.assertAlmostEqual(group["occupancy"], 25.0)

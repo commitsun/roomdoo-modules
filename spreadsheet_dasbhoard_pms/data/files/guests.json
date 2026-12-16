@@ -5089,48 +5089,7 @@
     }
   },
   "pivotNextId": 5,
-  "lists": {
-    "1": {
-      "columns": [
-        "translated_display_name",
-        "phone",
-        "email",
-        "user_id",
-        "activity_ids",
-        "city",
-        "pms_chekin_partner_count",
-        "last_reservation_id",
-        "country_id"
-      ],
-      "domain": [["is_agency", "=", false]],
-      "model": "res.partner",
-      "context": {
-        "params": {
-          "action": 379,
-          "model": "res.partner",
-          "view_type": "list",
-          "cids": 1,
-          "menu_id": 258
-        }
-      },
-      "orderBy": [
-        {
-          "name": "pms_chekin_partner_count",
-          "asc": false
-        }
-      ],
-      "id": "1",
-      "name": "Clientes con m\u00e1s reservas",
-      "fieldMatching": {
-        "47f7b1ee-dc9e-423c-bc19-c4215ad9b9ef": {
-          "chain": "pms_checkin_partner_ids.reservation_id.checkin"
-        },
-        "18cd3571-772d-4d20-8134-3f22d7c1ec42": {},
-        "d15d5025-5a64-4187-80e6-be0ac1dff3bb": {},
-        "b998bdc6-8f71-46fb-897c-f0193833ac59": {}
-      }
-    }
-  },
+  "lists": {},
   "listNextId": 2,
   "chartOdooMenusReferences": {}
 }

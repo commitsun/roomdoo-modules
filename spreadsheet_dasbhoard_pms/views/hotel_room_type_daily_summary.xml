@@ -1,17 +1,17 @@
 <odoo>
-    <!-- Tree view -->
+    <!-- List view -->
     <record id="view_hotel_room_type_daily_summary_tree" model="ir.ui.view">
         <field name="name">hotel.room.type.daily.summary.tree</field>
         <field name="model">hotel.room.type.daily.summary</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="day" />
                 <field name="pms_property_id" />
                 <field name="type_id" />
                 <field name="number_of_rooms" />
                 <field name="total_revenue" />
                 <field name="rooms_sold" />
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -45,7 +45,7 @@
     <record id="action_hotel_room_type_daily_summary" model="ir.actions.act_window">
         <field name="name">Room Availability by Type</field>
         <field name="res_model">hotel.room.type.daily.summary</field>
-        <field name="view_mode">tree,pivot,graph</field>
+        <field name="view_mode">list,pivot,graph</field>
         <field name="view_id" ref="view_hotel_room_type_daily_summary_tree" />
         <field name="context">{}</field>
     </record>

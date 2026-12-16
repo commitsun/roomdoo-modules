@@ -1,4 +1,112 @@
 from odoo import api, fields, models
+from odoo.fields import Domain
+
+CHANNEL_FIELD = "sale_channel_id"
+RATIO_FIELDS = ("adr", "revpar", "occupancy")
+RATIO_TOTALS = ("total_revenue:sum", "rooms_sold:sum", "number_of_rooms:sum")
+INVENTORY_ROWS = Domain("row_type", "=", "inventory")
+SALES_ROWS = Domain("row_type", "=", "sales")
+
+
+def _field_name(spec):
+    """Field of a groupby, aggregate or domain path: 'day:month', 'adr:sum'."""
+    return spec.split(":")[0].split(".")[0]
+
+
+def _splits_by_channel(domain, groupby):
+    return any(_field_name(spec) == CHANNEL_FIELD for spec in groupby) or any(
+        _field_name(condition.field_expr) == CHANNEL_FIELD
+        for condition in domain.iter_conditions()
+    )
+
+
+def _inventory_domain(domain):
+    return (
+        domain.map_conditions(
+            lambda condition: Domain.TRUE
+            if _field_name(condition.field_expr) == CHANNEL_FIELD
+            else condition
+        )
+        & INVENTORY_ROWS
+    )
+
+
+def _order_for(order, grouping_sets, sets):
+    """Drop from the order the groupbys of the grouping sets left out."""
+    if not order:
+        return order
+    left_out = {spec for groupby in grouping_sets for spec in groupby} - {
+        spec for groupby in sets for spec in groupby
+    }
+    return ",".join(
+        term for term in order.split(",") if term.split()[0] not in left_out
+    )
+
+
+def _query_aggregates(aggregates):
+    """Add the totals the ratios are computed from."""
+    if not any(_field_name(spec) in RATIO_FIELDS for spec in aggregates):
+        return aggregates
+    return aggregates + tuple(spec for spec in RATIO_TOTALS if spec not in aggregates)
+
+
+def _with_inventory(groupby, aggregates, sales_rows, inventory_rows):
+    """Give each sales group the rooms available of its inventory group,
+    matched on every groupby but the sale channel."""
+    key_indexes = [
+        index
+        for index, spec in enumerate(groupby)
+        if _field_name(spec) != CHANNEL_FIELD
+    ]
+    rooms_indexes = [
+        len(groupby) + index
+        for index, spec in enumerate(aggregates)
+        if _field_name(spec) == "number_of_rooms"
+    ]
+    inventory = {
+        tuple(row[index] for index in key_indexes): row for row in inventory_rows
+    }
+    rows = []
+    for row in sales_rows:
+        inventory_row = inventory.get(tuple(row[index] for index in key_indexes))
+        if inventory_row:
+            row = list(row)
+            for index in rooms_indexes:
+                row[index] = inventory_row[index]
+            row = tuple(row)
+        rows.append(row)
+    return rows
+
+
+def _with_ratios(groupby, aggregates, query_aggregates, rows):
+    """Compute ADR, occupancy and RevPAR from the totals of each group, and
+    drop the totals added for them."""
+    ratio_indexes = [
+        (len(groupby) + index, _field_name(spec))
+        for index, spec in enumerate(aggregates)
+        if _field_name(spec) in RATIO_FIELDS
+    ]
+    if not ratio_indexes:
+        return rows
+    totals_indexes = [
+        len(groupby) + query_aggregates.index(spec) for spec in RATIO_TOTALS
+    ]
+    width = len(groupby) + len(aggregates)
+    result = []
+    for row in rows:
+        revenue, sold, available = (row[index] or 0 for index in totals_indexes)
+        adr = revenue / sold if sold else 0.0
+        occupancy = sold / available * 100 if available else 0.0
+        ratios = {
+            "adr": adr,
+            "occupancy": occupancy,
+            "revpar": adr * occupancy / 100,
+        }
+        row = list(row[:width])
+        for index, field_name in ratio_indexes:
+            row[index] = ratios[field_name]
+        result.append(tuple(row))
+    return result
 
 
 class HotelRoomTypeDailySummary(models.Model):
@@ -111,10 +219,17 @@ class HotelRoomTypeDailySummary(models.Model):
             JOIN sold_reservations sr
             ON sr.reservation_id = res.id
             WHERE rl.is_reselling is not TRUE
-            GROUP BY rl.date, res.pms_property_id, res.room_type_id, rl.currency_id, rl.sale_channel_id
+            GROUP BY
+                rl.date,
+                res.pms_property_id,
+                res.room_type_id,
+                rl.currency_id,
+                rl.sale_channel_id
         )
         SELECT
-            ROW_NUMBER() OVER (ORDER BY inv.day, inv.pms_property_id, inv.type_id, 1) AS id,
+            ROW_NUMBER() OVER (
+                ORDER BY inv.day, inv.pms_property_id, inv.type_id, 1
+            ) AS id,
             inv.day,
             inv.pms_property_id,
             inv.type_id,
@@ -131,8 +246,13 @@ class HotelRoomTypeDailySummary(models.Model):
 
         UNION ALL
         SELECT
-            ROW_NUMBER() OVER (ORDER BY sold.day, sold.pms_property_id, sold.type_id, sold.sale_channel_id) +
-            (SELECT COUNT(*) FROM room_inventory) AS id,
+            ROW_NUMBER() OVER (
+                ORDER BY
+                    sold.day,
+                    sold.pms_property_id,
+                    sold.type_id,
+                    sold.sale_channel_id
+            ) + (SELECT COUNT(*) FROM room_inventory) AS id,
             sold.day,
             sold.pms_property_id,
             sold.type_id,
@@ -149,117 +269,103 @@ class HotelRoomTypeDailySummary(models.Model):
         """)
         return res
 
+    # The view has one row per day and room type with the rooms available
+    # (inventory) and one per day, room type and sale channel with the rooms
+    # sold and their revenue (sales). The groups the dashboards read are
+    # fixed here, where the charts (_read_group) and the pivots
+    # (_read_grouping_sets) get them:
+    # - grouped or filtered by sale channel, inventory rows (which have no
+    #   channel) would fall out of every channel group, so they are read apart
+    #   without the channel and each sales group takes the rooms available of
+    #   its inventory group;
+    # - ADR, occupancy and RevPAR are ratios that cannot be summed, so they
+    #   are computed from the totals of each group.
+
     @api.model
-    def read_group(
-        self, domain, fields, groupby, offset=0, limit=None, orderby=False, lazy=True
+    def _read_group(
+        self,
+        domain,
+        groupby=(),
+        aggregates=(),
+        having=(),
+        offset=0,
+        limit=None,
+        order=None,
     ):
-        """
-        Override Odoo's read_group to implement custom grouping logic for hotel room type daily summaries.
-        Handles inventory and sales lines separately when grouping or filtering by sale channel,
-        and computes custom metrics (ADR, RevPAR, Occupancy) when requested.
-        """
-        is_grouping_by_channel = "sale_channel_id" in groupby
-        has_channel_filter = any(
-            isinstance(d, list | tuple) and len(d) >= 2 and d[0] == "sale_channel_id"
-            for d in domain
-        )
-        clean_fields = {f.split(":")[0] for f in fields}
-        need_adr = "adr" in clean_fields
-        need_revpar = "revpar" in clean_fields
-        need_occupancy = "occupancy" in clean_fields
-
-        if need_adr or need_revpar or need_occupancy:
-            required_for_calc = {"total_revenue", "rooms_sold", "number_of_rooms"}
-            missing_fields = required_for_calc - clean_fields
-            if missing_fields:
-                extended_fields = list(fields)
-                for f in missing_fields:
-                    extended_fields.append(f + ":sum")
-                fields = extended_fields
-
-        # The view have inventory and sale lines, if the read_group filters or groups by
-        #  sale channel we need to remove it to get the inventory,
-        # but mantain it to get the sales.
-        if is_grouping_by_channel or has_channel_filter:
-            # remove channel from inventory domain.
-            inv_domain = [
-                d
-                for d in domain
-                if not (
-                    isinstance(d, list | tuple)
-                    and len(d) >= 2
-                    and d[0] == "sale_channel_id"
-                )
-            ]
-            inv_domain.append(("row_type", "=", "inventory"))
-
-            sales_domain = list(domain) + [("row_type", "=", "sales")]
-
-            inv_res = super().read_group(
-                inv_domain,
-                fields,
+        domain = Domain(domain)
+        groupby = tuple(groupby)
+        aggregates = tuple(aggregates)
+        query_aggregates = _query_aggregates(aggregates)
+        if _splits_by_channel(domain, groupby):
+            inventory_rows = super()._read_group(
+                _inventory_domain(domain),
                 groupby,
-                offset=0,
-                limit=None,
-                orderby=orderby,
-                lazy=lazy,
+                query_aggregates,
+                order=order,
             )
-            sales_res = super().read_group(
-                sales_domain,
-                fields,
+            sales_rows = super()._read_group(
+                domain & SALES_ROWS,
                 groupby,
+                query_aggregates,
+                having=having,
                 offset=offset,
                 limit=limit,
-                orderby=orderby,
-                lazy=lazy,
+                order=order,
             )
-
-            def get_inventory_key(group):
-                key_parts = []
-                for field in groupby:
-                    if field != "sale_channel_id":
-                        key_parts.append((field, group.get(field)))
-                return tuple(key_parts)
-
-            inv_map = {}
-            for inv_group in inv_res:
-                key = get_inventory_key(inv_group)
-                inv_map[key] = inv_group
-
-            for sales_group in sales_res:
-                key = get_inventory_key(sales_group)
-                if key in inv_map:
-                    # Copiar el number_of_rooms del inventario
-                    sales_group["number_of_rooms"] = inv_map[key].get(
-                        "number_of_rooms", 0
-                    )
-
-            res = sales_res
+            rows = _with_inventory(
+                groupby, query_aggregates, sales_rows, inventory_rows
+            )
         else:
-            res = super().read_group(
+            rows = super()._read_group(
                 domain,
-                fields,
                 groupby,
+                query_aggregates,
+                having=having,
                 offset=offset,
                 limit=limit,
-                orderby=orderby,
-                lazy=lazy,
+                order=order,
             )
-        if need_adr or need_revpar or need_occupancy:
-            for group in res:
-                revenue = group.get("total_revenue", 0.0)
-                sold = group.get("rooms_sold", 0)
-                available = group.get("number_of_rooms", 0)
+        return _with_ratios(groupby, aggregates, query_aggregates, rows)
 
-                adr = revenue / sold if sold else 0.0
-                occupancy = (sold / available) * 100 if available else 0.0
-                revpar = adr * occupancy / 100
-
-                if need_adr:
-                    group["adr"] = adr
-                if need_revpar:
-                    group["revpar"] = revpar
-                if need_occupancy:
-                    group["occupancy"] = occupancy
-
-        return res
+    @api.model
+    def _read_grouping_sets(self, domain, grouping_sets, aggregates=(), order=None):
+        domain = Domain(domain)
+        grouping_sets = [tuple(groupby) for groupby in grouping_sets]
+        aggregates = tuple(aggregates)
+        query_aggregates = _query_aggregates(aggregates)
+        result = [None] * len(grouping_sets)
+        for split in (False, True):
+            indexes = [
+                index
+                for index, groupby in enumerate(grouping_sets)
+                if _splits_by_channel(domain, groupby) == split
+            ]
+            if not indexes:
+                continue
+            sets = [grouping_sets[index] for index in indexes]
+            sets_order = _order_for(order, grouping_sets, sets)
+            if split:
+                inventory_rows = super()._read_grouping_sets(
+                    _inventory_domain(domain),
+                    sets,
+                    query_aggregates,
+                    order=sets_order,
+                )
+                sales_rows = super()._read_grouping_sets(
+                    domain & SALES_ROWS, sets, query_aggregates, order=sets_order
+                )
+                rows_list = [
+                    _with_inventory(groupby, query_aggregates, sales, inventory)
+                    for groupby, sales, inventory in zip(
+                        sets, sales_rows, inventory_rows, strict=True
+                    )
+                ]
+            else:
+                rows_list = super()._read_grouping_sets(
+                    domain, sets, query_aggregates, order=sets_order
+                )
+            for index, groupby, rows in zip(indexes, sets, rows_list, strict=True):
+                result[index] = _with_ratios(
+                    groupby, aggregates, query_aggregates, rows
+                )
+        return result

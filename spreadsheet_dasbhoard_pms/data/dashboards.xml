@@ -8,7 +8,7 @@
     <record id="spreadsheet_dashboard_production" model="spreadsheet.dashboard">
         <field name="name">Production</field>
         <field
-            name="data"
+            name="spreadsheet_binary_data"
             type="base64"
             file="spreadsheet_dasbhoard_pms/data/files/production.json"
         />
@@ -19,7 +19,7 @@
     <record id="spreadsheet_dashboard_services" model="spreadsheet.dashboard">
         <field name="name">Services</field>
         <field
-            name="data"
+            name="spreadsheet_binary_data"
             type="base64"
             file="spreadsheet_dasbhoard_pms/data/files/services.json"
         />
@@ -30,7 +30,7 @@
     <record id="spreadsheet_dashboard_guests" model="spreadsheet.dashboard">
         <field name="name">Guests</field>
         <field
-            name="data"
+            name="spreadsheet_binary_data"
             type="base64"
             file="spreadsheet_dasbhoard_pms/data/files/guests.json"
         />
