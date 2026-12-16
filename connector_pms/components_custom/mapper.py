@@ -20,9 +20,9 @@ class Mapper(AbstractComponent):
         """
         Hack to allow having non required children field
         """
-        assert (
-            self.options is not None
-        ), "options should be defined with '_mapping_options'"
+        assert self.options is not None, (
+            "options should be defined with '_mapping_options'"
+        )
         _logger.debug("converting record %s to model %s", map_record.source, self.model)
 
         fields = self.options.fields

@@ -10,9 +10,9 @@
             <xpath expr="//page[@name='agency']/group" position="inside">
                 <field name="ota_price_modifier_type" />
                 <field
-          name="ota_price_modifier_value"
-          attrs="{'required': [('ota_price_modifier_type', '!=', False)], 'invisible': [('ota_price_modifier_type', '=', False)]}"
-        />
+                    name="ota_price_modifier_value"
+                    attrs="{'required': [('ota_price_modifier_type', '!=', False)], 'invisible': [('ota_price_modifier_type', '=', False)]}"
+                />
             </xpath>
         </field>
     </record>

@@ -18,9 +18,9 @@
         <field name="inherit_id" ref="pms.product_pricelist_view_form" />
         <field name="arch" type="xml">
             <xpath
-        expr="//page[@name='pricelist_occupancy']//group[@name='occupancy_below']"
-        position="after"
-      >
+                expr="//page[@name='pricelist_occupancy']//group[@name='occupancy_below']"
+                position="after"
+            >
                 <group string="Children">
                     <field name="children_fee" />
                 </group>
@@ -35,9 +35,9 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='children']" position="after">
                 <field
-          name="children_ages"
-          attrs="{'invisible': [('children', '=', 0)]}"
-        />
+                    name="children_ages"
+                    attrs="{'invisible': [('children', '=', 0)]}"
+                />
             </xpath>
         </field>
     </record>

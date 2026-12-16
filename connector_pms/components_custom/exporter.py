@@ -22,7 +22,7 @@ class GenericExporterCustom(AbstractComponent):
     _default_binding_field = None
 
     def __init__(self, working_context):
-        super(GenericExporterCustom, self).__init__(working_context)
+        super().__init__(working_context)
         self.binding = None
         self.external_id = None
 
