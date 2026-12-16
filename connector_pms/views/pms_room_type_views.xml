@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2021 Eric Antones <eantones@nuobit.com>
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="pms_room_type_view_form" model="ir.ui.view">
+        <field name="name">pms.room.type.connector.form</field>
+        <field name="model">pms.room.type</field>
+        <field name="inherit_id" ref="pms.pms_room_type_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="/form/sheet/notebook">
+                <!-- change the invisible attribute to 0 when used
+                     in submodules -->
+                <page
+                    string="Connectors"
+                    name="connector"
+                    groups="connector.group_connector_manager"
+                    invisible="not channel_can_connect and channel_connection_state != 'connected'"
+                >
+                    <group name="channel_connect">
+                        <field name="channel_connection_state" widget="badge" />
+                        <field name="channel_backend_ids" widget="many2many_tags" />
+                        <field name="channel_can_connect" invisible="1" />
+                        <div>
+                            <button
+                                name="action_open_channel_connect_wizard"
+                                type="object"
+                                string="Connect to a channel"
+                                class="btn-primary"
+                                invisible="not channel_can_connect"
+                            />
+                            <button
+                                name="action_view_channel_connections"
+                                type="object"
+                                string="View connections"
+                                class="btn-secondary"
+                                invisible="channel_connection_state != 'connected'"
+                            />
+                        </div>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
