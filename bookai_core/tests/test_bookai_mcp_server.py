@@ -61,6 +61,60 @@ class TestBookaiMcpServer(TestBookaiCommon):
         with self.assertRaises(UserError):
             self.server_stdio._bookai_request("get", "/test")
 
+    def _discover(self, server, tools):
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = {"tools": tools}
+        mock_resp.raise_for_status = MagicMock()
+        with patch(f"{MCP_REQUEST_PATH}.post", return_value=mock_resp):
+            server.action_discover_tools()
+        found = self.env["bookai.tool"].search([("mcp_server_id", "=", server.id)])
+        return {tool.mcp_tool_name: tool for tool in found}
+
+    def test_discovered_two_step_tools_are_sensitive(self):
+        """A tool that takes ``confirm`` writes: it must not run as a read."""
+        two_step = {
+            "type": "object",
+            "properties": {
+                "body": {"type": "string"},
+                "confirm": {"type": "boolean", "default": False},
+            },
+        }
+        read_only = {"type": "object", "properties": {"id": {"type": "integer"}}}
+        raised = self.env["bookai.tool"].create(
+            {
+                "name": "delete_thing",
+                "description": "Raised by a person",
+                "tool_type": "mcp",
+                "mcp_server_id": self.server_stdio.id,
+                "mcp_tool_name": "delete_thing",
+                "action_sensitivity": "irreversible",
+            }
+        )
+        unmarked = self.env["bookai.tool"].create(
+            {
+                "name": "old_write",
+                "description": "Discovered before, never marked",
+                "tool_type": "mcp",
+                "mcp_server_id": self.server_stdio.id,
+                "mcp_tool_name": "old_write",
+            }
+        )
+        tools = self._discover(
+            self.server_stdio,
+            [
+                {"name": "pr_comment", "description": "Write", "inputSchema": two_step},
+                {"name": "pr_get", "description": "Read", "inputSchema": read_only},
+                {"name": "no_schema", "description": "Read"},
+                {"name": "delete_thing", "description": "D", "inputSchema": two_step},
+                {"name": "old_write", "description": "W", "inputSchema": two_step},
+            ],
+        )
+        self.assertEqual(tools["pr_comment"].action_sensitivity, "sensitive")
+        self.assertEqual(tools["pr_get"].action_sensitivity, "none")
+        self.assertEqual(tools["no_schema"].action_sensitivity, "none")
+        self.assertEqual(raised.action_sensitivity, "irreversible")
+        self.assertEqual(unmarked.action_sensitivity, "sensitive")
+
     def test_discover_tools_creates_and_archives(self):
         # Pre-existing tool to be archived
         stale = self.env["bookai.tool"].create(
