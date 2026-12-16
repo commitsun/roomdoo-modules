@@ -233,3 +233,30 @@ msgstr "Reserva no encontrada"
 #: code:addons/pms_api_rest/services/pms_reservation_service.py:0
 msgid "Reservation ready for checkout. You can check out directly from here."
 msgstr "Reserva lista para el checkout. Marca la salida directamente desde aquí."
+
+#. module: pms_api_rest
+#: model:ir.model,name:pms_api_rest.model_pms_api_listing_limits
+msgid "PMS API listing limits"
+msgstr "Límites de los listados de la API del PMS"
+
+#. module: pms_api_rest
+#: code:addons/pms_api_rest/models/pms_api_listing_limits.py:0
+#, python-format
+msgid "The page size cannot exceed %(maximum)s records."
+msgstr "El tamaño de página no puede superar los %(maximum)s registros."
+
+#. module: pms_api_rest
+#: code:addons/pms_api_rest/models/pms_api_listing_limits.py:0
+#, python-format
+msgid "The date range cannot exceed %(maximum)s days."
+msgstr "El rango de fechas no puede superar los %(maximum)s días."
+
+#. module: pms_api_rest
+#: code:addons/pms_api_rest/models/pms_api_listing_limits.py:0
+#, python-format
+msgid ""
+"Too many records (%(count)s) to send at once: request them in pages with "
+"limit and offset."
+msgstr ""
+"Demasiados registros (%(count)s) para enviarlos de una vez: pídelos por "
+"páginas con limit y offset."

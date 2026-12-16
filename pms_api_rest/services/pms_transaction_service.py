@@ -38,6 +38,8 @@ class PmsTransactionService(Component):
         auth="jwt_api_pms",
     )
     def get_transactions(self, pms_transactions_search_param):
+        limits = self.env["pms.api.listing.limits"]
+        limits.check_page_size(pms_transactions_search_param.limit)
         order_by_param = False
         result_transactions = []
         domain_fields = [
@@ -141,6 +143,11 @@ class PmsTransactionService(Component):
             order_by_param = self._get_mapped_order_by_field(
                 pms_transactions_search_param.orderBy
             ) + (" desc" if pms_transactions_search_param.orderDesc else " asc")
+        if not pms_transactions_search_param.limit:
+            limits.check_unpaged_count(
+                self.env["account.payment"].sudo().search_count(domain),
+                pms_transactions_search_param.limit,
+            )
         transactions = (
             self.env["account.payment"]
             .sudo()

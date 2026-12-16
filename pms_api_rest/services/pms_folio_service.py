@@ -171,6 +171,8 @@ class PmsFolioService(Component):
         auth="jwt_api_pms",
     )
     def get_folios(self, folio_search_param):  # noqa: C901
+        limits = self.env["pms.api.listing.limits"]
+        limits.check_page_size(folio_search_param.limit)
         domain_fields = []
         result_folios = []
         pms_property_id = int(folio_search_param.pmsPropertyId)
@@ -187,6 +189,7 @@ class PmsFolioService(Component):
         if folio_search_param.dateTo and folio_search_param.dateFrom:
             date_from = fields.Date.from_string(folio_search_param.dateFrom)
             date_to = fields.Date.from_string(folio_search_param.dateTo)
+            limits.check_date_range(date_from, date_to)
 
             dates = [
                 date_from + timedelta(days=x)
@@ -436,6 +439,7 @@ class PmsFolioService(Component):
         reservations_result = (
             self.env["pms.reservation"].sudo().search(domain).mapped("folio_id").ids
         )
+        limits.check_unpaged_count(len(reservations_result), folio_search_param.limit)
 
         PmsFolioShortInfo = self.env.datamodels["pms.folio.short.info"]
         folios = (
