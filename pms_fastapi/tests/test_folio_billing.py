@@ -271,6 +271,36 @@ class TestFolioBilling(CommonTestPmsApi):
         payer_ids = {p["id"] for p in response.json()["payers"]}
         self.assertIn(payer.id, payer_ids)
 
+    def test_detail_contact_data_without_customer(self):
+        folio = self.env["pms.folio"].create(
+            {
+                "pms_property_id": self.test_property.id,
+                "partner_name": "Guest Without Contact",
+                "email": "guest@example.com",
+            }
+        )
+        self.assertFalse(folio.partner_id)
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            response = test_client.get(f"/folios/{folio.id}")
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        data = response.json()
+        self.assertIsNone(data["customer"])
+        self.assertEqual(data["customerName"], "Guest Without Contact")
+        self.assertEqual(data["customerEmail"], "guest@example.com")
+
+    def test_detail_contact_data_with_customer_without_email(self):
+        folio = self._create_folio_with_reservation()
+        self.assertFalse(folio.email)
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            response = test_client.get(f"/folios/{folio.id}")
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        data = response.json()
+        self.assertEqual(data["customer"]["id"], self.partner.id)
+        self.assertEqual(data["customerName"], self.partner.name)
+        self.assertIsNone(data["customerEmail"])
+
     # ------------------------------------------------------------------
     # GET /folios/{id}/contacts
     # ------------------------------------------------------------------

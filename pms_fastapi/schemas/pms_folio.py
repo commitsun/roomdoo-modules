@@ -204,6 +204,8 @@ class FolioDetail(PmsBaseModel):
     external_reference: str = Field("", alias="externalReference")
     create_date: date = Field(alias="creationDate")
     customer: ContactId | None = None
+    partner_name: str = Field("", alias="customerName")
+    email: str | None = Field(None, alias="customerEmail")
     reference: str = Field("", alias="paymentReference")
     amount_total: CurrencyAmount = Field(0.0, alias="totalAmount")
     amount_untaxed: CurrencyAmount = Field(0.0, alias="totalBase")
