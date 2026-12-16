@@ -620,6 +620,13 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                     # they are corrected on the invoice itself.
                     invoice.write({"narration": payload.narration})
                     return InvoiceDetail.from_account_move(invoice)
+                if invoice.reversal_move_id.filtered(lambda m: m.state != "cancel"):
+                    self._raise_problem(
+                        409,
+                        "/errors/invoice-not-editable",
+                        _("Invoice not editable"),
+                        _("Refunded invoices cannot be edited."),
+                    )
                 if invoice.state == "posted" and not confirm_refund:
                     self._raise_problem(
                         409,
@@ -858,20 +865,56 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 lines=qty_errors,
             )
 
+    @staticmethod
+    def _edit_quantity_invoiced_elsewhere(line, current_invoice):
+        """Net quantity of a folio line in the invoices other than the edited one.
+
+        Refunds subtract, so an invoice that was corrected does not count.
+        """
+        return sum(
+            -invoice_line.quantity
+            if invoice_line.move_id.move_type == "out_refund"
+            else invoice_line.quantity
+            for invoice_line in line.invoice_lines
+            if invoice_line.move_id.state != "cancel"
+            and invoice_line.move_id != current_invoice
+        )
+
     def _edit_check_composition(self, sale_lines, downpayment_lines, current_invoice):
         composition_errors = []
-        current_invoice_id = current_invoice.id if current_invoice else None
-        for sl in sale_lines | downpayment_lines:
-            other_moves = sl.invoice_lines.move_id.filtered(
-                lambda m: m.state != "cancel" and m.id != current_invoice_id
-            )
-            if other_moves:
+        precision = self.env["decimal.precision"].precision_get(
+            "Product Unit of Measure"
+        )
+        for line in sale_lines:
+            quantity = self._edit_quantity_invoiced_elsewhere(line, current_invoice)
+            if tools.float_compare(quantity, 0, precision_digits=precision) > 0:
+                other_moves = line.invoice_lines.move_id.filtered(
+                    lambda m: m.state != "cancel"
+                    and m.move_type != "out_refund"
+                    and m != current_invoice
+                )
                 composition_errors.append(
                     {
                         "type": "/errors/folio-line-already-invoiced",
                         "title": _("Folio line already invoiced"),
                         "detail": _("Folio line %s is already included in invoice %s.")
-                        % (sl.id, other_moves[0].id),
+                        % (line.id, max(other_moves.ids)),
+                    }
+                )
+        for line in downpayment_lines:
+            # The down-payment invoice adds one and each invoice that deducts it
+            # takes one off, so nothing is left once it is deducted or refunded.
+            quantity = self._edit_quantity_invoiced_elsewhere(line, current_invoice)
+            if tools.float_compare(quantity, 0, precision_digits=precision) <= 0:
+                composition_errors.append(
+                    {
+                        "type": "/errors/downpayment-not-available",
+                        "title": _("Down payment not available"),
+                        "detail": _(
+                            "Down payment %s is already deducted in another "
+                            "invoice or refunded."
+                        )
+                        % ", ".join(line._get_downpayment_invoices().mapped("name")),
                     }
                 )
         if composition_errors:
@@ -946,7 +989,14 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                     "invoice (different currency or company)."
                 ),
             )
-        return vals_list[0]
+        vals = vals_list[0]
+        # The section of the down payments shares its sequence with the first
+        # line of the folio: number the lines in the order they were built.
+        for sequence, (_command, _id, line_vals) in enumerate(
+            vals["invoice_line_ids"], start=1
+        ):
+            line_vals["sequence"] = sequence
+        return vals
 
     def _edit_draft_invoice(
         self, invoice, payload, sale_lines, downpayment_lines, partner

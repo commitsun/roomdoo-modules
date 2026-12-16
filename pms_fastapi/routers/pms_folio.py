@@ -345,8 +345,7 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
         return [FolioSaleLine.from_folio_sale_line(line) for line in lines]
 
     def get_down_payment_invoices(self, folio) -> list[InvoiceSummary]:
-        lines = folio.sale_line_ids.filtered("is_downpayment")
-        invoices = lines.invoice_lines.move_id
+        invoices = folio.sale_line_ids._get_downpayment_invoices()
         return [InvoiceSummary.from_account_move(inv) for inv in invoices]
 
     def get_contacts(self, folio) -> list[ContactIdImageEmail]:
