@@ -11,7 +11,7 @@
                 <field
                     name="channex_meal_type"
                     groups="connector.group_connector_manager"
-                    attrs="{'invisible': [('is_board_service', '=', False)]}"
+                    invisible="not is_board_service"
                 />
             </field>
         </field>

@@ -251,7 +251,7 @@ class ChannexBookingCase(ChannexFeedCase):
                 "name": "Channex income",
                 "code": "CHX700",
                 "account_type": "income",
-                "company_id": self.company.id,
+                "company_ids": [(6, 0, [self.company.id])],
             }
         )
         receivable = accounts.create(
@@ -260,7 +260,7 @@ class ChannexBookingCase(ChannexFeedCase):
                 "code": "CHX430",
                 "account_type": "asset_receivable",
                 "reconcile": True,
-                "company_id": self.company.id,
+                "company_ids": [(6, 0, [self.company.id])],
             }
         )
         # pms picks the journal off the property, and the two it looks for are

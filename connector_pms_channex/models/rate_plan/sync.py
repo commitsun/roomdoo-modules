@@ -1,7 +1,6 @@
 # Copyright 2026 Roomdoo
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import _
 from odoo.exceptions import UserError
 
 from odoo.addons.component.core import Component
@@ -91,7 +90,7 @@ class ChannelChannexRatePlanSync(Component):
             # What was recorded here is undone, but not what Channex took:
             # the next time it is taken over, never made twice.
             raise UserError(
-                _("Channex refused some rate plans:\n%s") % "\n".join(problems)
+                self.env._("Channex refused some rate plans:\n%s", "\n".join(problems))
             )
         return result
 
@@ -177,7 +176,7 @@ class ChannelChannexRatePlanSync(Component):
                 "manual",
             ):
                 raise ChannexAPIError(
-                    _(
+                    self.env._(
                         "a rate plan with this name is already on Channex, priced "
                         "another way; rename it or remove it there"
                     )
@@ -202,6 +201,8 @@ class ChannelChannexRatePlanSync(Component):
         rate_plan.channex_to_remove = True
         rate_plan.with_delay(
             identity_key=identity_exact,
-            description=_("Channex: remove rate plan %s") % rate_plan.display_name,
+            description=self.env._(
+                "Channex: remove rate plan %s", rate_plan.display_name
+            ),
         ).channex_remove()
         return 1

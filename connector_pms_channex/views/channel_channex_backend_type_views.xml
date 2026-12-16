@@ -16,11 +16,11 @@
                     <notebook>
                         <page string="Room type classes" name="room_kinds">
                             <field name="room_kind_ids" nolabel="1">
-                                <tree editable="bottom">
+                                <list editable="bottom">
                                     <field name="room_type_class_id" />
                                     <field name="room_kind" />
                                     <field name="excluded" />
-                                </tree>
+                                </list>
                             </field>
                         </page>
                     </notebook>

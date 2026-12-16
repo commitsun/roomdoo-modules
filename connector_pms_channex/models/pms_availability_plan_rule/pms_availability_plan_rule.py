@@ -1,7 +1,7 @@
 # Copyright 2026 Roomdoo
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 #: Every field of a rule: any write to one makes the rule the one written last,
@@ -59,24 +59,22 @@ class PmsAvailabilityPlanRule(models.Model):
             if not pricelists:
                 continue
             raise ValidationError(
-                _(
+                self.env._(
                     '"%(arrival)s" cannot be set in the availability plan '
                     '"%(plan)s": pricelists sold through Channex take their '
                     "restrictions from it (%(pricelists)s), and Channex has a "
                     "single maximum stay, which the channels apply to the "
                     "whole stay. It has nothing like a maximum stay by day of "
-                    'arrival.\n\nUse "%(max_stay)s" instead.'
-                )
-                % {
-                    "arrival": self._fields["max_stay_arrival"]._description_string(
+                    'arrival.\n\nUse "%(max_stay)s" instead.',
+                    arrival=self._fields["max_stay_arrival"]._description_string(
                         self.env
                     ),
-                    "max_stay": self._fields["max_stay"]._description_string(self.env),
-                    "plan": rule.availability_plan_id.display_name,
-                    "pricelists": ", ".join(
+                    max_stay=self._fields["max_stay"]._description_string(self.env),
+                    plan=rule.availability_plan_id.display_name,
+                    pricelists=", ".join(
                         pricelist.display_name for pricelist in pricelists
                     ),
-                }
+                )
             )
 
     def write(self, vals):

@@ -85,7 +85,7 @@
                             <div
                                 class="alert alert-warning"
                                 role="alert"
-                                attrs="{'invisible': [('unmapped_channel_count', '=', 0)]}"
+                                invisible="unmapped_channel_count == 0"
                             >
                                 <field
                                 name="unmapped_channel_count"
@@ -127,7 +127,7 @@
                                 name="channex_rate_plan_ids"
                                 nolabel="1"
                                 readonly="1"
-                                context="{'tree_view_ref': 'connector_pms_channex.channel_channex_rate_plan_view_tree'}"
+                                context="{'list_view_ref': 'connector_pms_channex.channel_channex_rate_plan_view_tree'}"
                             />
                         </page>
                         <page string="Bookings" name="bookings">
@@ -163,11 +163,11 @@
         <field name="name">channel.channex.ari.warning.tree</field>
         <field name="model">channel.channex.ari.warning</field>
         <field name="arch" type="xml">
-            <tree string="Refused by Channex" create="false">
+            <list string="Refused by Channex" create="false">
                 <field name="create_date" string="Sent" />
                 <field name="kind" />
                 <field name="count" />
-            </tree>
+            </list>
         </field>
     </record>
     <record id="channel_channex_ari_warning_view_form" model="ir.ui.view">
@@ -190,7 +190,7 @@
         <field name="name">channel.channex.group.option.tree</field>
         <field name="model">channel.channex.group.option</field>
         <field name="arch" type="xml">
-            <tree string="Channex Groups" create="false">
+            <list string="Channex Groups" create="false">
                 <field name="title" />
                 <field name="external_id" />
                 <button
@@ -199,18 +199,18 @@
                     string="Use this group"
                     class="btn-primary"
                 />
-            </tree>
+            </list>
         </field>
     </record>
     <record id="channel_channex_backend_view_tree" model="ir.ui.view">
         <field name="name">channel.channex.backend.tree</field>
         <field name="model">channel.channex.backend</field>
         <field name="arch" type="xml">
-            <tree string="Channex Backends">
+            <list string="Channex Backends">
                 <field name="name" />
                 <field name="pms_property_id" />
                 <field name="environment" />
-            </tree>
+            </list>
         </field>
     </record>
 </odoo>

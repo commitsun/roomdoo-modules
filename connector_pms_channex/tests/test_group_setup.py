@@ -21,7 +21,7 @@ class TestChannexGroupSetup(ChannexConnectorCase):
         """Regression: the id was once pasted straight from the panel URL, with
         the trailing ``/edit``, and Channex only rejected it at export time."""
         with self.assertRaises(ValidationError):
-            self.backend.group_id = "%s/edit" % GROUP_UUID
+            self.backend.group_id = f"{GROUP_UUID}/edit"
 
     def test_fetch_single_group_assigns_it(self):
         self.server.seed("groups", [{"id": GROUP_UUID, "title": "User Group"}])

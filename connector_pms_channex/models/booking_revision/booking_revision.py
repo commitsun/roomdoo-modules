@@ -3,7 +3,7 @@
 
 import datetime
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 from odoo.addons.queue_job.job import identity_exact
 
@@ -167,13 +167,10 @@ class ChannelChannexBookingRevision(models.Model):
         "saved for good.",
     )
 
-    _sql_constraints = [
-        (
-            "external_uniq",
-            "unique(backend_id, external_id)",
-            "This booking revision is already recorded for this backend.",
-        ),
-    ]
+    _external_uniq = models.Constraint(
+        "unique(backend_id, external_id)",
+        "This booking revision is already recorded for this backend.",
+    )
 
     # -- taking in one message ----------------------------------------------
 
@@ -359,19 +356,21 @@ class ChannelChannexBookingRevision(models.Model):
         them.
         """
         if payload.get("status") not in dict(CHANNEX_STATUSES):
-            return _("Messages of status %s are not taken in.") % (
-                payload.get("status") or _("none")
+            return self.env._(
+                "Messages of status %s are not taken in.",
+                payload.get("status") or self.env._("none"),
             )
         if not payload.get("booking_id"):
-            return _("The message carries no booking id to file it under.")
+            return self.env._("The message carries no booking id to file it under.")
         binding = self._channex_binding(backend, payload)
         invoiced = binding.odoo_id.move_ids.filtered(
             lambda move: move.state == "posted"
         )
         if invoiced:
-            return _(
-                "The folio is invoiced by %s, which would no longer say what was sold."
-            ) % ", ".join(invoiced.mapped("name"))
+            return self.env._(
+                "The folio is invoiced by %s, which would no longer say what was sold.",
+                ", ".join(invoiced.mapped("name")),
+            )
         if _channex_cancels(payload):
             return self._channex_cancellation_problem(backend, payload, binding)
         # A modification can cancel one room of several, and a room the message
@@ -382,7 +381,7 @@ class ChannelChannexBookingRevision(models.Model):
             if not room.get("is_cancelled")
         ]
         if not rooms:
-            return _("The message carries no room.")
+            return self.env._("The message carries no room.")
         with backend.work_on("channel.channex.pms.room.type") as work:
             binder = work.component(usage="binder")
             for room in rooms:
@@ -412,10 +411,11 @@ class ChannelChannexBookingRevision(models.Model):
                 lambda r: r.state != "cancel" and not r.allowed_cancel
             )
             if underway:
-                return _(
+                return self.env._(
                     "The booking is cancelled at the OTA, and %s cannot be "
-                    "cancelled here: the stay is already under way."
-                ) % ", ".join(underway.mapped("name"))
+                    "cancelled here: the stay is already under way.",
+                    ", ".join(underway.mapped("name")),
+                )
             return False
         # The booking never reached Odoo, so this message is what puts it there.
         # A cancellation nobody can see is a cancellation lost: we reflect what
@@ -423,7 +423,7 @@ class ChannelChannexBookingRevision(models.Model):
         # the message does have to be writable.
         rooms = payload.get("rooms") or []
         if not rooms:
-            return _(
+            return self.env._(
                 "The message cancels a booking that is not in the system, and "
                 "carries no room to record it with."
             )
@@ -461,9 +461,11 @@ class ChannelChannexBookingRevision(models.Model):
             and (r.room_type_id.id, str(r.checkin), str(r.checkout)) not in offered
         )
         if dropped:
-            return _(
-                "The change drops %s, and a stay already under way cannot be cancelled."
-            ) % ", ".join(dropped.mapped("name"))
+            return self.env._(
+                "The change drops %s, and a stay already under way "
+                "cannot be cancelled.",
+                ", ".join(dropped.mapped("name")),
+            )
         return False
 
     @api.model
@@ -474,10 +476,11 @@ class ChannelChannexBookingRevision(models.Model):
         its prices look like, and this much has to hold for every message.
         """
         if not room.get("checkin_date") or not room.get("checkout_date"):
-            return _("The message does not say what nights a room is for.")
+            return self.env._("The message does not say what nights a room is for.")
         if not room.get("room_type_id") or not binder.to_internal(room["room_type_id"]):
-            return _("Room type %s is not mapped to this property.") % (
-                room.get("room_type_id") or _("none")
+            return self.env._(
+                "Room type %s is not mapped to this property.",
+                room.get("room_type_id") or self.env._("none"),
             )
         return False
 
@@ -497,11 +500,11 @@ class ChannelChannexBookingRevision(models.Model):
         nights = _channex_nights(room)
         missing = [night for night in nights if night not in days]
         if missing:
-            return _("The message prices no night on %s.") % ", ".join(missing)
+            return self.env._("The message prices no night on %s.", ", ".join(missing))
         outside = sorted(date for date in days if date not in nights)
         if outside:
-            return _("The message prices %s, which is outside the stay.") % ", ".join(
-                outside
+            return self.env._(
+                "The message prices %s, which is outside the stay.", ", ".join(outside)
             )
         # pms reads a price of zero as "not priced yet" and replaces it with the
         # one from its pricelist, so a night the OTA gave away cannot be written
@@ -509,8 +512,9 @@ class ChannelChannexBookingRevision(models.Model):
         # pms, not in a connector working around it.
         free = [night for night in nights if not float(days[night])]
         if free:
-            return _("The message gives %s away, and that price cannot be kept.") % (
-                ", ".join(free)
+            return self.env._(
+                "The message gives %s away, and that price cannot be kept.",
+                ", ".join(free),
             )
         return False
 
@@ -530,8 +534,9 @@ class ChannelChannexBookingRevision(models.Model):
         """
         rate_plan = self.env["channel.channex.rate.plan"]._channex_booked(backend, room)
         if not rate_plan:
-            return _("Rate plan %s is not one this property sells on Channex.") % (
-                room.get("rate_plan_id") or _("none")
+            return self.env._(
+                "Rate plan %s is not one this property sells on Channex.",
+                room.get("rate_plan_id") or self.env._("none"),
             )
         adults, children = _channex_guests(room)
         short = [
@@ -543,11 +548,10 @@ class ChannelChannexBookingRevision(models.Model):
             <= 0
         ]
         if short:
-            return _(
+            return self.env._(
                 "The message prices %(nights)s at no more than the %(board)s "
-                "it includes."
-            ) % {
-                "nights": ", ".join(short),
-                "board": rate_plan.board_service_id.name,
-            }
+                "it includes.",
+                nights=", ".join(short),
+                board=rate_plan.board_service_id.name,
+            )
         return False

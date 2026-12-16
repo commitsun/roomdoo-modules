@@ -2,12 +2,10 @@
 <!-- Copyright 2026 Roomdoo
      License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
 <templates xml:space="preserve">
-    <t t-name="connector_pms_channex.ChannexChannelsAction" owl="1">
+    <t t-name="connector_pms_channex.ChannexChannelsAction">
         <div class="o_action o_channex_channels">
-            <Layout
-                display="{ controlPanel: { 'top-right': false, 'bottom-right': false } }"
-            >
-                <t t-set-slot="control-panel-bottom-left">
+            <Layout display="{ controlPanel: {} }">
+                <t t-set-slot="layout-buttons">
                     <button
                         t-if="state.step === 'connect'"
                         class="btn btn-primary"

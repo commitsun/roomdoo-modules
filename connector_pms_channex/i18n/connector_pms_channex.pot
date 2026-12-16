@@ -4,8 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 13:53+0000\n"
+"PO-Revision-Date: 2026-12-16 13:53+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -34,7 +36,6 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/pms_availability_plan_rule/pms_availability_plan_rule.py:0
-#, python-format
 msgid ""
 "\"%(arrival)s\" cannot be set in the availability plan \"%(plan)s\": pricelists sold through Channex take their restrictions from it (%(pricelists)s), and Channex has a single maximum stay, which the channels apply to the whole stay. It has nothing like a maximum stay by day of arrival.\n"
 "\n"
@@ -54,14 +55,12 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend.py:0
-#, python-format
 msgid "%(queued)s of %(total)s booking message(s) queued."
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend.py:0
-#, python-format
 msgid "%s is not a Channex group ID. It has to be a plain UUID."
 msgstr ""
 
@@ -73,33 +72,20 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/product_pricelist/limits.py:0
-#, python-format
 msgid "- %(plan)s, %(room_type)s, %(date_from)s to %(date_to)s: %(value)s"
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/product_pricelist/limits.py:0
-#, python-format
 msgid ""
 "- %(product)s: priced by the rule \"%(rule)s\" of \"%(pricelist)s\", which "
 "has dates (%(dates)s)."
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__type
-msgid ""
-"- Contact: Use this to organize the contact details of employees of a given company (e.g. CEO, CFO, ...).\n"
-"- Invoice Address : Preferred address for all invoices. Selected by default when you invoice an order that belongs to this company.\n"
-"- Delivery Address : Preferred address for all deliveries. Selected by default when you deliver an order that belongs to this company.\n"
-"- Private: Private addresses are only visible by authorized users and contain sensitive data (employee home addresses, ...).\n"
-"- Other: Other address for the company (e.g. subsidiary, ...)"
-msgstr ""
-
-#. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/product_pricelist/limits.py:0
-#, python-format
 msgid "... and %s more."
 msgstr ""
 
@@ -121,7 +107,6 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/product_pricelist/limits.py:0
-#, python-format
 msgid ""
 "A pricelist sold through Channex cannot have \"%(arrival)s\" in its availability plan: Channex has a single maximum stay, which the channels apply to the whole stay, and nothing like a maximum stay by day of arrival.\n"
 "\n"
@@ -129,14 +114,6 @@ msgid ""
 "%(rules)s\n"
 "\n"
 "Clear \"%(arrival)s\" in them. \"%(max_stay)s\", which Channex does have, can take its place."
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__detailed_type
-msgid ""
-"A storable product is a product for which you manage stock. The Inventory app has to be installed.\n"
-"A consumable product is a product for which stock is not managed.\n"
-"A service is a non-material product you provide."
 msgstr ""
 
 #. module: connector_pms_channex
@@ -152,6 +129,11 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__access_warning
 msgid "Access warning"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__account_move_count
+msgid "Account Move Count"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -178,6 +160,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__message_needaction
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__message_needaction
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__message_needaction
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__message_needaction
 msgid "Action Needed"
 msgstr ""
 
@@ -198,6 +181,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__activity_ids
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__activity_ids
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__activity_ids
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__activity_ids
 msgid "Activities"
 msgstr ""
 
@@ -205,6 +189,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__activity_exception_decoration
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__activity_exception_decoration
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__activity_exception_decoration
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__activity_exception_decoration
 msgid "Activity Exception Decoration"
 msgstr ""
 
@@ -212,6 +197,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__activity_state
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__activity_state
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__activity_state
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__activity_state
 msgid "Activity State"
 msgstr ""
 
@@ -219,12 +205,15 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__activity_type_icon
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__activity_type_icon
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__activity_type_icon
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__activity_type_icon
 msgid "Activity Type Icon"
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__additional_product_tag_ids
-msgid "Additional Product Tag"
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__price_derivation_value
+msgid ""
+"Added to the price of the base room type, as an amount in the currency of "
+"the pricelist or as a percentage of that price. Negative values lower it"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -233,8 +222,18 @@ msgid "Additional information of the mail"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__uom_ids
+msgid "Additional packagings for this product which can be used for sales"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__type
 msgid "Address Type"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__type_address_label
+msgid "Address Type Description"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -314,21 +313,18 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/rate_plan/backend.py:0
-#, python-format
 msgid "Another job is bringing the rate plans of this property in line."
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend_ari.py:0
-#, python-format
 msgid "Another job is sending %s to Channex for this property."
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/components/call_control.py:0
-#, python-format
 msgid "Another job is starting the call accounting of %s."
 msgstr ""
 
@@ -427,6 +423,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__message_attachment_count
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__message_attachment_count
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__message_attachment_count
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__message_attachment_count
 msgid "Attachment Count"
 msgstr ""
 
@@ -456,6 +453,11 @@ msgid "Auto Send Modification Mail"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__autopost_bills
+msgid "Auto-post bills"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__allow_avail_autoupdate_on_cancellation
 msgid "Auto-update availability on cancellation"
 msgstr ""
@@ -468,6 +470,11 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__allow_avail_autoupdate_on_modification
 msgid "Auto-update availability on modification"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__autopost_bills
+msgid "Automatically post bills for this trusted partner"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -494,6 +501,11 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__pms_sale_channel_ids
 msgid "Available Channels"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__available_invoice_template_pdf_report_ids
+msgid "Available Invoice Template Pdf Report"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -601,6 +613,11 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__is_blacklisted
 msgid "Blacklist"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__phone_blacklisted
+msgid "Blacklisted Phone is Phone"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -714,16 +731,6 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__can_image_variant_1024_be_zoomed
 msgid "Can Variant Image 1024 be zoomed"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__purchase_ok
-msgid "Can be Purchased"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__sale_ok
-msgid "Can be Sold"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -889,6 +896,11 @@ msgid "Channel Channex rate plan"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__channel_member_ids
+msgid "Channel Member"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model,name:connector_pms_channex.model_channel_backend_type
 msgid "Channel PMS Backend Type"
 msgstr ""
@@ -905,7 +917,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_ota__channel_ids
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__channel_ids
 #: model_terms:ir.ui.view,arch_db:connector_pms_channex.channel_channex_backend_view_form
-#, python-format
 msgid "Channels"
 msgstr ""
 
@@ -986,21 +997,18 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend.py:0
-#, python-format
 msgid "Channex did not return a group ID."
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend.py:0
-#, python-format
 msgid "Channex did not return a webhook ID."
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend.py:0
-#, python-format
 msgid "Channex did not return an access token."
 msgstr ""
 
@@ -1012,7 +1020,6 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend.py:0
-#, python-format
 msgid "Channex group %s created."
 msgstr ""
 
@@ -1029,14 +1036,12 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend.py:0
-#, python-format
 msgid "Channex groups"
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend.py:0
-#, python-format
 msgid ""
 "Channex has to be able to reach %s, and it cannot reach this one. Set the "
 "web base URL to a public address first."
@@ -1045,14 +1050,12 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/components/adapter.py:0
-#, python-format
 msgid "Channex is unreachable: %s"
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/components/call_control.py:0
-#, python-format
 msgid ""
 "Channex rate limit reached for %(function)s: %(calls)s calls in the last "
 "%(seconds)s seconds"
@@ -1061,7 +1064,6 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/rate_plan/sync.py:0
-#, python-format
 msgid ""
 "Channex refused some rate plans:\n"
 "%s"
@@ -1070,7 +1072,6 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/components/adapter.py:0
-#, python-format
 msgid "Channex rejected the request"
 msgstr ""
 
@@ -1085,7 +1086,6 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/components/adapter.py:0
-#, python-format
 msgid "Channex returned HTTP %s"
 msgstr ""
 
@@ -1097,14 +1097,12 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend.py:0
-#, python-format
 msgid "Channex will call %s from now on."
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/rate_plan/rate_plan.py:0
-#, python-format
 msgid ""
 "Channex would not remove the rate plan %(rate_plan)s: %(error)s\n"
 "If a channel is mapped to it, unmap it on Channex and run this job again."
@@ -1112,34 +1110,29 @@ msgstr ""
 
 #. module: connector_pms_channex
 #: model:ir.actions.server,name:connector_pms_channex.cron_publish_new_nights_ir_actions_server
-#: model:ir.cron,cron_name:connector_pms_channex.cron_publish_new_nights
 msgid "Channex: publish the nights entering the window"
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/rate_plan/backend.py:0
-#, python-format
 msgid "Channex: rate plans of %s"
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/rate_plan/sync.py:0
-#, python-format
 msgid "Channex: remove rate plan %s"
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend_ari.py:0
-#, python-format
 msgid "Channex: send %(kind)s of %(property)s"
 msgstr ""
 
 #. module: connector_pms_channex
 #: model:ir.actions.server,name:connector_pms_channex.cron_import_booking_revisions_ir_actions_server
-#: model:ir.cron,cron_name:connector_pms_channex.cron_import_booking_revisions
 msgid "Channex: sweep booking messages left behind"
 msgstr ""
 
@@ -1217,6 +1210,11 @@ msgid "Combination Indices"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__combo_ids
+msgid "Combo Choices"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__comment
 msgid "Comment"
 msgstr ""
@@ -1261,6 +1259,11 @@ msgid "Company ID"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__company_registry_label
+msgid "Company ID Label"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__company_name
 msgid "Company Name"
 msgstr ""
@@ -1268,6 +1271,11 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__commercial_company_name
 msgid "Company Name Entity"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__company_registry_placeholder
+msgid "Company Registry Placeholder"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -1283,6 +1291,11 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__contact_address
 msgid "Complete Address"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__complete_name
+msgid "Complete Name"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -1303,14 +1316,12 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend_sync.py:0
-#, python-format
 msgid "Connect %s to Channex first, from the Connectors tab of the property."
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-javascript
 #: code:addons/connector_pms_channex/static/src/channex_channels/channex_channels.xml:0
-#, python-format
 msgid ""
 "Connect and map your OTAs on Channex, then come back with the button below."
 msgstr ""
@@ -1318,7 +1329,6 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-javascript
 #: code:addons/connector_pms_channex/static/src/channex_channels/channex_channels.xml:0
-#, python-format
 msgid "Connect another channel"
 msgstr ""
 
@@ -1330,7 +1340,6 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-javascript
 #: code:addons/connector_pms_channex/static/src/channex_channels/channex_channels.xml:0
-#, python-format
 msgid "Connect your channels"
 msgstr ""
 
@@ -1344,7 +1353,6 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend.py:0
-#, python-format
 msgid "Connected to %s."
 msgstr ""
 
@@ -1414,6 +1422,11 @@ msgid "Create group"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__service_tracking
+msgid "Create on Order"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_ari_warning__create_uid
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_backend__create_uid
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_backend_type__create_uid
@@ -1457,6 +1470,11 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__credit_limit
 msgid "Credit Limit"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__credit_to_invoice
+msgid "Credit To Invoice"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -1514,11 +1532,6 @@ msgid "Customer Ref"
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__taxes_id
-msgid "Customer Taxes"
-msgstr ""
-
-#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__cut_off_days
 msgid "Cut Off Days"
 msgstr ""
@@ -1536,11 +1549,6 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__property_daily_limits
 msgid "Daily Limits per Property"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__date
-msgid "Date"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -1566,6 +1574,11 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__confirmation_date
 msgid "Date on which the folio is confirmed."
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__days_sales_outstanding
+msgid "Days Sales Outstanding (DSO)"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -1615,24 +1628,17 @@ msgstr ""
 
 #. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__supplier_taxes_id
-msgid "Default taxes used when buying the product."
+msgid "Default taxes used when buying the product"
 msgstr ""
 
 #. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__taxes_id
-msgid "Default taxes used when selling the product."
+msgid "Default taxes used when selling the product"
 msgstr ""
 
 #. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__uom_id
 msgid "Default unit of measure used for all stock operations."
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__uom_po_id
-msgid ""
-"Default unit of measure used for purchase orders. It must be in the same "
-"category as the default unit of measure."
 msgstr ""
 
 #. module: connector_pms_channex
@@ -1656,6 +1662,16 @@ msgid "Departure Hour"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__price_derivation_pricelist_ids
+msgid "Derive in Pricelists"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__price_derived_room_type_ids
+msgid "Derived Room Types"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__description
 msgid "Description"
 msgstr ""
@@ -1676,16 +1692,24 @@ msgid "Dinner, bed and breakfast"
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__discount_policy
-msgid "Discount Policy"
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__display_invoice_edi_format
+msgid "Display Invoice Edi Format"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__display_invoice_template_pdf_report_id
+msgid "Display Invoice Template Pdf Report"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_backend_type__display_name
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_ari_mixin__display_name
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_ari_pending__display_name
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_ari_warning__display_name
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_backend__display_name
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_backend_type__display_name
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_backend_type_room_kind__display_name
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_binding__display_name
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_booking_revision__display_name
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_channel__display_name
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_group_option__display_name
@@ -1696,7 +1720,32 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__display_name
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__display_name
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_rate_plan__display_name
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_availability_plan__display_name
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_availability_plan_board_rule__display_name
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_availability_plan_rule__display_name
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_folio__display_name
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_inventory_rule__display_name
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_pricelist_occupancy__display_name
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_property__display_name
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_reservation__display_name
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_reservation_line__display_name
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_room__display_name
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_room_type__display_name
+#: model:ir.model.fields,field_description:connector_pms_channex.field_product_pricelist__display_name
+#: model:ir.model.fields,field_description:connector_pms_channex.field_product_pricelist_item__display_name
+#: model:ir.model.fields,field_description:connector_pms_channex.field_product_template__display_name
+#: model:ir.model.fields,field_description:connector_pms_channex.field_res_partner__display_name
 msgid "Display Name"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__product_document_ids
+msgid "Documents"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__product_document_count
+msgid "Documents Count"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -1713,20 +1762,18 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/pms_folio/importer.py:0
-#, python-format
 msgid "Draft invoice %s deleted: the booking was cancelled at the OTA."
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/pms_folio/importer.py:0
-#, python-format
 msgid "Draft invoice %s deleted: the booking was modified at the OTA."
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__duplicated_bank_account_partners_count
-msgid "Duplicated Bank Account Partners Count"
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__duplicate_bank_partner_ids
+msgid "Duplicate Bank Partner"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -1780,7 +1827,6 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-javascript
 #: code:addons/connector_pms_channex/static/src/channex_channels/channex_channels.xml:0
-#, python-format
 msgid ""
 "Every channel needs its agency; create it from the dropdown if it is not in "
 "Odoo yet. The ones left without one, highlighted, take in bookings with "
@@ -1798,14 +1844,12 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend_sync.py:0
-#, python-format
 msgid "Everything about %s is on its way to Channex."
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend_sync.py:0
-#, python-format
 msgid ""
 "Everything was last sent to Channex on %(last)s. Channex takes it once a day"
 " at most, so it can be sent again from %(next)s. What changes in the "
@@ -1828,17 +1872,8 @@ msgid "Expense Account"
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__expense_policy
-msgid ""
-"Expenses and vendor bills can be re-invoiced to a customer.With this option,"
-" a validated expense can be re-invoice to a customer at its cost or sales "
-"price."
-msgstr ""
-
-#. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend.py:0
-#, python-format
 msgid "Export %s to Channex before opening its Channex screens."
 msgstr ""
 
@@ -1850,7 +1885,6 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend.py:0
-#, python-format
 msgid ""
 "Exports are disabled on this backend, so Channex was not told anything."
 msgstr ""
@@ -1858,7 +1892,6 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend.py:0
-#, python-format
 msgid ""
 "Exports are disabled on this backend, so Channex would not authorise the "
 "session."
@@ -1867,14 +1900,12 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend.py:0
-#, python-format
 msgid "Exports are disabled on this backend, so the group was not created."
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend_sync.py:0
-#, python-format
 msgid "Exports are disabled on this backend."
 msgstr ""
 
@@ -1894,7 +1925,7 @@ msgid "Family plan"
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__priority
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__is_favorite
 msgid "Favorite"
 msgstr ""
 
@@ -1917,12 +1948,19 @@ msgstr ""
 
 #. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__sequence
-msgid "Field used to change the position of the room types in tree view."
+msgid "Field used to change the position of the room types in list view."
 msgstr ""
 
 #. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__checkin_sequence_id
 msgid "Field used to create the name of the checkin partner"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__phone_sanitized
+msgid ""
+"Field used to store sanitized phone number. Helps speeding up searches and "
+"comparisons."
 msgstr ""
 
 #. module: connector_pms_channex
@@ -1933,6 +1971,22 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__firstname
 msgid "First name"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__firstname_required
+msgid "Firstname Required"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__fiscal_country_codes
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__fiscal_country_codes
+msgid "Fiscal Country Codes"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__fiscal_country_group_codes
+msgid "Fiscal Country Group Codes"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -1994,6 +2048,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__message_follower_ids
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__message_follower_ids
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__message_follower_ids
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__message_follower_ids
 msgid "Followers"
 msgstr ""
 
@@ -2001,6 +2056,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__message_partner_ids
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__message_partner_ids
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__message_partner_ids
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__message_partner_ids
 msgid "Followers (Partners)"
 msgstr ""
 
@@ -2008,12 +2064,18 @@ msgstr ""
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__activity_type_icon
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__activity_type_icon
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__activity_type_icon
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_product_pricelist__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
 msgstr ""
 
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__force_nothing_to_invoice
 msgid "Force no invoice"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__form_has_lastname_first
+msgid "Form Has Lastname First"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -2034,11 +2096,6 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields.selection,name:connector_pms_channex.selection__product_template__channex_meal_type__full_breakfast
 msgid "Full breakfast"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__global_location_number
-msgid "GLN"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -2065,13 +2122,10 @@ msgid ""
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__packaging_ids
-msgid "Gives the different ways to package the same product."
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__global_location_number
-msgid "Global Location Number"
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__type
+msgid ""
+"Goods are tangible materials and merchandise you provide.\n"
+"A service is a non-material product you provide."
 msgstr ""
 
 #. module: connector_pms_channex
@@ -2107,12 +2161,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__has_message
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__has_message
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__has_message
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__has_message
 msgid "Has Message"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__has_unreconciled_entries
-msgid "Has Unreconciled Entries"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -2163,16 +2213,18 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-javascript
 #: code:addons/connector_pms_channex/static/src/channex_channels/channex_channels.xml:0
-#, python-format
 msgid "I have finished connecting"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_backend_type__id
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_ari_mixin__id
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_ari_pending__id
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_ari_warning__id
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_backend__id
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_backend_type__id
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_backend_type_room_kind__id
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_binding__id
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_booking_revision__id
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_channel__id
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_group_option__id
@@ -2183,6 +2235,21 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__id
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__id
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_rate_plan__id
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_availability_plan__id
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_availability_plan_board_rule__id
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_availability_plan_rule__id
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_folio__id
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_inventory_rule__id
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_pricelist_occupancy__id
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_property__id
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_reservation__id
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_reservation_line__id
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_room__id
+#: model:ir.model.fields,field_description:connector_pms_channex.field_pms_room_type__id
+#: model:ir.model.fields,field_description:connector_pms_channex.field_product_pricelist__id
+#: model:ir.model.fields,field_description:connector_pms_channex.field_product_pricelist_item__id
+#: model:ir.model.fields,field_description:connector_pms_channex.field_product_template__id
+#: model:ir.model.fields,field_description:connector_pms_channex.field_res_partner__id
 msgid "ID"
 msgstr ""
 
@@ -2195,6 +2262,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__activity_exception_icon
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__activity_exception_icon
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__activity_exception_icon
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__activity_exception_icon
 msgid "Icon"
 msgstr ""
 
@@ -2202,6 +2270,7 @@ msgstr ""
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__activity_exception_icon
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__activity_exception_icon
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__activity_exception_icon
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_product_pricelist__activity_exception_icon
 msgid "Icon to indicate an exception activity."
 msgstr ""
 
@@ -2224,21 +2293,20 @@ msgstr ""
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__message_needaction
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__message_needaction
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__message_needaction
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_product_pricelist__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr ""
 
 #. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__message_has_error
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__message_has_sms_error
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__message_has_error
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__message_has_sms_error
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__message_has_error
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__message_has_sms_error
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_product_pricelist__message_has_error
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_product_pricelist__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__team_id
-msgid ""
-"If set, this Sales Team will be used for sales and assignments related to "
-"this partner"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -2251,6 +2319,13 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_product_pricelist__is_pms_available
 msgid "If the pricelist is available in the PMS"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__phone_sanitized_blacklisted
+msgid ""
+"If the sanitized phone number is on the blacklist, the contact won't receive"
+" mass mailing sms anymore, from any list"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -2270,6 +2345,16 @@ msgstr ""
 msgid ""
 "If unchecked, the folio report adds the board service to the price of the "
 "room instead of showing it on its own lines"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__ignore_abnormal_invoice_amount
+msgid "Ignore Abnormal Invoice Amount"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__ignore_abnormal_invoice_date
+msgid "Ignore Abnormal Invoice Date"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -2313,18 +2398,8 @@ msgid "Import bookings"
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__standard_price
-msgid ""
-"In Standard Price & AVCO: value of the product (automatically computed in AVCO).\n"
-"        In FIFO: value of the next unit that will leave the stock (automatically computed).\n"
-"        Used to value the product when the purchase cost is not known (e.g. inventory adjustment).\n"
-"        Used to compute margins on sale orders."
-msgstr ""
-
-#. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/product_pricelist/limits.py:0
-#, python-format
 msgid ""
 "In a pricelist sold through Channex, what a child consumes of a board service cannot have a price that changes with the date: Channex charges each child one fixed amount, the same every night.\n"
 "\n"
@@ -2352,6 +2427,14 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__daily_limit
 msgid "Indicates how much products can consumed in one day"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__phone_blacklisted
+msgid ""
+"Indicates if a blacklisted sanitized phone number is a phone number. Helps "
+"distinguish which number is blacklisted             when there is both a "
+"mobile and phone field in a model."
 msgstr ""
 
 #. module: connector_pms_channex
@@ -2435,6 +2518,11 @@ msgid "Infants"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__contact_address_inline
+msgid "Inlined Complete Address"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__internal_comment
 msgid "Internal Folio Notes"
 msgstr ""
@@ -2460,11 +2548,6 @@ msgid "International Article Number used for product identification."
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__invoice_warn
-msgid "Invoice"
-msgstr ""
-
-#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__invoice_to_agency
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__invoice_to_agency
 msgid "Invoice Agency"
@@ -2473,6 +2556,11 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__invoice_count
 msgid "Invoice Count"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__invoice_edi_format_store
+msgid "Invoice Edi Format Store"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -2496,6 +2584,16 @@ msgid "Invoice address for current group."
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__invoice_template_pdf_report_id
+msgid "Invoice report"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__invoice_sending_method
+msgid "Invoice sending"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__move_ids
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__invoice_ids
 msgid "Invoices"
@@ -2512,8 +2610,8 @@ msgid "Is Agency"
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__is_coa_installed
-msgid "Is Coa Installed"
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__is_dynamically_created
+msgid "Is Dynamically Created"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -2525,7 +2623,18 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__message_is_follower
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__message_is_follower
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__message_is_follower
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__message_is_follower
 msgid "Is Follower"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__is_in_call
+msgid "Is In Call"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__is_in_selected_section_of_order
+msgid "Is In Selected Section Of Order"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -2594,11 +2703,6 @@ msgid "Job Position"
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__journal_item_count
-msgid "Journal Items"
-msgstr ""
-
-#. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__journal_normal_invoice_id
 msgid "Journal used to create the normal invoice"
 msgstr ""
@@ -2642,25 +2746,6 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__last_checkout
 msgid "Last Folio Checkout"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_ari_pending____last_update
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_ari_warning____last_update
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_backend____last_update
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_backend_type____last_update
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_backend_type_room_kind____last_update
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_booking_revision____last_update
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_channel____last_update
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_group_option____last_update
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_inventory_cap____last_update
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_ota____last_update
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio____last_update
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property____last_update
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type____last_update
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist____last_update
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_rate_plan____last_update
-msgid "Last Modified on"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -2742,16 +2827,8 @@ msgid "Last synchronised"
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__last_time_entries_checked
-msgid ""
-"Last time the invoices & payments matching was performed for this partner. "
-"It is set either if there's not at least an unreconciled debit and an "
-"unreconciled credit or if you click the \"Done\" button."
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__last_time_entries_checked
-msgid "Latest Invoices & Payments Matching Date"
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__lastname_required
+msgid "Lastname Required"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -2780,15 +2857,13 @@ msgid "Mail privacy policy "
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__message_main_attachment_id
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__message_main_attachment_id
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__message_main_attachment_id
-msgid "Main Attachment"
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__manager_user_id
+msgid "Main Manager"
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__manager_user_id
-msgid "Main Manager"
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__main_user_id
+msgid "Main User"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -2859,12 +2934,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__message_has_error
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__message_has_error
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__message_has_error
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__message_has_error
 msgid "Message Delivery error"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__invoice_warn_msg
-msgid "Message for Invoice"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -2873,21 +2944,16 @@ msgid "Message for Sales Order"
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__sale_line_warn_msg
-msgid "Message for Sales Order Line"
-msgstr ""
-
-#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__message_ids
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__message_ids
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__message_ids
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__message_ids
 msgid "Messages"
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/booking_revision/booking_revision.py:0
-#, python-format
 msgid "Messages of status %s are not taken in."
 msgstr ""
 
@@ -2941,6 +3007,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__my_activity_date_deadline
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__my_activity_date_deadline
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__my_activity_date_deadline
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr ""
 
@@ -2966,6 +3033,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__activity_date_deadline
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__activity_date_deadline
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__activity_date_deadline
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__activity_date_deadline
 msgid "Next Activity Deadline"
 msgstr ""
 
@@ -2973,6 +3041,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__activity_summary
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__activity_summary
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__activity_summary
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__activity_summary
 msgid "Next Activity Summary"
 msgstr ""
 
@@ -2980,6 +3049,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__activity_type_id
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__activity_type_id
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__activity_type_id
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__activity_type_id
 msgid "Next Activity Type"
 msgstr ""
 
@@ -3046,6 +3116,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__message_needaction_counter
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__message_needaction_counter
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__message_needaction_counter
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__message_needaction_counter
 msgid "Number of Actions"
 msgstr ""
 
@@ -3068,6 +3139,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__message_has_error_counter
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__message_has_error_counter
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__message_has_error_counter
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__message_has_error_counter
 msgid "Number of errors"
 msgstr ""
 
@@ -3080,6 +3152,7 @@ msgstr ""
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__message_needaction_counter
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__message_needaction_counter
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__message_needaction_counter
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_product_pricelist__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr ""
 
@@ -3087,12 +3160,8 @@ msgstr ""
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__message_has_error_counter
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__message_has_error_counter
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__message_has_error_counter
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_product_pricelist__message_has_error_counter
 msgid "Number of messages with delivery error"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__pricelist_item_count
-msgid "Number of price rules"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -3166,6 +3235,11 @@ msgid "Of the message, not of the booking."
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__offline_since
+msgid "Offline since"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__agency_id
 msgid "Only allowed if the field of partner is_agency is True"
 msgstr ""
@@ -3221,6 +3295,11 @@ msgid "PMS Folio"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__uom_ids
+msgid "Packagings"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_backend__page_limit
 msgid "Page Limit"
 msgstr ""
@@ -3256,6 +3335,11 @@ msgid "Partner"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__partner_company_registry_placeholder
+msgid "Partner Company Registry Placeholder"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__contract_ids
 msgid "Partner Contracts"
 msgstr ""
@@ -3271,6 +3355,11 @@ msgid "Partner Limit"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__partner_vat_placeholder
+msgid "Partner Vat Placeholder"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__same_company_registry_partner_id
 msgid "Partner with same Company Registry"
 msgstr ""
@@ -3278,11 +3367,6 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__same_vat_partner_id
 msgid "Partner with same Tax ID"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__debit_limit
-msgid "Payable Limit"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -3346,6 +3430,16 @@ msgid "Phone"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__phone_sanitized_blacklisted
+msgid "Phone Blacklisted"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__phone_mobile_search
+msgid "Phone Number"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model_terms:ir.ui.view,arch_db:connector_pms_channex.channel_channex_channel_view_tree
 msgid "Pick or create the agency"
 msgstr ""
@@ -3371,6 +3465,26 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__prepaid_warning_days
 msgid "Prepaid Warning Days"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__price_base_room_type_id
+msgid "Price Derived From"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__price_derivation_rounding
+msgid "Price Rounding"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__price_derivation_value
+msgid "Price Variation"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__price_derivation_type
+msgid "Price Variation Type"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -3403,6 +3517,11 @@ msgid "Pricelist Rule"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__pricelist_rule_ids
+msgid "Pricelist Rules"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__pricelist_type
 msgid "Pricelist Type"
 msgstr ""
@@ -3423,6 +3542,13 @@ msgid "Pricelists sold"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__price_derivation_pricelist_ids
+msgid ""
+"Pricelists where the price is derived. Leave it empty to derive it in all of"
+" them"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__privacy_policy
 msgid "Privacy Policy"
 msgstr ""
@@ -3439,13 +3565,13 @@ msgid "Product Attributes"
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__categ_id
-msgid "Product Category"
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__product_catalog_product_is_in_sale_order
+msgid "Product Catalog Product Is In Sale Order"
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__packaging_ids
-msgid "Product Packages"
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__categ_id
+msgid "Product Category"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -3459,11 +3585,6 @@ msgid "Product Room Type"
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__product_tag_ids
-msgid "Product Tags"
-msgstr ""
-
-#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__product_tmpl_id
 msgid "Product Template"
 msgstr ""
@@ -3474,8 +3595,13 @@ msgid "Product Tooltip"
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__detailed_type
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__type
 msgid "Product Type"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__import_attribute_values
+msgid "Product Values"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -3495,9 +3621,16 @@ msgstr ""
 
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__pms_property_ids
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__properties
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__pms_property_ids
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__product_properties
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__pms_property_ids
 msgid "Properties"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__properties_base_definition_id
+msgid "Properties Base Definition"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -3528,6 +3661,16 @@ msgid "Property Code"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__property_inbound_payment_method_line_id
+msgid "Property Inbound Payment Method Line"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__property_outbound_payment_method_line_id
+msgid "Property Outbound Payment Method Line"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model,name:connector_pms_channex.model_pms_room
 msgid "Property Room"
 msgstr ""
@@ -3543,23 +3686,23 @@ msgid "Property type"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__purchase_ok
+msgid "Purchase"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__description_purchase
 msgid "Purchase Description"
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__uom_po_id
-msgid "Purchase UoM"
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__supplier_taxes_id
+msgid "Purchase Taxes"
 msgstr ""
 
 #. module: connector_pms_channex
 #: model_terms:ir.ui.view,arch_db:connector_pms_channex.channel_channex_channel_view_tree
 msgid "Push the rate logic to the Channex mapping"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__visible_qty_configurator
-msgid "Quantity visible in configurator"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -3582,7 +3725,6 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/booking_revision/booking_revision.py:0
-#, python-format
 msgid "Rate plan %s is not one this property sells on Channex."
 msgstr ""
 
@@ -3606,7 +3748,7 @@ msgstr ""
 
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__expense_policy
-msgid "Re-Invoice Expenses"
+msgid "Re-Invoice Costs"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -3702,6 +3844,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__activity_user_id
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__activity_user_id
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__activity_user_id
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__activity_user_id
 msgid "Responsible User"
 msgstr ""
 
@@ -3758,14 +3901,12 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/pms_room_type/mapper_export.py:0
-#, python-format
 msgid "Room type %s has a default occupancy larger than its number of adults."
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/booking_revision/booking_revision.py:0
-#, python-format
 msgid "Room type %s is not mapped to this property."
 msgstr ""
 
@@ -3781,8 +3922,20 @@ msgid "Room type classes"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__price_base_room_type_id
+msgid ""
+"Room type whose price is the base of this one in the pricelists without a "
+"rule of their own for it"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_backend_type_room_kind__excluded
 msgid "Room types of this class are never sent to Channex."
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__price_derived_room_type_ids
+msgid "Room types whose price is derived from this one"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -3804,6 +3957,26 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__room_ids
 msgid "Rooms that belong to room type."
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__price_derivation_rounding
+msgid ""
+"Round the prices derived by a percentage to a multiple of this value, e.g. 1"
+" for whole amounts. Zero rounds them to the currency"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__rtc_session_ids
+msgid "Rtc Session"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__message_has_sms_error
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__message_has_sms_error
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__message_has_sms_error
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__message_has_sms_error
+msgid "SMS Delivery error"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -3852,6 +4025,11 @@ msgid "Sale lines in folio. It correspond with reservation nights"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__sale_ok
+msgid "Sales"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__description_sale
 msgid "Sales Description"
 msgstr ""
@@ -3862,8 +4040,8 @@ msgid "Sales Order"
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__sale_line_warn
-msgid "Sales Order Line"
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__sale_line_warn_msg
+msgid "Sales Order Line Warning"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -3872,13 +4050,8 @@ msgid "Sales Price"
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__team_id
-msgid "Sales Team"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__sale_warn
-msgid "Sales Warnings"
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__taxes_id
+msgid "Sales Taxes"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -3887,9 +4060,13 @@ msgid "Sales Price"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__phone_sanitized
+msgid "Sanitized Number"
+msgstr ""
+
+#. module: connector_pms_channex
 #. odoo-javascript
 #: code:addons/connector_pms_channex/static/src/channex_channels/channex_channels.xml:0
-#, python-format
 msgid "Say who each channel is"
 msgstr ""
 
@@ -3906,16 +4083,6 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__segmentation_ids
 msgid "Segmentation tags to classify folios"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__invoice_warn
-#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__sale_warn
-#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__sale_line_warn
-msgid ""
-"Selecting the \"Warning\" option will notify user with the message, "
-"Selecting \"Blocking Message\" will throw an exception with the message and "
-"block the flow. The Message has to be written in the next field."
 msgstr ""
 
 #. module: connector_pms_channex
@@ -3970,7 +4137,6 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend.py:0
-#, python-format
 msgid "Set a group name first."
 msgstr ""
 
@@ -4014,28 +4180,8 @@ msgid "Show board service detail on report"
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__signup_expiration
-msgid "Signup Expiration"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__signup_token
-msgid "Signup Token"
-msgstr ""
-
-#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__signup_type
 msgid "Signup Token Type"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__signup_valid
-msgid "Signup Token is Valid"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__signup_url
-msgid "Signup URL"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -4046,6 +4192,11 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__sales_count
 msgid "Sold"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__specific_property_product_pricelist
+msgid "Specific Property Product Pricelist"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -4070,6 +4221,11 @@ msgid "Statement lines"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__application_statistics
+msgid "Stats"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_booking_revision__status
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__state
 msgid "Status"
@@ -4079,6 +4235,7 @@ msgstr ""
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__activity_state
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__activity_state
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__activity_state
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_product_pricelist__activity_state
 msgid ""
 "Status based on activities\n"
 "Overdue: Due date is already passed\n"
@@ -4122,6 +4279,7 @@ msgstr ""
 
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__category_id
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__product_tag_ids
 msgid "Tags"
 msgstr ""
 
@@ -4134,6 +4292,11 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__vat
 msgid "Tax ID"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__vat_label
+msgid "Tax ID Label"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -4193,14 +4356,6 @@ msgid ""
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__vat
-msgid ""
-"The Tax Identification Number. Values here will be validated based on the "
-"country format. You can use '/' to indicate that the partner is not subject "
-"to tax."
-msgstr ""
-
-#. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__administrative_user_id
 msgid "The administrative manager in the folio"
 msgstr ""
@@ -4233,7 +4388,6 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/booking_revision/booking_revision.py:0
-#, python-format
 msgid ""
 "The booking is cancelled at the OTA, and %s cannot be cancelled here: the "
 "stay is already under way."
@@ -4242,7 +4396,6 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/booking_revision/booking_revision.py:0
-#, python-format
 msgid "The change drops %s, and a stay already under way cannot be cancelled."
 msgstr ""
 
@@ -4302,7 +4455,6 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/booking_revision/booking_revision.py:0
-#, python-format
 msgid "The folio is invoiced by %s, which would no longer say what was sold."
 msgstr ""
 
@@ -4321,7 +4473,6 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/booking_revision/booking_revision.py:0
-#, python-format
 msgid ""
 "The message cancels a booking that is not in the system, and carries no room"
 " to record it with."
@@ -4330,35 +4481,30 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/booking_revision/booking_revision.py:0
-#, python-format
 msgid "The message carries no booking id to file it under."
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/booking_revision/booking_revision.py:0
-#, python-format
 msgid "The message carries no room."
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/booking_revision/booking_revision.py:0
-#, python-format
 msgid "The message does not say what nights a room is for."
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/booking_revision/booking_revision.py:0
-#, python-format
 msgid "The message gives %s away, and that price cannot be kept."
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/booking_revision/booking_revision.py:0
-#, python-format
 msgid ""
 "The message prices %(nights)s at no more than the %(board)s it includes."
 msgstr ""
@@ -4366,14 +4512,12 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/booking_revision/booking_revision.py:0
-#, python-format
 msgid "The message prices %s, which is outside the stay."
 msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/booking_revision/booking_revision.py:0
-#, python-format
 msgid "The message prices no night on %s."
 msgstr ""
 
@@ -4393,13 +4537,6 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__count_rooms_pending_arrival
 msgid "The number of rooms left to occupy."
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__has_unreconciled_entries
-msgid ""
-"The partner has at least one unreconciled debit and credit since last time "
-"the invoices & payments matching was performed."
 msgstr ""
 
 #. module: connector_pms_channex
@@ -4485,6 +4622,13 @@ msgid ""
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__main_user_id
+msgid ""
+"There can be several users related to the same partner. When a single user "
+"is needed, this field attempts to find the most appropriate one."
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.constraint,message:connector_pms_channex.constraint_channel_channex_inventory_cap_cap_uniq
 msgid "There is already a cap for this agency and room type."
 msgstr ""
@@ -4499,7 +4643,6 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend.py:0
-#, python-format
 msgid "This Channex account has no group. Create one to continue."
 msgstr ""
 
@@ -4509,23 +4652,8 @@ msgid "This Channex channel code is already mapped."
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__property_account_payable_id
-msgid ""
-"This account will be used instead of the default one as the payable account "
-"for the current partner"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__property_account_receivable_id
-msgid ""
-"This account will be used instead of the default one as the receivable "
-"account for the current partner"
-msgstr ""
-
-#. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend.py:0
-#, python-format
 msgid ""
 "This backend has no Channex group yet. Fetch or create one before exporting "
 "a property."
@@ -4563,27 +4691,6 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__price_extra
 msgid "This is the sum of the extra price of all attributes"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__property_supplier_payment_term_id
-msgid ""
-"This payment term will be used instead of the default one for purchase "
-"orders and vendor bills"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__property_payment_term_id
-msgid ""
-"This payment term will be used instead of the default one for sales orders "
-"and customer invoices"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__property_product_pricelist
-msgid ""
-"This pricelist will be used, instead of the default one, for sales to the "
-"current partner"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -4632,7 +4739,6 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_channel__title
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_group_option__title
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__title
 msgid "Title"
 msgstr ""
 
@@ -4687,14 +4793,8 @@ msgid "Transactions"
 msgstr ""
 
 #. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__translated_display_name
-msgid "Translated Display Name"
-msgstr ""
-
-#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_backend__backend_type_id
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__reservation_type
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__type
 msgid "Type"
 msgstr ""
 
@@ -4702,6 +4802,7 @@ msgstr ""
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__activity_exception_decoration
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__activity_exception_decoration
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__activity_exception_decoration
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_product_pricelist__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr ""
 
@@ -4716,6 +4817,21 @@ msgid "Unique"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__uom_id
+msgid "Unit"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__product_uom_ids
+msgid "Unit Barcode"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__uom_name
+msgid "Unit Name"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__per_day
 msgid "Unit increment per day"
 msgstr ""
@@ -4723,16 +4839,6 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__per_person
 msgid "Unit increment per person"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__uom_id
-msgid "Unit of Measure"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__uom_name
-msgid "Unit of Measure Name"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -4773,6 +4879,11 @@ msgid "Use this group"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__property_product_pricelist
+msgid "Used for sales to the current partner"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_backend__user_id
 msgid "User"
 msgstr ""
@@ -4780,13 +4891,27 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend.py:0
-#, python-format
 msgid "Using Channex group %s."
 msgstr ""
 
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__valid_product_template_attribute_line_ids
 msgid "Valid Product Attribute Lines"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__expense_policy
+msgid ""
+"Validated expenses, vendor bills, or stock pickings (set up to track costs) "
+"can be invoiced to the customer at either cost or sales price."
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__standard_price
+msgid ""
+"Value of the product (automatically computed in AVCO).\n"
+"        Used to value the product when the purchase cost is not known (e.g. inventory adjustment).\n"
+"        Used to compute margins on sale orders."
 msgstr ""
 
 #. module: connector_pms_channex
@@ -4830,6 +4955,11 @@ msgid "Variant Seller"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__additional_product_tag_ids
+msgid "Variant Tags"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__product_template_variant_value_ids
 msgid "Variant Values"
 msgstr ""
@@ -4837,11 +4967,6 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__property_supplier_payment_term_id
 msgid "Vendor Payment Terms"
-msgstr ""
-
-#. module: connector_pms_channex
-#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__supplier_taxes_id
-msgid "Vendor Taxes"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -4888,6 +5013,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__website_message_ids
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__website_message_ids
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__website_message_ids
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__website_message_ids
 msgid "Website Messages"
 msgstr ""
 
@@ -4895,6 +5021,7 @@ msgstr ""
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__website_message_ids
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__website_message_ids
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__website_message_ids
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_product_pricelist__website_message_ids
 msgid "Website communication history"
 msgstr ""
 
@@ -4997,6 +5124,13 @@ msgid ""
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_room_type__price_derivation_type
+msgid ""
+"Whether the variation is a fixed amount or a percentage of the price of the "
+"base room type"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_booking_revision__error
 msgid ""
 "Why the message could not become a folio, when that is something the hotel "
@@ -5005,14 +5139,25 @@ msgid ""
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__vat
+msgid "You can use '/' to indicate that the customer has no Tax ID."
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__zip
 msgid "Zip"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__days_sales_outstanding
+msgid ""
+"[(Total Receivable/Total Revenue) * number of days since the first invoice] "
+"for this customer"
+msgstr ""
+
+#. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/rate_plan/sync.py:0
-#, python-format
 msgid ""
 "a rate plan with this name is already on Channex, priced another way; rename"
 " it or remove it there"
@@ -5047,6 +5192,17 @@ msgid "channel.channex.binding"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__invoice_edi_format
+msgid "eInvoice format"
+msgstr ""
+
+#. module: connector_pms_channex
+#. odoo-python
+#: code:addons/connector_pms_channex/models/common/backend.py:0
+msgid "id"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__partner_incongruences
 msgid ""
 "indicates that some partner fields             on the folio do not "
@@ -5056,8 +5212,5 @@ msgstr ""
 #. module: connector_pms_channex
 #. odoo-python
 #: code:addons/connector_pms_channex/models/booking_revision/booking_revision.py:0
-#: code:addons/connector_pms_channex/models/booking_revision/booking_revision.py:0
-#: code:addons/connector_pms_channex/models/booking_revision/booking_revision.py:0
-#, python-format
 msgid "none"
 msgstr ""

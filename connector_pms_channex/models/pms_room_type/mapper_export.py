@@ -1,7 +1,6 @@
 # Copyright 2026 Roomdoo
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import _
 from odoo.exceptions import ValidationError
 
 from odoo.addons.component.core import Component
@@ -18,11 +17,11 @@ class ChannelChannexPmsRoomTypeExportMapper(Component):
         if record.default_occupancy > record.occ_adults:
             # Channex rejects this, so it is caught before spending a call.
             raise ValidationError(
-                _(
+                self.env._(
                     "Room type %s has a default occupancy larger than its "
-                    "number of adults."
+                    "number of adults.",
+                    record.odoo_id.name,
                 )
-                % record.odoo_id.name
             )
         values = {
             "property_id": record._channex_property_external_id(),

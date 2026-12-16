@@ -320,6 +320,8 @@ class TestChannexRestrictionsSend(ChannexRestrictionsCase):
                 "default_pricelist_id": self.pricelist.id,
             }
         )
+        # An item can only be limited to a property its room type is sold in.
+        self.room_type.pms_property_ids = [(4, other.id)]
         self._item(
             self.room_type.product_id,
             150,

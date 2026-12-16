@@ -43,13 +43,10 @@ class ChannelChannexInventoryCap(models.Model):
         ondelete="cascade",
     )
 
-    _sql_constraints = [
-        (
-            "cap_uniq",
-            "unique(backend_id, agency_id, room_type_id)",
-            "There is already a cap for this agency and room type.",
-        ),
-    ]
+    _cap_uniq = models.Constraint(
+        "unique(backend_id, agency_id, room_type_id)",
+        "There is already a cap for this agency and room type.",
+    )
 
     def _channex_channels(self):
         """The Channex ids of the channels this agency sells through, here."""

@@ -3,8 +3,6 @@
 
 import datetime
 
-from odoo import _
-
 from odoo.addons.component.core import Component
 
 from ..booking_revision.booking_revision import _channex_cancels
@@ -58,9 +56,13 @@ class ChannelChannexPmsFolioImporter(Component):
         drafts.unlink()
         binding.odoo_id.message_post(
             body=(
-                _("Draft invoice %s deleted: the booking was cancelled at the OTA.")
+                self.env._(
+                    "Draft invoice %s deleted: the booking was cancelled at the OTA."
+                )
                 if _channex_cancels(self.channex_message)
-                else _("Draft invoice %s deleted: the booking was modified at the OTA.")
+                else self.env._(
+                    "Draft invoice %s deleted: the booking was modified at the OTA."
+                )
             )
             % names
         )

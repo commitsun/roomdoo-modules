@@ -40,13 +40,10 @@ class ChannelChannexOta(models.Model):
         string="Channels",
     )
 
-    _sql_constraints = [
-        (
-            "code_uniq",
-            "unique(code)",
-            "This Channex channel code is already mapped.",
-        ),
-    ]
+    _code_uniq = models.Constraint(
+        "unique(code)",
+        "This Channex channel code is already mapped.",
+    )
 
     def write(self, vals):
         if "agency_id" in vals:

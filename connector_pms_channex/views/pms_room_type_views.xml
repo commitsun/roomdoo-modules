@@ -10,7 +10,7 @@
             <xpath expr="//notebook/page[@name='connector']">
                 <separator string="Channex" />
                 <field name="channel_channex_bind_ids" nolabel="1">
-                    <tree editable="bottom">
+                    <list editable="bottom">
                         <field name="backend_id" />
                         <field name="external_id" />
                         <field name="count_of_rooms" />
@@ -24,7 +24,7 @@
                             widget="boolean_toggle"
                             readonly="1"
                         />
-                    </tree>
+                    </list>
                 </field>
             </xpath>
         </field>

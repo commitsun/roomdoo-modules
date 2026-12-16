@@ -7,7 +7,7 @@ import logging
 
 import requests
 
-from odoo import _, fields
+from odoo import fields
 
 from odoo.addons.component.core import AbstractComponent
 from odoo.addons.connector_pms.components.adapter import ChannelAdapterError
@@ -114,7 +114,7 @@ class ChannelChannexAdapter(AbstractComponent):
             # queue instead of failing the job.
             control.add_result("error", str(e))
             raise RetryableJobError(
-                _("Channex is unreachable: %s") % e,
+                self.env._("Channex is unreachable: %s", e),
                 seconds=DEFAULT_RETRY_SECONDS,
             ) from e
         return self._handle(response, control, method, path)
@@ -163,10 +163,10 @@ class ChannelChannexAdapter(AbstractComponent):
         """Flatten the Channex error body into something a failed job can show."""
         errors = (body or {}).get("errors")
         if not errors:
-            return _("Channex returned HTTP %s") % response.status_code
+            return self.env._("Channex returned HTTP %s", response.status_code)
         if isinstance(errors, str):
             return errors
-        title = errors.get("title") or _("Channex rejected the request")
+        title = errors.get("title") or self.env._("Channex rejected the request")
         code = errors.get("code")
         details = errors.get("details")
         parts = [title]

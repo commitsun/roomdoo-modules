@@ -9,7 +9,7 @@ errors explain why at length: whoever meets one is editing a price or a
 restriction, and need not know anything about Channex.
 """
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools import format_date
 
@@ -66,20 +66,18 @@ class ProductPricelist(models.Model):
                     item = pricelist._channex_dated_item(product, pms_property)
                     if item:
                         problems.append(
-                            _(
+                            self.env._(
                                 '- %(product)s: priced by the rule "%(rule)s" of '
-                                '"%(pricelist)s", which has dates (%(dates)s).'
+                                '"%(pricelist)s", which has dates (%(dates)s).',
+                                product=product.display_name,
+                                rule=item.name,
+                                pricelist=item.pricelist_id.display_name,
+                                dates=item._channex_dates(),
                             )
-                            % {
-                                "product": product.display_name,
-                                "rule": item.name,
-                                "pricelist": item.pricelist_id.display_name,
-                                "dates": item._channex_dates(),
-                            }
                         )
             if problems:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "In a pricelist sold through Channex, what a child "
                         "consumes of a board service cannot have a price that "
                         "changes with the date: Channex charges each child one "
@@ -90,15 +88,13 @@ class ProductPricelist(models.Model):
                         "and you want prices by date, add the attribute "
                         '"%(attribute)s" to the board service: adults and '
                         "children then get a variant each, and only the "
-                        "children's one needs a fixed price."
-                    )
-                    % {
-                        "pricelist": pricelist.display_name,
-                        "problems": "\n".join(problems),
-                        "attribute": self.env.ref(
+                        "children's one needs a fixed price.",
+                        pricelist=pricelist.display_name,
+                        problems="\n".join(problems),
+                        attribute=self.env.ref(
                             "pms.product_attribute_board_guest"
                         ).name,
-                    }
+                    )
                 )
 
     def _channex_dated_item(self, product, pms_property):
@@ -173,21 +169,22 @@ class ProductPricelist(models.Model):
             if not rules:
                 continue
             listed = [
-                _("- %(plan)s, %(room_type)s, %(date_from)s to %(date_to)s: %(value)s")
-                % {
-                    "plan": rule.availability_plan_id.display_name,
-                    "room_type": rule.room_type_id.display_name,
-                    "date_from": format_date(self.env, rule.date_from),
-                    "date_to": format_date(self.env, rule.date_to),
-                    "value": rule.max_stay_arrival,
-                }
+                self.env._(
+                    "- %(plan)s, %(room_type)s, %(date_from)s to %(date_to)s: "
+                    "%(value)s",
+                    plan=rule.availability_plan_id.display_name,
+                    room_type=rule.room_type_id.display_name,
+                    date_from=format_date(self.env, rule.date_from),
+                    date_to=format_date(self.env, rule.date_to),
+                    value=rule.max_stay_arrival,
+                )
                 for rule in rules[:LISTED]
             ]
             if len(rules) > LISTED:
-                listed.append(_("... and %s more.") % (len(rules) - LISTED))
+                listed.append(self.env._("... and %s more.", len(rules) - LISTED))
             rule_fields = rules._fields
             raise ValidationError(
-                _(
+                self.env._(
                     'A pricelist sold through Channex cannot have "%(arrival)s" '
                     "in its availability plan: Channex has a single maximum "
                     "stay, which the channels apply to the whole stay, and "
@@ -195,14 +192,12 @@ class ProductPricelist(models.Model):
                     '"%(pricelist)s" has it, from today on, in these rules:\n'
                     "%(rules)s\n\n"
                     'Clear "%(arrival)s" in them. "%(max_stay)s", which Channex '
-                    "does have, can take its place."
-                )
-                % {
-                    "arrival": rule_fields["max_stay_arrival"]._description_string(
+                    "does have, can take its place.",
+                    arrival=rule_fields["max_stay_arrival"]._description_string(
                         self.env
                     ),
-                    "max_stay": rule_fields["max_stay"]._description_string(self.env),
-                    "pricelist": pricelist.display_name,
-                    "rules": "\n".join(listed),
-                }
+                    max_stay=rule_fields["max_stay"]._description_string(self.env),
+                    pricelist=pricelist.display_name,
+                    rules="\n".join(listed),
+                )
             )

@@ -1,7 +1,7 @@
 # Copyright 2026 Roomdoo
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from odoo.addons.connector.exception import IDMissingInBackend
@@ -69,23 +69,22 @@ class ChannelChannexRatePlan(models.Model):
         help="No longer sold, and waiting to be taken down on Channex.",
     )
 
-    _sql_constraints = [
-        (
-            "rate_plan_uniq",
-            "unique(backend_id, pricelist_id, board_service_id, room_type_binding_id)",
-            "There is already a rate plan for this pricelist, board service "
-            "and room type.",
-        ),
-    ]
+    _rate_plan_uniq = models.Constraint(
+        "unique(backend_id, pricelist_id, board_service_id, room_type_binding_id)",
+        "There is already a rate plan for this pricelist, board service and room type.",
+    )
 
-    def name_get(self):
-        return [
-            (
-                record.id,
-                f"{record._channex_title()} · {record.room_type_binding_id.name}",
+    @api.depends(
+        "pricelist_id.name",
+        "board_service_id.name",
+        "room_type_binding_id.name",
+        "backend_id.pms_property_id.lang",
+    )
+    def _compute_display_name(self):
+        for record in self:
+            record.display_name = (
+                f"{record._channex_title()} · {record.room_type_binding_id.name}"
             )
-            for record in self
-        ]
 
     @api.model
     def _channex_ari_resolve(self, entries):
@@ -233,12 +232,13 @@ class ChannelChannexRatePlan(models.Model):
                     pass
                 except ChannexAPIError as error:
                     raise UserError(
-                        _(
+                        self.env._(
                             "Channex would not remove the rate plan %(rate_plan)s: "
                             "%(error)s\nIf a channel is mapped to it, unmap it on "
-                            "Channex and run this job again."
+                            "Channex and run this job again.",
+                            rate_plan=record.display_name,
+                            error=error,
                         )
-                        % {"rate_plan": record.display_name, "error": error}
                     ) from error
             record.unlink()
         return True

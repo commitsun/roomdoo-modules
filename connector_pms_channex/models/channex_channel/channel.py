@@ -16,7 +16,7 @@ CHANNEX_RATE_LOGIC = {
 
 def _channex_rate_value(value):
     """Channex takes the amount as a string and repeats it back as given."""
-    whole, _sep, fraction = ("%.2f" % value).partition(".")
+    whole, _sep, fraction = f"{value:.2f}".partition(".")
     fraction = fraction.rstrip("0")
     return f"{whole}.{fraction}" if fraction else whole
 
@@ -98,13 +98,10 @@ class ChannelChannexChannel(models.Model):
     )
     sync_date = fields.Datetime(string="Last seen", readonly=True)
 
-    _sql_constraints = [
-        (
-            "external_uniq",
-            "unique(backend_id, external_id)",
-            "This channel is already known for this backend.",
-        ),
-    ]
+    _external_uniq = models.Constraint(
+        "unique(backend_id, external_id)",
+        "This channel is already known for this backend.",
+    )
 
     @api.model
     def _channex_upsert(self, backend, values):

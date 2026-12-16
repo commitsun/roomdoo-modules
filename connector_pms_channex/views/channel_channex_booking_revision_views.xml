@@ -6,7 +6,7 @@
         <field name="name">channel.channex.booking.revision.tree</field>
         <field name="model">channel.channex.booking.revision</field>
         <field name="arch" type="xml">
-            <tree
+            <list
                 string="Channex Booking Revisions"
                 create="false"
                 delete="false"
@@ -27,7 +27,7 @@
                 <field name="ota_reservation_code" optional="hide" />
                 <field name="booking_id" optional="hide" />
                 <field name="external_id" optional="hide" />
-            </tree>
+            </list>
         </field>
     </record>
 </odoo>

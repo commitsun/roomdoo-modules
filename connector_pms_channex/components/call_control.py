@@ -14,7 +14,7 @@ import logging
 import psycopg2
 from psycopg2 import errorcodes
 
-from odoo import _, fields
+from odoo import fields
 
 from odoo.addons.queue_job.exception import RetryableJobError
 
@@ -88,7 +88,9 @@ class ChannexCallControl:
             if err.pgcode != errorcodes.UNIQUE_VIOLATION:
                 raise
             raise RetryableJobError(
-                _("Another job is starting the call accounting of %s.") % funcname,
+                self.adapter.env._(
+                    "Another job is starting the call accounting of %s.", funcname
+                ),
                 seconds=METHOD_RACE_RETRY_SECONDS,
                 ignore_retry=True,
             ) from err
@@ -126,15 +128,13 @@ class ChannexCallControl:
             return
         wait = self._seconds_until_a_call_expires(domain)
         raise RetryableJobError(
-            _(
+            self.adapter.env._(
                 "Channex rate limit reached for %(function)s: %(calls)s calls "
-                "in the last %(seconds)s seconds"
-            )
-            % {
-                "function": self.funcname,
-                "calls": calls,
-                "seconds": self.method.time_window,
-            },
+                "in the last %(seconds)s seconds",
+                function=self.funcname,
+                calls=calls,
+                seconds=self.method.time_window,
+            ),
             seconds=(wait, wait + self.method.time_window),
             ignore_retry=True,
         )

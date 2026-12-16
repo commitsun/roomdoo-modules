@@ -1,4 +1,3 @@
-/** @odoo-module **/
 /* Copyright 2026 Roomdoo
    License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). */
 
@@ -7,7 +6,7 @@ import {View, getDefaultConfig} from "@web/views/view";
 import {Layout} from "@web/search/layout";
 import {registry} from "@web/core/registry";
 import {useService} from "@web/core/utils/hooks";
-import {useSetupAction} from "@web/webclient/actions/action_hook";
+import {useSetupAction} from "@web/search/action_hook";
 
 const CHANNELS_MODEL = "channel.channex.channel";
 

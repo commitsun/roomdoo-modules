@@ -5,7 +5,7 @@ import datetime
 
 import pytz
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 from odoo.addons.queue_job.exception import RetryableJobError
 
@@ -57,8 +57,11 @@ class ChannelChannexBackend(models.Model):
         self.sudo().with_delay(
             eta=ARI_DELAY,
             identity_key=f"channex_ari:{self.id}:{kind}",
-            description=_("Channex: send %(kind)s of %(property)s")
-            % {"kind": kind, "property": self.pms_property_id.display_name},
+            description=self.env._(
+                "Channex: send %(kind)s of %(property)s",
+                kind=kind,
+                property=self.pms_property_id.display_name,
+            ),
         ).channex_send_ari(kind)
 
     def channex_send_ari(self, kind):
@@ -77,7 +80,9 @@ class ChannelChannexBackend(models.Model):
         )
         if not self.env.cr.fetchone()[0]:
             raise RetryableJobError(
-                _("Another job is sending %s to Channex for this property.") % kind,
+                self.env._(
+                    "Another job is sending %s to Channex for this property.", kind
+                ),
                 seconds=ARI_DELAY,
                 ignore_retry=True,
             )

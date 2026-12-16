@@ -3,7 +3,7 @@
 
 import datetime
 
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import UserError
 from odoo.tools.misc import format_datetime
 
@@ -40,16 +40,16 @@ class ChannelChannexBackend(models.Model):
         """
         self.ensure_one()
         if self.export_disabled:
-            raise UserError(_("Exports are disabled on this backend."))
+            raise UserError(self.env._("Exports are disabled on this backend."))
         # Never made from here: the property may already be on Channex, and
         # connecting it is where the hotel says whether to take that one over.
         if not self._channex_bound_property_id():
             raise UserError(
-                _(
+                self.env._(
                     "Connect %s to Channex first, from the Connectors tab of the "
-                    "property."
+                    "property.",
+                    self.pms_property_id.display_name,
                 )
-                % self.pms_property_id.display_name
             )
         self._channex_check_full_sync()
         self.env["channel.channex.pms.property"].export_record(
@@ -62,8 +62,10 @@ class ChannelChannexBackend(models.Model):
         self.with_delay(identity_key=identity_exact).channex_import_booking_revisions()
         self.channex_full_sync_date = fields.Datetime.now()
         return self._notify(
-            _("Everything about %s is on its way to Channex.")
-            % self.pms_property_id.display_name
+            self.env._(
+                "Everything about %s is on its way to Channex.",
+                self.pms_property_id.display_name,
+            )
         )
 
     def _channex_check_full_sync(self):
@@ -79,15 +81,13 @@ class ChannelChannexBackend(models.Model):
         allowed_from = last + FULL_SYNC_INTERVAL
         if fields.Datetime.now() < allowed_from:
             raise UserError(
-                _(
+                self.env._(
                     "Everything was last sent to Channex on %(last)s. Channex "
                     "takes it once a day at most, so it can be sent again from "
-                    "%(next)s. What changes in the meantime is sent on its own."
+                    "%(next)s. What changes in the meantime is sent on its own.",
+                    last=format_datetime(self.env, last),
+                    next=format_datetime(self.env, allowed_from),
                 )
-                % {
-                    "last": format_datetime(self.env, last),
-                    "next": format_datetime(self.env, allowed_from),
-                }
             )
 
     def _channex_sync_room_types(self):

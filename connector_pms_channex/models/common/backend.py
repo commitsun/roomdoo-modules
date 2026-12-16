@@ -6,7 +6,7 @@ import secrets
 import urllib.parse
 import uuid
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from odoo.addons.queue_job.job import identity_exact
@@ -43,13 +43,10 @@ class ChannelChannexBackend(models.Model):
         ondelete="cascade",
     )
 
-    _sql_constraints = [
-        (
-            "backend_parent_uniq",
-            "unique(parent_id)",
-            "Only one backend child is allowed for each generic backend.",
-        ),
-    ]
+    _backend_parent_uniq = models.Constraint(
+        "unique(parent_id)",
+        "Only one backend child is allowed for each generic backend.",
+    )
 
     environment = fields.Selection(
         selection=[
@@ -129,7 +126,7 @@ class ChannelChannexBackend(models.Model):
         """Cheapest authenticated call: one page of one property."""
         self.ensure_one()
         self._channex_request("GET", "properties", params={"pagination[limit]": 1})
-        return self._notify(_("Connected to %s.") % self.url)
+        return self._notify(self.env._("Connected to %s.", self.url))
 
     @api.constrains("group_id")
     def _check_group_id(self):
@@ -142,8 +139,10 @@ class ChannelChannexBackend(models.Model):
                 uuid.UUID(rec.group_id)
             except (ValueError, AttributeError, TypeError) as e:
                 raise ValidationError(
-                    _("%s is not a Channex group ID. It has to be a plain UUID.")
-                    % rec.group_id
+                    self.env._(
+                        "%s is not a Channex group ID. It has to be a plain UUID.",
+                        rec.group_id,
+                    )
                 ) from e
 
     def _channex_group_id(self):
@@ -151,7 +150,7 @@ class ChannelChannexBackend(models.Model):
         self.ensure_one()
         if not self.group_id:
             raise UserError(
-                _(
+                self.env._(
                     "This backend has no Channex group yet. Fetch or create one "
                     "before exporting a property."
                 )
@@ -203,11 +202,11 @@ class ChannelChannexBackend(models.Model):
         url = self.webhook_url
         if any(host in url for host in UNREACHABLE_HOSTS):
             raise UserError(
-                _(
+                self.env._(
                     "Channex has to be able to reach %s, and it cannot reach "
-                    "this one. Set the web base URL to a public address first."
+                    "this one. Set the web base URL to a public address first.",
+                    url,
                 )
-                % url
             )
         payload = {
             "webhook": {
@@ -229,16 +228,16 @@ class ChannelChannexBackend(models.Model):
             body = self._channex_request("POST", "webhooks", payload=payload)
         if body is None:
             raise UserError(
-                _(
+                self.env._(
                     "Exports are disabled on this backend, so Channex was not "
                     "told anything."
                 )
             )
         external_id = ((body or {}).get("data") or {}).get("id")
         if not external_id:
-            raise UserError(_("Channex did not return a webhook ID."))
+            raise UserError(self.env._("Channex did not return a webhook ID."))
         self.webhook_external_id = external_id
-        return self._notify(_("Channex will call %s from now on.") % url)
+        return self._notify(self.env._("Channex will call %s from now on.", url))
 
     # -- group setup -------------------------------------------------------
 
@@ -269,12 +268,14 @@ class ChannelChannexBackend(models.Model):
         groups = self._fetch_channex_groups()
         if not groups:
             raise UserError(
-                _("This Channex account has no group. Create one to continue.")
+                self.env._("This Channex account has no group. Create one to continue.")
             )
         if len(groups) == 1:
             external_id, title = groups[0]
             self.write({"group_id": external_id, "group_title": title})
-            return self._notify(_("Using Channex group %s.") % (title or external_id))
+            return self._notify(
+                self.env._("Using Channex group %s.", title or external_id)
+            )
         options = self.env["channel.channex.group.option"].create(
             [
                 {"backend_id": self.id, "external_id": external_id, "title": title}
@@ -283,9 +284,9 @@ class ChannelChannexBackend(models.Model):
         )
         return {
             "type": "ir.actions.act_window",
-            "name": _("Channex groups"),
+            "name": self.env._("Channex groups"),
             "res_model": "channel.channex.group.option",
-            "view_mode": "tree",
+            "view_mode": "list",
             "domain": [("id", "in", options.ids)],
             "target": "new",
         }
@@ -296,19 +297,22 @@ class ChannelChannexBackend(models.Model):
         self.ensure_one()
         title = self.group_title or self.pms_property_id.name
         if not title:
-            raise UserError(_("Set a group name first."))
+            raise UserError(self.env._("Set a group name first."))
         body = self._channex_request(
             "POST", "groups", payload={"group": {"title": title}}
         )
         if body is None:
             raise UserError(
-                _("Exports are disabled on this backend, so the group was not created.")
+                self.env._(
+                    "Exports are disabled on this backend, so the group "
+                    "was not created."
+                )
             )
         data = (body or {}).get("data") or {}
         if not data.get("id"):
-            raise UserError(_("Channex did not return a group ID."))
+            raise UserError(self.env._("Channex did not return a group ID."))
         self.write({"group_id": data["id"], "group_title": title})
-        return self._notify(_("Channex group %s created.") % title)
+        return self._notify(self.env._("Channex group %s created.", title))
 
     # -- embedded Channex UI -----------------------------------------------
 
@@ -337,8 +341,10 @@ class ChannelChannexBackend(models.Model):
         external_id = self._channex_bound_property_id()
         if not external_id:
             raise UserError(
-                _("Export %s to Channex before opening its Channex screens.")
-                % self.pms_property_id.display_name
+                self.env._(
+                    "Export %s to Channex before opening its Channex screens.",
+                    self.pms_property_id.display_name,
+                )
             )
         return external_id
 
@@ -362,14 +368,14 @@ class ChannelChannexBackend(models.Model):
         )
         if body is None:
             raise UserError(
-                _(
+                self.env._(
                     "Exports are disabled on this backend, so Channex would not "
                     "authorise the session."
                 )
             )
         token = ((body or {}).get("data") or {}).get("token")
         if not token:
-            raise UserError(_("Channex did not return an access token."))
+            raise UserError(self.env._("Channex did not return an access token."))
         return token
 
     def channex_iframe_url(self, page="/channels"):
@@ -457,7 +463,7 @@ class ChannelChannexBackend(models.Model):
         return {
             "type": "ir.actions.client",
             "tag": "channex_channels",
-            "name": _("Channels"),
+            "name": self.env._("Channels"),
             "params": {
                 "backend_id": self.id,
                 "step": "map" if self.channel_ids else "connect",
@@ -561,14 +567,14 @@ class ChannelChannexBackend(models.Model):
         self.ensure_one()
         result = self.channex_import_booking_revisions()
         return self._notify(
-            _("%(queued)s of %(total)s booking message(s) queued.") % result
+            self.env._("%(queued)s of %(total)s booking message(s) queued.", **result)
         )
 
     def action_recover_booking_revisions(self):
         self.ensure_one()
         result = self.channex_recover_booking_revisions()
         return self._notify(
-            _("%(queued)s of %(total)s booking message(s) queued.") % result
+            self.env._("%(queued)s of %(total)s booking message(s) queued.", **result)
         )
 
     def _notify(self, message):

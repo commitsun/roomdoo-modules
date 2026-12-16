@@ -37,10 +37,7 @@ class ChannelChannexBackendTypeRoomKind(models.Model):
         help="Room types of this class are never sent to Channex.",
     )
 
-    _sql_constraints = [
-        (
-            "room_type_class_uniq",
-            "unique(backend_type_id, room_type_class_id)",
-            "This room type class is already mapped for this backend type.",
-        ),
-    ]
+    _room_type_class_uniq = models.Constraint(
+        "unique(backend_type_id, room_type_class_id)",
+        "This room type class is already mapped for this backend type.",
+    )

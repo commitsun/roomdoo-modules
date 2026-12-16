@@ -1,7 +1,7 @@
 # Copyright 2026 Roomdoo
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import _, fields, models
+from odoo import fields, models
 
 from odoo.addons.queue_job.exception import RetryableJobError
 
@@ -85,8 +85,9 @@ class ChannelChannexBackend(models.Model):
             # outcome must not depend on who made it.
             backend.sudo().with_delay(
                 identity_key=f"channex_rate_plans:{backend.id}",
-                description=_("Channex: rate plans of %s")
-                % backend.pms_property_id.display_name,
+                description=self.env._(
+                    "Channex: rate plans of %s", backend.pms_property_id.display_name
+                ),
             ).channex_sync_rate_plans()
 
     def channex_sync_rate_plans(self):
@@ -104,7 +105,9 @@ class ChannelChannexBackend(models.Model):
         )
         if not self.env.cr.fetchone()[0]:
             raise RetryableJobError(
-                _("Another job is bringing the rate plans of this property in line."),
+                self.env._(
+                    "Another job is bringing the rate plans of this property in line."
+                ),
                 seconds=ARI_DELAY,
                 ignore_retry=True,
             )
