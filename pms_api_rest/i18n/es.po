@@ -233,3 +233,24 @@ msgstr "Reserva no encontrada"
 #: code:addons/pms_api_rest/services/pms_reservation_service.py:0
 msgid "Reservation ready for checkout. You can check out directly from here."
 msgstr "Reserva lista para el checkout. Marca la salida directamente desde aquí."
+
+#. module: pms_api_rest
+#: model:ir.model,name:pms_api_rest.model_res_company
+msgid "Companies"
+msgstr "Empresas"
+
+#. module: pms_api_rest
+#: model:ir.model.fields,field_description:pms_api_rest.field_res_company__pms_own_pricelists_only
+msgid "Only own pricelists"
+msgstr "Solo tarifas propias"
+
+#. module: pms_api_rest
+#: model:ir.model.fields,help:pms_api_rest.field_res_company__pms_own_pricelists_only
+msgid ""
+"The hotels of this company only list the pricelists assigned to them or to "
+"this company. Pricelists shared without a company, such as the general ones "
+"of other companies of the same instance, are not listed."
+msgstr ""
+"Los hoteles de esta empresa solo ven las tarifas asignadas a ellos o a esta "
+"empresa. No ven las tarifas compartidas sin empresa, como las generales de "
+"otras empresas de la misma instancia."
