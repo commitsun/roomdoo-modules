@@ -392,7 +392,10 @@ class InvoiceInput(PmsBaseModel):
         ),
     )
     invoiceDate: date | None = Field(
-        description="Invoice date. Null lets the server set the current date.",
+        description=(
+            "Invoice date. Null leaves the draft without a date: it takes the "
+            "current date when it is validated."
+        ),
     )
     invoiceDateDue: date | None = Field(
         description="Due date. Null lets the server compute it from payment terms.",

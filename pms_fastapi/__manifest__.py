@@ -1,6 +1,6 @@
 {
     "name": "PMS FastAPI",
-    "version": "16.0.1.8.1",
+    "version": "16.0.1.9.0",
     "development_status": "Beta",
     "author": "Commit [Sun], Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/pms",
@@ -14,6 +14,7 @@
         "partner_firstname",
         "phone_validation",
         "account_payment_partner",
+        "account_invoice_constraint_chronology",
         "pms_api_rest",  # temporal
         "pms_partner_identification",
         "partner_identification_unique",

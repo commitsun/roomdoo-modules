@@ -192,6 +192,16 @@ msgid "Cash session note"
 msgstr ""
 
 #. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/models/account_move.py:0
+#, python-format
+msgid ""
+"Chronology conflict: this invoice cannot be validated with date %(date)s "
+"because there are drafts with an earlier date: %(drafts)s. Validate them "
+"first or remove their date."
+msgstr ""
+
+#. module: pms_fastapi
 #: model:ir.model,name:pms_fastapi.model_res_partner
 msgid "Contact"
 msgstr ""
@@ -593,6 +603,13 @@ msgstr ""
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
 #, python-format
 msgid "Invoice creation failed"
+msgstr ""
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
+#, python-format
+msgid "Invoice date before the refund"
 msgstr ""
 
 #. module: pms_fastapi
@@ -1436,6 +1453,15 @@ msgstr ""
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #, python-format
 msgid "The contact has no fiscal identification number configured."
+msgstr ""
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
+#, python-format
+msgid ""
+"The corrected invoice cannot be dated %(date)s: the refund of the original "
+"is dated %(refund_date)s and the invoice that replaces it cannot be earlier."
 msgstr ""
 
 #. module: pms_fastapi

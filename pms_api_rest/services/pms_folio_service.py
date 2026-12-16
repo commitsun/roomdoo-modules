@@ -1070,7 +1070,9 @@ class PmsFolioService(Component):
                                 "reservation_id": reservation_record.id,
                                 "is_board_service": service.isBoardService,
                                 **self.env["pms.folio"]._board_guest_type_vals(
-                                    service.productId, service.isBoardService
+                                    service.productId,
+                                    service.isBoardService,
+                                    service.boardServiceLineId,
                                 ),
                                 "service_line_ids": [
                                     (
@@ -1133,6 +1135,13 @@ class PmsFolioService(Component):
                                         "day_qty": service.quantity,
                                     }
                                 )
+                # The board services the app did not send (or sent without
+                # saying the guests they are for) are the server's: the ones
+                # the board service makes the guests of the property consume
+                if not external_app and reservation_record.board_service_id:
+                    reservation_record.with_context(
+                        skip_compute_board_service_ids=False
+                    )._compute_board_service_ids()
                 # Force compute board service default if not board service is set
                 # REVIEW: Precharge the board service in the app form?
                 if not reservation_record.board_service_id:
@@ -2665,7 +2674,18 @@ class PmsFolioService(Component):
                     # if proposed reservation and not board_service_id in vals,
                     # get board_day_price from the already-billed board services
                     # of the proposed reservation (same value for every day).
-                    if proposed_reservation and not vals.get("board_service_id"):
+                    # The same goes for a reservation with board services
+                    # without guest type (kept from before board services were
+                    # products): its board services are left as they are even
+                    # if the board service changes, so the price to deduct is
+                    # the one of the board services it already has.
+                    keeps_board_services = proposed_reservation and any(
+                        service.is_board_service and not service.board_guest_type
+                        for service in proposed_reservation.service_ids
+                    )
+                    if proposed_reservation and (
+                        not vals.get("board_service_id") or keeps_board_services
+                    ):
                         avg = sum(
                             proposed_reservation.service_ids.filtered(
                                 lambda s: s.is_board_service
@@ -3241,16 +3261,27 @@ class PmsFolioService(Component):
                     )
                     if reservation.services is None:
                         reservation.services = []
+                    guests = {
+                        "adults": adults or 0,
+                        "children": children or 0,
+                        "all": (adults or 0) + (children or 0),
+                    }
                     for (
+                        line_id,
                         product,
-                        _guest_type,
-                    ) in board_service_record._get_board_service_products(
-                        adults or 0, children or 0
+                        guest_type,
+                    ) in board_service_record._get_api_board_lines(
+                        pms_folio_info.pmsPropertyId
+                        or reservation_record.pms_property_id.id,
+                        reservation.roomTypeId or reservation_record.room_type_id.id,
                     ):
+                        if not guests[guest_type]:
+                            continue
                         reservation.services.append(
                             PmsServiceInfo(
                                 productId=product.id,
                                 isBoardService=True,
+                                boardServiceLineId=line_id,
                             )
                         )
         return pms_folio_info

@@ -78,10 +78,14 @@ class ChannelWubookPmsRoomTypeListener(Component):
         types deriving their price from it on the pricelist bindings of the
         backends any of them is bound to, on the default window."""
         # The derivation is configuration: follow it whatever the access of
-        # the user changing it
-        room_types = record.sudo()
+        # the user changing it. Only the connector managers can read the
+        # bindings, and a hotel manager who cannot must not have the change
+        # refused for that: the bindings are searched, and the export staged,
+        # as superuser.
+        env = record.env(su=True)
+        room_types = record.with_env(env)
         room_types |= room_types._get_price_derivation_descendants()
-        room_type_bindings = self.env["channel.wubook.pms.room.type"].search(
+        room_type_bindings = env["channel.wubook.pms.room.type"].search(
             [
                 ("odoo_id", "in", room_types.ids),
                 ("no_export", "=", False),
@@ -90,11 +94,11 @@ class ChannelWubookPmsRoomTypeListener(Component):
         )
         if not room_type_bindings:
             return
-        pricelist_bindings = self.env["channel.wubook.product.pricelist"].search(
+        pricelist_bindings = env["channel.wubook.product.pricelist"].search(
             [
                 ("backend_id", "in", room_type_bindings.backend_id.ids),
                 ("external_id", "!=", False),
             ]
         )
         for pricelist_binding in pricelist_bindings:
-            buffer_room_type_prices_export(self.env, pricelist_binding, room_types)
+            buffer_room_type_prices_export(env, pricelist_binding, room_types)

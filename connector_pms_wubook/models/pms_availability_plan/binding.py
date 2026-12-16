@@ -93,6 +93,11 @@ class ChannelWubookPmsAvailabilityPlanBinding(models.Model):
         A plan that inherits configures what its parents configure, so the
         whole chain counts: leaving out a type the child does not restate
         would stop publishing it instead of publishing what it inherits.
+
+        Archived types are left out whatever the context: the exporter gets
+        this binding from the binder, which looks it up with
+        ``active_test=False``. An archived type may have no room on Wubook
+        any more, and Wubook refuses the whole update for one unknown room.
         """
         self.ensure_one()
         backend = self.backend_id
@@ -114,12 +119,16 @@ class ChannelWubookPmsAvailabilityPlanBinding(models.Model):
         nosync = (
             backend.backend_type_id.child_id.room_type_class_ids.get_nosync_shortnames()
         )
-        bindings = self.env["channel.wubook.pms.room.type"].search(
-            [
-                ("backend_id", "=", backend.id),
-                ("odoo_id", "in", list(configured_ids)),
-                ("external_id", "!=", False),
-            ]
+        bindings = (
+            self.env["channel.wubook.pms.room.type"]
+            .with_context(active_test=True)
+            .search(
+                [
+                    ("backend_id", "=", backend.id),
+                    ("odoo_id", "in", list(configured_ids)),
+                    ("external_id", "!=", False),
+                ]
+            )
         )
         return bindings.odoo_id.filtered(
             lambda room_type: room_type.class_id.default_code not in nosync

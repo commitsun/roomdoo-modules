@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse, Response
 from odoo import SUPERUSER_ID, Command, _, api, fields, models, tools
 from odoo.exceptions import MissingError, UserError
 from odoo.osv import expression
-from odoo.tools.misc import get_lang
+from odoo.tools.misc import format_date, get_lang
 
 from odoo.addons.account.models.account_move import AccountMove
 from odoo.addons.base.models.ir_mail_server import MailDeliveryException
@@ -159,6 +159,15 @@ async def edit_invoice(
     confirmRefund=true, generate a full refund that cancels the original
     and a new corrected invoice in draft (different id) whose `replaces`
     points to the original.
+
+    The corrected invoice does not inherit the dates of the original: sent
+    back unchanged, or null, they leave it undated, and it takes the current
+    date when it is validated. A different invoiceDate is kept, and refused
+    with 422 if it is earlier than the refund.
+
+    A validated invoice whose only change is `narration` is not refunded:
+    the notes are written on the invoice itself (same id) and confirmRefund
+    is not needed.
     """
     return (
         env["pms_api_invoice.invoice_router.helper"]
@@ -602,6 +611,13 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                         _("Invoice not editable"),
                         _("Cancelled invoices cannot be edited."),
                     )
+                if invoice.state == "posted" and self._edit_changes_only_narration(
+                    invoice, payload
+                ):
+                    # The notes are not part of what the invoice bills, so
+                    # they are corrected on the invoice itself.
+                    invoice.write({"narration": payload.narration})
+                    return InvoiceDetail.from_account_move(invoice)
                 if invoice.state == "posted" and not confirm_refund:
                     self._raise_problem(
                         409,
@@ -639,6 +655,47 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
         except _ApiProblem as problem:
             return problem.response
         return InvoiceDetail.from_account_move(result)
+
+    def _edit_changes_only_narration(self, invoice, payload):
+        """Tell whether the request leaves the invoice as it is, notes aside.
+
+        The request is a full replacement, so it is compared with what the
+        invoice holds now, as the client read it: customer, folio lines with
+        their quantity and description, down payments and dates. Anything
+        that cannot be matched counts as a change, and the invoice is then
+        refunded and replaced as usual.
+        """
+        various = self.env.ref("pms.various_pms_partner", raise_if_not_found=False)
+        if payload.partner is None:
+            if not various or invoice.partner_id.commercial_partner_id != various:
+                return False
+        elif payload.partner != invoice.partner_id.id:
+            return False
+        if payload.invoiceDate and payload.invoiceDate != invoice.invoice_date:
+            return False
+        due_date = payload.invoiceDateDue
+        if due_date and due_date != invoice.invoice_date_due:
+            return False
+        current = InvoiceDetail.from_account_move(invoice)
+        if sorted(payload.downpaymentLines) != sorted(current.downpaymentLines):
+            return False
+        current_lines = {line.id: line for line in current.folioLines}
+        if sorted(line.id for line in payload.folioLines) != sorted(current_lines):
+            return False
+        precision = self.env["decimal.precision"].precision_get(
+            "Product Unit of Measure"
+        )
+        for line in payload.folioLines:
+            current_line = current_lines.get(line.id)
+            if (
+                not current_line
+                or line.description != current_line.description
+                or tools.float_compare(
+                    line.quantity, current_line.quantity, precision_digits=precision
+                )
+            ):
+                return False
+        return True
 
     def _edit_resolve_sale_lines(self, payload):
         line_ids = [fl.id for fl in payload.folioLines]
@@ -892,11 +949,10 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
         )
         write_vals = {
             "partner_id": partner.id,
+            "invoice_date": payload.invoiceDate,
             "narration": payload.narration,
             "invoice_line_ids": vals["invoice_line_ids"],
         }
-        if payload.invoiceDate:
-            write_vals["invoice_date"] = payload.invoiceDate
         if payload.invoiceDateDue:
             write_vals["invoice_date_due"] = payload.invoiceDateDue
         invoice.write(write_vals)
@@ -951,9 +1007,39 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             credit_note.action_post()
         return credit_note
 
+    def _edit_replacement_invoice_date(self, invoice, payload):
+        """Return the date the replacement of a posted invoice keeps, if any.
+
+        The client sends back the date it loaded from the original, so a date
+        equal to the original one is not a choice of the user. Copying it
+        would date the replacement before the refund that precedes it, which
+        breaks the chronology of the journal. Such a replacement stays
+        undated and takes the current date when it is validated. A date the
+        user did change is kept, as long as it is not earlier than the refund.
+        """
+        requested = payload.invoiceDate
+        if not requested or requested == invoice.invoice_date:
+            return None
+        refund_date = fields.Date.context_today(invoice)
+        if requested < refund_date:
+            self._raise_problem(
+                422,
+                "/errors/invoice-date-before-refund",
+                _("Invoice date before the refund"),
+                _(
+                    "The corrected invoice cannot be dated %(date)s: the "
+                    "refund of the original is dated %(refund_date)s and the "
+                    "invoice that replaces it cannot be earlier.",
+                    date=format_date(self.env, requested),
+                    refund_date=format_date(self.env, refund_date),
+                ),
+            )
+        return requested
+
     def _edit_posted_invoice(
         self, invoice, payload, sale_lines, downpayment_lines, partner
     ):
+        invoice_date = self._edit_replacement_invoice_date(invoice, payload)
         receivable_lines = invoice.line_ids.filtered(
             lambda line: line.account_id.account_type
             in ("asset_receivable", "liability_payable")
@@ -963,11 +1049,14 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
         vals = self._edit_compute_invoice_vals(
             payload, sale_lines, downpayment_lines, partner
         )
-        if payload.invoiceDate:
-            vals["invoice_date"] = payload.invoiceDate
-            vals["date"] = payload.invoiceDate
-        if payload.invoiceDateDue:
-            vals["invoice_date_due"] = payload.invoiceDateDue
+        if invoice_date:
+            vals["invoice_date"] = invoice_date
+            vals["date"] = invoice_date
+        # Same rule as the invoice date: the due date of the original is not
+        # carried over, the replacement computes its own.
+        due_date = payload.invoiceDateDue
+        if due_date and due_date != invoice.invoice_date_due:
+            vals["invoice_date_due"] = due_date
         vals["narration"] = payload.narration
         vals["replaces_invoice_id"] = invoice.id
         try:

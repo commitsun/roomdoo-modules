@@ -3,6 +3,7 @@ from . import test_availability_plan_service
 from . import test_checkin_partner_residence_state
 from . import test_external_folio_guest_name
 from . import test_external_folio_room_assignment
+from . import test_external_folio_legacy_board
 from . import test_folio_invoiced_error_code
 from . import test_invoice_lock_display_date
 from . import test_board_service_billed_day_price
@@ -20,6 +21,7 @@ from . import test_reservation_cancel_date
 from . import test_folio_list_reservation_price
 from . import test_api_l10n_hooks
 from . import test_portal_token_second_factor
+from . import test_board_service_lines_app
 from . import test_dashboard_archived_rooms
 from . import test_channel_lang
 from . import test_user_service_access
@@ -34,3 +36,4 @@ from . import test_cors_origins
 from . import test_channel_inventory_service
 from . import test_pricelist_derivation
 from . import test_pricelist_item_remove
+from . import test_product_search_board_services

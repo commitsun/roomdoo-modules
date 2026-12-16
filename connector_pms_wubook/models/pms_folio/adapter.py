@@ -10,6 +10,10 @@ from odoo.addons.connector_pms.components.adapter import ChannelAdapterError
 
 from ...models.pms_reservation.mapper_import import get_room_type
 
+# What a channel sends as the board of a night that has none: no code at all,
+# or -1, as a number or as a string depending on the channel.
+NIGHT_WITHOUT_BOARD = {None, -1, "-1"}
+
 
 def roomdays_board(room):
     """Board of the room when every night carries the same one.
@@ -18,7 +22,7 @@ def roomdays_board(room):
     with no board are ignored, and ``nb`` is no board at all.
     """
     codes = {day.get("board_code") for day in room.get("roomdays") or []}
-    codes.discard(None)
+    codes -= NIGHT_WITHOUT_BOARD
     if len(codes) != 1:
         return None
     code = codes.pop()

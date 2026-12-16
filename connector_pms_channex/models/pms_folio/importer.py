@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
 import datetime
+import logging
 
 from odoo import _
 
@@ -9,6 +10,9 @@ from odoo.addons.component.core import Component
 
 from ..booking_revision.booking_revision import _channex_cancels
 from ..common.board import board_unit
+from ..common.ota_payment import RETRYABLE_ERRORS
+
+_logger = logging.getLogger(__name__)
 
 
 class ChannelChannexPmsFolioImporter(Component):
@@ -66,11 +70,17 @@ class ChannelChannexPmsFolioImporter(Component):
         )
 
     def _after_import(self, binding):
-        if _channex_cancels(self.channex_message):
+        cancels = _channex_cancels(self.channex_message)
+        if cancels:
             result = self._channex_cancel_booking(binding)
         else:
             self._channex_price_board_services(binding)
             result = self._channex_reconfirm(binding)
+        # In the transaction that confirms the folio, so whatever reads it next
+        # -- a notification rule among them -- finds it paid.
+        self._channex_import_ota_payments(
+            binding, cancelled_now=cancels and binding.odoo_id.state == "cancel"
+        )
         # The import runs with exports silenced, and not only Channex's: no
         # listener of any channel manager noticed the nights it took or freed.
         # Every reservation of the folio is published, whatever its state: the
@@ -81,6 +91,41 @@ class ChannelChannexPmsFolioImporter(Component):
         # the property have to stop selling the room it took.
         binding.odoo_id.reservation_ids._connector_publish_availability()
         return result
+
+    def _channex_import_ota_payments(self, binding, cancelled_now):
+        """Register on the folio what the OTA says it charged the guest.
+
+        Opt-in per channel: nothing happens unless the channel of the booking
+        is set up to register payments. Whatever fails in it must not lose the
+        booking: its work is rolled back, logged and noted on the folio.
+        Concurrency errors are raised, so that queue_job retries the message.
+        """
+        if not binding._channex_registers_ota_payments():
+            return
+        # Flush what the import left pending outside of the savepoint: inside,
+        # its failures would be taken for failures of the payment and noted,
+        # where they have always failed the message.
+        self.env.flush_all()
+        try:
+            with self.env.cr.savepoint():
+                binding._channex_sync_ota_payments(cancelled_now)
+        except RETRYABLE_ERRORS:
+            raise
+        except Exception as error:
+            _logger.exception(
+                "Folio %s: the payment the OTA collected could not be registered",
+                binding.odoo_id.id,
+            )
+            try:
+                with self.env.cr.savepoint():
+                    binding._channex_notify_ota_payment_error(error)
+            except RETRYABLE_ERRORS:
+                raise
+            except Exception:
+                _logger.exception(
+                    "Folio %s: the OTA payment error could not be noted",
+                    binding.odoo_id.id,
+                )
 
     def _channex_price_board_services(self, binding):
         """Each night of a board service at what its rate plan published for

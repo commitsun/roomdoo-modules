@@ -387,17 +387,18 @@ Only for development or testing purpose, do not use in production.
 <ul class="simple">
 <li><a class="reference internal" href="#usage" id="toc-entry-1">Usage</a><ul>
 <li><a class="reference internal" href="#channels" id="toc-entry-2">Channels</a></li>
-<li><a class="reference internal" href="#availability" id="toc-entry-3">Availability</a></li>
-<li><a class="reference internal" href="#rate-plans" id="toc-entry-4">Rate plans</a></li>
-<li><a class="reference internal" href="#rates-and-restrictions" id="toc-entry-5">Rates and restrictions</a></li>
-<li><a class="reference internal" href="#what-channex-cannot-be-told" id="toc-entry-6">What Channex cannot be told</a></li>
+<li><a class="reference internal" href="#payments-collected-by-the-ota" id="toc-entry-3">Payments collected by the OTA</a></li>
+<li><a class="reference internal" href="#availability" id="toc-entry-4">Availability</a></li>
+<li><a class="reference internal" href="#rate-plans" id="toc-entry-5">Rate plans</a></li>
+<li><a class="reference internal" href="#rates-and-restrictions" id="toc-entry-6">Rates and restrictions</a></li>
+<li><a class="reference internal" href="#what-channex-cannot-be-told" id="toc-entry-7">What Channex cannot be told</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#bug-tracker" id="toc-entry-7">Bug Tracker</a></li>
-<li><a class="reference internal" href="#credits" id="toc-entry-8">Credits</a><ul>
-<li><a class="reference internal" href="#authors" id="toc-entry-9">Authors</a></li>
-<li><a class="reference internal" href="#contributors" id="toc-entry-10">Contributors</a></li>
-<li><a class="reference internal" href="#maintainers" id="toc-entry-11">Maintainers</a></li>
+<li><a class="reference internal" href="#bug-tracker" id="toc-entry-8">Bug Tracker</a></li>
+<li><a class="reference internal" href="#credits" id="toc-entry-9">Credits</a><ul>
+<li><a class="reference internal" href="#authors" id="toc-entry-10">Authors</a></li>
+<li><a class="reference internal" href="#contributors" id="toc-entry-11">Contributors</a></li>
+<li><a class="reference internal" href="#maintainers" id="toc-entry-12">Maintainers</a></li>
 </ul>
 </li>
 </ul>
@@ -429,8 +430,45 @@ the whole installation, so it is mapped once.</p>
 <p>A channel removed from Channex is deactivated rather than deleted, so bookings
 already attributed to it still resolve to their agency.</p>
 </div>
+<div class="section" id="payments-collected-by-the-ota">
+<h2><a class="toc-backref" href="#toc-entry-3">Payments collected by the OTA</a></h2>
+<p>Some OTAs charge the guest themselves – prepaid Booking.com, Airbnb – and
+Channex says so on the booking: <tt class="docutils literal">payment_collect</tt> is <tt class="docutils literal">ota</tt>. The connector
+can register that amount on the folio as a payment, so the folio is not left
+pending and nobody asks the guest to pay it again. It is disabled by default
+and enabled per channel, in the channels of the backend: tick <em>Register OTA
+Payments</em> and choose the incoming payment method of the journal the OTA settles
+the money in. From then on, the staff stops registering those payments by hand.</p>
+<p>Every message of the booking compares what the OTA says it charged with what
+the connector already registered on the folio, and registers the difference,
+dated on the day of the import (hotel time). It runs in the same transaction
+that confirms the folio, so whatever reads the folio next finds it paid. Notes
+on the folio tell the staff what happened:</p>
+<ul class="simple">
+<li>Payments only go up. When the OTA reports less than what was registered,
+nothing is cancelled nor refunded: a note asks to review the payments.</li>
+<li>A payment registered automatically is never registered again, even if the
+staff cancels or edits it.</li>
+<li>Cancellations keep the payments and register no refund: a note asks to
+review the cancellation penalty and the refund. Nothing is ever registered
+on a cancelled folio.</li>
+<li>Not registered either, with a note: folios that already had payments
+registered by hand before the first automatic one, and amounts in a
+currency different from the folio’s.</li>
+<li>The whole amount is registered even if it exceeds the folio total (e.g.
+extras not in the folio yet); a note warns about it.</li>
+<li>If the payment cannot be registered (e.g. a misconfigured journal), the
+booking is imported anyway and a note explains why.</li>
+</ul>
+<p>Bookings taken in before their channel was set up are registered with the next
+message the OTA sends, or right away with the button of the Channex binding,
+in the <em>Connectors</em> tab of the folio, which asks Channex what the booking says
+now. What the booking says, and what was registered, is shown there too, and
+each message of the log of bookings records who collects it, the payment type
+and the commission of the OTA.</p>
+</div>
 <div class="section" id="availability">
-<h2><a class="toc-backref" href="#toc-entry-3">Availability</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-4">Availability</a></h2>
 <p>The availability of every room type on Channex is published on its own as it
 changes: a reservation made, moved or cancelled, a room added or archived, an
 inventory rule of the property, or a booking imported from Channex itself. What
@@ -466,7 +504,7 @@ entered the window are published on their own.</p>
 changes on it.</p>
 </div>
 <div class="section" id="rate-plans">
-<h2><a class="toc-backref" href="#toc-entry-4">Rate plans</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-5">Rate plans</a></h2>
 <p>A pricelist is sold through Channex once it is connected: chosen under <em>Rate
 plans</em> on the backend, or with <em>Connect to a channel</em> on the <em>Connectors</em> tab
 of the pricelist, which is the same. Taking it out of the backend’s list is
@@ -493,7 +531,7 @@ is not forced: the job is left failed, saying so, and running it again once the
 rate plan is unmapped on Channex takes it down.</p>
 </div>
 <div class="section" id="rates-and-restrictions">
-<h2><a class="toc-backref" href="#toc-entry-5">Rates and restrictions</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-6">Rates and restrictions</a></h2>
 <p>Every rate plan is published night by night as pms prices and restricts it, on
 its own as anything changes: a pricelist item, of the pricelist or of the one
 it is priced from; the occupancy rules; the occupancy a room type is priced
@@ -513,7 +551,7 @@ pricelist’s occupancy rule for the room type, plus what a child adds to the
 board service.</p>
 </div>
 <div class="section" id="what-channex-cannot-be-told">
-<h2><a class="toc-backref" href="#toc-entry-6">What Channex cannot be told</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-7">What Channex cannot be told</a></h2>
 <p>Two things pms can do have no way to reach Channex, so a pricelist sold
 through Channex is not allowed them. Whatever would bring one in is refused
 with an error that says why and how to put it right: editing a price or a
@@ -536,7 +574,7 @@ that end today or later: those over are not published again.</p>
 </div>
 </div>
 <div class="section" id="bug-tracker">
-<h1><a class="toc-backref" href="#toc-entry-7">Bug Tracker</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-8">Bug Tracker</a></h1>
 <p>Bugs are tracked on <a class="reference external" href="https://github.com/commitsun/roomdoo-modules/issues">GitHub Issues</a>.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us to smash it by providing a detailed and welcomed
@@ -544,21 +582,21 @@ If you spotted it first, help us to smash it by providing a detailed and welcome
 <p>Do not contact contributors directly about support or help with technical issues.</p>
 </div>
 <div class="section" id="credits">
-<h1><a class="toc-backref" href="#toc-entry-8">Credits</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-9">Credits</a></h1>
 <div class="section" id="authors">
-<h2><a class="toc-backref" href="#toc-entry-9">Authors</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-10">Authors</a></h2>
 <ul class="simple">
 <li>Roomdoo</li>
 </ul>
 </div>
 <div class="section" id="contributors">
-<h2><a class="toc-backref" href="#toc-entry-10">Contributors</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-11">Contributors</a></h2>
 <ul class="simple">
 <li>Roomdoo</li>
 </ul>
 </div>
 <div class="section" id="maintainers">
-<h2><a class="toc-backref" href="#toc-entry-11">Maintainers</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-12">Maintainers</a></h2>
 <p>This module is part of the <a class="reference external" href="https://github.com/commitsun/roomdoo-modules/tree/16.0/connector_pms_channex">commitsun/roomdoo-modules</a> project on GitHub.</p>
 <p>You are welcome to contribute.</p>
 </div>

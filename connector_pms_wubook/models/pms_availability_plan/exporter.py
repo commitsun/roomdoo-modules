@@ -60,8 +60,11 @@ class ChannelWubookPmsAvailabilityPlanExporter(Component):
         ref_room_type_ids = [row[0] for row in self.env.cr.fetchall()]
         if not ref_room_type_ids:
             return
+        # Active room types only, as the export itself (see
+        # _wubook_export_room_types): the binding comes with active_test=False.
         bound_ids = (
             self.env["channel.wubook.pms.room.type"]
+            .with_context(active_test=True)
             .search(
                 [
                     ("backend_id", "=", backend.id),

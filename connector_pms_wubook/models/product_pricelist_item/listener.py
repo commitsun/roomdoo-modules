@@ -152,10 +152,16 @@ def _flush_pending_pricelist_items(env):
     item-by-item: the per-binding buffers were already collapsing N
     item-level requests into one job, so feeding them with a single
     pricelist-level pass yields the same final set of jobs.
+
+    As superuser: the items may well have been changed by a user who can
+    read no binding (only the connector managers can), and what is exported
+    must not depend on who changed them. The jobs keep it, as queue_job
+    runs them with the access of the records they are enqueued on.
     """
     data = env.cr.precommit.data.pop(_PENDING_PRICELIST_ITEMS_KEY, None)
     if not data:
         return
+    env = env(su=True)
     Pricelist = env["product.pricelist"]
     for pricelist_id, entry in data.items():
         pricelist = Pricelist.browse(pricelist_id).exists()

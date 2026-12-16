@@ -53,6 +53,44 @@ msgstr ""
 
 #. module: connector_pms_channex
 #. odoo-python
+#: code:addons/connector_pms_channex/models/pms_folio/binding_ota_payments.py:0
+#, python-format
+msgid ""
+"%(channel)s now reports %(amount)s charged to the guest, less than the "
+"%(registered)s registered automatically. Refunds are not registered "
+"automatically: review the payments."
+msgstr ""
+
+#. module: connector_pms_channex
+#. odoo-python
+#: code:addons/connector_pms_channex/models/pms_folio/binding_ota_payments.py:0
+#, python-format
+msgid ""
+"%(channel)s reports %(amount)s charged to the guest, but the folio is in "
+"%(folio_currency)s. It has not been registered automatically."
+msgstr ""
+
+#. module: connector_pms_channex
+#. odoo-python
+#: code:addons/connector_pms_channex/models/pms_folio/binding_ota_payments.py:0
+#, python-format
+msgid ""
+"%(channel)s reports %(amount)s charged to the guest. The folio already has "
+"payments registered by hand, so it has not been registered automatically to "
+"avoid a duplicate."
+msgstr ""
+
+#. module: connector_pms_channex
+#. odoo-python
+#: code:addons/connector_pms_channex/models/pms_folio/binding_ota_payments.py:0
+#, python-format
+msgid ""
+"%(channel)s reports %(paid)s charged to the guest: payment of %(amount)s "
+"registered automatically."
+msgstr ""
+
+#. module: connector_pms_channex
+#. odoo-python
 #: code:addons/connector_pms_channex/models/common/backend.py:0
 #, python-format
 msgid "%(queued)s of %(total)s booking message(s) queued."
@@ -404,6 +442,11 @@ msgid "As Channex reports it, e.g. BookingCom."
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_booking_revision__payment_type
+msgid "As Channex states it, e.g. credit_card or bank_transfer."
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_booking_revision__currency
 msgid "As the OTA sold it."
 msgstr ""
@@ -665,6 +708,26 @@ msgid "Booking ID"
 msgstr ""
 
 #. module: connector_pms_channex
+#. odoo-python
+#: code:addons/connector_pms_channex/models/pms_folio/binding_ota_payments.py:0
+#, python-format
+msgid ""
+"Booking cancelled in %(channel)s, which had charged %(amount)s to the guest."
+" The folio is cancelled, so the payment has not been registered "
+"automatically: review the cancellation penalty and the refund."
+msgstr ""
+
+#. module: connector_pms_channex
+#. odoo-python
+#: code:addons/connector_pms_channex/models/pms_folio/binding_ota_payments.py:0
+#, python-format
+msgid ""
+"Booking cancelled in %(channel)s, which had charged %(amount)s to the guest."
+" The payment registered automatically is kept and no refund has been "
+"registered: review the cancellation penalty and the refund."
+msgstr ""
+
+#. module: connector_pms_channex
 #: model_terms:ir.ui.view,arch_db:connector_pms_channex.channel_channex_backend_view_form
 msgid "Booking notifications"
 msgstr ""
@@ -917,6 +980,7 @@ msgid ""
 msgstr ""
 
 #. module: connector_pms_channex
+#: model_terms:ir.ui.view,arch_db:connector_pms_channex.pms_folio_view_form
 #: model_terms:ir.ui.view,arch_db:connector_pms_channex.pms_property_view_form
 #: model_terms:ir.ui.view,arch_db:connector_pms_channex.pms_room_type_view_form
 #: model_terms:ir.ui.view,arch_db:connector_pms_channex.product_pricelist_view_form
@@ -946,6 +1010,11 @@ msgstr ""
 #. module: connector_pms_channex
 #: model_terms:ir.ui.view,arch_db:connector_pms_channex.channel_channex_booking_revision_view_tree
 msgid "Channex Booking Revisions"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__channex_channel_id
+msgid "Channex Channel"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -1047,6 +1116,13 @@ msgstr ""
 #: code:addons/connector_pms_channex/components/adapter.py:0
 #, python-format
 msgid "Channex is unreachable: %s"
+msgstr ""
+
+#. module: connector_pms_channex
+#. odoo-python
+#: code:addons/connector_pms_channex/models/pms_folio/binding_ota_payments.py:0
+#, python-format
+msgid "Channex no longer holds booking %s."
 msgstr ""
 
 #. module: connector_pms_channex
@@ -1206,6 +1282,12 @@ msgid "Code"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_booking_revision__payment_collect
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__payment_collect
+msgid "Collected by"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__color
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__color
 msgid "Color Index"
@@ -1248,6 +1330,7 @@ msgid "Companies that refers to partner"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_channel__company_id
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__company_id
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__company_id
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__company_id
@@ -1471,6 +1554,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_room_type__currency_id
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_product_pricelist__currency_id
 msgid "Currency"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__ota_payment_currency
+msgid "Currency (ISO code) of the amount the OTA reports."
 msgstr ""
 
 #. module: connector_pms_channex
@@ -2345,6 +2433,13 @@ msgid "Income Account"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_channel__payment_method_line_id
+msgid ""
+"Incoming payment method of the journal the OTA settles the money it collects"
+" in."
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__cancelled_reason
 msgid "Indicates cause of cancelled"
 msgstr ""
@@ -3117,7 +3212,24 @@ msgstr ""
 
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_channel__ota_id
+#: model:ir.model.fields.selection,name:connector_pms_channex.selection__channel_channex_booking_revision__payment_collect__ota
+#: model:ir.model.fields.selection,name:connector_pms_channex.selection__channel_channex_pms_folio__payment_collect__ota
 msgid "OTA"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__ota_payment_currency
+msgid "OTA Payment Currency"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_channel__payment_method_line_id
+msgid "OTA Payment Method"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__ota_payment_ids
+msgid "OTA Payments"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -3135,6 +3247,11 @@ msgstr ""
 msgid ""
 "OTA code and reservation code together, as Channex composes it, e.g. "
 "BDC-3333333333."
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_booking_revision__ota_commission
+msgid "OTA commission"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -3206,6 +3323,11 @@ msgid "Ota Name"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__ota_payment_notes
+msgid "Ota Payment Notes"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_booking_revision__ota_reservation_code
 msgid "Ota Reservation Code"
 msgstr ""
@@ -3228,6 +3350,11 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__invoices_paid
 msgid "Paid Out"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__ota_paid_amount
+msgid "Paid at the OTA"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -3311,6 +3438,11 @@ msgid "Payment Tokens"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_booking_revision__payment_type
+msgid "Payment Type"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__payment_term_id
 msgid "Payment terms for current folio."
 msgstr ""
@@ -3323,6 +3455,11 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__transaction_ids
 msgid "Payments made through payment acquirer"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__ota_payment_ids
+msgid "Payments registered automatically from what the OTA says it charged."
 msgstr ""
 
 #. module: connector_pms_channex
@@ -3519,6 +3656,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__pms_property_id
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__odoo_id
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_property__partner_id
+#: model:ir.model.fields.selection,name:connector_pms_channex.selection__channel_channex_booking_revision__payment_collect__property
+#: model:ir.model.fields.selection,name:connector_pms_channex.selection__channel_channex_pms_folio__payment_collect__property
 msgid "Property"
 msgstr ""
 
@@ -3622,6 +3761,11 @@ msgid ""
 msgstr ""
 
 #. module: connector_pms_channex
+#: model_terms:ir.ui.view,arch_db:connector_pms_channex.pms_folio_view_form
+msgid "Read the OTA payment from Channex"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model_terms:ir.ui.view,arch_db:connector_pms_channex.channel_channex_backend_view_form
 msgid ""
 "Read the messages Channex is holding for this property and queue one job per"
@@ -3667,9 +3811,27 @@ msgid "Refused by Channex"
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_channel__register_ota_payments
+msgid "Register OTA Payments"
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_channel__register_ota_payments
+msgid ""
+"Register on the folio, as a payment, what the OTA says it has already "
+"charged the guest: the bookings it collects itself, such as prepaid "
+"Booking.com or Airbnb. From then on nobody registers those payments by hand."
+msgstr ""
+
+#. module: connector_pms_channex
 #: model_terms:ir.ui.view,arch_db:connector_pms_channex.channel_channex_backend_view_form
 msgid ""
 "Register this address on Channex, or point the one already registered at it."
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__ota_paid_registered
+msgid "Registered from the OTA"
 msgstr ""
 
 #. module: connector_pms_channex
@@ -4176,6 +4338,13 @@ msgid ""
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__ota_payment_notes
+msgid ""
+"Technical field: last value of every kind of OTA payment note posted on the "
+"folio, so that new messages do not repeat them."
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__note
 msgid "Terms and conditions"
 msgstr ""
@@ -4193,6 +4362,13 @@ msgid ""
 msgstr ""
 
 #. module: connector_pms_channex
+#. odoo-python
+#: code:addons/connector_pms_channex/models/pms_folio/binding_ota_payments.py:0
+#, python-format
+msgid "The OTA"
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__vat
 msgid ""
 "The Tax Identification Number. Values here will be validated based on the "
@@ -4206,6 +4382,15 @@ msgid "The administrative manager in the folio"
 msgstr ""
 
 #. module: connector_pms_channex
+#. odoo-python
+#: code:addons/connector_pms_channex/models/pms_folio/binding_ota_payments.py:0
+#, python-format
+msgid ""
+"The amount %(channel)s reports as charged to the guest could not be "
+"registered automatically (%(error)s). Review the payments of the folio."
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__invoice_count
 msgid "The amount of invoices in out invoice and out refund status"
 msgstr ""
@@ -4213,6 +4398,15 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__pending_amount
 msgid "The amount that remains to be paid"
+msgstr ""
+
+#. module: connector_pms_channex
+#. odoo-python
+#: code:addons/connector_pms_channex/models/pms_folio/binding_ota_payments.py:0
+#, python-format
+msgid ""
+"The amount the OTA charged (%(amount)s) exceeds the folio total (%(total)s):"
+" it probably includes extras that are not in the folio."
 msgstr ""
 
 #. module: connector_pms_channex
@@ -4251,6 +4445,20 @@ msgstr ""
 msgid ""
 "The channel code Channex reports, e.g. BookingCom. Rows appear as channels "
 "are discovered; Channex publishes no reliable list of them."
+msgstr ""
+
+#. module: connector_pms_channex
+#. odoo-python
+#: code:addons/connector_pms_channex/models/pms_folio/binding_ota_payments.py:0
+#, python-format
+msgid ""
+"The channel of folio %s does not register the payments the OTA collects. "
+"Tick it in the channels of the Channex backend first."
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__channex_channel_id
+msgid "The channel that sold the booking, as its last message says."
 msgstr ""
 
 #. module: connector_pms_channex
@@ -4405,6 +4613,15 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__reference
 msgid "The payment communication of this sale order."
+msgstr ""
+
+#. module: connector_pms_channex
+#. odoo-python
+#: code:addons/connector_pms_channex/models/channex_channel/channel.py:0
+#, python-format
+msgid ""
+"The payment method of %(channel)s belongs to %(journal_company)s, not to the"
+" company of the property, %(company)s."
 msgstr ""
 
 #. module: connector_pms_channex
@@ -4637,6 +4854,15 @@ msgid "Title"
 msgstr ""
 
 #. module: connector_pms_channex
+#. odoo-python
+#: code:addons/connector_pms_channex/models/channex_channel/channel.py:0
+#, python-format
+msgid ""
+"To register the payments %s collects, choose the incoming payment method "
+"they are settled in."
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,field_description:connector_pms_channex.field_channel_channex_pms_folio__amount_total
 msgid "Total"
 msgstr ""
@@ -4674,6 +4900,14 @@ msgstr ""
 #. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_property__debit
 msgid "Total amount you have to pay to this vendor."
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__ota_paid_registered
+msgid ""
+"Total registered automatically on this folio from what the OTA says it "
+"charged. It never decreases, so payments cancelled or edited by the staff "
+"are never registered again."
 msgstr ""
 
 #. module: connector_pms_channex
@@ -4957,6 +5191,20 @@ msgid ""
 msgstr ""
 
 #. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_booking_revision__ota_commission
+msgid ""
+"What the OTA charges the hotel for the booking. Channex reports it for "
+"Booking.com and Airbnb only."
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__ota_paid_amount
+msgid ""
+"What the OTA says it charged the guest for the whole booking. Zero when the "
+"property collects."
+msgstr ""
+
+#. module: connector_pms_channex
 #: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_booking_revision__channel_id
 msgid ""
 "What the agency is resolved by. Channex does not document it on this "
@@ -4994,6 +5242,20 @@ msgstr ""
 msgid ""
 "Where Channex is told to call. It hangs off the web base URL, so it is only "
 "reachable once that is a public address."
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_pms_folio__payment_collect
+msgid ""
+"Who charges the guest, as the booking says. Empty when Channex does not say,"
+" which usually means the property."
+msgstr ""
+
+#. module: connector_pms_channex
+#: model:ir.model.fields,help:connector_pms_channex.field_channel_channex_booking_revision__payment_collect
+msgid ""
+"Who charges the guest, as the message says: the OTA when the guest already "
+"paid it. Empty when Channex does not say, which usually means the property."
 msgstr ""
 
 #. module: connector_pms_channex
