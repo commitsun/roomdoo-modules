@@ -285,6 +285,20 @@ msgstr ""
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
+#, python-format
+msgid "Down payment %s is already deducted in another invoice or refunded."
+msgstr ""
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
+#, python-format
+msgid "Down payment not available"
+msgstr ""
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
 #, python-format
 msgid "Down-payment invoice out of scope"
@@ -1241,6 +1255,13 @@ msgstr ""
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #, python-format
 msgid "Refund confirmation required"
+msgstr ""
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
+#, python-format
+msgid "Refunded invoices cannot be edited."
 msgstr ""
 
 #. module: pms_fastapi

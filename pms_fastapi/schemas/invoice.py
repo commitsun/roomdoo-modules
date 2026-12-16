@@ -520,9 +520,7 @@ class InvoiceDetail(PmsBaseModel):
             lambda fl: not fl.is_downpayment
         )
         downpayment_invoices = (
-            invoice_lines.mapped("folio_line_ids")
-            .filtered("is_downpayment")
-            .invoice_lines.move_id
+            invoice_lines.folio_line_ids._get_downpayment_invoices() - account_move
         )
         data["folioLines"] = [
             FolioLineDetail(

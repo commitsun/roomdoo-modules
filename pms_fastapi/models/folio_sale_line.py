@@ -27,6 +27,18 @@ class FolioSaleLine(models.Model):
             )
             line.amount_to_invoice = taxes["total_included"]
 
+    def _get_downpayment_invoices(self):
+        """Return the invoices that charged these down-payment lines.
+
+        A down-payment line is also linked to the invoices that deduct it and
+        to the refunds of any of them, which are left out.
+        """
+        return self.filtered("is_downpayment").invoice_lines.move_id.filtered(
+            lambda move: move.move_type == "out_invoice"
+            and not move.reversed_entry_id
+            and move._is_downpayment()
+        )
+
     def _prepare_invoice_line(self, qty=False, invoice_fpos=None, **optional_values):
         res = super()._prepare_invoice_line(
             qty=qty, invoice_fpos=invoice_fpos, **optional_values

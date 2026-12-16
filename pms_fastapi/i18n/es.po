@@ -282,6 +282,20 @@ msgstr "Escaneo de documentos no disponible"
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
+#, python-format
+msgid "Down payment %s is already deducted in another invoice or refunded."
+msgstr "El anticipo %s ya está descontado en otra factura o abonado."
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
+#, python-format
+msgid "Down payment not available"
+msgstr "Anticipo no disponible"
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
 #, python-format
 msgid "Down-payment invoice out of scope"
@@ -1239,6 +1253,13 @@ msgstr "Registro no encontrado"
 #, python-format
 msgid "Refund confirmation required"
 msgstr "Se requiere confirmación del abono"
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
+#, python-format
+msgid "Refunded invoices cannot be edited."
+msgstr "Las facturas rectificadas no se pueden editar."
 
 #. module: pms_fastapi
 #: model:ir.model.fields.selection,name:pms_fastapi.selection__pms_checkin_partner__origin_input_data__regular_customer
