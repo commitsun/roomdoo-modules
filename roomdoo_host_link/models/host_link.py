@@ -19,6 +19,11 @@ PARAM_SECRET = "roomdoo_host_link.secret"
 PARAM_INSTANCE = "roomdoo_host_link.instance"
 PARAM_LAST_HEARTBEAT = "roomdoo_host_link.last_heartbeat"
 PARAM_VERSIONS = "roomdoo_host_link.versions_digest"
+PARAM_BOOKAI_AGENTS = "roomdoo_host_link.bookai_agents_digest"
+PARAM_BOOKAI_AGENTS_AT = "roomdoo_host_link.bookai_agents_sent_at"
+# The catalog of agents goes again once a day even without changes, in case
+# host refused or lost the last one.
+BOOKAI_AGENTS_EVERY = 24 * 60 * 60  # seconds
 TECHNICAL_LOGIN = "bookai-soporte"
 TECHNICAL_GROUPS = (
     "base.group_user",
@@ -178,6 +183,32 @@ class RoomdooHostLink(models.AbstractModel):
         return versions
 
     @api.model
+    def _bookai_agents(self):
+        """Active BookAI agents of the instance, or None without pms_bookai.
+
+        Host keeps a catalog of them so that its agents know whom they can ask.
+        """
+        if "bookai.agent" not in self.env:
+            return None
+        agents = (
+            self.env["bookai.agent"]
+            .sudo()
+            .search([("active", "=", True)], order="technical_name")
+        )
+        return [
+            {
+                "id": agent.id,
+                "technical_name": agent.technical_name,
+                "name": agent.name,
+                "description": agent.description or "",
+                "caller_type": agent.caller_type or "",
+                "tool_count": len(agent.tool_binding_ids),
+                "kb_document_count": len(agent.kb_binding_ids),
+            }
+            for agent in agents
+        ]
+
+    @api.model
     def _usage(self):
         """How the instance is used, without counting the technical user."""
         technical = (
@@ -224,6 +255,19 @@ class RoomdooHostLink(models.AbstractModel):
         if digest != icp.get_param(PARAM_VERSIONS):
             self._notify("versions", versions)
             icp.set_param(PARAM_VERSIONS, digest)
+        agents = self._bookai_agents()
+        if agents is not None:
+            digest = hashlib.sha256(
+                json.dumps(agents, sort_keys=True).encode()
+            ).hexdigest()
+            sent_at = float(icp.get_param(PARAM_BOOKAI_AGENTS_AT) or 0)
+            if (
+                digest != icp.get_param(PARAM_BOOKAI_AGENTS)
+                or time.time() - sent_at >= BOOKAI_AGENTS_EVERY
+            ):
+                self._notify("bookai_agents", {"agents": agents})
+                icp.set_param(PARAM_BOOKAI_AGENTS, digest)
+                icp.set_param(PARAM_BOOKAI_AGENTS_AT, str(time.time()))
         last = float(icp.get_param(PARAM_LAST_HEARTBEAT) or 0)
         if time.time() - last >= HEARTBEAT_EVERY:
             self._notify("heartbeat", self._usage())

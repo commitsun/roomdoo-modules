@@ -4,6 +4,7 @@
 import logging
 
 from odoo.addons.component.core import Component
+from odoo.addons.connector.exception import IDMissingInBackend
 
 from ...components.adapter import MAX_PAGES, NOT_FOUND, ChannexAPIError
 
@@ -70,6 +71,20 @@ class ChannelChannexBookingRevisionAdapter(Component):
             )
             if record.get("acknowledge_status") == "pending"
         ]
+
+    def booking(self, booking_id):
+        """The booking as it stands now, or an empty dict if Channex no longer
+        holds it.
+
+        For reading what it says, never for taking it in: Channex's
+        certification counts a booking read any other way than the feed as
+        never received.
+        """
+        try:
+            body = self.request("GET", f"bookings/{booking_id}")
+        except IDMissingInBackend:
+            return {}
+        return self._unwrap((body or {}).get("data"))
 
     def _collect(self, path, params):
         """Every page of a listing that reports ``meta.total``.

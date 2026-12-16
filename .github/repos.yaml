@@ -14,6 +14,7 @@
     oca: https://github.com/OCA/pms.git
   merges:
     - oca 16.0
+    - oca refs/pull/496/head # pms: room type images and room size
   target: oca 16.0
 
 ./deps/rest-framework:

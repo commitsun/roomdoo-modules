@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Roomdoo
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="pms_folio_view_form" model="ir.ui.view">
+        <field name="name">pms.folio.channex.connector.form</field>
+        <field name="model">pms.folio</field>
+        <field name="inherit_id" ref="connector_pms.pms_folio_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook/page[@name='connector']">
+                <separator string="Channex" />
+                <field name="channel_channex_bind_ids" nolabel="1">
+                    <tree create="false" delete="false">
+                        <field name="backend_id" />
+                        <field name="external_id" />
+                        <field name="revision_external_id" optional="hide" />
+                        <field name="revision_inserted_at" optional="show" />
+                        <field name="channex_channel_id" optional="show" />
+                        <field name="payment_collect" optional="show" />
+                        <field name="ota_paid_amount" optional="show" />
+                        <field name="ota_payment_currency" optional="hide" />
+                        <field name="ota_paid_registered" optional="hide" />
+                        <field
+              name="ota_payment_ids"
+              widget="many2many_tags"
+              optional="show"
+            />
+                        <button
+              type="object"
+              name="action_channex_read_ota_payment"
+              title="Read the OTA payment from Channex"
+              class="fa fa-money"
+            />
+                    </tree>
+                </field>
+            </xpath>
+        </field>
+    </record>
+</odoo>

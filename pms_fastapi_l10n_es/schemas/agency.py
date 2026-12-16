@@ -5,5 +5,7 @@ class AgencyIdImageComercial(agency.AgencyIdImage, extends=True):
     @classmethod
     def parse_common_fields(cls, partner) -> dict:
         data = super().parse_common_fields(partner)
-        data["name"] = partner.comercial or partner.name
+        # The trade name field may not exist here: see schemas/contact.py
+        comercial = partner.comercial if "comercial" in partner._fields else False
+        data["name"] = comercial or partner.name
         return data

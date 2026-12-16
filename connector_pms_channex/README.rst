@@ -74,6 +74,45 @@ the whole installation, so it is mapped once.
 A channel removed from Channex is deactivated rather than deleted, so bookings
 already attributed to it still resolve to their agency.
 
+Payments collected by the OTA
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Some OTAs charge the guest themselves -- prepaid Booking.com, Airbnb -- and
+Channex says so on the booking: ``payment_collect`` is ``ota``. The connector
+can register that amount on the folio as a payment, so the folio is not left
+pending and nobody asks the guest to pay it again. It is disabled by default
+and enabled per channel, in the channels of the backend: tick *Register OTA
+Payments* and choose the incoming payment method of the journal the OTA settles
+the money in. From then on, the staff stops registering those payments by hand.
+
+Every message of the booking compares what the OTA says it charged with what
+the connector already registered on the folio, and registers the difference,
+dated on the day of the import (hotel time). It runs in the same transaction
+that confirms the folio, so whatever reads the folio next finds it paid. Notes
+on the folio tell the staff what happened:
+
+* Payments only go up. When the OTA reports less than what was registered,
+  nothing is cancelled nor refunded: a note asks to review the payments.
+* A payment registered automatically is never registered again, even if the
+  staff cancels or edits it.
+* Cancellations keep the payments and register no refund: a note asks to
+  review the cancellation penalty and the refund. Nothing is ever registered
+  on a cancelled folio.
+* Not registered either, with a note: folios that already had payments
+  registered by hand before the first automatic one, and amounts in a
+  currency different from the folio's.
+* The whole amount is registered even if it exceeds the folio total (e.g.
+  extras not in the folio yet); a note warns about it.
+* If the payment cannot be registered (e.g. a misconfigured journal), the
+  booking is imported anyway and a note explains why.
+
+Bookings taken in before their channel was set up are registered with the next
+message the OTA sends, or right away with the button of the Channex binding,
+in the *Connectors* tab of the folio, which asks Channex what the booking says
+now. What the booking says, and what was registered, is shown there too, and
+each message of the log of bookings records who collects it, the payment type
+and the commission of the OTA.
+
 Availability
 ~~~~~~~~~~~~
 

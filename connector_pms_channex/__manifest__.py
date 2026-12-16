@@ -4,7 +4,7 @@
 {
     "name": "PMS Connector Channex",
     "summary": "Channel PMS connector Channex.io",
-    "version": "16.0.1.9.3",
+    "version": "16.0.1.11.0",
     "license": "AGPL-3",
     "development_status": "Alpha",
     "category": "Connector",
@@ -29,6 +29,7 @@
         "views/pms_room_type_views.xml",
         "views/product_pricelist_views.xml",
         "views/product_template_views.xml",
+        "views/pms_folio_views.xml",
     ],
     "assets": {
         "web.assets_backend": [
