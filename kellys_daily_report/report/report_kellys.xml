@@ -1,14 +1,14 @@
 <?xml version="1.0" ?>
 <odoo>
     <report
-    id="report_kellysrooms"
-    string="Reporte kellysrooms"
-    model="kellysrooms"
-    report_type="qweb-pdf"
-    name="kellys_daily_report.template_kellysrooms"
-    file="kellys_daily_report.template_kellysrooms"
-    paperformat="report_kellys_paperformat"
-  />
+        id="report_kellysrooms"
+        string="Reporte kellysrooms"
+        model="kellysrooms"
+        report_type="qweb-pdf"
+        name="kellys_daily_report.template_kellysrooms"
+        file="kellys_daily_report.template_kellysrooms"
+        paperformat="report_kellys_paperformat"
+    />
 
     <template id="template_kellysrooms_css">
         <style>
@@ -123,8 +123,8 @@
                             <t t-set="espie" t-value="False" />
                             <div class="pie">Impreso el
                                 <span
-                  t-esc="context_timestamp(datetime.datetime.now()).strftime('%d-%m-%Y a las %H:%M')"
-                />
+                                t-esc="context_timestamp(datetime.datetime.now()).strftime('%d-%m-%Y a las %H:%M')"
+                            />
                                 Habitaciones:
                                 <t t-esc="totalkelly" /></div>
                             <t t-set="totalkelly" t-value="0" />
@@ -132,13 +132,13 @@
                         </t>
                         <div class="marco" align="center">
                             <div class="titulo" align="center"><span
-                  t-field="o.kelly"
-                /><br />
+                                t-field="o.kelly"
+                            /><br />
                                 Habitaciones<br />
                                 <span
-                  t-field="o.clean_date"
-                  t-options='{"format": "d MMMM Y"}'
-                />
+                                t-field="o.clean_date"
+                                t-options='{"format": "d MMMM Y"}'
+                            />
                             </div>
                         </div>
                     </t>
@@ -151,13 +151,13 @@
                         <t t-if="o.checkin != ''">
                             <div class="datos col span_2_of_2">Entrada
                                 <t t-if="o.checkin == 'no prevista'">
-                                    <span t-field="o.checkin" />
-                                </t>
+                                <span t-field="o.checkin" />
+                            </t>
                                 <t t-else="">
-                                    <span
-                    t-esc="datetime.datetime.strptime(o.checkin, '%Y-%m-%d').strftime('%d de %B')"
-                  />
-                                </t>
+                                <span
+                                    t-esc="datetime.datetime.strptime(o.checkin, '%Y-%m-%d').strftime('%d de %B')"
+                                />
+                            </t>
                             </div>
                         </t>
                         <div class="notas col span_2_of_2" align="left">
@@ -172,12 +172,12 @@
                         <div class="tipo col span_1_of_2">CLIENTE</div>
                         <div class="datos col span_2_of_2">Del
                             <span
-                t-esc="datetime.datetime.strptime(o.checkin, '%Y-%m-%d').strftime('%d de %b')"
-              />
+                            t-esc="datetime.datetime.strptime(o.checkin, '%Y-%m-%d').strftime('%d de %b')"
+                        />
                             al
                             <span
-                t-esc="datetime.datetime.strptime(o.checkout, '%Y-%m-%d').strftime('%d de %b')"
-              />
+                            t-esc="datetime.datetime.strptime(o.checkout, '%Y-%m-%d').strftime('%d de %b')"
+                        />
                         </div>
                         <div class="notas col span_2_of_2" align="left">
                             <span t-field="o.notas" />
@@ -191,12 +191,12 @@
                         <div class="tipo col span_1_of_2">REVISAR</div>
                         <div class="datos col span_2_of_2">Entrada
                             <span
-                t-esc="datetime.datetime.strptime(o.checkin, '%Y-%m-%d').strftime('%d de %b')"
-              />
+                            t-esc="datetime.datetime.strptime(o.checkin, '%Y-%m-%d').strftime('%d de %b')"
+                        />
                             al
                             <span
-                t-esc="datetime.datetime.strptime(o.checkout, '%Y-%m-%d').strftime('%d de %b')"
-              />
+                            t-esc="datetime.datetime.strptime(o.checkout, '%Y-%m-%d').strftime('%d de %b')"
+                        />
                         </div>
                         <div class="notas col span_2_of_2" align="left">
                             <span t-field="o.notas" />
@@ -210,12 +210,12 @@
                         <div class="tipo col span_1_of_2">STAFF</div>
                         <div class="datos col span_2_of_2">Del
                             <span
-                t-esc="datetime.datetime.strptime(o.checkin, '%Y-%m-%d').strftime('%d de %b')"
-              />
+                            t-esc="datetime.datetime.strptime(o.checkin, '%Y-%m-%d').strftime('%d de %b')"
+                        />
                             al
                             <span
-                t-esc="datetime.datetime.strptime(o.checkout, '%Y-%m-%d').strftime('%d de %b')"
-              />
+                            t-esc="datetime.datetime.strptime(o.checkout, '%Y-%m-%d').strftime('%d de %b')"
+                        />
                         </div>
                         <div class="notas col span_2_of_2" align="left">
                             <span t-field="o.notas" />
@@ -225,11 +225,12 @@
                 <div class="pie">
                     <p>Impreso el
                     <span
-              t-esc="context_timestamp(datetime.datetime.now()).strftime('%d %B %Y a las %H:%M')"
-            />
+                        t-esc="context_timestamp(datetime.datetime.now()).strftime('%d %B %Y a las %H:%M')"
+                    />
                     </p>
                     <p>Habitaciones:
-                    <t t-esc="totalkelly" /></p></div>
+                    <t t-esc="totalkelly" /></p>
+                </div>
             </div>
         </t>
     </template>
