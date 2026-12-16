@@ -5,6 +5,7 @@ from fastapi import HTTPException, Request
 from odoo import models
 from odoo.exceptions import AccessDenied
 
+from odoo.addons.auth_jwt.exceptions import UnauthorizedInvalidToken
 from odoo.addons.pms_fastapi.dependencies import PublicEnv
 from odoo.addons.pms_fastapi.models.fastapi_endpoint import pms_api_router
 
@@ -87,6 +88,15 @@ class PmsFastapiLoginEndpoint(models.AbstractModel):
         return response
 
     def _refresh_token(self, token):
+        validator = (
+            self.env["auth.jwt.validator"].sudo()._get_validator_by_name("api_pms")
+        )
+        # Only tokens signed with the current secret count, so rotating the
+        # secret ends every session of the front at once.
+        try:
+            validator._decode(token, secret=validator.refresh_token_secret)
+        except UnauthorizedInvalidToken as e:
+            raise AccessDenied() from e
         user = self.env["res.users"].get_user_by_refresh_token(token)
         user.retire_refresh_token(token)
         return self._get_login_response_with_cookies(user)

@@ -6,7 +6,7 @@ from odoo import fields
 
 from odoo.addons.pms_fastapi.tests.common import CommonTestPmsApi
 
-from ..models.res_users import REFRESH_TOKEN_REUSE_INTERVAL
+from ..models.res_users import REFRESH_TOKEN_REUSE_INTERVAL, refresh_token_digest
 
 
 class TestRefreshToken(CommonTestPmsApi):
@@ -18,11 +18,16 @@ class TestRefreshToken(CommonTestPmsApi):
         )
 
     def _token_record(self, token):
-        return self.env["fastapi.user.refresh.token"].search([("token", "=", token)])
+        return self.env["fastapi.user.refresh.token"].search(
+            [("token", "=", refresh_token_digest(token))]
+        )
 
     def _login_token(self, test_client):
-        self._login(test_client)
-        return self.test_user.fastapi_refresh_token_ids.token
+        # The table only keeps a digest: the token itself is in the cookie.
+        return self._login(test_client).cookies.get("refresh")
+
+    def _validator(self):
+        return self.env["auth.jwt.validator"].sudo()._get_validator_by_name("api_pms")
 
     def test_a_token_just_exchanged_still_renews_the_session(self):
         with self._create_test_client() as test_client:
@@ -68,6 +73,83 @@ class TestRefreshToken(CommonTestPmsApi):
             )
 
             response = self._refresh(test_client, token)
+
+            self.assertEqual(
+                response.status_code, status.HTTP_401_UNAUTHORIZED, response.text
+            )
+
+    def test_the_table_keeps_a_digest_not_the_token(self):
+        with self._create_test_client() as test_client:
+            token = self._login_token(test_client)
+
+            stored = self.test_user.fastapi_refresh_token_ids.mapped("token")
+
+            self.assertTrue(token)
+            self.assertEqual(stored, [refresh_token_digest(token)])
+            self.assertNotIn(token, stored)
+
+    def test_a_new_password_ends_the_sessions(self):
+        with self._create_test_client() as test_client:
+            token = self._login_token(test_client)
+
+            self.test_user.password = "another-supersecret"
+
+            self.assertFalse(self._token_record(token))
+            response = self._refresh(test_client, token)
+            self.assertEqual(
+                response.status_code, status.HTTP_401_UNAUTHORIZED, response.text
+            )
+
+    def test_archiving_the_user_ends_the_sessions(self):
+        with self._create_test_client() as test_client:
+            token = self._login_token(test_client)
+
+            self.test_user.active = False
+
+            self.assertFalse(self._token_record(token))
+            response = self._refresh(test_client, token)
+            self.assertEqual(
+                response.status_code, status.HTTP_401_UNAUTHORIZED, response.text
+            )
+
+    def test_an_archived_user_cannot_renew_a_token_left_behind(self):
+        with self._create_test_client() as test_client:
+            token = self._login_token(test_client)
+            # Archived behind the ORM's back, so the token row survives.
+            self.env.cr.execute(
+                "UPDATE res_users SET active = false WHERE id = %s",
+                (self.test_user.id,),
+            )
+            self.test_user.invalidate_recordset(["active"])
+
+            response = self._refresh(test_client, token)
+
+            self.assertTrue(self._token_record(token))
+            self.assertEqual(
+                response.status_code, status.HTTP_401_UNAUTHORIZED, response.text
+            )
+
+    def test_rotating_the_refresh_secret_ends_the_sessions(self):
+        with self._create_test_client() as test_client:
+            token = self._login_token(test_client)
+            validator = self._validator()
+
+            validator.refresh_token_secret = "rotated-" + (
+                validator.refresh_token_secret or ""
+            )
+
+            response = self._refresh(test_client, token)
+            self.assertEqual(
+                response.status_code, status.HTTP_401_UNAUTHORIZED, response.text
+            )
+
+    def test_a_token_that_is_not_signed_is_refused(self):
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            forged = "not-a-signed-token"
+            self.test_user._add_refresh_token(forged, 3600)
+
+            response = self._refresh(test_client, forged)
 
             self.assertEqual(
                 response.status_code, status.HTTP_401_UNAUTHORIZED, response.text
