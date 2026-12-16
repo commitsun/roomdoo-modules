@@ -393,6 +393,18 @@ class BookaiMcpServer(models.Model):
 
     def unlink(self):
         webhook_data = self._bookai_webhook_payload()
+        # The tools of a server go with it, and with them their bindings to
+        # agents. A tool left without its server would still be bound and
+        # active, and BooKAI would look it up by name: with one entry of the
+        # same server per agent, that is the entry (the key) of another agent.
+        tools = (
+            self.env["bookai.tool"]
+            .sudo()
+            .with_context(active_test=False)
+            .search([("mcp_server_id", "in", self.ids)])
+        )
+        tools.with_context(active_test=False).agent_binding_ids.unlink()
+        tools.unlink()
         result = super().unlink()
         self._notify_bookai_webhook_delete(webhook_data)
         return result
