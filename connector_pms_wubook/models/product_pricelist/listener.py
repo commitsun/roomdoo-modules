@@ -66,6 +66,5 @@ class ChannelWubookProductPricelistListener(Component):
                 binding.with_delay().export_flattened()
             else:
                 binding.with_delay(
-                    identity_key="wubook_export_record:%s:%s"
-                    % (binding._name, binding.id)
+                    identity_key=f"wubook_export_record:{binding._name}:{binding.id}"
                 ).export_record(binding.backend_id, record)

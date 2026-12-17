@@ -42,12 +42,12 @@ class MockWubookServer:
     # main methods
     def fetch_rooms_mock(self, token, lcode, **kwargs):
         if lcode not in self.data:
-            return -1, "The property '%s' does not exist" % lcode
+            return -1, f"The property '{lcode}' does not exist"
         return 0, list(self.data[lcode].values())
 
     def fetch_single_room_mock(self, token, lcode, rcode, **kwargs):
         if lcode not in self.data:
-            return -1, "The property '%s' does not exist" % lcode
+            return -1, f"The property '{lcode}' does not exist"
         if rcode not in self.data[lcode]:
             return -2, f"The room type '{rcode}' does not exist on property '{lcode}'"
         return 0, [self.data[lcode][rcode]]
@@ -109,7 +109,7 @@ class MockWubookServer:
         for k in self._meta_fields:
             del data[k]
         if lcode not in self.data:
-            return -1, "The property '%s' does not exist" % lcode
+            return -1, f"The property '{lcode}' does not exist"
         if rid not in self.data[lcode]:
             return -2, f"The room type '{rid}' does not exist on property '{lcode}'"
         res, info = self._check_unique_keys(lcode, data, exclude=True)
@@ -133,8 +133,8 @@ class MockWubookServer:
                 if tuple([rec[x] for x in ukf]) == ukv:
                     return (
                         -1,
-                        "Duplicate values on property '%s': unique key '%s' -> '%s'"
-                        % (lcode, ukn, ukv),
+                        f"Duplicate values on property '{lcode}': unique key "
+                        f"'{ukn}' -> '{ukv}'",
                     )
         return 0, None
 
@@ -194,7 +194,9 @@ class MockWubookServer:
 #             if set(uk_t).issubset(fields):
 #                 key = tuple([values[x] for x in uk_t])
 #                 if key in self._index_data[backend_id]:
-#                     raise Exception("UK {} duplicated inserting {}".format(key, values))
+#                     raise Exception(
+#                         "UK {} duplicated inserting {}".format(key, values)
+#                     )
 #                 self._index_data[backend_id][key] = _id_next
 #                 if _id_next in self._data[backend_id]:
 #                     raise Exception(

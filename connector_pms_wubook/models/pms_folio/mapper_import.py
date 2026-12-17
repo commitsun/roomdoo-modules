@@ -3,7 +3,6 @@
 import datetime
 import logging
 
-from odoo import _
 from odoo.exceptions import ValidationError
 
 from odoo.addons.component.core import Component
@@ -128,17 +127,18 @@ class ChannelWubookPmsFolioMapperImport(Component):
     @mapping
     def agency_id(self, record):
         if record["id_channel"] != 0:
-            # TODO refactor and create agency bindings and use connector tools as to_internal
+            # TODO refactor and create agency bindings and use connector tools as
+            #  to_internal
             agency = self.backend_record.backend_type_id.child_id.ota_ids.filtered(
                 lambda x: x.wubook_ota == record["id_channel"]
             ).agency_id
             if not agency:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         """Id Channel '%s' not found on mapping.
-                        Please check it on the Backend Type configuration"""
+                        Please check it on the Backend Type configuration""",
+                        record["id_channel"],
                     )
-                    % (record["id_channel"],)
                 )
             return {"agency_id": agency.id}
 
@@ -147,8 +147,10 @@ class ChannelWubookPmsFolioMapperImport(Component):
         modified_reservations = record["modified_reservations"]
         if len(modified_reservations) > 1:
             raise NotImplementedError(
-                _("Multiple modified reservations is not supported yet %s")
-                % (modified_reservations,)
+                self.env._(
+                    "Multiple modified reservations is not supported yet %s",
+                    str(modified_reservations),
+                )
             )
         if not modified_reservations or modified_reservations[0] == [
             record["reservation_code"]
@@ -275,7 +277,10 @@ class ChannelWubookPmsFolioChildMapperImport(Component):
                 days = [x["day"] for x in map_record.source["lines"]]
                 checkin, checkout = min(days), max(days) + datetime.timedelta(days=1)
                 reservation = reservations.filtered(
-                    lambda x: all(
+                    lambda x,
+                    room_type=room_type,
+                    checkin=checkin,
+                    checkout=checkout: all(
                         [
                             x.room_type_id == room_type,
                             x.checkin == checkin,

@@ -1,6 +1,6 @@
 # Copyright 2021 Eric Antones <eantones@nuobit.com>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 from ..common.wubook_window import accepted_window
 
@@ -151,11 +151,11 @@ class ChannelWubookPmsAvailabilityPlanBinding(models.Model):
                 binding = binder.wrap_record(rt)
                 if not binding or not binding.external_id:
                     raise NotImplementedError(
-                        _(
+                        self.env._(
                             "The Room type %s has no binding. Import of Odoo records "
-                            "without binding is not supported yet"
+                            "without binding is not supported yet",
+                            rt.name,
                         )
-                        % rt.name
                     )
                 external_ids.append(binding.external_id)
             domain.append(("id_room", "in", external_ids))
@@ -167,12 +167,12 @@ class ChannelWubookPmsAvailabilityPlanBinding(models.Model):
                 binding = binder.wrap_record(plan)
                 if not binding or not binding.external_id:
                     raise NotImplementedError(
-                        _(
+                        self.env._(
                             "The Availability Plan %s has no binding. "
                             "Import of Odoo records without binding is not "
-                            "supported yet"
+                            "supported yet",
+                            plan.name,
                         )
-                        % plan.name
                     )
                 external_ids.append(binding.external_id)
             domain.append(("id", "in", external_ids))

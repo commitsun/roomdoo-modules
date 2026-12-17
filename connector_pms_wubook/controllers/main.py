@@ -1,10 +1,8 @@
 # Copyright 2021 Eric Antones <eantones@nuobit.com>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+from urllib.parse import urljoin
 
-
-from werkzeug import urls
-
-from odoo import _, http
+from odoo import http
 from odoo.exceptions import ValidationError
 from odoo.http import request
 
@@ -17,7 +15,7 @@ WUBOOK_PUSH_BASE_URLS = {
 class WubookPushURL(http.Controller):
     # Called when created a reservation in wubook
     @http.route(
-        urls.url_join(WUBOOK_PUSH_BASE_URLS["reservations"], "<string:security_token>"),
+        urljoin(WUBOOK_PUSH_BASE_URLS["reservations"], "<string:security_token>"),
         type="http",
         cors="*",
         auth="public",
@@ -31,7 +29,7 @@ class WubookPushURL(http.Controller):
 
         # Correct Input?
         if not property_code or not reservation_code or not security_token:
-            raise ValidationError(_("Invalid Input Parameters!"))
+            raise ValidationError(request.env._("Invalid Input Parameters!"))
 
         # WuBook Check
         if reservation_code == "2000" and property_code == "1000":
@@ -51,7 +49,7 @@ class WubookPushURL(http.Controller):
             )
         )
         if not backend:
-            raise ValidationError(_("Can't found a backend!"))
+            raise ValidationError(request.env._("Can't found a backend!"))
 
         if backend.user_id:
             user = backend.user_id

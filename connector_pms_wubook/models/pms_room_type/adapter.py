@@ -1,6 +1,5 @@
 # Copyright 2021 Eric Antones <eantones@nuobit.com>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from odoo import _
 
 from odoo.addons.component.core import Component
 from odoo.addons.connector_pms.components.adapter import ChannelAdapterError
@@ -47,9 +46,13 @@ class ChannelWubookPmsRoomTypeAdapter(Component):
         params = self._prepare_parameters(values, ["id"], ["ancillary"])
         values = self._exec("fetch_single_room", *params)
         if not values:
-            raise ChannelAdapterError(_("No room type found with id '%s'") % _id)
+            raise ChannelAdapterError(
+                self.env._("No room type found with id '%s'", _id)
+            )
         if len(values) != 1:
-            raise ChannelAdapterError(_("Received more than one room %s") % (values,))
+            raise ChannelAdapterError(
+                self.env._("Received more than one room %s", str(values))
+            )
         self._format_values(values)
         return values[0]
 

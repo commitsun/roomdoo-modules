@@ -7,7 +7,7 @@ from datetime import datetime
 import pytz
 from markupsafe import Markup
 
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_compare
 from odoo.tools.misc import formatLang
@@ -180,7 +180,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
             notes.append(
                 (
                     "pending:" + "|".join(sorted(extra["key"] for extra in pending)),
-                    _(
+                    self.env._(
                         "Channel extras without product, not imported: "
                         "%(extras)s. Assign them a product in the channel "
                         "extras and apply it to the pending folios.",
@@ -215,7 +215,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
                 notes.append(
                     (
                         f"moved-invoiced:{key}:{service.id}",
-                        _(
+                        self.env._(
                             "The channel moved the stay of the extra "
                             "%(extra)s, but its service is invoiced, so it "
                             "stays on the cancelled room: review it.",
@@ -228,7 +228,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
                 notes.append(
                     (
                         f"moved-edited:{key}:{service.id}",
-                        _(
+                        self.env._(
                             "The channel moved the stay of the extra "
                             "%(extra)s: its service is created again as the "
                             "channel sends it, without the changes made by "
@@ -262,7 +262,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
             notes.append(
                 (
                     f"locked:{key}:{extra['qty']}:{extra['amount']}",
-                    _(
+                    self.env._(
                         "The channel changed the extra %(extra)s from %(old)s "
                         "to %(new)s, but its service was changed by hand or "
                         "invoiced, so it was not updated: review it.",
@@ -294,7 +294,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
                 (
                     f"update-failed:{key}:{extra['qty']}:{extra['amount']}:"
                     f"{_digest(error)}",
-                    _(
+                    self.env._(
                         "The channel changed the extra %(extra)s from %(old)s "
                         "to %(new)s, but its service could not be updated: "
                         "%(error)s",
@@ -319,7 +319,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
         notes.append(
             (
                 f"handmade:{extra['key']}:{extra['qty']}:{extra['amount']}",
-                _(
+                self.env._(
                     "The channel changed the extra %(extra)s from %(old)s to "
                     "%(new)s, but it is managed by hand in this folio: review "
                     "it.",
@@ -351,7 +351,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
             notes.append(
                 (
                     f"manual:{key}",
-                    _(
+                    self.env._(
                         "Channel extra %(extra)s not imported: the folio "
                         "already has %(product)s added by hand.",
                         extra=extra["name"],
@@ -378,7 +378,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
             notes.append(
                 (
                     f"failed:{key}:{_digest(error)}",
-                    _(
+                    self.env._(
                         "Channel extra %(extra)s not imported: %(error)s",
                         extra=extra["name"],
                         error=error,
@@ -401,7 +401,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
                     notes.append(
                         (
                             f"removed:{key}",
-                            _(
+                            self.env._(
                                 "The channel removed the extra %(extra)s, but "
                                 "its service was changed by hand or invoiced, "
                                 "so it was kept: review it.",
@@ -461,13 +461,13 @@ class ChannelWubookPmsFolioBinding(models.Model):
     def _channel_extras_check(self, folio, product, extra):
         """Return why ``extra`` cannot be imported as ``product``, if so."""
         if extra["amount"] < 0:
-            return _("its price is negative")
+            return self.env._("its price is negative")
         taxes = folio.fiscal_position_id.map_tax(
             product.taxes_id.filtered(lambda tax: tax.company_id == folio.company_id)
         )
         # The channel amounts are what the guest pays, taxes included
         if not all(tax.price_include for tax in taxes.flatten_taxes_hierarchy()):
-            return _(
+            return self.env._(
                 "the taxes of %(product)s are not included in its price",
                 product=product.display_name,
             )
@@ -576,7 +576,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
                     [
                         (
                             f"error:{_digest(message)}",
-                            _(
+                            self.env._(
                                 "Channel extras could not be imported: %(error)s",
                                 error=message[:500],
                             ),
@@ -601,7 +601,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
             total = f"{amount or 0.0:.2f} {currency_code}"
         else:
             total = formatLang(self.env, amount or 0.0, currency_obj=folio.currency_id)
-        return _("%(qty)s units, %(total)s", qty=qty, total=total)
+        return self.env._("%(qty)s units, %(total)s", qty=qty, total=total)
 
     def _channel_extras_list(self, folio, extras, currency_code=None):
         return ", ".join(
@@ -617,7 +617,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
     def _channel_extras_split_note(self, folio, payload, extras):
         return (
             "split:" + "|".join(sorted(extra["key"] for extra in extras)),
-            _(
+            self.env._(
                 "The channel split this booking into %(count)s folios and each "
                 "one repeats the extras of the whole booking, so they were not "
                 "imported: %(extras)s. Add them by hand to the folio they "
@@ -630,7 +630,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
     def _channel_extras_currency_note(self, folio, payload, extras):
         return (
             "currency:" + payload["currency"],
-            _(
+            self.env._(
                 "The channel extras are in %(currency)s and the folio in "
                 "%(folio_currency)s, so they were not imported: %(extras)s.",
                 currency=payload["currency"],

@@ -8,10 +8,7 @@
         <field name="inherit_id" ref="pms.pms_service_view_form" />
         <field name="arch" type="xml">
             <xpath expr="//field[@name='default_invoice_to']" position="after">
-                <field
-                    name="channel_extra_name"
-                    attrs="{'invisible': [('channel_extra_name', '=', False)]}"
-                />
+                <field name="channel_extra_name" invisible="not channel_extra_name" />
             </xpath>
         </field>
     </record>

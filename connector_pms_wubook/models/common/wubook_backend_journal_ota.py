@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import logging
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -63,7 +63,7 @@ class WubookBackendJournalOTA(models.Model):
                 or record.payment_method_line_id.payment_type != "inbound"
             ):
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "To register channel payments, the OTA payment mapping "
                         "needs an OTA and an incoming payment method."
                     )
@@ -77,7 +77,7 @@ class WubookBackendJournalOTA(models.Model):
                 ]
             ):
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "Only one payment mapping per OTA can register the "
                         "channel payments: %(ota)s already has one.",
                         ota=record.agency_id.display_name,

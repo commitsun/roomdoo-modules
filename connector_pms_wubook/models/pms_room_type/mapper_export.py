@@ -1,7 +1,6 @@
 # Copyright 2021 Eric Antones <eantones@nuobit.com>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import _
 from odoo.exceptions import ValidationError
 
 from odoo.addons.component.core import Component
@@ -31,25 +30,23 @@ class ChannelWubookPmsRoomTypeMapperExport(Component):
         code = record.default_code or ""
         if len(code) > 4:
             raise ValidationError(
-                _(
+                self.env._(
                     "Room type '%(name)s' has default code '%(code)s' "
                     "(%(length)d chars). Wubook accepts a maximum of 4 "
                     "characters for the room shortname. Please shorten "
-                    "the default code before connecting this room type."
+                    "the default code before connecting this room type.",
+                    name=record.display_name,
+                    code=code,
+                    length=len(code),
                 )
-                % {
-                    "name": record.display_name,
-                    "code": code,
-                    "length": len(code),
-                }
             )
         if not code:
             raise ValidationError(
-                _(
+                self.env._(
                     "Room type '%s' has no default code. Wubook requires "
-                    "a non-empty shortname (up to 4 chars)."
+                    "a non-empty shortname (up to 4 chars).",
+                    record.display_name,
                 )
-                % record.display_name
             )
         return {"shortname": code}
 
@@ -68,12 +65,13 @@ class ChannelWubookPmsRoomTypeMapperExport(Component):
         external_id = bs_binder.to_external(board_service, wrap=True)
         if not external_id:
             raise ValidationError(
-                _(
+                self.env._(
                     "External record of Board Service [%(code)s] %(room)s "
                     "does not exists. It should be exported in "
-                    "_export_dependencies"
+                    "_export_dependencies",
+                    code=board_service.default_code,
+                    room=record.name,
                 )
-                % {"code": board_service.default_code, "room": record.name}
             )
         return external_id
 
@@ -110,12 +108,13 @@ class ChannelWubookPmsRoomTypeMapperExport(Component):
         external_id = rc_binder.to_external(room_class, wrap=True)
         if not external_id:
             raise ValidationError(
-                _(
+                self.env._(
                     "External record of Room Class [%(code)s] %(room)s "
                     "does not exists. It should be exported in "
-                    "_export_dependencies"
+                    "_export_dependencies",
+                    code=room_class.id,
+                    room=room_class.name,
                 )
-                % {"code": room_class.id, "room": room_class.name}
             )
         return {"rtype": external_id}
 

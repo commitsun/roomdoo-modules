@@ -13,6 +13,8 @@ import functools
 from types import SimpleNamespace
 from unittest import mock
 
+from odoo.tests.common import tagged
+
 from odoo.addons.component.tests.common import TransactionComponentCase
 from odoo.addons.connector_pms_wubook.models.pms_folio.adapter import (
     ChannelWubookPmsFolioAdapter,
@@ -27,6 +29,7 @@ GET_ROOM_TYPE = (
 )
 
 
+@tagged("post_install", "-at_install")
 class TestRoomTypeOccupancy(TransactionComponentCase):
     @classmethod
     def setUpClass(cls):
@@ -46,8 +49,8 @@ class TestRoomTypeOccupancy(TransactionComponentCase):
                 [
                     {
                         "pms_property_id": self.pms_property.id,
-                        "name": "Room %s" % number,
-                        "short_name": "W%s" % number,
+                        "name": f"Room {number}",
+                        "short_name": f"W{number}",
                         "room_type_id": self.room_type_a.id,
                         "capacity": capacity,
                         "children_capacity": children_capacity,

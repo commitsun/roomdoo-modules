@@ -30,6 +30,6 @@ class ChannelWubookPmsRoomTypeClassExporter(Component):
         return any(
             [
                 self.binding.default_code
-                in self.backend_record.backend_type_id.child_id.room_type_class_ids.get_nosync_shortnames(),
+                in self.backend_record.backend_type_id.child_id.room_type_class_ids.get_nosync_shortnames(),  # noqa: E501
             ]
         )

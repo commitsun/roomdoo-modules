@@ -262,13 +262,17 @@ def _setup_channel_extras(cls):
     cls.company = cls.env["res.company"].create(
         {"name": "Channel Extras Co", "country_id": spain.id}
     )
+    tax_group = cls.env["account.tax.group"].create(
+        {"name": "Extras VAT", "company_id": cls.company.id}
+    )
     cls.tax_included = cls.env["account.tax"].create(
         {
             "name": "Extras VAT 10% included",
             "amount": 10.0,
             "amount_type": "percent",
             "type_tax_use": "sale",
-            "price_include": True,
+            "price_include_override": "tax_included",
+            "tax_group_id": tax_group.id,
             "company_id": cls.company.id,
             "country_id": spain.id,
         }
@@ -279,7 +283,8 @@ def _setup_channel_extras(cls):
             "amount": 21.0,
             "amount_type": "percent",
             "type_tax_use": "sale",
-            "price_include": False,
+            "price_include_override": "tax_excluded",
+            "tax_group_id": tax_group.id,
             "company_id": cls.company.id,
             "country_id": spain.id,
         }
@@ -605,7 +610,7 @@ class TestFolioChannelExtras(TransactionComponentCase):
                 "company_ids": [(6, 0, self.company.ids)],
                 "pms_property_id": self.pms_property.id,
                 "pms_property_ids": [(6, 0, self.pms_property.ids)],
-                "groups_id": [
+                "group_ids": [
                     (
                         6,
                         0,
@@ -910,7 +915,7 @@ class TestFolioChannelExtras(TransactionComponentCase):
         )
         self.assertEqual(row.action, "ignore")
         # Connector managers can move it
-        manager.groups_id |= self.env.ref("connector.group_connector_manager")
+        manager.group_ids |= self.env.ref("connector.group_connector_manager")
         row.with_user(manager).write({"backend_id": other_backend.id})
         self.assertEqual(row.backend_id, other_backend)
 

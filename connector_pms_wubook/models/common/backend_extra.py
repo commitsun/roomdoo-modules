@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import psycopg2
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError
 
 SERVICE_PRODUCT_DOMAIN = "[('type', '=', 'service'), ('is_pms_available', '=', True)]"
@@ -107,13 +107,10 @@ class ChannelWubookBackendExtra(models.Model):
         compute="_compute_service_count",
     )
 
-    _sql_constraints = [
-        (
-            "backend_normalized_name_uniq",
-            "unique(backend_id, normalized_name)",
-            "This extra is already mapped in this backend.",
-        ),
-    ]
+    _backend_normalized_name_uniq = models.Constraint(
+        "unique(backend_id, normalized_name)",
+        "This extra is already mapped in this backend.",
+    )
 
     @api.depends("name")
     def _compute_normalized_name(self):
@@ -129,16 +126,13 @@ class ChannelWubookBackendExtra(models.Model):
         groups = (
             self.env["pms.service"]
             .sudo()
-            .read_group(
+            ._read_group(
                 [("wubook_extra_id", "in", saved.ids)],
                 ["wubook_extra_id"],
-                ["wubook_extra_id"],
+                ["__count"],
             )
         )
-        counts = {
-            group["wubook_extra_id"][0]: group["wubook_extra_id_count"]
-            for group in groups
-        }
+        counts = {extra.id: count for extra, count in groups}
         for record in self:
             record.service_count = counts.get(record.id, 0)
 
@@ -153,7 +147,7 @@ class ChannelWubookBackendExtra(models.Model):
             and any(record.backend_id.id != vals["backend_id"] for record in self)
         ):
             raise AccessError(
-                _(
+                self.env._(
                     "Only connector managers can move a channel extra to another "
                     "backend."
                 )
@@ -209,8 +203,7 @@ class ChannelWubookBackendExtra(models.Model):
         It works on the extras stored with the last import of each folio, so
         nothing is asked to Wubook.
         """
-        self.check_access_rights("write")
-        self.check_access_rule("write")
+        self.check_access("write")
         updated = total = 0
         for record in self:
             for binding in record._pending_folio_bindings():
@@ -227,8 +220,8 @@ class ChannelWubookBackendExtra(models.Model):
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "title": _("Channel Extras"),
-                "message": _(
+                "title": self.env._("Channel Extras"),
+                "message": self.env._(
                     "%(updated)s of %(total)s pending folios updated.",
                     updated=updated,
                     total=total,

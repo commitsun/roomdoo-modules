@@ -2,7 +2,6 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import datetime
 
-from odoo import _
 from odoo.exceptions import ValidationError
 
 from odoo.addons.component.core import Component
@@ -92,12 +91,13 @@ class ChannelWubookPmsAvailabilityPlanMapperExport(Component):
             external_id = binder.to_external(room_type, wrap=True)
             if not external_id:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "External record of Room Type id [%(code)s] %(room)s "
                         "does not exists. It should be exported in "
-                        "_export_dependencies"
+                        "_export_dependencies",
+                        code=room_type.id,
+                        room=room_type.name,
                     )
-                    % {"code": room_type.id, "room": room_type.name}
                 )
             external_ids[room_type.id] = external_id
         return external_ids

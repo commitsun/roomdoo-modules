@@ -3,16 +3,14 @@
 
 """Characterization tests for the channel-aware search surface.
 
-These freeze the observable behaviour of ``pms.folio._name_search`` and of
-``pms.reservation.channel_external_ids`` before the generic binding registry
+These freeze the observable behaviour of the name search of ``pms.folio`` and
+of ``pms.reservation.channel_external_ids`` before the generic binding registry
 moves that logic up to ``connector_pms``, where it must resolve the bindings of
 every channel manager instead of Wubook's only.
 
-Known limitation, deliberately left as-is: the ``_name_search`` override on
-``pms.reservation`` is unreachable. ``pms.reservation.name_search`` (OCA ``pms``)
-delegates with ``super().name_search(name="", ...)``, blanking the term, so the
-connector's ``if name:`` branch never builds its domain. The test below pins
-that behaviour so the move does not silently change it.
+The channel id is not a search key of reservations: ``pms`` searches them by
+their name, their folio's and their room's. The test below pins that behaviour
+so the move does not silently change it.
 """
 
 import datetime
@@ -72,7 +70,7 @@ class TestChannelNameSearch(TransactionComponentCase):
     def _folio_name_search(self, term):
         return [r[0] for r in self.env["pms.folio"].name_search(term)]
 
-    # -- pms.folio._name_search -------------------------------------------
+    # -- pms.folio name search ---------------------------------------------
 
     def test_folio_found_by_name(self):
         self.assertIn(self.folio.id, self._folio_name_search(self.folio.name))
@@ -89,11 +87,10 @@ class TestChannelNameSearch(TransactionComponentCase):
     def test_folio_not_matched_by_another_backends_external_id(self):
         self.assertNotIn(self.folio.id, self._folio_name_search("111222"))
 
-    # -- pms.reservation: unreachable override -----------------------------
+    # -- pms.reservation name search ---------------------------------------
 
     def test_reservation_name_search_ignores_channel_external_id(self):
-        """OCA ``pms`` blanks the term before delegating, so the connector's
-        domain never runs and the channel id is not a search key here."""
+        """The channel id is not a search key of reservations."""
         res = self.env["pms.reservation"].name_search(str(EXTERNAL_ID))
         self.assertNotIn(self.reservation.id, [r[0] for r in res])
 

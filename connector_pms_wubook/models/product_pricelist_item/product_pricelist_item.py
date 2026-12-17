@@ -1,7 +1,5 @@
 # Copyright 2021 Eric Antones <eantones@nuobit.com>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from psycopg2.extensions import AsIs
-
 from odoo import api, fields, models
 
 AUTO_EXPORT_FIELDS = [
@@ -69,15 +67,19 @@ class ProductPricelistItem(models.Model):
                 event.notify(record, fields=list(vals))
         return super().write(vals)
 
-    def _write(self, vals):
-        cr = self._cr
-        if any([field in vals for field in AUTO_EXPORT_FIELDS]):
+    def _write_multi(self, vals_list):
+        cr = self.env.cr
+        ids = {
+            record.id
+            for record, vals in zip(self, vals_list, strict=True)
+            if any(field in vals for field in AUTO_EXPORT_FIELDS)
+        }
+        if ids:
             query = (
                 'UPDATE "channel_wubook_product_pricelist_item" '
-                'SET "actual_write_date"=%s WHERE odoo_id IN %%s'
-                % (AsIs("(now() at time zone 'UTC')"))
+                "SET \"actual_write_date\"=(now() at time zone 'UTC') "
+                "WHERE odoo_id IN %s"
             )
-            for sub_ids in cr.split_for_in_conditions(set(self.ids)):
+            for sub_ids in cr.split_for_in_conditions(ids):
                 cr.execute(query, [sub_ids])
-        res = super()._write(vals)
-        return res
+        return super()._write_multi(vals_list)

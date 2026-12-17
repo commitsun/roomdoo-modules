@@ -1,6 +1,5 @@
 # Copyright 2021 Eric Antones <eantones@nuobit.com>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from odoo import _
 
 from odoo.addons.component.core import Component
 from odoo.addons.connector_pms.components.adapter import ChannelAdapterError
@@ -16,20 +15,23 @@ class ChannelWubookPmsRoomTypeClassAdapter(Component):
     # pylint: disable=W8106
     def create(self, values):
         raise ChannelAdapterError(
-            _(
-                "Create operation is not supported on Room Class by Wubook. Values: %s. "
-                "Probably the cause is a wrong mapping of Room Classes on Wubook backend type"
-                % (values,)
+            self.env._(
+                "Create operation is not supported on Room Class by Wubook. "
+                "Values: %s. Probably the cause is a wrong mapping of Room Classes "
+                "on Wubook backend type",
+                str(values),
             )
         )
 
     def read(self, _id):
         values = self.search_read([("id", "=", _id)])
         if not values:
-            raise ChannelAdapterError(_("No Room Type Class found with id '%s'") % _id)
+            raise ChannelAdapterError(
+                self.env._("No Room Type Class found with id '%s'", _id)
+            )
         if len(values) != 1:
             raise ChannelAdapterError(
-                _("Received more than one class room %s") % (values,)
+                self.env._("Received more than one class room %s", str(values))
             )
         return values[0]
 
@@ -45,19 +47,22 @@ class ChannelWubookPmsRoomTypeClassAdapter(Component):
     # pylint: disable=W8106
     def write(self, _id, values):
         raise ChannelAdapterError(
-            _(
+            self.env._(
                 "Write operation is not supported on Room Class by Wubook. "
                 "Id: %(id)i, Values: %(vals)s. "
                 "Probably the cause is a wrong mapping "
-                "of Room Classes on Wubook backend type" % {"id": _id, "vals": values}
+                "of Room Classes on Wubook backend type",
+                id=_id,
+                vals=str(values),
             )
         )
 
     def delete(self, _id):
         raise ChannelAdapterError(
-            _(
-                "Delete operation is not supported on Room Class Service by Wubook. Id: %i"
-                % (_id,)
+            self.env._(
+                "Delete operation is not supported on Room Class Service by Wubook. "
+                "Id: %i",
+                _id,
             )
         )
 

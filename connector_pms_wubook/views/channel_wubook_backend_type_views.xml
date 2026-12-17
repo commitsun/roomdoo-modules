@@ -16,37 +16,34 @@
                         <page name="mappings" string="Mappings">
                             <separator string="Room Type Classes" />
                             <field name="room_type_class_ids" nolabel="1">
-                                <tree editable="bottom">
+                                <list editable="bottom">
                                     <field name="wubook_room_type" />
                                     <field
                                         name="room_type_shortname"
                                         string="Shortname"
-                                        attrs="{'required': [('wubook_room_type', '!=', False)]}"
+                                        required="wubook_room_type"
                                     />
-                                </tree>
+                                </list>
                             </field>
                             <separator string="Board Services" />
                             <field name="board_service_ids" nolabel="1">
-                                <tree editable="bottom">
+                                <list editable="bottom">
                                     <field name="wubook_board_service" />
                                     <field
                                         name="board_service_shortname"
                                         string="Shortname"
-                                        attrs="{'required': [('wubook_board_service', '!=', False)]}"
+                                        required="wubook_board_service"
                                     />
-                                </tree>
+                                </list>
                             </field>
                             <separator string="OTAs" />
                             <field name="ota_ids" nolabel="1">
-                                <tree editable="bottom">
+                                <list editable="bottom">
                                     <field name="wubook_ota" />
                                     <field name="import_channel_notes" />
-                                    <field
-                                        name="agency_id"
-                                        attrs="{'required': [('wubook_ota', '!=', False)]}"
-                                    />
+                                    <field name="agency_id" required="wubook_ota" />
                                     <field name="import_extras" />
-                                </tree>
+                                </list>
                             </field>
                         </page>
                     </notebook>

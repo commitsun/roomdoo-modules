@@ -1,7 +1,7 @@
 # Copyright 2026 Roomdoo
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -44,13 +44,10 @@ class ChannelWubookBackendBoardService(models.Model):
         help="The board service the price of the room type includes on Wubook",
     )
 
-    _sql_constraints = [
-        (
-            "board_service_uniq",
-            "unique(backend_id, room_type_id, board_service_id)",
-            "The board service is already set for this room type",
-        ),
-    ]
+    _board_service_uniq = models.Constraint(
+        "unique(backend_id, room_type_id, board_service_id)",
+        "The board service is already set for this room type",
+    )
 
     @api.constrains("backend_id", "room_type_id", "by_default")
     def _check_one_by_default(self):
@@ -66,8 +63,10 @@ class ChannelWubookBackendBoardService(models.Model):
                 > 1
             ):
                 raise ValidationError(
-                    _("Room type %s: only one board service can apply by default")
-                    % record.room_type_id.name
+                    self.env._(
+                        "Room type %s: only one board service can apply by default",
+                        record.room_type_id.name,
+                    )
                 )
 
     def _get_night_price(self, adults, children):

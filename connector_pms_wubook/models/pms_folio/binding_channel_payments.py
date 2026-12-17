@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 """Register on the folio the amount the channel reports as paid online."""
 
-from odoo import Command, _, fields, models
+from odoo import Command, fields, models
 from odoo.tools.misc import format_datetime, formatLang
 
 
@@ -146,7 +146,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
                 folio,
                 "split",
                 self._channel_payment_note_key(paid),
-                _(
+                self.env._(
                     "%(channel)s reports %(amount)s paid online for the whole "
                     "booking, which Wubook split in %(parts)s folios. It has "
                     "not been registered automatically: register it by hand "
@@ -168,7 +168,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
                 folio,
                 "currency",
                 f"{currency} {self._channel_payment_note_key(paid)}",
-                _(
+                self.env._(
                     "%(channel)s reports %(amount)s paid online, but the folio "
                     "is in %(folio_currency)s. It has not been registered "
                     "automatically.",
@@ -193,7 +193,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
                 folio,
                 "cancelled",
                 self._channel_payment_note_key(registered),
-                _(
+                self.env._(
                     "Booking cancelled in %(channel)s with %(amount)s paid "
                     "online. The payment registered automatically is kept and "
                     "no refund has been registered: review the cancellation "
@@ -207,7 +207,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
                 folio,
                 "cancelled_unpaid",
                 self._channel_payment_note_key(paid),
-                _(
+                self.env._(
                     "Booking cancelled in %(channel)s with %(amount)s paid "
                     "online. The folio is cancelled, so the payment has not "
                     "been registered automatically: review the cancellation "
@@ -229,7 +229,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
             folio,
             "pending",
             fields.Datetime.to_string(deadline),
-            _(
+            self.env._(
                 "%(channel)s: online payment pending until %(deadline)s. If "
                 "the guest does not pay, the channel will cancel the booking.",
                 channel=folio.agency_id.name,
@@ -259,7 +259,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
                 folio,
                 "lower",
                 self._channel_payment_note_key(paid),
-                _(
+                self.env._(
                     "%(channel)s now reports %(amount)s paid online, less than "
                     "the %(registered)s registered automatically. Refunds are "
                     "not registered automatically: review the payments.",
@@ -280,7 +280,8 @@ class ChannelWubookPmsFolioBinding(models.Model):
         folio_sudo = folio.sudo()
         manual_payments = (
             folio_sudo.payment_ids.filtered(
-                lambda pay: pay.state == "posted" and pay.payment_type == "inbound"
+                lambda pay: pay.state in ("in_process", "paid")
+                and pay.payment_type == "inbound"
             )
             - self.sudo().channel_payment_ids
         )
@@ -294,7 +295,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
             folio,
             "manual",
             self._channel_payment_note_key(paid),
-            _(
+            self.env._(
                 "%(channel)s reports %(amount)s paid online. The folio already "
                 "has payments registered by hand, so it has not been "
                 "registered automatically to avoid a duplicate.",
@@ -330,7 +331,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
             folio,
             "sibling",
             self._channel_payment_note_key(paid),
-            _(
+            self.env._(
                 "%(channel)s reports %(amount)s paid online for the whole "
                 "booking, already registered on another folio of the same "
                 "booking (%(folios)s). It has not been registered again.",
@@ -379,7 +380,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
             folio,
             "registered",
             None,
-            _(
+            self.env._(
                 "%(channel)s reports %(paid)s paid online: payment of "
                 "%(amount)s registered automatically.",
                 channel=channel,
@@ -392,7 +393,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
                 folio,
                 "exceeds",
                 self._channel_payment_note_key(paid),
-                _(
+                self.env._(
                     "The amount paid online (%(amount)s) exceeds the folio "
                     "total (%(total)s): it probably includes extras that are "
                     "not in the folio.",
@@ -414,7 +415,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
             folio,
             "error",
             reason[:200],
-            _(
+            self.env._(
                 "The amount %(channel)s reports as paid online could not be "
                 "registered automatically (%(error)s). Review the payments of "
                 "the folio.",

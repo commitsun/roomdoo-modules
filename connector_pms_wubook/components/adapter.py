@@ -7,7 +7,7 @@ import random
 import xmlrpc.client
 from contextlib import contextmanager, nullcontext
 
-from odoo import _, fields
+from odoo import fields
 from odoo.exceptions import ValidationError
 
 from odoo.addons.component.core import AbstractComponent
@@ -100,13 +100,12 @@ class ChannelCallControl:
         Outside a job the caller is a person waiting on a button, and there is
         nothing to reschedule, so it stays a ``ValidationError``.
         """
-        message = _(
-            "Too many calls to '%(function)s': %(number)i in last %(minuts)i minutes"
-        ) % {
-            "function": self.funcname,
-            "number": calls_int,
-            "minuts": self.method.time_window / 60,
-        }
+        message = self.obj.env._(
+            "Too many calls to '%(function)s': %(number)i in last %(minuts)i minutes",
+            function=self.funcname,
+            number=calls_int,
+            minuts=self.method.time_window / 60,
+        )
         if not self.obj.env.context.get("job_uuid"):
             raise ValidationError(message)
         wait = self._seconds_until_a_call_expires(domain)
@@ -214,7 +213,7 @@ class ChannelWubookAdapter(AbstractComponent):
             res, token = s.acquire_token(self.username, self.password, self.apikey)
             if res:
                 raise ChannelAdapterError(
-                    _("Error authorizing to endpoint. %(code)s") % {"code": token}
+                    self.env._("Error authorizing to endpoint. %(code)s", code=token)
                 )
         if pms_property:
             args = (self.property_code, *args)
@@ -236,13 +235,14 @@ class ChannelWubookAdapter(AbstractComponent):
             except xmlrpc.client.Fault as e:
                 if e.faultCode == 8002:
                     raise ChannelAdapterError(
-                        _(
+                        self.env._(
                             "Some of the resources (id's) not found on Backend "
                             "executing %(function)s(%(arguments)s). Probably they "
                             "have been "
-                            "deleted from the Backend"
+                            "deleted from the Backend",
+                            function=funcname,
+                            arguments=str(args),
                         )
-                        % {"function": funcname, "arguments": args}
                     ) from e
                 raise
             if res:
@@ -290,24 +290,24 @@ class ChannelWubookAdapter(AbstractComponent):
                     diff_days = (datetime.date.today() - dfrom).days
                     if diff_days > max_past_date:
                         raise ChannelAdapterError(
-                            _(
+                            self.env._(
                                 "Error executing function %(function)s with "
                                 "params %(argumenst)s. %(values)s. "
-                                "Wubook does not allow a 'dfrom' %(date)i days older"
+                                "Wubook does not allow a 'dfrom' %(date)i days older",
+                                function=funcname,
+                                arguments=str(args),
+                                values=str(data),
+                                date=diff_days,
                             )
-                            % {
-                                "function": funcname,
-                                "arguments": args,
-                                "values": data,
-                                "date": diff_days,
-                            }
                         )
                 raise ChannelAdapterError(
-                    _(
+                    self.env._(
                         "Error executing function %(function)s "
-                        "with params %(arguments)s. %(values)s"
+                        "with params %(arguments)s. %(values)s",
+                        function=funcname,
+                        arguments=str(args),
+                        values=str(data),
                     )
-                    % {"function": funcname, "arguments": args, "values": data}
                 )
             return data
         finally:
@@ -319,7 +319,7 @@ class ChannelWubookAdapter(AbstractComponent):
                 res, info = s.release_token(token)
                 if res:
                     raise ChannelAdapterError(
-                        _("Error releasing token. %(value)s") % {"value": info}
+                        self.env._("Error releasing token. %(value)s", value=str(info))
                     )
 
     def _prepare_field_type(self, field_data):
@@ -346,7 +346,9 @@ class ChannelWubookAdapter(AbstractComponent):
         missing_fields = list(set(mandatory) - set(values))
         if missing_fields:
             raise ChannelAdapterError(
-                _("Missing mandatory fields %(fields)s") % {"fields": missing_fields}
+                self.env._(
+                    "Missing mandatory fields %(fields)s", fields=str(missing_fields)
+                )
             )
 
         mandatory_values = [values[x] for x in mandatory]
@@ -369,7 +371,7 @@ class ChannelWubookAdapter(AbstractComponent):
         elif isinstance(value, int | str | list | tuple):
             pass
         else:
-            raise Exception("Type '%s' not supported" % type(value))
+            raise Exception(f"Type '{type(value)}' not supported")
         return value
 
     def _domain_to_normalized_dict(self, domain, interval_fields=None):  # noqa: C901
@@ -387,7 +389,9 @@ class ChannelWubookAdapter(AbstractComponent):
         for elem in domain:
             if len(elem) != 3:
                 raise ValidationError(
-                    _("Wrong domain clause format %(domain)s") % {"domain": elem}
+                    self.env._(
+                        "Wrong domain clause format %(domain)s", domain=str(elem)
+                    )
                 )
             field, op, value = elem
             if op == "=":
@@ -397,70 +401,84 @@ class ChannelWubookAdapter(AbstractComponent):
                         ifields_check.setdefault(field, set())
                         if field_field in ifields_check[field]:
                             raise ValidationError(
-                                _("Interval field %(fields)s duplicated")
-                                % {"fields": field_field}
+                                self.env._(
+                                    "Interval field %(fields)s duplicated",
+                                    fields=field_field,
+                                )
                             )
                         ifields_check[field].add(field_field)
                         if field_field in res:
                             raise ValidationError(
-                                _("Duplicated field %(field)s") % {"field": field_field}
+                                self.env._(
+                                    "Duplicated field %(field)s", field=field_field
+                                )
                             )
                         res[field_field] = self._normalize_value(value)
                 else:
                     if field in res:
                         raise ValidationError(
-                            _("Duplicated field %(fields)s") % {"fields": field}
+                            self.env._("Duplicated field %(fields)s", fields=field)
                         )
                     res[field] = self._normalize_value(value)
             elif op == "!=":
                 if field in interval_fields:
                     raise ValidationError(
-                        _(
+                        self.env._(
                             "Operator %(operation)s not supported on interval "
-                            "fields %(field)s"
+                            "fields %(field)s",
+                            operation=op,
+                            field=field,
                         )
-                        % {"operation": op, "field": field}
                     )
                 if not isinstance(value, bool):
                     raise ValidationError(
-                        _("Not equal operation not supported for non boolean fields")
+                        self.env._(
+                            "Not equal operation not supported for non boolean fields"
+                        )
                     )
                 if field in res:
                     raise ValidationError(
-                        _("Duplicated field %(name)s") % {"name": field}
+                        self.env._("Duplicated field %(name)s", name=field)
                     )
                 res[field] = self._normalize_value(not value)
             elif op == "in":
                 if field in interval_fields:
                     raise ValidationError(
-                        _(
+                        self.env._(
                             "Operator %(operation)s not supported on interval "
-                            "fields %(field)s"
+                            "fields %(field)s",
+                            operation=op,
+                            field=field,
                         )
-                        % {"operation": op, "field": field}
                     )
                 if not isinstance(value, tuple | list):
                     raise ValidationError(
-                        _(
+                        self.env._(
                             "Operator '%(operation)s' only supports tuples or "
-                            "lists, not %(field)s"
+                            "lists, not %(field)s",
+                            operation=op,
+                            field=type(value),
                         )
-                        % {"operation": op, "field": type(value)}
                     )
                 if field in res:
-                    raise ValidationError(_("Duplicated field %s") % field)
+                    raise ValidationError(self.env._("Duplicated field %s", field))
                 res[field] = self._normalize_value(value)
             elif op in (">", ">=", "<", "<="):
                 if field not in interval_fields:
                     raise ValidationError(
-                        _("The operator %s is only supported on interval fields") % op
+                        self.env._(
+                            "The operator %s is only supported on interval fields", op
+                        )
                     )
                 if not isinstance(
                     value, datetime.date | datetime.datetime | int | float
                 ):
                     raise ValidationError(
-                        _("Type %(val)s not supported for operator %(operation)s")
-                        % {"val": type(value), "operation": op}
+                        self.env._(
+                            "Type %(val)s not supported for operator %(operation)s",
+                            val=type(value),
+                            operation=op,
+                        )
                     )
                 if op in (">", "<"):
                     adj = 1
@@ -474,23 +492,25 @@ class ChannelWubookAdapter(AbstractComponent):
                 ifields_check.setdefault(field, set())
                 if field_field in ifields_check[field]:
                     raise ValidationError(
-                        _("Interval field %s duplicated") % field_field
+                        self.env._("Interval field %s duplicated", field_field)
                     )
                 ifields_check[field].add(field_field)
                 if field_field in res:
-                    raise ValidationError(_("Duplicated field %s") % field_field)
+                    raise ValidationError(
+                        self.env._("Duplicated field %s", field_field)
+                    )
                 res[field_field] = self._normalize_value(value)
             else:
-                raise ValidationError(_("Operator %s not supported") % op)
+                raise ValidationError(self.env._("Operator %s not supported", op))
         for field in interval_fields:
             if field in ifields_check:
                 if len(ifields_check[field]) != 2:
                     raise ValidationError(
-                        _(
+                        self.env._(
                             "Interval field %s should have exactly 2 clauses "
-                            "on the domain"
+                            "on the domain",
+                            field,
                         )
-                        % field
                     )
         return res
 

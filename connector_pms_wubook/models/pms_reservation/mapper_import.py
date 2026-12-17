@@ -1,7 +1,6 @@
 # Copyright 2021 Eric Antones <eantones@nuobit.com>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import _
 from odoo.exceptions import ValidationError
 
 from odoo.addons.component.core import Component
@@ -35,8 +34,11 @@ def get_board_service(mapper, room_type, board):
     )
     if not backend_board:
         raise ValidationError(
-            _("The Board Service '%(code)s' is not available in Room Type '%(room)s'")
-            % {"code": board_service.default_code, "room": room_type.default_code}
+            mapper.env._(
+                "The Board Service '%(code)s' is not available in Room Type '%(room)s'",
+                code=board_service.default_code,
+                room=room_type.default_code,
+            )
         )
     return backend_board
 

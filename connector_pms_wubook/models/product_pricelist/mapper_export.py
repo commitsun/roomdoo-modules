@@ -1,7 +1,6 @@
 # Copyright 2021 Eric Antones <eantones@nuobit.com>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import _
 from odoo.exceptions import ValidationError
 
 from odoo.addons.component.core import Component
@@ -35,7 +34,7 @@ class ChannelWubookProductPricelistMapperExport(Component):
     @mapping
     def pricelist_type(self, record):
         if record.pricelist_type != "daily" and not record.wubook_flatten_to_daily:
-            raise ValidationError(_("Only 'Daily' pricelists are supported"))
+            raise ValidationError(self.env._("Only 'Daily' pricelists are supported"))
         return {"daily": 1}
 
     @mapping
@@ -71,7 +70,9 @@ class ChannelWubookProductPricelistChildBinderMapperExport(Component):
             != map_record.source.date_end_consumption
         ):
             raise ValidationError(
-                _("Consumption dates must be the same on daily standard pricelists")
+                self.env._(
+                    "Consumption dates must be the same on daily standard pricelists"
+                )
             )
         # flake8: noqa: B950
         return any(

@@ -61,20 +61,10 @@
                                         nolabel="1"
                                         placeholder="Date From"
                                         widget="daterange"
-                                        options="{'related_end_date': 'pricelist_date_to'}"
-                                        attrs="{'required':['|', ('pricelist_date_from', '!=', False),
-                                           ('pricelist_date_to', '!=', False)]}"
+                                        options="{'end_date_field': 'pricelist_date_to', 'always_range': '1'}"
+                                        required="pricelist_date_from or pricelist_date_to"
                                     />
-                                    <field
-                                        name="pricelist_date_to"
-                                        class="oe_inline"
-                                        nolabel="1"
-                                        placeholder="Date To"
-                                        widget="daterange"
-                                        options="{'related_start_date': 'pricelist_date_from'}"
-                                        attrs="{'required':['|', ('pricelist_date_to', '!=', False),
-                                           ('pricelist_date_from', '!=', False)]}"
-                                    />
+                                    <field name="pricelist_date_to" invisible="1" />
                                     <field
                                         name="pricelist_ids"
                                         nolabel="1"
@@ -126,20 +116,10 @@
                                         nolabel="1"
                                         placeholder="Date From"
                                         widget="daterange"
-                                        options="{'related_end_date': 'plan_date_to'}"
-                                        attrs="{'required':['|', ('plan_date_from', '!=', False),
-                                           ('plan_date_to', '!=', False)]}"
+                                        options="{'end_date_field': 'plan_date_to', 'always_range': '1'}"
+                                        required="plan_date_from or plan_date_to"
                                     />
-                                    <field
-                                        name="plan_date_to"
-                                        class="oe_inline"
-                                        nolabel="1"
-                                        placeholder="Date To"
-                                        widget="daterange"
-                                        options="{'related_start_date': 'plan_date_from'}"
-                                        attrs="{'required':['|', ('plan_date_to', '!=', False),
-                                           ('plan_date_from', '!=', False)]}"
-                                    />
+                                    <field name="plan_date_to" invisible="1" />
                                     <field
                                         name="plan_room_type_ids"
                                         nolabel="1"
@@ -200,20 +180,10 @@
                                         nolabel="1"
                                         placeholder="Date From"
                                         widget="daterange"
-                                        options="{'related_end_date': 'avail_date_to'}"
-                                        attrs="{'required':['|', ('avail_date_from', '!=', False),
-                                           ('avail_date_to', '!=', False)]}"
+                                        options="{'end_date_field': 'avail_date_to', 'always_range': '1'}"
+                                        required="avail_date_from or avail_date_to"
                                     />
-                                    <field
-                                        name="avail_date_to"
-                                        class="oe_inline"
-                                        nolabel="1"
-                                        placeholder="Date To"
-                                        widget="daterange"
-                                        options="{'related_start_date': 'avail_date_from'}"
-                                        attrs="{'required':['|', ('avail_date_to', '!=', False),
-                                           ('avail_date_from', '!=', False)]}"
-                                    />
+                                    <field name="avail_date_to" invisible="1" />
                                     <button
                                         name="export_availability"
                                         type="object"
@@ -234,20 +204,10 @@
                                         nolabel="1"
                                         placeholder="Arrival Date From"
                                         widget="daterange"
-                                        options="{'related_end_date': 'folio_date_arrival_to'}"
-                                        attrs="{'required':['|', ('folio_date_arrival_from', '!=', False),
-                                           ('folio_date_arrival_to', '!=', False)]}"
+                                        options="{'end_date_field': 'folio_date_arrival_to', 'always_range': '1'}"
+                                        required="folio_date_arrival_from or folio_date_arrival_to"
                                     />
-                                    <field
-                                        name="folio_date_arrival_to"
-                                        class="oe_inline"
-                                        nolabel="1"
-                                        placeholder="Arrival Date To"
-                                        widget="daterange"
-                                        options="{'related_start_date': 'folio_date_arrival_from'}"
-                                        attrs="{'required':['|', ('folio_date_arrival_to', '!=', False),
-                                           ('folio_date_arrival_from', '!=', False)]}"
-                                    />
+                                    <field name="folio_date_arrival_to" invisible="1" />
                                     <div>
                                         <label for="folio_mark" string="Mark" />
                                         <field
@@ -302,7 +262,7 @@
                         <page string="Board Services" name="board_services">
                             <field name="pms_property_id" invisible="1" />
                             <field name="board_service_ids" nolabel="1">
-                                <tree editable="bottom">
+                                <list editable="bottom">
                                     <field
                                         name="room_type_id"
                                         domain="['|', ('pms_property_ids', '=', False), ('pms_property_ids', 'in', parent.pms_property_id)]"
@@ -313,7 +273,7 @@
                                     />
                                     <field name="amount" />
                                     <field name="by_default" />
-                                </tree>
+                                </list>
                             </field>
                         </page>
                         <page string="Payments">
@@ -327,17 +287,23 @@
                             <field
                                 name="backend_journal_ota_ids"
                                 nolabel="1"
-                                context="{'default_backend_id': active_id}"
+                                context="{'default_backend_id': id}"
                             >
-                                <tree editable="bottom">
+                                <list editable="bottom">
                                     <field name="agency_id" />
                                     <field name="journal_id" />
                                     <field name="payment_method_line_id" />
                                     <field name="register_channel_payments" />
-                                    <field name="backend_id" invisible="1" />
-                                    <field name="pms_property_id" invisible="1" />
-                                    <field name="allowed_agency_ids" invisible="1" />
-                                </tree>
+                                    <field name="backend_id" column_invisible="1" />
+                                    <field
+                                        name="pms_property_id"
+                                        column_invisible="1"
+                                    />
+                                    <field
+                                        name="allowed_agency_ids"
+                                        column_invisible="1"
+                                    />
+                                </list>
                             </field>
                         </page>
                     </notebook>

@@ -455,7 +455,9 @@ class TestPmsFolio(common.TestWubookConnector):
         #     print("**", res)
         #     res = adapter.delete(177581)
         #     print(res)
-        #     res = adapter.search_read([('name', '=', 'TEST55'), ('vpid', '!=', False)])
+        #     res = adapter.search_read(
+        #         [('name', '=', 'TEST55'), ('vpid', '!=', False)]
+        #     )
         #     print("**", res)
         #     res = adapter.write(178427, {'name':'test11'})
         #     print("**", res)
@@ -581,7 +583,9 @@ class TestPmsFolio(common.TestWubookConnector):
 #             ("shortname", "default_code"),
 #             ("price", "list_price"),
 #         ]
-#         odoo_values = [getattr(r1, x) for _, x in mapped_fields] + [r1.pms_property_ids]
+#         odoo_values = [getattr(r1, x) for _, x in mapped_fields] + [
+#             r1.pms_property_ids
+#         ]
 #         wubook_values = [r1w_values.get(x) for x, _ in mapped_fields] + [
 #             backend.pms_property_id
 #         ]

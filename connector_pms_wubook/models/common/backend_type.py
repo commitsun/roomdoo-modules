@@ -31,13 +31,10 @@ class ChannelWubookBackendType(models.Model):
         ondelete="cascade",
     )
 
-    _sql_constraints = [
-        (
-            "backend_parent_uniq",
-            "unique(parent_id)",
-            "Only one backend child is allowed for each generic backend.",
-        ),
-    ]
+    _backend_parent_uniq = models.Constraint(
+        "unique(parent_id)",
+        "Only one backend child is allowed for each generic backend.",
+    )
 
     direct_channel_type_id = fields.Many2one(
         string="Wubook Engine Direct Channel",

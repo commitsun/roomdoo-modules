@@ -375,6 +375,7 @@ class TestMasterListeners(TransactionComponentCase):
                                 "applied_on": "0_product_variant",
                                 "compute_price": "fixed",
                                 "product_id": self.product_a.id,
+                                "pms_property_ids": [(6, 0, self.pms_property.ids)],
                                 "fixed_price": 10.0,
                                 "date_start_consumption": date.today()
                                 + timedelta(days=1),
@@ -528,6 +529,7 @@ class TestRegularPricelistItemListener(TransactionComponentCase):
                     "applied_on": "0_product_variant",
                     "compute_price": "fixed",
                     "product_id": self.product_a.id,
+                    "pms_property_ids": [(6, 0, self.pms_property.ids)],
                     "fixed_price": 10.0 + i,
                     "date_start_consumption": d0 + timedelta(days=i),
                     "date_end_consumption": d0 + timedelta(days=i),
@@ -573,6 +575,7 @@ class TestRegularPricelistItemListener(TransactionComponentCase):
                     "applied_on": "0_product_variant",
                     "compute_price": "fixed",
                     "product_id": self.product_a.id,
+                    "pms_property_ids": [(6, 0, self.pms_property.ids)],
                     "fixed_price": 50.0,
                     "date_start_consumption": date.today() + timedelta(days=1),
                     "date_end_consumption": date.today() + timedelta(days=1),
@@ -601,6 +604,7 @@ class TestRegularPricelistItemListener(TransactionComponentCase):
                     "applied_on": "0_product_variant",
                     "compute_price": "fixed",
                     "product_id": self.product_a.id,
+                    "pms_property_ids": [(6, 0, self.pms_property.ids)],
                     "fixed_price": 12.0,
                     "date_start_consumption": date.today() + timedelta(days=1),
                     "date_end_consumption": date.today() + timedelta(days=1),
@@ -655,6 +659,7 @@ class TestExportRecordIdentityKey(TransactionComponentCase):
                 "applied_on": "0_product_variant",
                 "compute_price": "fixed",
                 "product_id": self.product_a.id,
+                "pms_property_ids": [(6, 0, self.pms_property.ids)],
                 "fixed_price": 50.0,
                 "date_start_consumption": date.today() + timedelta(days=2),
                 "date_end_consumption": date.today() + timedelta(days=2),
@@ -768,6 +773,7 @@ class TestParentWithFlattenDescendantBothBuffers(TransactionComponentCase):
                 "applied_on": "0_product_variant",
                 "compute_price": "fixed",
                 "product_id": self.product_a.id,
+                "pms_property_ids": [(6, 0, self.pms_property.ids)],
                 "fixed_price": 50.0,
                 "date_start_consumption": self.d,
                 "date_end_consumption": self.d,
@@ -817,6 +823,7 @@ class TestExportDependencies(TransactionComponentCase):
                             "applied_on": "0_product_variant",
                             "compute_price": "fixed",
                             "product_id": self.product_a.id,
+                            "pms_property_ids": [(6, 0, self.pms_property.ids)],
                             "fixed_price": 50.0,
                             "date_start_consumption": d0,
                             "date_end_consumption": d0,
@@ -878,6 +885,8 @@ class TestExportDependencies(TransactionComponentCase):
                 "default_pricelist_id": self.pricelist_default.id,
             }
         )
+        # An item can only be limited to a property its room type is sold in.
+        self.room_type_a.pms_property_ids = [(4, other_property.id)]
         # Pre-bind the room type so it would be a candidate
         self.env["channel.wubook.pms.room.type"].create(
             {
@@ -936,6 +945,7 @@ class TestWubookDateValid(TransactionComponentCase):
                 "applied_on": "0_product_variant",
                 "compute_price": "fixed",
                 "product_id": self.product_a.id,
+                "pms_property_ids": [(6, 0, self.pms_property.ids)],
                 "fixed_price": 10.0,
                 "date_start_consumption": dt,
                 "date_end_consumption": dt,
@@ -1046,6 +1056,7 @@ class TestRoomTypeConnectTriggersDependents(TransactionComponentCase):
                             "applied_on": "0_product_variant",
                             "compute_price": "fixed",
                             "product_id": cls.product_a.id,
+                            "pms_property_ids": [(6, 0, cls.pms_property.ids)],
                             "fixed_price": 50.0,
                             "date_start_consumption": date.today() + timedelta(days=2),
                             "date_end_consumption": date.today() + timedelta(days=2),

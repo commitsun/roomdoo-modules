@@ -2,7 +2,6 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
 
-from odoo import _
 from odoo.exceptions import ValidationError
 
 from odoo.addons.component.core import Component
@@ -30,11 +29,11 @@ class ChannelWubookProductPricelistItemMapperImport(Component):
             pricelist = pl_binder.to_internal(record["vpid"], unwrap=True)
             if not pricelist:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "External record with id %i not exists. "
-                        "It should be imported in _import_dependencies"
+                        "It should be imported in _import_dependencies",
+                        record["vpid"],
                     )
-                    % record["vpid"]
                 )
             values = {
                 "applied_on": "3_global",
@@ -58,17 +57,19 @@ class ChannelWubookProductPricelistItemMapperImport(Component):
                 values["price_discount"] = 0
                 values["price_surcharge"] = variation
             else:
-                raise ValidationError(_("Unknown variation type %s") % variation_type)
+                raise ValidationError(
+                    self.env._("Unknown variation type %s", variation_type)
+                )
         else:
             rt_binder = self.binder_for("channel.wubook.pms.room.type")
             room_type = rt_binder.to_internal(record["rid"], unwrap=True)
             if not room_type:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "External record with id %i not exists. "
-                        "It should be imported in _import_dependencies"
+                        "It should be imported in _import_dependencies",
+                        record["rid"],
                     )
-                    % record["rid"]
                 )
 
             values = {

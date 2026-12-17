@@ -3,7 +3,7 @@
 
 from datetime import timedelta
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -69,13 +69,13 @@ class ProductPricelist(models.Model):
             )
             if not derived_items:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "Pricelist '%s' is marked to be flattened to daily for "
                         "Wubook but has no items deriving from another pricelist. "
                         "Add at least one rule with 'Based on' = 'Other Pricelist' "
-                        "before enabling this option."
+                        "before enabling this option.",
+                        rec.display_name,
                     )
-                    % rec.display_name
                 )
 
     def _get_flatten_parent_pricelists(self):

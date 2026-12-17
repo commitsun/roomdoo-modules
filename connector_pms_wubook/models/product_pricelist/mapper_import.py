@@ -2,7 +2,6 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import logging
 
-from odoo import _
 from odoo.exceptions import ValidationError
 
 from odoo.addons.component.core import Component
@@ -36,12 +35,16 @@ class ChannelWubookProductPricelistMapperImport(Component):
     def pricelist_type(self, record):
         if record["type"] == "standard":
             if record["daily"] != 1:
-                raise ValidationError(_("Only 'Daily' pricelists are supported"))
+                raise ValidationError(
+                    self.env._("Only 'Daily' pricelists are supported")
+                )
             return {"pricelist_type": "daily"}
         elif record["type"] == "virtual":
             return {"pricelist_type": False}
         else:
-            raise ValidationError(_("Price plan type '%s' unexpected") % record["type"])
+            raise ValidationError(
+                self.env._("Price plan type '%s' unexpected", record["type"])
+            )
 
     @mapping
     def property_ids(self, record):
@@ -149,16 +152,18 @@ class ChannelWubookProductPricelistChildBinderMapperImport(Component):
                     )
                 )
             else:
-                raise ValidationError(_("Unexpected pricelist type '%s'") % plan_type)
+                raise ValidationError(
+                    self.env._("Unexpected pricelist type '%s'", plan_type)
+                )
 
             if item_ids:
                 if len(item_ids) > 1:
                     raise ValidationError(
-                        _(
+                        self.env._(
                             "Found two pricelist items with same data %s. "
-                            "Please remove one of them"
+                            "Please remove one of them",
+                            str(values),
                         )
-                        % values
                     )
                 item_binding = self.binder_for().wrap_record(item_ids)
                 if item_binding:

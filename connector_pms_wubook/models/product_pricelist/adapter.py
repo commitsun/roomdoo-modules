@@ -2,7 +2,6 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import datetime
 
-from odoo import _
 from odoo.exceptions import ValidationError
 
 from odoo.addons.component.core import Component
@@ -26,11 +25,11 @@ class ChannelWubookProductPricelistAdapter(Component):
         # https://tdocs.wubook.net/wired/prices.html#add_pricing_plan
         # https://tdocs.wubook.net/wired/prices.html#update_plan_prices
         if "type" not in values:
-            raise ValidationError(_("Type of plan is required"))
+            raise ValidationError(self.env._("Type of plan is required"))
 
         # pricelist values
         if values.get("daily") == 0:
-            raise ValidationError(_("Intensive plans not supported"))
+            raise ValidationError(self.env._("Intensive plans not supported"))
 
         params = self._prepare_parameters(
             {k: values[k] for k in values if k in {"name", "daily"}},
@@ -47,11 +46,11 @@ class ChannelWubookProductPricelistAdapter(Component):
                 if ttype == "virtual":
                     if len(items) != 1:
                         raise ValidationError(
-                            _("Only one item of type 'virtual' allowed")
+                            self.env._("Only one item of type 'virtual' allowed")
                         )
                     params = self._prepare_parameters(
                         {
-                            "name": "v%s" % values["name"],
+                            "name": f"v{values['name']}",
                             "vpid": _id,
                             **{k: items[0][k] for k in {"variation_type", "variation"}},
                         },
@@ -73,8 +72,11 @@ class ChannelWubookProductPricelistAdapter(Component):
                         self._exec("update_plan_prices", *params)
                 else:
                     raise ValidationError(
-                        _("Type %s not valid, only 'standard' and 'virtual' supported")
-                        % ttype
+                        self.env._(
+                            "Type %s not valid, only 'standard' and 'virtual' "
+                            "supported",
+                            ttype,
+                        )
                     )
             except ChannelAdapterError:
                 self.delete(_id)
@@ -88,7 +90,9 @@ class ChannelWubookProductPricelistAdapter(Component):
         if not values:
             return False
         if len(values) > 1:
-            raise ManyIDSInBackend(_("Received more than one room %s") % (values,))
+            raise ManyIDSInBackend(
+                self.env._("Received more than one room %s", str(values))
+            )
         return values[0]
 
     def search_read(self, domain):
@@ -102,12 +106,13 @@ class ChannelWubookProductPricelistAdapter(Component):
         pl_external_id = self.backend_record.pricelist_external_id
         if pl_external_id not in plans_by_id:
             raise ValidationError(
-                _(
+                self.env._(
                     "The External Parity Pricelist ID '%(id)s' defined on the Backend "
                     "configuration does not exist on Backend.\n"
-                    "It should be one of these: %(plans)s"
+                    "It should be one of these: %(plans)s",
+                    id=pl_external_id,
+                    plans=str(list(plans_by_id.keys())),
                 )
-                % {"id": pl_external_id, "plans": list(plans_by_id.keys())}
             )
 
         # normalize pricing plans
@@ -179,10 +184,10 @@ class ChannelWubookProductPricelistAdapter(Component):
         # https://tdocs.wubook.net/wired/prices.html#mod_vplans
         # https://tdocs.wubook.net/wired/prices.html#update_plan_prices
         if "type" not in values:
-            raise ValidationError(_("Type of plan is required"))
+            raise ValidationError(self.env._("Type of plan is required"))
         # pricelist values
         if values.get("daily") == 0:
-            raise ValidationError(_("Intensive plans not supported"))
+            raise ValidationError(self.env._("Intensive plans not supported"))
         if "name" in values:
             params = self._prepare_parameters(
                 {"id": _id, **{k: values[k] for k in values if k in {"name"}}},
@@ -196,7 +201,9 @@ class ChannelWubookProductPricelistAdapter(Component):
             ttype = values["type"]
             if ttype == "virtual":
                 if len(items) != 1:
-                    raise ValidationError(_("Only one item of type 'virtual' allowed"))
+                    raise ValidationError(
+                        self.env._("Only one item of type 'virtual' allowed")
+                    )
                 params = self._prepare_parameters(
                     {
                         "plans": [
@@ -227,8 +234,10 @@ class ChannelWubookProductPricelistAdapter(Component):
                     self._exec("update_plan_prices", *params)
             else:
                 raise ValidationError(
-                    _("Type %s not valid, only 'standard' and 'virtual' supported")
-                    % ttype
+                    self.env._(
+                        "Type %s not valid, only 'standard' and 'virtual' supported",
+                        ttype,
+                    )
                 )
 
     def delete(self, _id, cascade=False):
@@ -251,9 +260,9 @@ class ChannelWubookProductPricelistAdapter(Component):
                 cur = item["date"]
                 if ant is not None:
                     if cur == ant:
-                        raise ValidationError(_("Duplicated lines!!"))
+                        raise ValidationError(self.env._("Duplicated lines!!"))
                     if cur < ant:
-                        raise ValidationError(_("Input not sorted!"))
+                        raise ValidationError(self.env._("Input not sorted!"))
                     if cur != ant + datetime.timedelta(days=1):
                         gr += 1
                 res.setdefault(gr, []).append(item)

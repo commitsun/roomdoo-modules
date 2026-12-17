@@ -514,6 +514,7 @@ class TestDerivedPricesExport(DerivedRoomTypeCase):
                 "applied_on": "0_product_variant",
                 "compute_price": "fixed",
                 "product_id": self.mother.product_id.id,
+                "pms_property_ids": [(6, 0, self.pms_property.ids)],
                 "fixed_price": 90.0,
                 "date_start_consumption": self.d4,
             }
@@ -756,6 +757,8 @@ class TestDerivedPricesListeners(DerivedRoomTypeCase):
                 "external_id": 7778,
             }
         )
+        # A global item can only price a room type sold in every property.
+        self.mother.pms_property_ids = False
         self._flush_listeners()
         with trap_jobs() as trap:
             # For all the properties, so for both backends

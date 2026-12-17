@@ -2,7 +2,6 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import datetime
 
-from odoo import _
 from odoo.exceptions import ValidationError
 
 from odoo.addons.component.core import Component
@@ -42,7 +41,9 @@ class ChannelWubookPmsAvailabilityPlanAdapter(Component):
         if "compact" not in values:
             values["compact"] = 0
         if values["compact"] != 0:
-            raise ChannelAdapterError(_("Compact type plan is currently not supported"))
+            raise ChannelAdapterError(
+                self.env._("Compact type plan is currently not supported")
+            )
 
         params = self._prepare_parameters(
             {k: values[k] for k in values if k in {"name", "compact"}},
@@ -68,7 +69,9 @@ class ChannelWubookPmsAvailabilityPlanAdapter(Component):
         if not values:
             return False
         if len(values) != 1:
-            raise ChannelAdapterError(_("Received more than one plan %s") % (values,))
+            raise ChannelAdapterError(
+                self.env._("Received more than one plan %s", str(values))
+            )
         return values[0]
 
     def search_read(self, domain):
@@ -101,7 +104,10 @@ class ChannelWubookPmsAvailabilityPlanAdapter(Component):
                 if plan_zero:
                     if len(plan_zero) > 1:
                         raise ValidationError(
-                            _("Unexpected two elements with same id %s") % plan_zero
+                            self.env._(
+                                "Unexpected two elements with same id %s",
+                                str(plan_zero),
+                            )
                         )
                     params = self._prepare_parameters(
                         kw_base_params, ["date_from", "date_to"], ["rooms"]
@@ -187,11 +193,15 @@ class ChannelWubookPmsAvailabilityPlanAdapter(Component):
         for room in items:
             if not isinstance(room["date"], datetime.date):
                 raise ValidationError(
-                    _("Date fields must be of type date, not %s") % type(room["date"])
+                    self.env._(
+                        "Date fields must be of type date, not %s", type(room["date"])
+                    )
                 )
             items_by_room.setdefault(room["id_room"], {})
             if room["date"] in items_by_room[room["id_room"]]:
-                raise ValidationError(_("The rooms exists twice with the same date"))
+                raise ValidationError(
+                    self.env._("The rooms exists twice with the same date")
+                )
             items_by_room[room["id_room"]][room["date"]] = room
 
         # Wubook takes a start date and one entry per day from there, so the

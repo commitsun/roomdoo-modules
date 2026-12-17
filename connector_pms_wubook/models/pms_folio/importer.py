@@ -3,7 +3,6 @@
 import logging
 from collections import defaultdict
 
-from odoo import _
 from odoo.tools.misc import formatLang
 
 from odoo.addons.component.core import Component
@@ -139,7 +138,7 @@ class ChannelWubookPmsFolioImporter(Component):
                         ota_payments.action_draft()
                         ota_payments.action_cancel()
                         folio.sudo().message_post(
-                            body=_(
+                            body=self.env._(
                                 "The folio and the OTA payment have been cancelled."
                             ),
                             subtype_id=self.env.ref("mail.mt_note").id,
@@ -155,10 +154,10 @@ class ChannelWubookPmsFolioImporter(Component):
                         if len(ota_payments) > 1:
                             ota_payments[1:].action_cancel()
                         folio.sudo().message_post(
-                            body=_(
+                            body=self.env._(
                                 "The amount of the payment has been updated"
-                                " to %s by OTA modification"
-                                % binding.payment_gateway_fee
+                                " to %s by OTA modification",
+                                binding.payment_gateway_fee,
                             ),
                             subtype_id=self.env.ref("mail.mt_note").id,
                             email_from=self.env.user.partner_id.email_formatted
@@ -168,7 +167,9 @@ class ChannelWubookPmsFolioImporter(Component):
             # been registered in previous imports, that the total of the
             # folio is zero, or that do not have a journal configured
             if (
-                not folio.payment_ids.filtered(lambda p: p.state == "posted")
+                not folio.payment_ids.filtered(
+                    lambda p: p.state in ("in_process", "paid")
+                )
                 and folio.amount_total > 0
                 and payment_method_line
             ):
@@ -220,7 +221,7 @@ class ChannelWubookPmsFolioImporter(Component):
                 ).write({"reservation_line_ids": commands})
         if deducted:
             folio.sudo().message_post(
-                body=_(
+                body=self.env._(
                     "The channel includes the tourist tax in the room price: "
                     "%s have been deducted from the accommodation so that the "
                     "tax is not charged twice.",

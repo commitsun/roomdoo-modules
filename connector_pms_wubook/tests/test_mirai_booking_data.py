@@ -76,7 +76,7 @@ class TestMiraiBookingData(TransactionComponentCase):
                 "amount": 10.0,
                 "amount_type": "percent",
                 "type_tax_use": "sale",
-                "price_include": True,
+                "price_include_override": "tax_included",
                 "company_id": cls.company.id,
                 "country_id": (
                     cls.company.account_fiscal_country_id or cls.env.ref("base.es")
@@ -370,7 +370,9 @@ class TestMiraiBookingData(TransactionComponentCase):
         return result
 
     def _payments(self, folio):
-        return folio.payment_ids.filtered(lambda payment: payment.state == "posted")
+        return folio.payment_ids.filtered(
+            lambda payment: payment.state in ("in_process", "paid")
+        )
 
     def _messages(self, folio):
         return self.env["mail.message"].search(
@@ -407,7 +409,7 @@ class TestMiraiBookingData(TransactionComponentCase):
                     message.message_type,
                     message.subtype_id.id,
                     bool(message.body),
-                    tuple(sorted(message.tracking_value_ids.mapped("field.name"))),
+                    tuple(sorted(message.tracking_value_ids.mapped("field_id.name"))),
                 )
                 for message in self._messages(folio)
             ),
@@ -423,7 +425,7 @@ class TestMiraiBookingData(TransactionComponentCase):
                 "company_ids": [(6, 0, self.company.ids)],
                 "pms_property_id": self.pms_property.id,
                 "pms_property_ids": [(6, 0, self.pms_property.ids)],
-                "groups_id": [
+                "group_ids": [
                     (6, 0, [self.env.ref(group).id for group in groups]),
                 ],
             }

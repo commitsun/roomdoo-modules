@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import logging
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -37,18 +37,14 @@ class ChannelWubookBackendTypeRoomTypeClass(models.Model):
     )
     room_type_shortname = fields.Char()
 
-    _sql_constraints = [
-        (
-            "uniq",
-            "unique(backend_type_id,wubook_room_type,room_type_shortname)",
-            "Room Type and Shortname already used in another map line",
-        ),
-        (
-            "room_type_shortname_uniq",
-            "unique(backend_type_id,room_type_shortname)",
-            "Shortname already used in another map line",
-        ),
-    ]
+    _uniq = models.Constraint(
+        "unique(backend_type_id,wubook_room_type,room_type_shortname)",
+        "Room Type and Shortname already used in another map line",
+    )
+    _room_type_shortname_uniq = models.Constraint(
+        "unique(backend_type_id,room_type_shortname)",
+        "Shortname already used in another map line",
+    )
 
     def _filter_by_sync(self, sync=None):
         return self.filtered(
@@ -72,4 +68,6 @@ class ChannelWubookBackendTypeRoomTypeClass(models.Model):
                 ]
             )
             if other:
-                raise ValidationError(_("Room Type already used in another map line"))
+                raise ValidationError(
+                    self.env._("Room Type already used in another map line")
+                )

@@ -86,6 +86,7 @@ class TestPricelistItemPerPricelistBatching(TransactionComponentCase):
                     "applied_on": "0_product_variant",
                     "compute_price": "fixed",
                     "product_id": self.product_a.id,
+                    "pms_property_ids": [(6, 0, self.pms_property.ids)],
                     "fixed_price": 10.0 + i,
                     "date_start_consumption": d0 + timedelta(days=i),
                     "date_end_consumption": d0 + timedelta(days=i),
@@ -156,6 +157,8 @@ class TestPricelistItemPropertyScope(TransactionComponentCase):
         super().setUpClass()
         _make_backend_environment(cls)
         _make_second_backend(cls)
+        # Global items can only price a room type sold in every property.
+        cls.room_type_a.pms_property_ids = False
         # Bind room type to both backends.
         cls.room_type_a_binding = cls.env["channel.wubook.pms.room.type"].create(
             {
@@ -287,6 +290,7 @@ class TestPricelistItemConnectorNoExport(TransactionComponentCase):
                     "applied_on": "0_product_variant",
                     "compute_price": "fixed",
                     "product_id": self.product_a.id,
+                    "pms_property_ids": [(6, 0, self.pms_property.ids)],
                     "fixed_price": 50.0,
                     "date_start_consumption": date.today() + timedelta(days=1),
                     "date_end_consumption": date.today() + timedelta(days=1),

@@ -1,6 +1,5 @@
 # Copyright 2021 Eric Antones <eantones@nuobit.com>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from odoo import _
 from odoo.exceptions import ValidationError
 
 from odoo.addons.component.core import Component
@@ -38,7 +37,7 @@ class ChannelWubookPmsRoomTypeClassBinder(Component):
                 res, res_priority = rec, priority
             elif priority == res_priority:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "Integrity error: There's more than one room type "
                         "with same code and properties"
                     )

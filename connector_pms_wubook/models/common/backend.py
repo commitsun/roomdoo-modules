@@ -2,10 +2,9 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import logging
 import uuid
+from urllib.parse import urljoin
 
-from werkzeug import urls
-
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from ...controllers.main import WUBOOK_PUSH_BASE_URLS
@@ -27,13 +26,10 @@ class ChannelWubookBackend(models.Model):
         ondelete="cascade",
     )
 
-    _sql_constraints = [
-        (
-            "backend_parent_uniq",
-            "unique(parent_id)",
-            "Only one backend child is allowed for each generic backend.",
-        ),
-    ]
+    _backend_parent_uniq = models.Constraint(
+        "unique(parent_id)",
+        "Only one backend child is allowed for each generic backend.",
+    )
 
     # connection data
     username = fields.Char()
@@ -84,8 +80,8 @@ class ChannelWubookBackend(models.Model):
     def set_push_url(self):
         for rec in self:
             base_url = self.env["ir.config_parameter"].get_param("web.base.url")
-            url = urls.url_join(
-                urls.url_join(base_url, WUBOOK_PUSH_BASE_URLS["reservations"]),
+            url = urljoin(
+                urljoin(base_url, WUBOOK_PUSH_BASE_URLS["reservations"]),
                 rec.security_token,
             )
             with rec.work_on("channel.wubook.pms.folio") as work:
@@ -159,7 +155,7 @@ class ChannelWubookBackend(models.Model):
             if rec.user_id:
                 rec = rec.with_user(rec.user_id)
             if rec.pricelist_date_to < rec.pricelist_date_from:
-                raise UserError(_("Date to must be greater than date from"))
+                raise UserError(self.env._("Date to must be greater than date from"))
             rec.env["channel.wubook.product.pricelist"].with_delay().import_data(
                 rec,
                 rec.pricelist_date_from,
@@ -207,7 +203,7 @@ class ChannelWubookBackend(models.Model):
             if rec.user_id:
                 rec = rec.with_user(rec.user_id)
             if rec.plan_date_to < rec.plan_date_from:
-                raise UserError(_("Date to must be greater than date from"))
+                raise UserError(self.env._("Date to must be greater than date from"))
             rec.env["channel.wubook.pms.availability.plan"].with_delay().import_data(
                 rec,
                 rec.plan_date_from,
@@ -252,12 +248,14 @@ class ChannelWubookBackend(models.Model):
             if rec.user_id:
                 rec = rec.with_user(rec.user_id)
             if rec.avail_date_to < rec.avail_date_from:
-                raise UserError(_("Date to must be greater than date from"))
+                raise UserError(self.env._("Date to must be greater than date from"))
             binding = self.env["channel.wubook.pms.property.availability"].search(
                 [("backend_id", "=", rec.id)], limit=1
             )
             if not binding:
-                raise UserError(_("The property is not connected to this backend yet"))
+                raise UserError(
+                    self.env._("The property is not connected to this backend yet")
+                )
             binding._wubook_stage_pending_window(rec.avail_date_from, rec.avail_date_to)
             rec.env["channel.wubook.pms.property.availability"].export_data(
                 backend_record=rec
@@ -301,7 +299,9 @@ class ChannelWubookBackend(models.Model):
                 )
             else:
                 if rec.folio_date_arrival_to < rec.folio_date_arrival_from:
-                    raise UserError(_("Date to must be greater than date from"))
+                    raise UserError(
+                        self.env._("Date to must be greater than date from")
+                    )
                 rec.env["channel.wubook.pms.folio"].with_delay().import_data(
                     rec,
                     rec.folio_date_arrival_from,

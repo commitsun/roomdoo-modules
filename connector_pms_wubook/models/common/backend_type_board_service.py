@@ -32,20 +32,15 @@ class ChannelWubookBackendTypeBoardService(models.Model):
         string="Wubook Board Service Shortname",
     )
 
-    _sql_constraints = [
-        (
-            "uniq",
-            "unique(backend_type_id,wubook_board_service,board_service_shortname)",
-            "Board Service and Shortname already used in another map line",
-        ),
-        (
-            "board_service_uniq",
-            "unique(backend_type_id,wubook_board_service)",
-            "Board Service already used in another map line",
-        ),
-        (
-            "board_service_shortname_uniq",
-            "unique(backend_type_id,board_service_shortname)",
-            "Shortname already used in another map line",
-        ),
-    ]
+    _uniq = models.Constraint(
+        "unique(backend_type_id,wubook_board_service,board_service_shortname)",
+        "Board Service and Shortname already used in another map line",
+    )
+    _board_service_uniq = models.Constraint(
+        "unique(backend_type_id,wubook_board_service)",
+        "Board Service already used in another map line",
+    )
+    _board_service_shortname_uniq = models.Constraint(
+        "unique(backend_type_id,board_service_shortname)",
+        "Shortname already used in another map line",
+    )

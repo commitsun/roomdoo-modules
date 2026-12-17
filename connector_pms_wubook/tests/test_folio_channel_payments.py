@@ -492,13 +492,20 @@ class TestFolioChannelPayments(TransactionComponentCase):
         )
 
     def _payments(self, folio):
-        return folio.payment_ids.filtered(lambda pay: pay.state == "posted")
+        return folio.payment_ids.filtered(
+            lambda pay: pay.state in ("in_process", "paid")
+        )
 
     def _posted_amounts(self, folio):
         """Amounts of the posted payments of the folio in the database."""
         return (
             self.env["account.payment"]
-            .search([("folio_ids", "in", folio.ids), ("state", "=", "posted")])
+            .search(
+                [
+                    ("folio_ids", "in", folio.ids),
+                    ("state", "in", ("in_process", "paid")),
+                ]
+            )
             .mapped("amount")
         )
 
@@ -572,7 +579,7 @@ class TestFolioChannelPayments(TransactionComponentCase):
         self.assertEqual(payment.amount, 150.0)
         self.assertEqual(payment.payment_method_line_id, self.payment_method_line)
         self.assertEqual(payment.payment_type, "inbound")
-        self.assertIn(self.agency.name, payment.ref)
+        self.assertIn(self.agency.name, payment.memo)
         # Today for the hotel
         self.assertEqual(
             payment.date,
@@ -600,7 +607,7 @@ class TestFolioChannelPayments(TransactionComponentCase):
         notes = self._notes(folio, "online payment pending until")
         self.assertEqual(len(notes), 1)
         # Shown in the time of the hotel, not in UTC
-        self.assertIn("23:02:48", notes[0])
+        self.assertIn("11:02:48 PM", notes[0])
         self.assertIn(self.agency.name, notes[0])
         self._import(binding, btp="BTP|2026-07-03T23:02:48|Pending")
         self.assertEqual(len(self._notes(folio, "online payment pending until")), 1)
@@ -807,8 +814,13 @@ class TestFolioChannelPayments(TransactionComponentCase):
 
     def test_cash_payment_holds_the_registration(self):
         folio, binding = self._new_folio()
-        cash_journal = self.env["account.journal"].search(
-            [("type", "=", "cash"), ("company_id", "=", self.company.id)], limit=1
+        cash_journal = self.env["account.journal"].create(
+            {
+                "name": "Cash",
+                "type": "cash",
+                "code": "TCSH",
+                "company_id": self.company.id,
+            }
         )
         self.env["account.bank.statement.line"].create(
             {

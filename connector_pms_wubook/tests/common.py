@@ -16,9 +16,10 @@ class TestWubookConnector(TransactionComponentCase):
         super().setUpClass()
         # disable jobs
         # TODO: it breaks the folio creation with error:
-        #   psycopg2.errors.UniqueViolation: duplicate key value violates unique constraint
-        #       "mail_followers_mail_followers_res_partner_res_model_id_uniq"
-        #   DETAIL:  Key (res_model, res_id, partner_id)=(pms.folio, 79, 3) already exists.
+        #   psycopg2.errors.UniqueViolation: duplicate key value violates unique
+        #   constraint "mail_followers_mail_followers_res_partner_res_model_id_uniq"
+        #   DETAIL:  Key (res_model, res_id, partner_id)=(pms.folio, 79, 3) already
+        #   exists.
         cls.env = cls.env(
             context=dict(
                 cls.env.context,
@@ -34,7 +35,7 @@ class TestWubookConnector(TransactionComponentCase):
                 "company_id": pms_property.company_id.id,
                 "pms_property_ids": pms_property.ids,
                 "pms_property_id": pms_property.id,
-                "groups_id": [
+                "group_ids": [
                     (
                         6,
                         0,

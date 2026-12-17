@@ -5,7 +5,7 @@ from datetime import timedelta
 
 from dateutil.relativedelta import relativedelta
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 from odoo.addons.queue_job.job import identity_exact
 
@@ -136,11 +136,11 @@ class ChannelWubookProductPriceBinding(models.Model):
                 binding = binder.wrap_record(pl)
                 if not binding or not binding.external_id:
                     raise NotImplementedError(
-                        _(
+                        self.env._(
                             "The pricelist %s has no binding. Import of Odoo records "
-                            "without binding is not supported yet"
+                            "without binding is not supported yet",
+                            pl.name,
                         )
-                        % pl.name
                     )
                 external_ids.append(binding.external_id)
             domain.append(("id", "in", external_ids))
@@ -152,11 +152,11 @@ class ChannelWubookProductPriceBinding(models.Model):
                 binding = binder.wrap_record(rt)
                 if not binding or not binding.external_id:
                     raise NotImplementedError(
-                        _(
+                        self.env._(
                             "The Room type %s has no binding. Import of Odoo records "
-                            "without binding is not supported yet"
+                            "without binding is not supported yet",
+                            rt.name,
                         )
-                        % rt.name
                     )
                 external_ids.append(binding.external_id)
             domain.append(("rooms", "in", external_ids))
@@ -293,7 +293,7 @@ class ChannelWubookProductPriceBinding(models.Model):
                 date_to = wubook_ceiling
         items = self._compute_flatten_payload_items(date_from, date_to, room_type_ids)
         if not items:
-            return _("Nothing to export")
+            return self.env._("Nothing to export")
         with self.backend_id.work_on(self._name) as work:
             adapter = work.component(usage="backend.adapter")
         adapter.write(
@@ -301,7 +301,8 @@ class ChannelWubookProductPriceBinding(models.Model):
             {"type": "standard", "items": items},
         )
         self.write({"sync_date_export": fields.Datetime.now()})
-        return _("Flatten window exported: %s..%s (%d prices)") % (
+        return self.env._(
+            "Flatten window exported: %s..%s (%d prices)",
             date_from,
             date_to,
             len(items),
@@ -360,8 +361,10 @@ class ChannelWubookProductPriceBinding(models.Model):
         if not Item.search_count(
             item_domain + [("date_end_consumption", "=", False)], limit=1
         ):
-            groups = Item.read_group(item_domain, ["date_end_consumption:max"], [])
-            date_to = min(date_to, groups[0]["date_end_consumption"])
+            [(last_end,)] = Item._read_group(
+                item_domain, aggregates=["date_end_consumption:max"]
+            )
+            date_to = min(date_to, last_end)
         if date_to < date_from:
             return None, None
         return self._get_wubook_window(date_from, date_to)
@@ -565,7 +568,7 @@ class ChannelWubookProductPriceBinding(models.Model):
             # Flag set between enqueue and execution
             return self.export_flattened(date_from, date_to, room_type_ids)
         if not self.external_id or pricelist.wubook_plan_type != "standard":
-            return _("No derived room type prices to export")
+            return self.env._("No derived room type prices to export")
         if date_from and date_to:
             date_from, date_to = self._get_wubook_window(date_from, date_to)
         else:
@@ -591,7 +594,7 @@ class ChannelWubookProductPriceBinding(models.Model):
                 int(self.external_id),
                 {"type": "standard", "items": items},
             )
-            result = _(
+            result = self.env._(
                 "Derived room type prices exported: %(date_from)s..%(date_to)s "
                 "(%(count)s prices)",
                 date_from=date_from,
@@ -599,9 +602,9 @@ class ChannelWubookProductPriceBinding(models.Model):
                 count=len(items),
             )
         else:
-            result = _("No derived room type prices to export")
+            result = self.env._("No derived room type prices to export")
         if skipped:
-            result += "\n" + _(
+            result += "\n" + self.env._(
                 "%(count)s prices not above %(min_price)s, which Wubook rejects, "
                 "were left out",
                 count=len(skipped),
@@ -664,6 +667,8 @@ class ChannelWubookProductPriceBinding(models.Model):
     #     # save the value entered. For other fields it works but it's unstable.
     #     item_ids = values.pop("item_ids", None)
     #     if item_ids:
-    #         super(ChannelWubookProductPriceBinding, self).write({"item_ids": item_ids})
+    #         super(ChannelWubookProductPriceBinding, self).write(
+    #             {"item_ids": item_ids}
+    #         )
     #     if values:
     #         return super(ChannelWubookProductPriceBinding, self).write(values)

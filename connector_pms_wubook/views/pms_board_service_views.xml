@@ -12,16 +12,13 @@
                     string="Connectors"
                     name="connector_wubook"
                     groups="connector.group_connector_manager"
-                    attrs="{'invisible': [('is_board_service', '=', False)]}"
+                    invisible="not is_board_service"
                 >
                     <field name="is_board_service" invisible="1" />
                     <separator string="Wubook" />
                     <field name="channel_wubook_bind_ids" nolabel="1">
-                        <tree editable="bottom">
-                            <field
-                                name="backend_id"
-                                attrs="{'readonly': [('id', '!=', False)]}"
-                            />
+                        <list editable="bottom">
+                            <field name="backend_id" readonly="id" />
                             <field name="external_id" />
                             <button
                                 type="object"
@@ -38,7 +35,7 @@
                             />
                             <field name="synced_export" />
                             <field name="sync_date_export" />
-                        </tree>
+                        </list>
                     </field>
                 </page>
             </xpath>

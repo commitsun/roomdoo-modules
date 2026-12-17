@@ -3,7 +3,7 @@
 
 import logging
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.tools.misc import formatLang
 
 from .channel_booking import MIRAI_CHANNEL_ID, get_split_info
@@ -71,14 +71,14 @@ class ChannelWubookPmsFolioBinding(models.Model):
             return []
         lines = []
         if parse_mirai_club(ancillary.get("ClubStatus")):
-            lines.append(_("Loyalty club member"))
+            lines.append(self.env._("Loyalty club member"))
         price = parse_mirai_upselling(ancillary.get("Upselling"))
         split = get_split_info(booking)
         # Every stream of a split booking carries the whole upselling, so it
         # only goes on the first one: it must not be collected twice.
         if price is not None and (split is None or split[0] == 1):
             lines.append(
-                _(
+                self.env._(
                     "Upselling applied: %(amount)s (according to Mirai, the guest"
                     " pays it at the hotel)",
                     amount=self._format_channel_amount(price, booking.get("currency")),
@@ -113,7 +113,7 @@ class ChannelWubookPmsFolioBinding(models.Model):
         self.env.cr.flush()
         try:
             with self.env.cr.savepoint():
-                body = _(
+                body = self.env._(
                     "The [Mirai] lines of the internal notes could not be"
                     " updated. The details are in the server log."
                 )

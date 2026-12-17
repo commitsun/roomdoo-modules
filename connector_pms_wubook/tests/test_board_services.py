@@ -13,12 +13,14 @@ import datetime
 from types import SimpleNamespace
 
 from odoo.exceptions import ValidationError
+from odoo.tests.common import tagged
 
 from odoo.addons.component.tests.common import TransactionComponentCase
 from odoo.addons.pms.tests.common import TestPms
 from odoo.addons.queue_job.tests.common import trap_jobs
 
 
+@tagged("post_install", "-at_install")
 class TestWubookBoardServices(TransactionComponentCase, TestPms):
     @classmethod
     def setUpClass(cls):

@@ -1,7 +1,6 @@
 # Copyright 2021 Eric Antones <eantones@nuobit.com>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import _
 from odoo.exceptions import ValidationError
 
 from odoo.addons.component.core import Component
@@ -20,7 +19,7 @@ class ChannelWubookProductPricelistItemMapperExport(Component):
         if record.wubook_item_type == "virtual":
             if record.price_surcharge and record.price_discount:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "Unsupported combination of 'Discount' and 'Price'. Either "
                         "'Discount' or 'Price' must be defined but not both."
                     )
@@ -44,16 +43,16 @@ class ChannelWubookProductPricelistItemMapperExport(Component):
             external_id = binder.to_external(pricelist, wrap=True)
             if not external_id:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "External record of Pricelist id '%s' does not exists. "
-                        "It should be exported in _export_dependencies"
+                        "It should be exported in _export_dependencies",
+                        pricelist.name,
                     )
-                    % pricelist.name
                 )
             values["rid"] = external_id
         elif record.wubook_item_type == "standard":
             if record.date_start_consumption != record.date_end_consumption:
-                raise ValidationError(_("The dates must be the same"))
+                raise ValidationError(self.env._("The dates must be the same"))
             values["date"] = record.date_start_consumption
             values["price"] = record.fixed_price
 
@@ -64,11 +63,13 @@ class ChannelWubookProductPricelistItemMapperExport(Component):
             )
             if len(room_type) != 1:
                 raise ValidationError(
-                    _("Unexpected number of Room Types found %s") % len(room_type)
+                    self.env._(
+                        "Unexpected number of Room Types found %s", len(room_type)
+                    )
                 )
-            # If board service default is defined, we need sum the price of the board service
-            # to the price of the room type (wubook does not separate the price of the room
-            # type from the price of the board service in this case)
+            # If board service default is defined, we need sum the price of the board
+            # service to the price of the room type (wubook does not separate the
+            # price of the room type from the price of the board service in this case)
             values["price"] += room_type._get_wubook_board_service_amount(
                 record.backend_id
             )
@@ -76,12 +77,13 @@ class ChannelWubookProductPricelistItemMapperExport(Component):
             external_id = binder.to_external(room_type, wrap=True)
             if not external_id:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "External record of Room Type id [%(code)s] %(room)s "
                         "does not exists. It should be exported in "
-                        "_export_dependencies"
+                        "_export_dependencies",
+                        code=room_type.default_code,
+                        room=room_type.name,
                     )
-                    % {"code": room_type.default_code, "room": room_type.name}
                 )
             values["rid"] = external_id
 

@@ -2,7 +2,6 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import datetime
 
-from odoo import _
 from odoo.exceptions import ValidationError
 
 from odoo.addons.component.core import Component
@@ -42,7 +41,9 @@ class ChannelWubookPmsFolioAdapter(Component):
                ignore_restrs= 0, ignore_avail= 0])
            https://tdocs.wubook.net/wired/rsrvs.html#new_reservation
         """
-        raise ChannelAdapterError(_("Create reservations is currently not supported"))
+        raise ChannelAdapterError(
+            self.env._("Create reservations is currently not supported")
+        )
 
     def read(self, _id, ancillary=True):
         """
@@ -62,8 +63,9 @@ class ChannelWubookPmsFolioAdapter(Component):
             return False
         return values[0]
 
-    # flake8: noqa=C901
-    def search_read(self, domain, ancillary=True, mark=False, only_codes=False):
+    def search_read(  # noqa: C901
+        self, domain, ancillary=True, mark=False, only_codes=False
+    ):
         """
         * fetch_new_bookings(token, lcode[, ancillary=0, mark=1])
            https://tdocs.wubook.net/wired/fetch.html#fetch_new_bookings
@@ -88,7 +90,9 @@ class ChannelWubookPmsFolioAdapter(Component):
             kw_params["oncreated"] = 0
             if self._extract_domain_clauses(domain, "date_received_time")[0]:
                 raise ValidationError(
-                    _("Only allowed 'date_arrival' or 'date_received_time' not both")
+                    self.env._(
+                        "Only allowed 'date_arrival' or 'date_received_time' not both"
+                    )
                 )
         else:
             date_field = "date_received_time"
@@ -98,7 +102,7 @@ class ChannelWubookPmsFolioAdapter(Component):
                 **kw_params,
                 **self._domain_to_normalized_dict(domain_date, date_field),
             }
-            date_field_args = [("%s_%%s" % date_field) % x for x in ["from", "to"]]
+            date_field_args = [f"{date_field}_{x}" for x in ["from", "to"]]
             if only_codes:
                 params = self._prepare_parameters(
                     kw_params, date_field_args, ["oncreated"]
@@ -192,7 +196,7 @@ class ChannelWubookPmsFolioAdapter(Component):
                     self._exec("mark_bookings", *params)
 
     def delete(self, _id):
-        raise ChannelAdapterError(_("Reservations cannot be deleted"))
+        raise ChannelAdapterError(self.env._("Reservations cannot be deleted"))
 
     # MISC
     def push_activation(self, url, test=0):
@@ -216,7 +220,7 @@ class ChannelWubookPmsFolioAdapter(Component):
             "/dayprices": lambda x: int(x),
             "/rooms": lambda x: [int(x) for x in x.split(",")],
             "/date_received_time": lambda x: datetime.datetime.strptime(
-                x, "%s %%H:%%M:%%S" % self._date_format
+                x, f"{self._date_format} %H:%M:%S"
             ),
             "/booked_rooms/roomdays/day": lambda x: datetime.datetime.strptime(
                 x, self._date_format
@@ -264,7 +268,9 @@ class ChannelWubookPmsFolioAdapter(Component):
             channel_data = value.get("channel_data")
             id_channel = value["id_channel"]
             backend_type = self.backend_record.backend_type_id.child_id
-            ota = backend_type.ota_ids.filtered(lambda r: r.wubook_ota == id_channel)
+            ota = backend_type.ota_ids.filtered(
+                lambda r, id_channel=id_channel: r.wubook_ota == id_channel
+            )
             agency = False
             if ota:
                 agency = ota.agency_id
@@ -335,7 +341,9 @@ class ChannelWubookPmsFolioAdapter(Component):
                     else:
                         if room_rate_id != rate_id:
                             raise ValidationError(
-                                _("Found different pricelists on the same reservation")
+                                self.env._(
+                                    "Found different pricelists on the same reservation"
+                                )
                             )
                     lines.append(
                         {
@@ -387,10 +395,12 @@ class ChannelWubookPmsFolioAdapter(Component):
 
     def apply_gross_prices_airbnb(self, room, commission):
         """
-        Update 'price' in-place inside room['roomdays'], adding a proportional share of the total commission.
+        Update 'price' in-place inside room['roomdays'], adding a proportional
+        share of the total commission.
 
         :param room: A single booked_rooms entry (dict with 'roomdays' list).
-        :param commission: Total commission amount (float) to be distributed proportionally across nights.
+        :param commission: Total commission amount (float) to be distributed
+            proportionally across nights.
         """
         net_prices = [day["price"] for day in room.get("roomdays", [])]
         net_total = sum(net_prices)
