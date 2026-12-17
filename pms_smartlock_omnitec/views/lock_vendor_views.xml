@@ -9,21 +9,21 @@
                 <page
                     name="omnitec_credentials"
                     string="Omnitec Credentials"
-                    attrs="{'invisible': [('vendor_type', '!=', 'omnitec')]}"
+                    invisible="vendor_type != 'omnitec'"
                 >
                     <group>
                         <field
                             name="omnitec_osaccess"
-                            attrs="{'required': [('vendor_type', '=', 'omnitec')]}"
+                            required="vendor_type == 'omnitec'"
                         />
                         <field
                             name="omnitec_username"
-                            attrs="{'required': [('vendor_type', '=', 'omnitec')]}"
+                            required="vendor_type == 'omnitec'"
                         />
                         <field
                             name="omnitec_password"
                             password="True"
-                            attrs="{'required': [('vendor_type', '=', 'omnitec')]}"
+                            required="vendor_type == 'omnitec'"
                         />
                     </group>
                     <p class="text-muted">

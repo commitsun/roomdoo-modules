@@ -4,8 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0+e\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -22,10 +24,22 @@ msgid ""
 "                        (OMNITEC_CLIENT_ID / OMNITEC_CLIENT_SECRET, or\n"
 "                        OMNITEC_LEGACY_CLIENT_ID / OMNITEC_LEGACY_CLIENT_SECRET)."
 msgstr ""
-"El ID de cliente y el secreto son credenciales de la app de Roomdoo, que "
-"se leen del entorno de despliegue según la versión de OsAccess "
+"El ID de cliente y el secreto son credenciales de la app de Roomdoo, que se "
+"leen del entorno de despliegue según la versión de OsAccess "
 "(OMNITEC_CLIENT_ID / OMNITEC_CLIENT_SECRET, u OMNITEC_LEGACY_CLIENT_ID / "
 "OMNITEC_LEGACY_CLIENT_SECRET)."
+
+#. module: pms_smartlock_omnitec
+#: model:ir.model.fields,field_description:pms_smartlock_omnitec.field_lock_code__display_name
+#: model:ir.model.fields,field_description:pms_smartlock_omnitec.field_lock_vendor__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: pms_smartlock_omnitec
+#: model:ir.model.fields,field_description:pms_smartlock_omnitec.field_lock_code__id
+#: model:ir.model.fields,field_description:pms_smartlock_omnitec.field_lock_vendor__id
+msgid "ID"
+msgstr "ID"
 
 #. module: pms_smartlock_omnitec
 #: model:ir.model,name:pms_smartlock_omnitec.model_lock_code
@@ -40,8 +54,7 @@ msgstr "Proveedor de cerradura"
 #. module: pms_smartlock_omnitec
 #: model:ir.model.fields,help:pms_smartlock_omnitec.field_lock_vendor__vendor_type
 msgid "Manufacturer connector used to communicate with the lock."
-msgstr ""
-"Conector del fabricante utilizado para comunicarse con la cerradura."
+msgstr "Conector del fabricante utilizado para comunicarse con la cerradura."
 
 #. module: pms_smartlock_omnitec
 #: model:ir.model.fields.selection,name:pms_smartlock_omnitec.selection__lock_vendor__vendor_type__omnitec
@@ -91,10 +104,8 @@ msgstr ""
 
 #. module: pms_smartlock_omnitec
 #: model:ir.actions.server,name:pms_smartlock_omnitec.cron_purge_omnitec_leftovers_ir_actions_server
-#: model:ir.cron,cron_name:pms_smartlock_omnitec.cron_purge_omnitec_leftovers
 msgid "Smartlocks: Clean up unfinished Omnitec grants"
-msgstr ""
-"Cerraduras inteligentes: Limpiar concesiones de Omnitec sin completar"
+msgstr "Cerraduras inteligentes: Limpiar concesiones de Omnitec sin completar"
 
 #. module: pms_smartlock_omnitec
 #: model:ir.model.fields,field_description:pms_smartlock_omnitec.field_lock_vendor__vendor_type
