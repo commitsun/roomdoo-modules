@@ -56,6 +56,8 @@ class TestTesaVendor(TransactionCase):
         field = self.env["lock.vendor"]._fields["vendor_type"]
         if "noop" not in (v[0] for v in (field.selection or [])):
             field.selection = list(field.selection or []) + [("noop", "Noop")]
+            # Values are validated against this mapping, built at setup.
+            field._selection = dict(field.selection)
         self.vendor.vendor_type = "noop"
         with self.assertRaises(NotImplementedError):
             self.vendor.get_connector()

@@ -9,22 +9,19 @@
                 <page
                     name="tesa_credentials"
                     string="TESA Credentials"
-                    attrs="{'invisible': [('vendor_type', '!=', 'tesa')]}"
+                    invisible="vendor_type != 'tesa'"
                 >
                     <group>
-                        <field
-                            name="tesa_host"
-                            attrs="{'required': [('vendor_type', '=', 'tesa')]}"
-                        />
+                        <field name="tesa_host" required="vendor_type == 'tesa'" />
                         <field name="tesa_port" />
                         <field
                             name="tesa_operator_name"
-                            attrs="{'required': [('vendor_type', '=', 'tesa')]}"
+                            required="vendor_type == 'tesa'"
                         />
                         <field
                             name="tesa_operator_password"
                             password="True"
-                            attrs="{'required': [('vendor_type', '=', 'tesa')]}"
+                            required="vendor_type == 'tesa'"
                         />
                         <field name="tesa_verify_ssl" />
                     </group>
