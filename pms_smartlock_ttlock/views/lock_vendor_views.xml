@@ -9,17 +9,17 @@
                 <page
                     name="ttlock_credentials"
                     string="TTLock Credentials"
-                    attrs="{'invisible': [('vendor_type', '!=', 'ttlock')]}"
+                    invisible="vendor_type != 'ttlock'"
                 >
                     <group>
                         <field
                             name="ttlock_username"
-                            attrs="{'required': [('vendor_type', '=', 'ttlock')]}"
+                            required="vendor_type == 'ttlock'"
                         />
                         <field
                             name="ttlock_password"
                             password="True"
-                            attrs="{'required': [('vendor_type', '=', 'ttlock')]}"
+                            required="vendor_type == 'ttlock'"
                         />
                     </group>
                     <p class="text-muted">
