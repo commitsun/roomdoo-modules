@@ -96,6 +96,35 @@ property scans documents at all.
 Browsers on another origin may send ``GET``, ``PATCH`` and ``POST`` requests,
 with any header.
 
+Invoice partner of the folio
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The module adds to the folio the contact it is invoiced to (*Invoice
+partner*).
+
+The PMS invoices each night and service of a folio to its own invoice contact
+(*Invoice to*), and those without one to the generic contact. Setting the
+invoice partner of a folio sets the invoice contact of all its nights and
+services, and the nights and services added to the folio later take it as
+well. The folio sale lines copy the invoice contact of their nights and
+services, so staff invoicing and the automatic invoicing follow it. The PMS
+does not copy it to the sale lines of the services of the folio itself, out
+of any reservation: on a folio with an invoice partner they take it from
+their service, or else the invoice partner.
+
+The nights and services that the PMS invoices to the agency, because the
+agency invoices them (*Invoice to agency: always*) and sold them through its
+sale channel, keep the agency.
+
+Clearing the invoice partner changes no night or service: a sale line keeps
+its invoice contact when its nights lose theirs, so they are left as they are.
+
+Changes of the invoice partner are tracked in the folio chatter.
+
+The invoice partner is also added to the billing addresses of the folio, which
+the staff invoice wizard and the automatic invoicing offer, unless it is a
+contact restricted to other properties. No billing address is removed.
+
 .. IMPORTANT::
    This is an alpha version, the data model and design can change at any time without warning.
    Only for development or testing purpose, do not use in production.

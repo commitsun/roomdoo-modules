@@ -435,6 +435,29 @@ the scan answers <tt class="docutils literal">429</tt> with a problem of type
 property scans documents at all.</p>
 <p>Browsers on another origin may send <tt class="docutils literal">GET</tt>, <tt class="docutils literal">PATCH</tt> and <tt class="docutils literal">POST</tt> requests,
 with any header.</p>
+</div>
+<div class="section" id="invoice-partner-of-the-folio">
+<h1>Invoice partner of the folio</h1>
+<p>The module adds to the folio the contact it is invoiced to (<em>Invoice
+partner</em>).</p>
+<p>The PMS invoices each night and service of a folio to its own invoice contact
+(<em>Invoice to</em>), and those without one to the generic contact. Setting the
+invoice partner of a folio sets the invoice contact of all its nights and
+services, and the nights and services added to the folio later take it as
+well. The folio sale lines copy the invoice contact of their nights and
+services, so staff invoicing and the automatic invoicing follow it. The PMS
+does not copy it to the sale lines of the services of the folio itself, out
+of any reservation: on a folio with an invoice partner they take it from
+their service, or else the invoice partner.</p>
+<p>The nights and services that the PMS invoices to the agency, because the
+agency invoices them (<em>Invoice to agency: always</em>) and sold them through its
+sale channel, keep the agency.</p>
+<p>Clearing the invoice partner changes no night or service: a sale line keeps
+its invoice contact when its nights lose theirs, so they are left as they are.</p>
+<p>Changes of the invoice partner are tracked in the folio chatter.</p>
+<p>The invoice partner is also added to the billing addresses of the folio, which
+the staff invoice wizard and the automatic invoicing offer, unless it is a
+contact restricted to other properties. No billing address is removed.</p>
 <div class="admonition important">
 <p class="first admonition-title">Important</p>
 <p class="last">This is an alpha version, the data model and design can change at any time without warning.
