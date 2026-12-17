@@ -21,10 +21,10 @@
                             </group>
                         </div>
                         <div class="col-6 px-0">
-                             <group name="property_data">
+                            <group name="property_data">
                                 <field name="code_period" />
                                 <field name="seed_code" />
-                             </group>
+                            </group>
                         </div>
                     </div>
                 </page>
