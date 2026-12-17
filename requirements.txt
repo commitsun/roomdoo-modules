@@ -1,2 +1,3 @@
 # generated from manifests external_dependencies
 git+https://github.com/commitsun/roomdoo-smartlocks.git@main#egg=roomdoo-locks-base&subdirectory=roomdoo-locks-base
+git+https://github.com/commitsun/roomdoo-smartlocks.git@main#egg=roomdoo-locks-omnitec&subdirectory=roomdoo-locks-omnitec

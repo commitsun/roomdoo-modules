@@ -32,12 +32,18 @@ class TestOmnitecVendor(TransactionCase):
         )
 
     def test_modern_reads_default_env_pair(self):
-        with patch.dict(
-            os.environ,
-            {"OMNITEC_CLIENT_ID": "modern-cid", "OMNITEC_CLIENT_SECRET": "modern-sec"},
-        ), patch(
-            "odoo.addons.pms_smartlock_omnitec.models.lock_vendor.OmnitecProvider"
-        ) as provider_cls:
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "OMNITEC_CLIENT_ID": "modern-cid",
+                    "OMNITEC_CLIENT_SECRET": "modern-sec",
+                },
+            ),
+            patch(
+                "odoo.addons.pms_smartlock_omnitec.models.lock_vendor.OmnitecProvider"
+            ) as provider_cls,
+        ):
             self.vendor.get_connector()
             provider_cls.assert_called_once_with(
                 clientId="modern-cid",
@@ -49,15 +55,18 @@ class TestOmnitecVendor(TransactionCase):
 
     def test_legacy_reads_legacy_env_pair(self):
         self.vendor.omnitec_osaccess = "legacy"
-        with patch.dict(
-            os.environ,
-            {
-                "OMNITEC_LEGACY_CLIENT_ID": "legacy-cid",
-                "OMNITEC_LEGACY_CLIENT_SECRET": "legacy-sec",
-            },
-        ), patch(
-            "odoo.addons.pms_smartlock_omnitec.models.lock_vendor.OmnitecProvider"
-        ) as provider_cls:
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "OMNITEC_LEGACY_CLIENT_ID": "legacy-cid",
+                    "OMNITEC_LEGACY_CLIENT_SECRET": "legacy-sec",
+                },
+            ),
+            patch(
+                "odoo.addons.pms_smartlock_omnitec.models.lock_vendor.OmnitecProvider"
+            ) as provider_cls,
+        ):
             self.vendor.get_connector()
             provider_cls.assert_called_once_with(
                 clientId="legacy-cid",
@@ -72,12 +81,18 @@ class TestOmnitecVendor(TransactionCase):
         are tagged after it so an interrupted grant can be resumed."""
         code = MagicMock(name="lock.code")
         code._omnitec_passcode_tag.return_value = "F2600001#17"
-        with patch.dict(
-            os.environ,
-            {"OMNITEC_CLIENT_ID": "modern-cid", "OMNITEC_CLIENT_SECRET": "modern-sec"},
-        ), patch(
-            "odoo.addons.pms_smartlock_omnitec.models.lock_vendor.OmnitecProvider"
-        ) as provider_cls:
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "OMNITEC_CLIENT_ID": "modern-cid",
+                    "OMNITEC_CLIENT_SECRET": "modern-sec",
+                },
+            ),
+            patch(
+                "odoo.addons.pms_smartlock_omnitec.models.lock_vendor.OmnitecProvider"
+            ) as provider_cls,
+        ):
             self.vendor.with_context(smartlock_grant_code=code).get_connector()
         self.assertEqual(provider_cls.call_args.kwargs["passcode_tag"], "F2600001#17")
 
@@ -96,8 +111,11 @@ class TestOmnitecVendor(TransactionCase):
 
     def test_missing_env_raises(self):
         """No app credentials in the environment → fail loudly."""
-        with patch.dict(os.environ, {}, clear=True), patch(
-            "odoo.addons.pms_smartlock_omnitec.models.lock_vendor.OmnitecProvider"
+        with (
+            patch.dict(os.environ, {}, clear=True),
+            patch(
+                "odoo.addons.pms_smartlock_omnitec.models.lock_vendor.OmnitecProvider"
+            ),
         ):
             with self.assertRaises(UserError):
                 self.vendor.get_connector()
