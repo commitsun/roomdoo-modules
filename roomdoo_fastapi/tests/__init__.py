@@ -7,3 +7,4 @@ from . import test_feature_flag
 from . import test_logout
 from . import test_refresh_token
 from . import test_checkin
+from . import test_reset_password

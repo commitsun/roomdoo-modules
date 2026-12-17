@@ -1,5 +1,3 @@
-from datetime import datetime, timedelta
-
 from fastapi import HTTPException, Response, status
 
 from odoo.exceptions import AccessDenied, UserError
@@ -68,14 +66,14 @@ async def change_password(
     tags=["user"],
 )
 async def send_mail_reset_password(userEmail: UserEmailInput, env: PublicEnv):
-    user = env["res.users"].sudo().search([("email", "=", userEmail.email)])
-    if user:
-        template_id = env.ref("pms_api_rest.pms_reset_password_email").id
-        template = env["mail.template"].sudo().browse(template_id)
-        expiration_datetime = datetime.now() + timedelta(minutes=15)
-        user.partner_id.sudo().signup_prepare(expiration=expiration_datetime)
-        app_url = env["ir.config_parameter"].sudo().get_param("roomdoo_app_url")
-        template.with_context(app_url=app_url).send_mail(user.id, force_send=True)
+    """
+    Mails a password reset link.
+
+    `email` takes the email or the login of the user, in any letter case. The
+    answer is always 204, whether a mail went out or not, so that nobody
+    learns from it which accounts exist.
+    """
+    env["res.users"].sudo()._pms_request_password_reset(userEmail.email)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
