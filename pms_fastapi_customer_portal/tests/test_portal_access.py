@@ -17,6 +17,8 @@ PORTAL_PATHS = {
     "/portal/{token}/countries",
     "/portal/{token}/country-states",
     "/portal/{token}/id-number-categories",
+    "/portal/{token}/billing",
+    "/portal/{token}/fiscal-document-types",
 }
 # Check-in requests: method, path after the token and keyword arguments.
 CHECKIN_REQUESTS = [
@@ -28,6 +30,11 @@ CHECKIN_REQUESTS = [
     ("GET", "id-number-categories", {}),
     ("PATCH", "checkin-partners/{guest}", {"json": {"firstname": "Mallory"}}),
     ("POST", "checkin-partners/{guest}/document-scan", {"json": {"front": "ZnJvbnQ="}}),
+]
+# Billing requests, served for the folios whose check-in is served.
+BILLING_REQUESTS = [
+    ("GET", "billing", {}),
+    ("GET", "fiscal-document-types", {}),
 ]
 
 
@@ -146,7 +153,7 @@ class TestPortalCheckinTokenAccess(CommonTestCustomerPortalApi):
         self.assertEqual(self.unknown.status_code, status.HTTP_404_NOT_FOUND)
 
     def _assert_checkin_not_found(self, token, guest):
-        for method, route, kwargs in CHECKIN_REQUESTS:
+        for method, route, kwargs in CHECKIN_REQUESTS + BILLING_REQUESTS:
             path = f"/portal/{token}/{route.format(guest=guest.id)}"
             with self.subTest(method=method, path=path):
                 response = self._request(method, path, **kwargs)
@@ -180,7 +187,7 @@ class TestPortalCheckinTokenAccess(CommonTestCustomerPortalApi):
     def test_confirmed_folio_is_served(self):
         folio = self._create_folio([(self.double, 3, 2, 1, 0)])
         guest = folio.checkin_partner_ids
-        for method, route, kwargs in CHECKIN_REQUESTS:
+        for method, route, kwargs in CHECKIN_REQUESTS + BILLING_REQUESTS:
             path = f"/portal/{folio.access_token}/{route.format(guest=guest.id)}"
             with self.subTest(method=method, path=path):
                 response = self._request(method, path, **kwargs)

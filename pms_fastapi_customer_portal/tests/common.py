@@ -230,3 +230,99 @@ class CommonTestPortalCheckinUpdate(CommonTestCustomerPortalApi):
                 ],
             }
         )
+
+
+class CommonTestPortalBilling(CommonTestCustomerPortalApi):
+    """A confirmed folio whose billing data is read and written by token."""
+
+    def setUp(self):
+        super().setUp()
+        self.folio = self._create_folio([(self.double, 3, 2, 2, 0)])
+        self.guest, self.other_guest = self.folio.checkin_partner_ids.sorted("id")
+        self.portugal = self.env.ref("base.pt")
+        # An identity document that stands for the VAT, as a DNI does in Spain,
+        # and one that does not.
+        self.tax_card = self.env["res.partner.id_category"].create(
+            {"name": "Tax card", "code": "TXC", "partner_map_field": "vat"}
+        )
+        self.travel_card = self.env["res.partner.id_category"].create(
+            {"name": "Travel card", "code": "TRC"}
+        )
+
+    def _billing_url(self, folio=None):
+        return f"/portal/{(folio or self.folio).access_token}/billing"
+
+    def _get_billing(self, folio=None):
+        return self._get(self._billing_url(folio))
+
+    def _recipients(self, folio=None):
+        """The name of each line listed and whether it can be chosen."""
+        response = self._get_billing(folio)
+        self.assertEqual(response.status_code, 200, response.text)
+        return [
+            (recipient["name"], recipient["selectable"])
+            for recipient in response.json()["recipients"]
+        ]
+
+    def _recipient_id(self, name, folio=None):
+        """The id of the only line with the name."""
+        recipients = self._get_billing(folio).json()["recipients"]
+        (recipient_id,) = (
+            recipient["id"] for recipient in recipients if recipient["name"] == name
+        )
+        return recipient_id
+
+    def _create_person(self, firstname, lastname, **values):
+        return self.env["res.partner"].create(
+            dict({"firstname": firstname, "lastname": lastname}, **values)
+        )
+
+    def _id_number(self, category, number):
+        return [
+            (
+                0,
+                0,
+                {
+                    "name": number,
+                    "category_id": category.id,
+                    "country_id": self.portugal.id,
+                },
+            )
+        ]
+
+    def _patch_guest(self, guest, **values):
+        """Write the guest as the check-in of the portal does."""
+        response = self._request(
+            "PATCH",
+            f"/portal/{self.folio.access_token}/checkin-partners/{guest.id}",
+            content=json.dumps(values),
+            headers={"Content-Type": MERGE_PATCH},
+        )
+        self.assertEqual(response.status_code, 204, response.text)
+
+    def _check_in(self, guest, firstname, lastname, number, category=None):
+        """The part of the check-in that gives the guest a contact."""
+        self._patch_guest(
+            guest,
+            firstname=firstname,
+            lastname=lastname,
+            documentType=(category or self.tax_card).id,
+            documentNumber=number,
+            documentCountry=self.portugal.id,
+        )
+
+    def _add_recipient(self, name, partner, folio=None):
+        """A company the guest added from the portal, as typed."""
+        return self.env["pms.folio.portal.recipient"].create(
+            {
+                "folio_id": (folio or self.folio).id,
+                "partner_id": partner.id,
+                "name": name,
+                "fiscal_document_type": "vat",
+                "fiscal_document_number": "PT501964843",
+                "street": "Avenida da Liberdade 1",
+                "zip": "1250-096",
+                "city": "Lisboa",
+                "country_id": self.portugal.id,
+            }
+        )

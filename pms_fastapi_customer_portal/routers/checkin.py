@@ -209,9 +209,14 @@ class CustomerPortalCheckinRouterHelper(models.AbstractModel):
         The portal context keeps the guest from being linked to the contact
         that holds its document number."""
         helper = self.with_context(**{PORTAL_CHECKIN_CONTEXT: True})
-        return super(CustomerPortalCheckinRouterHelper, helper).update_partner(
+        res = super(CustomerPortalCheckinRouterHelper, helper).update_partner(
             token, checkin_partner_id, payload
         )
+        guest = helper._get_checkin_partner_or_404(
+            helper._get_folio(token), checkin_partner_id
+        )
+        guest._note_portal_vat_document()
+        return res
 
     # Document scan
 

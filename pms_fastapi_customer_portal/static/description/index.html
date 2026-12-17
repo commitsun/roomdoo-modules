@@ -458,6 +458,38 @@ its invoice contact when its nights lose theirs, so they are left as they are.</
 <p>The invoice partner is also added to the billing addresses of the folio, which
 the staff invoice wizard and the automatic invoicing offer, unless it is a
 contact restricted to other properties. No billing address is removed.</p>
+</div>
+<div class="section" id="billing-data">
+<h1>Billing data</h1>
+<p>The guest chooses who the folio invoice goes to: a person of the booking, or a
+company or person added from the portal.</p>
+<ul class="simple">
+<li><tt class="docutils literal">GET <span class="pre">/portal/{token}/billing</span></tt>: whether the guest may choose
+(<tt class="docutils literal">available</tt>), whether the choice can still be changed (<tt class="docutils literal">lock</tt>), who can
+be chosen (<tt class="docutils literal">recipients</tt>) and the one saved (<tt class="docutils literal">recipientId</tt>).</li>
+<li><tt class="docutils literal">GET <span class="pre">/portal/{token}/fiscal-document-types</span></tt>: the fiscal document types an
+added company or person may be identified with, the items of the staff
+<tt class="docutils literal"><span class="pre">/contact-fiscal-document</span></tt>, which localizations extend.</li>
+</ul>
+<p>The billing routes serve the folios whose check-in is served: the billing
+form takes its countries and states from the check-in catalogs.</p>
+<p>A folio invoiced to its agency (<em>Invoice Agency</em>) is not the guest’s to
+invoice: it is not <tt class="docutils literal">available</tt> and lists no one. The choice can no longer be
+changed once a guest has checked out (<tt class="docutils literal">lock</tt> <tt class="docutils literal">checkedOut</tt>) or a line other
+than a down payment has been invoiced (<tt class="docutils literal">invoiced</tt>).</p>
+<p><tt class="docutils literal">recipients</tt> holds the holder of the folio, its guests with a name, the
+clients of its reservations and the companies and people added, in that order.
+Cancelled reservations, agencies and the contact a reservation keeps from a
+replaced holder are left out. Each one tells its <tt class="docutils literal">id</tt>, its <tt class="docutils literal">name</tt> and
+whether it is <tt class="docutils literal">selectable</tt>, and no document, as anyone with the link reads
+the list. A contact or a name is listed once.</p>
+<p>A person is <tt class="docutils literal">selectable</tt> when its contact has a fiscal number, or an
+identity document whose category stands for the VAT (<em>Partner Field to map</em>),
+or when it has given such a document, with its number and country, in its
+check-in, now or before. The last one counts by itself because the portal leaves a guest without contact when its document
+belongs to another one: the list must not tell whether a document exists.</p>
+<p>A company or person added is listed with the name typed, never with the one of
+its contact, which may be an existing one.</p>
 <div class="admonition important">
 <p class="first admonition-title">Important</p>
 <p class="last">This is an alpha version, the data model and design can change at any time without warning.

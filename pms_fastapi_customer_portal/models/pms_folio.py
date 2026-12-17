@@ -16,6 +16,13 @@ class PmsFolio(models.Model):
         tracking=True,
         copy=False,
     )
+    portal_invoice_recipient = fields.Char(
+        string="Portal invoice recipient",
+        readonly=True,
+        copy=False,
+        help="Line of the customer portal billing list the guest chose, as "
+        "the portal API identifies it.",
+    )
 
     def write(self, vals):
         res = super().write(vals)

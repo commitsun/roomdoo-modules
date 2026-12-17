@@ -125,6 +125,43 @@ The invoice partner is also added to the billing addresses of the folio, which
 the staff invoice wizard and the automatic invoicing offer, unless it is a
 contact restricted to other properties. No billing address is removed.
 
+Billing data
+~~~~~~~~~~~~
+
+The guest chooses who the folio invoice goes to: a person of the booking, or a
+company or person added from the portal.
+
+* ``GET /portal/{token}/billing``: whether the guest may choose
+  (``available``), whether the choice can still be changed (``lock``), who can
+  be chosen (``recipients``) and the one saved (``recipientId``).
+* ``GET /portal/{token}/fiscal-document-types``: the fiscal document types an
+  added company or person may be identified with, the items of the staff
+  ``/contact-fiscal-document``, which localizations extend.
+
+The billing routes serve the folios whose check-in is served: the billing
+form takes its countries and states from the check-in catalogs.
+
+A folio invoiced to its agency (*Invoice Agency*) is not the guest's to
+invoice: it is not ``available`` and lists no one. The choice can no longer be
+changed once a guest has checked out (``lock`` ``checkedOut``) or a line other
+than a down payment has been invoiced (``invoiced``).
+
+``recipients`` holds the holder of the folio, its guests with a name, the
+clients of its reservations and the companies and people added, in that order.
+Cancelled reservations, agencies and the contact a reservation keeps from a
+replaced holder are left out. Each one tells its ``id``, its ``name`` and
+whether it is ``selectable``, and no document, as anyone with the link reads
+the list. A contact or a name is listed once.
+
+A person is ``selectable`` when its contact has a fiscal number, or an
+identity document whose category stands for the VAT (*Partner Field to map*),
+or when it has given such a document, with its number and country, in its
+check-in, now or before. The last one counts by itself because the portal leaves a guest without contact when its document
+belongs to another one: the list must not tell whether a document exists.
+
+A company or person added is listed with the name typed, never with the one of
+its contact, which may be an existing one.
+
 .. IMPORTANT::
    This is an alpha version, the data model and design can change at any time without warning.
    Only for development or testing purpose, do not use in production.

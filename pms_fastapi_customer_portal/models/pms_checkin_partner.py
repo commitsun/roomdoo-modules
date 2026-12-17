@@ -21,6 +21,41 @@ class PmsCheckinPartner(models.Model):
         "portal, read or not. The portal scans no more once the limit is "
         "reached.",
     )
+    portal_vat_document = fields.Boolean(
+        string="VAT document given in the portal",
+        readonly=True,
+        copy=False,
+        help="The guest has given from the customer portal, now or before, an "
+        "identity document that stands for its VAT.",
+    )
+
+    def _has_vat_document(self):
+        """Whether the guest has an identity document that stands for its VAT,
+        as a DNI does in Spain, with its number and country, and the rest of
+        the data a contact with it needs.
+
+        Localizations may take the data as complete without the document, so
+        the document is checked here."""
+        self.ensure_one()
+        return bool(
+            self.document_type.partner_map_field == "vat"
+            and self.document_number
+            and self.document_country_id
+            and self._completed_partner_creation_fields()
+        )
+
+    def _note_portal_vat_document(self):
+        """Remember that the guest gave the document, to let it be invoiced.
+
+        Its contact keeps the document even if the guest changes its own, but
+        a guest whose document belongs to another contact has no contact to
+        keep it: without this note, the portal would tell one from the other.
+        """
+        for guest in self:
+            if not guest.portal_vat_document and guest._has_vat_document():
+                guest.with_context(
+                    skip_set_partner_data=True
+                ).portal_vat_document = True
 
     def set_partner_id(self):
         """Never link a guest written from the portal to the contact that

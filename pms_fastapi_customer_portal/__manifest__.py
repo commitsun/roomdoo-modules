@@ -12,6 +12,7 @@
         "pms_partner_identification",
     ],
     "data": [
+        "security/ir.model.access.csv",
         "data/res_users.xml",
     ],
     "installable": True,
