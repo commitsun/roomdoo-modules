@@ -221,6 +221,7 @@ class PmsReservationService(Component):
     def _create_vals_from_params(
         self, reservation_vals, reservation_data, reservation_id
     ):
+        self.env["pms.api.listing.limits"].forget_masked_contact(reservation_data)
         reservation = self.env["pms.reservation"].sudo().browse(reservation_id)
         if (
             reservation_data.preferredRoomId
@@ -1261,6 +1262,7 @@ class PmsReservationService(Component):
             "country_id": pms_checkin_partner_info.countryId,
             "origin_input_data": pms_checkin_partner_info.originInputData,
         }
+        vals = self.env["pms.api.listing.limits"].without_masked_contact(vals)
         if (
             pms_checkin_partner_info.partnerId
             and pms_checkin_partner_info.partnerId != partner_id
@@ -2116,6 +2118,9 @@ class PmsReservationService(Component):
     def patch_checkin_partner(
         self, reservation_id, token, checkin_partner_id, pms_checkin_partner_info
     ):
+        self.env["pms.api.listing.limits"].forget_masked_contact(
+            pms_checkin_partner_info
+        )
         reservation_record = self.env["pms.reservation"].sudo().browse(reservation_id)
         if not reservation_record:
             raise MissingError(_("Folio not found"))

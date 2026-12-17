@@ -765,6 +765,8 @@ class PmsDashboardServices(Component):
         auth="jwt_api_pms",
     )
     def get_last_received_folios(self, pms_folio_search_param):
+        limits = self.env["pms.api.listing.limits"]
+        mask_contact = limits.contact_is_masked()
         result_folios = []
         PmsFolioShortInfo = self.env.datamodels["pms.folio.short.info"]
         folios = (
@@ -790,14 +792,15 @@ class PmsDashboardServices(Component):
         pms_api_check_access(user=self.env.user, records=folios)
         for folio in folios:
             utc_dt = folio.create_date.replace(tzinfo=UTC)
+            phone, email = limits.listed_contact(folio, mask_contact)
             result_folios.append(
                 PmsFolioShortInfo(
                     id=folio.id,
                     name=folio.name,
                     state=folio.state,
                     partnerName=folio.partner_name if folio.partner_name else None,
-                    partnerPhone=folio.mobile if folio.mobile else None,
-                    partnerEmail=folio.email if folio.email else None,
+                    partnerPhone=phone,
+                    partnerEmail=email,
                     amountTotal=round(folio.amount_total, 2),
                     pendingAmount=round(folio.pending_amount, 2),
                     paymentStateCode=folio.payment_state,

@@ -970,6 +970,7 @@ class PmsPartnerService(Component):
             )
 
     def mapping_partner_values(self, pms_partner_info):
+        self.env["pms.api.listing.limits"].forget_masked_contact(pms_partner_info)
         vals = dict()
         partner_fields = {
             "firstname": pms_partner_info.firstname,

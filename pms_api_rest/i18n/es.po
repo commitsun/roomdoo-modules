@@ -260,3 +260,12 @@ msgid ""
 msgstr ""
 "Demasiados registros (%(count)s) para enviarlos de una vez: pídelos por "
 "páginas con limit y offset."
+
+#. module: pms_api_rest
+#: code:addons/pms_api_rest/models/pms_api_listing_limits.py:0
+msgid ""
+"An email address is masked, as listings give them: open the folio again to "
+"get the full address."
+msgstr ""
+"Una dirección de correo está enmascarada, como la dan los listados: vuelve a "
+"abrir el folio para obtener la dirección completa."
