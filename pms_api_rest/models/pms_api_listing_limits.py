@@ -1,20 +1,29 @@
 # Copyright 2026 Commit [Sun]
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+import ipaddress
 import re
 
 from odoo import _, api, models
 from odoo.exceptions import ValidationError
+from odoo.http import request
 
 # System parameters with the limits of the listing endpoints; 0 switches one off.
 PARAM_MAX_PAGE_SIZE = "pms_api_rest.listing_max_page_size"
 PARAM_MAX_DAYS = "pms_api_rest.listing_max_days"
 PARAM_MAX_UNPAGED = "pms_api_rest.listing_max_unpaged"
 PARAM_MAX_UNPAGED_RESERVATIONS = "pms_api_rest.listing_max_unpaged_reservations"
+# Addresses or networks, separated by commas, of the integrations that read in
+# bulk on purpose: the date range and the unpaged bounds do not apply to them.
+PARAM_LIMITS_EXEMPT_ADDRESSES = "pms_api_rest.listing_limits_exempt_addresses"
 # Contact details of the guests in listings: masked unless the first parameter
-# is 0; the second one names, separated by commas, the logins that keep getting
-# the full values.
+# is 0. The second one names, separated by commas, the logins that keep getting
+# the full values, and the third one the addresses or networks they must call
+# from: a login alone is not enough, so a stolen password is not either.
 PARAM_MASK_CONTACT = "pms_api_rest.listing_mask_contact"
 PARAM_MASK_CONTACT_EXEMPT = "pms_api_rest.listing_mask_contact_exempt"
+PARAM_MASK_CONTACT_EXEMPT_ADDRESSES = (
+    "pms_api_rest.listing_mask_contact_exempt_addresses"
+)
 # What a masked value carries in place of the hidden part. No real phone or
 # email does, which is how a hint is told apart when a client sends it back.
 MASK = "***"
@@ -49,6 +58,29 @@ class PmsApiListingLimits(models.AbstractModel):
             return DEFAULT_LIMITS[key]
 
     @api.model
+    def _client_address(self):
+        """Address the current request comes from; behind a proxy, the one the
+        proxy reports. None outside a request."""
+        return request.httprequest.remote_addr if request else None
+
+    @api.model
+    def _called_from(self, key):
+        """Whether the current request comes from one of the addresses or
+        networks that the parameter lists."""
+        try:
+            address = ipaddress.ip_address(self._client_address() or "")
+        except ValueError:
+            return False
+        listed = self.env["ir.config_parameter"].sudo().get_param(key) or ""
+        for entry in listed.split(","):
+            try:
+                if address in ipaddress.ip_network(entry.strip(), strict=False):
+                    return True
+            except ValueError:
+                continue
+        return False
+
+    @api.model
     def check_page_size(self, limit):
         maximum = self._limit(PARAM_MAX_PAGE_SIZE)
         if maximum and limit and limit > maximum:
@@ -59,7 +91,13 @@ class PmsApiListingLimits(models.AbstractModel):
     @api.model
     def check_date_range(self, date_from, date_to):
         maximum = self._limit(PARAM_MAX_DAYS)
-        if maximum and date_from and date_to and (date_to - date_from).days > maximum:
+        if (
+            maximum
+            and date_from
+            and date_to
+            and (date_to - date_from).days > maximum
+            and not self._called_from(PARAM_LIMITS_EXEMPT_ADDRESSES)
+        ):
             raise ValidationError(
                 _("The date range cannot exceed %(maximum)s days.", maximum=maximum)
             )
@@ -67,7 +105,12 @@ class PmsApiListingLimits(models.AbstractModel):
     @api.model
     def check_unpaged_count(self, count, limit, key=PARAM_MAX_UNPAGED):
         maximum = self._limit(key)
-        if maximum and not limit and count > maximum:
+        if (
+            maximum
+            and not limit
+            and count > maximum
+            and not self._called_from(PARAM_LIMITS_EXEMPT_ADDRESSES)
+        ):
             raise ValidationError(
                 _(
                     "Too many records (%(count)s) to send at once: request them "
@@ -80,7 +123,8 @@ class PmsApiListingLimits(models.AbstractModel):
     def contact_is_masked(self):
         """Whether listings keep the contact details of the guests away from the
         current user. On unless the parameter switches it off; the logins named
-        in the exemption parameter always get the full values."""
+        in the exemption parameter get the full values, and only when they call
+        from one of the addresses listed for them."""
         get_param = self.env["ir.config_parameter"].sudo().get_param
         switch = (get_param(PARAM_MASK_CONTACT) or "1").strip().lower()
         if switch in ("0", "false", "no"):
@@ -90,7 +134,10 @@ class PmsApiListingLimits(models.AbstractModel):
             for login in (get_param(PARAM_MASK_CONTACT_EXEMPT) or "").split(",")
             if login.strip()
         }
-        return self.env.user.login not in exempt
+        return not (
+            self.env.user.login in exempt
+            and self._called_from(PARAM_MASK_CONTACT_EXEMPT_ADDRESSES)
+        )
 
     @api.model
     def mask_email(self, email):
