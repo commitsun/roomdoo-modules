@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class SaltoRole(models.Model):
@@ -28,13 +28,12 @@ class SaltoRole(models.Model):
     )
     name = fields.Char()
 
-    _sql_constraints = [
-        (
-            "vendor_salto_id_uniq",
-            "unique(vendor_id, salto_id)",
-            "This Salto role is already registered for the vendor.",
-        ),
-    ]
+    _vendor_salto_id_uniq = models.Constraint(
+        "unique(vendor_id, salto_id)",
+        "This Salto role is already registered for the vendor.",
+    )
 
-    def name_get(self):
-        return [(role.id, role.name or role.salto_id) for role in self]
+    @api.depends("name", "salto_id")
+    def _compute_display_name(self):
+        for role in self:
+            role.display_name = role.name or role.salto_id

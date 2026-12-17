@@ -9,26 +9,20 @@
                 <page
                     name="salto_credentials"
                     string="Salto Credentials"
-                    attrs="{'invisible': [('vendor_type', '!=', 'salto')]}"
+                    invisible="vendor_type != 'salto'"
                 >
                     <group>
-                        <field
-                            name="salto_env"
-                            attrs="{'required': [('vendor_type', '=', 'salto')]}"
-                        />
+                        <field name="salto_env" required="vendor_type == 'salto'" />
                         <field
                             name="salto_username"
-                            attrs="{'required': [('vendor_type', '=', 'salto')]}"
+                            required="vendor_type == 'salto'"
                         />
                         <field
                             name="salto_password"
                             password="True"
-                            attrs="{'required': [('vendor_type', '=', 'salto')]}"
+                            required="vendor_type == 'salto'"
                         />
-                        <field
-                            name="salto_site_id"
-                            attrs="{'required': [('vendor_type', '=', 'salto')]}"
-                        />
+                        <field name="salto_site_id" required="vendor_type == 'salto'" />
                     </group>
                     <group string="Guest Role">
                         <field name="salto_role_id" />
@@ -40,10 +34,10 @@
                             help="Pull the site's roles from Salto, then pick the basic 'User' role."
                         />
                         <field name="salto_role_ids" readonly="1">
-                            <tree>
+                            <list>
                                 <field name="name" />
                                 <field name="salto_id" />
-                            </tree>
+                            </list>
                         </field>
                     </group>
                     <p class="text-muted">

@@ -4,8 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0+e\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -50,6 +52,8 @@ msgid "Created on"
 msgstr "Creado el"
 
 #. module: pms_smartlock_salto
+#: model:ir.model.fields,field_description:pms_smartlock_salto.field_lock_code__display_name
+#: model:ir.model.fields,field_description:pms_smartlock_salto.field_lock_vendor__display_name
 #: model:ir.model.fields,field_description:pms_smartlock_salto.field_salto_role__display_name
 msgid "Display Name"
 msgstr "Nombre mostrado"
@@ -62,7 +66,6 @@ msgstr "Obtener roles de Salto"
 #. module: pms_smartlock_salto
 #. odoo-python
 #: code:addons/pms_smartlock_salto/models/lock_vendor.py:0
-#, python-format
 msgid "Fetched %s Salto role(s)."
 msgstr "Obtenidos %s rol(es) de Salto."
 
@@ -73,6 +76,8 @@ msgid "Guest Role"
 msgstr "Rol del huésped"
 
 #. module: pms_smartlock_salto
+#: model:ir.model.fields,field_description:pms_smartlock_salto.field_lock_code__id
+#: model:ir.model.fields,field_description:pms_smartlock_salto.field_lock_vendor__id
 #: model:ir.model.fields,field_description:pms_smartlock_salto.field_salto_role__id
 msgid "ID"
 msgstr "ID"
@@ -87,11 +92,6 @@ msgstr ""
 #: model:ir.model.fields,help:pms_smartlock_salto.field_salto_role__salto_id
 msgid "Identifier of the role on the Salto KS site."
 msgstr "Identificador del rol en el sitio de Salto KS."
-
-#. module: pms_smartlock_salto
-#: model:ir.model.fields,field_description:pms_smartlock_salto.field_salto_role____last_update
-msgid "Last Modified on"
-msgstr "Última modificación el"
 
 #. module: pms_smartlock_salto
 #: model:ir.model.fields,field_description:pms_smartlock_salto.field_salto_role__write_uid
@@ -132,7 +132,8 @@ msgstr "Producción"
 #: model_terms:ir.ui.view,arch_db:pms_smartlock_salto.lock_vendor_view_form
 msgid "Pull the site's roles from Salto, then pick the basic 'User' role."
 msgstr ""
-"Trae los roles del sitio desde Salto y luego selecciona el rol básico 'User'."
+"Trae los roles del sitio desde Salto y luego selecciona el rol básico "
+"'User'."
 
 #. module: pms_smartlock_salto
 #: model:ir.model.fields,field_description:pms_smartlock_salto.field_lock_code__purged
@@ -146,8 +147,8 @@ msgid ""
 "'User' role (only opens doors); never an admin role. Populate the list with "
 "'Fetch Salto roles' first."
 msgstr ""
-"Rol asignado a cada usuario huésped creado para una concesión de acceso. Usa "
-"el rol básico 'User' (solo abre puertas); nunca un rol de administrador. "
+"Rol asignado a cada usuario huésped creado para una concesión de acceso. Usa"
+" el rol básico 'User' (solo abre puertas); nunca un rol de administrador. "
 "Rellena antes la lista con 'Obtener roles de Salto'."
 
 #. module: pms_smartlock_salto
@@ -217,13 +218,12 @@ msgid ""
 "is kept for audit."
 msgstr ""
 "Solo Salto: el usuario huésped y el grupo de acceso tras la concesión de "
-"esta credencial se han borrado definitivamente en el proveedor, liberando la "
-"licencia por usuario. Lo marca el cron de retención una vez pasada la "
+"esta credencial se han borrado definitivamente en el proveedor, liberando la"
+" licencia por usuario. Lo marca el cron de retención una vez pasada la "
 "ventana de disputa; el registro en sí se conserva para auditoría."
 
 #. module: pms_smartlock_salto
 #: model:ir.actions.server,name:pms_smartlock_salto.cron_purge_salto_grants_ir_actions_server
-#: model:ir.cron,cron_name:pms_smartlock_salto.cron_purge_salto_grants
 msgid "Smartlocks: Purge revoked Salto grants (retention)"
 msgstr "Smartlocks: Purgar concesiones de Salto revocadas (retención)"
 

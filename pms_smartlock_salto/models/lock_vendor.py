@@ -1,6 +1,6 @@
 from roomdoo_locks_salto import SaltoProvider
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class LockVendor(models.Model):
@@ -129,7 +129,7 @@ class LockVendor(models.Model):
             "tag": "display_notification",
             "params": {
                 "type": "success",
-                "message": _("Fetched %s Salto role(s).") % len(roles),
+                "message": self.env._("Fetched %s Salto role(s).", len(roles)),
                 "next": {"type": "ir.actions.act_window_close"},
             },
         }

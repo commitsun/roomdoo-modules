@@ -10,7 +10,7 @@
                     name="purged"
                     readonly="1"
                     groups="pms_smartlock_base.group_smartlock_admin"
-                    attrs="{'invisible': [('purged', '=', False)]}"
+                    invisible="not purged"
                 />
             </xpath>
         </field>

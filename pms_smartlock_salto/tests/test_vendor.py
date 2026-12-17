@@ -70,6 +70,8 @@ class TestSaltoVendor(TransactionCase):
         field = self.env["lock.vendor"]._fields["vendor_type"]
         if "noop" not in (v[0] for v in (field.selection or [])):
             field.selection = list(field.selection or []) + [("noop", "Noop")]
+            # Values are validated against this mapping, built at setup.
+            field._selection = dict(field.selection)
         self.vendor.vendor_type = "noop"
         with self.assertRaises(NotImplementedError):
             self.vendor.get_connector()
@@ -105,10 +107,10 @@ class TestSaltoVendor(TransactionCase):
         )
 
     def test_salto_role_name_get(self):
-        """name_get shows the role name, falling back to the Salto id."""
-        self.assertEqual(self.role.name_get()[0][1], "User")
+        """The display name shows the role name, falling back to the Salto id."""
+        self.assertEqual(self.role.display_name, "User")
         self.role.name = False
-        self.assertEqual(self.role.name_get()[0][1], self.role.salto_id)
+        self.assertEqual(self.role.display_name, self.role.salto_id)
 
     def test_pin_confirm_key_default(self):
         """Selecting the Salto vendor type prefills the keypad confirm key with
