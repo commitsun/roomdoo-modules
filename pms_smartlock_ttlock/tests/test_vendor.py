@@ -27,12 +27,15 @@ class TestTTLockVendor(TransactionCase):
         )
 
     def test_dispatch_reads_client_creds_from_env(self):
-        with patch.dict(
-            os.environ,
-            {"TTLOCK_CLIENT_ID": "env-cid", "TTLOCK_CLIENT_SECRET": "env-secret"},
-        ), patch(
-            "odoo.addons.pms_smartlock_ttlock.models.lock_vendor.TTLockProvider"
-        ) as provider_cls:
+        with (
+            patch.dict(
+                os.environ,
+                {"TTLOCK_CLIENT_ID": "env-cid", "TTLOCK_CLIENT_SECRET": "env-secret"},
+            ),
+            patch(
+                "odoo.addons.pms_smartlock_ttlock.models.lock_vendor.TTLockProvider"
+            ) as provider_cls,
+        ):
             self.vendor.get_connector()
             provider_cls.assert_called_once_with(
                 clientId="env-cid",
@@ -44,8 +47,9 @@ class TestTTLockVendor(TransactionCase):
     def test_missing_env_raises(self):
         """A misconfigured instance (no app credentials in the environment)
         must fail loudly rather than authenticate with empty values."""
-        with patch.dict(os.environ, {}, clear=True), patch(
-            "odoo.addons.pms_smartlock_ttlock.models.lock_vendor.TTLockProvider"
+        with (
+            patch.dict(os.environ, {}, clear=True),
+            patch("odoo.addons.pms_smartlock_ttlock.models.lock_vendor.TTLockProvider"),
         ):
             with self.assertRaises(UserError):
                 self.vendor.get_connector()

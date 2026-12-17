@@ -369,13 +369,14 @@ ul.auto-toc {
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !! source digest: sha256:e72f0bb4ab9e8543ac95e013aff0ac4b0f2af9fd3d478014d8ac392e9887db60
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
-<p><a class="reference external image-reference" href="https://odoo-community.org/page/development-status"><img alt="Beta" src="https://img.shields.io/badge/maturity-Beta-yellow.png" /></a> <a class="reference external image-reference" href="http://www.gnu.org/licenses/agpl-3.0-standalone.html"><img alt="License: AGPL-3" src="https://img.shields.io/badge/license-AGPL--3-blue.png" /></a> <a class="reference external image-reference" href="https://github.com/commitsun/roomdoo-modules/tree/16.0/pms_smartlock_ttlock"><img alt="commitsun/roomdoo-modules" src="https://img.shields.io/badge/github-commitsun%2Froomdoo--modules-lightgray.png?logo=github" /></a></p>
+<p><a class="reference external image-reference" href="https://odoo-community.org/page/development-status"><img alt="Beta" src="https://img.shields.io/badge/maturity-Beta-yellow.png" /></a> <a class="reference external image-reference" href="http://www.gnu.org/licenses/agpl-3.0-standalone.html"><img alt="License: AGPL-3" src="https://img.shields.io/badge/license-AGPL--3-blue.png" /></a> <a class="reference external image-reference" href="https://github.com/commitsun/roomdoo-modules/tree/19.0/pms_smartlock_ttlock"><img alt="commitsun/roomdoo-modules" src="https://img.shields.io/badge/github-commitsun%2Froomdoo--modules-lightgray.png?logo=github" /></a></p>
 <p>TTLock smart lock provider for the PMS.</p>
-<p>Adds the <tt class="docutils literal">ttlock</tt> vendor type to <em>PMS Smartlock Base</em> and implements its
-connector on top of the <tt class="docutils literal">roomdoo_locks_ttlock</tt> library, so the PMS can
-grant, revoke and reveal PIN-based access on TTLock locks.</p>
-<p>A single Roomdoo TTLock app is shared across hotels; each vendor record holds
-the hotel’s own TTLock account. The keypad confirm key defaults to <tt class="docutils literal">#</tt>.</p>
+<p>Adds the <tt class="docutils literal">ttlock</tt> vendor type to <em>PMS Smartlock Base</em> and implements
+its connector on top of the <tt class="docutils literal">roomdoo_locks_ttlock</tt> library, so the PMS
+can grant, revoke and reveal PIN-based access on TTLock locks.</p>
+<p>A single Roomdoo TTLock app is shared across hotels; each vendor record
+holds the hotel’s own TTLock account. The keypad confirm key defaults to
+<tt class="docutils literal">#</tt>.</p>
 <p><strong>Table of contents</strong></p>
 <div class="contents local topic" id="contents">
 <ul class="simple">
@@ -391,9 +392,9 @@ the hotel’s own TTLock account. The keypad confirm key defaults to <tt class="
 </div>
 <div class="section" id="configuration">
 <h1><a class="toc-backref" href="#toc-entry-1">Configuration</a></h1>
-<p>The Roomdoo app credentials identify Roomdoo’s TTLock integration (shared
-across hotels) and live in the deployment environment, never in the database.
-Set them in <tt class="docutils literal"><span class="pre">.docker/*.env</span></tt>:</p>
+<p>The Roomdoo app credentials identify Roomdoo’s TTLock integration
+(shared across hotels) and live in the deployment environment, never in
+the database. Set them in <tt class="docutils literal"><span class="pre">.docker/*.env</span></tt>:</p>
 <ul class="simple">
 <li><tt class="docutils literal">TTLOCK_CLIENT_ID</tt></li>
 <li><tt class="docutils literal">TTLOCK_CLIENT_SECRET</tt></li>
@@ -401,18 +402,18 @@ Set them in <tt class="docutils literal"><span class="pre">.docker/*.env</span><
 <p>Then, on the lock vendor (<strong>PMS ‣ Smart Locks ‣ Vendors</strong>):</p>
 <ol class="arabic simple">
 <li>Set <strong>Type</strong> to <em>TTLock</em>.</li>
-<li>In the <strong>TTLock Credentials</strong> tab, fill the hotel’s <strong>TTLock Username</strong> and
-<strong>TTLock Password</strong>.</li>
+<li>In the <strong>TTLock Credentials</strong> tab, fill the hotel’s <strong>TTLock
+Username</strong> and <strong>TTLock Password</strong>.</li>
 </ol>
-<p>A misconfigured instance (missing environment variable) fails loudly instead
-of authenticating with empty credentials.</p>
+<p>A misconfigured instance (missing environment variable) fails loudly
+instead of authenticating with empty credentials.</p>
 </div>
 <div class="section" id="bug-tracker">
 <h1><a class="toc-backref" href="#toc-entry-2">Bug Tracker</a></h1>
 <p>Bugs are tracked on <a class="reference external" href="https://github.com/commitsun/roomdoo-modules/issues">GitHub Issues</a>.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us to smash it by providing a detailed and welcomed
-<a class="reference external" href="https://github.com/commitsun/roomdoo-modules/issues/new?body=module:%20pms_smartlock_ttlock%0Aversion:%2016.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**">feedback</a>.</p>
+<a class="reference external" href="https://github.com/commitsun/roomdoo-modules/issues/new?body=module:%20pms_smartlock_ttlock%0Aversion:%2019.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**">feedback</a>.</p>
 <p>Do not contact contributors directly about support or help with technical issues.</p>
 </div>
 <div class="section" id="credits">
@@ -434,7 +435,7 @@ If you spotted it first, help us to smash it by providing a detailed and welcome
 </div>
 <div class="section" id="maintainers">
 <h2><a class="toc-backref" href="#toc-entry-6">Maintainers</a></h2>
-<p>This module is part of the <a class="reference external" href="https://github.com/commitsun/roomdoo-modules/tree/16.0/pms_smartlock_ttlock">commitsun/roomdoo-modules</a> project on GitHub.</p>
+<p>This module is part of the <a class="reference external" href="https://github.com/commitsun/roomdoo-modules/tree/19.0/pms_smartlock_ttlock">commitsun/roomdoo-modules</a> project on GitHub.</p>
 <p>You are welcome to contribute.</p>
 </div>
 </div>
