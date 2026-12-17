@@ -20,7 +20,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pms_door_codes/models/pms_reservation.py:0
 msgid " to:"
-msgstr " a: "
+msgstr " a:"
 
 #. module: pms_door_codes
 #: model:ir.model.fields,field_description:pms_door_codes.field_pms_property__seed_code
@@ -60,12 +60,12 @@ msgstr "Caracteres antes del código"
 #. module: pms_door_codes
 #: model:ir.model,name:pms_door_codes.model_door_code
 msgid "Check the door codes"
-msgstr "Check códigos de puerta"
+msgstr "Consultar los códigos de puerta"
 
 #. module: pms_door_codes
 #: model:ir.model.fields,field_description:pms_door_codes.field_door_code__create_uid
 msgid "Created by"
-msgstr "Credo por"
+msgstr "Creado por"
 
 #. module: pms_door_codes
 #: model:ir.model.fields,field_description:pms_door_codes.field_door_code__create_date
@@ -125,12 +125,12 @@ msgstr "Códigos de entrada (texto plano)"
 #. odoo-python
 #: code:addons/pms_door_codes/models/pms_reservation.py:0
 msgid "Entry code: "
-msgstr "Códigos de entrada: "
+msgstr "Código de entrada: "
 
 #. module: pms_door_codes
 #: model_terms:ir.ui.view,arch_db:pms_door_codes.hotel_door_code_view
 msgid "Generate Code"
-msgstr "Generar codigo"
+msgstr "Generar código"
 
 #. module: pms_door_codes
 #: model:ir.model.fields,field_description:pms_door_codes.field_door_code__id
@@ -149,13 +149,13 @@ msgstr "Información no disponible"
 #. odoo-python
 #: code:addons/pms_door_codes/models/pms_reservation.py:0
 msgid "It will change on "
-msgstr "Cambiara el "
+msgstr "Cambiará el "
 
 #. module: pms_door_codes
 #. odoo-python
 #: code:addons/pms_door_codes/models/pms_reservation.py:0
 msgid "It will change on monday "
-msgstr "Cambiara el lunes "
+msgstr "Cambiará el lunes "
 
 #. module: pms_door_codes
 #: model:ir.model.fields,field_description:pms_door_codes.field_door_code__write_uid
@@ -203,7 +203,7 @@ msgstr "Reserva"
 #. module: pms_door_codes
 #: model:ir.model.fields,help:pms_door_codes.field_pms_property__code_period
 msgid "Select a valid period type"
-msgstr "Seleccione un periodo valido"
+msgstr "Seleccione un periodo válido"
 
 #. module: pms_door_codes
 #: model:ir.model.fields,field_description:pms_door_codes.field_door_code__date_start
