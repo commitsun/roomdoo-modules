@@ -1,7 +1,3 @@
-.. image:: https://odoo-community.org/readme-banner-image
-   :target: https://odoo-community.org/get-involved?utm_source=readme
-   :alt: Odoo Community Association
-
 ===================
 PMS Smartlock Salto
 ===================
@@ -21,27 +17,28 @@ PMS Smartlock Salto
     :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
     :alt: License: AGPL-3
 .. |badge3| image:: https://img.shields.io/badge/github-commitsun%2Froomdoo--modules-lightgray.png?logo=github
-    :target: https://github.com/commitsun/roomdoo-modules/tree/16.0/pms_smartlock_salto
+    :target: https://github.com/commitsun/roomdoo-modules/tree/19.0/pms_smartlock_salto
     :alt: commitsun/roomdoo-modules
 
 |badge1| |badge2| |badge3|
 
 Salto KS smart lock provider for the PMS.
 
-Adds the ``salto`` vendor type to *PMS Smartlock Base* and implements its
-connector on top of the ``roomdoo_locks_salto`` library, so the PMS can grant,
-revoke and reveal PIN-based access on Salto KS locks.
+Adds the ``salto`` vendor type to *PMS Smartlock Base* and implements
+its connector on top of the ``roomdoo_locks_salto`` library, so the PMS
+can grant, revoke and reveal PIN-based access on Salto KS locks.
 
-Salto KS is *user-centric*: a guest is a site user assigned to an access group
-that links the locks for a validity window. Because Salto bills per subscribed
-user, revoking a grant only **suspends** the user (frees the license and
-disables the PIN); a retention cron hard-deletes the suspended user and its
-access group 15 days after checkout, keeping the audit trail until then.
+Salto KS is *user-centric*: a guest is a site user assigned to an access
+group that links the locks for a validity window. Because Salto bills
+per subscribed user, revoking a grant only **suspends** the user (frees
+the license and disables the PIN); a retention cron hard-deletes the
+suspended user and its access group 15 days after checkout, keeping the
+audit trail until then.
 
-The guest's name (never the email, to avoid Salto emailing the guest) is set on
-the site user and the reservation locator labels the access group, so the hotel
-can tell whose credential is whose. The keypad confirm key defaults to the
-Enter symbol ``↵``.
+The guest's name (never the email, to avoid Salto emailing the guest) is
+set on the site user and the reservation locator labels the access
+group, so the hotel can tell whose credential is whose. The keypad
+confirm key defaults to the Enter symbol ``↵``.
 
 **Table of contents**
 
@@ -51,26 +48,29 @@ Enter symbol ``↵``.
 Configuration
 =============
 
-The Roomdoo app credentials identify Roomdoo's Salto KS integration (not the
-hotel) and live in the deployment environment, never in the database. Set them
-in ``.docker/*.env``:
+The Roomdoo app credentials identify Roomdoo's Salto KS integration (not
+the hotel) and live in the deployment environment, never in the
+database. Set them in ``.docker/*.env``:
 
-* ``SALTO_CLIENT_ID`` and ``SALTO_CLIENT_SECRET``.
+- ``SALTO_CLIENT_ID`` and ``SALTO_CLIENT_SECRET``.
 
 Then, on the lock vendor (**PMS ‣ Smart Locks ‣ Vendors**):
 
-#. Set **Type** to *Salto KS*.
-#. In the **Salto Credentials** tab, pick the **Salto Environment** and fill the
-   hotel's **Salto Username**, **Salto Password** and **Salto Site ID**.
-#. Press **Fetch Salto roles** to pull the site's roles, then set **Guest Role**
-   to the basic *User* role (it only opens doors). Never assign an admin role to
-   guests; the integration account itself must be a site admin.
+1. Set **Type** to *Salto KS*.
+2. In the **Salto Credentials** tab, pick the **Salto Environment** and
+   fill the hotel's **Salto Username**, **Salto Password** and **Salto
+   Site ID**.
+3. Press **Fetch Salto roles** to pull the site's roles, then set
+   **Guest Role** to the basic *User* role (it only opens doors). Never
+   assign an admin role to guests; the integration account itself must
+   be a site admin.
 
-A misconfigured instance (missing environment variable) fails loudly instead of
-authenticating with empty credentials.
+A misconfigured instance (missing environment variable) fails loudly
+instead of authenticating with empty credentials.
 
-The retention cron *Smartlocks: Purge revoked Salto grants (retention)* runs
-daily and hard-deletes grants that were revoked more than 15 days ago.
+The retention cron *Smartlocks: Purge revoked Salto grants (retention)*
+runs daily and hard-deletes grants that were revoked more than 15 days
+ago.
 
 Bug Tracker
 ===========
@@ -78,7 +78,7 @@ Bug Tracker
 Bugs are tracked on `GitHub Issues <https://github.com/commitsun/roomdoo-modules/issues>`_.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us to smash it by providing a detailed and welcomed
-`feedback <https://github.com/commitsun/roomdoo-modules/issues/new?body=module:%20pms_smartlock_salto%0Aversion:%2016.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
+`feedback <https://github.com/commitsun/roomdoo-modules/issues/new?body=module:%20pms_smartlock_salto%0Aversion:%2019.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
 
 Do not contact contributors directly about support or help with technical issues.
 
@@ -86,20 +86,20 @@ Credits
 =======
 
 Authors
-~~~~~~~
+-------
 
 * Commitsun
 
 Contributors
-~~~~~~~~~~~~
+------------
 
-* Commit [Sun] <info@commitsun.com>:
+- Commit [Sun] <info@commitsun.com>:
 
-  * Jesús V. Mayor <jesus@roomdoo.com>
+  - Jesús V. Mayor <jesus@roomdoo.com>
 
 Maintainers
-~~~~~~~~~~~
+-----------
 
-This module is part of the `commitsun/roomdoo-modules <https://github.com/commitsun/roomdoo-modules/tree/16.0/pms_smartlock_salto>`_ project on GitHub.
+This module is part of the `commitsun/roomdoo-modules <https://github.com/commitsun/roomdoo-modules/tree/19.0/pms_smartlock_salto>`_ project on GitHub.
 
 You are welcome to contribute.

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-
     <record id="lock_vendor_view_form" model="ir.ui.view">
         <field name="name">lock.vendor.form.salto</field>
         <field name="model">lock.vendor</field>
@@ -8,38 +7,38 @@
         <field name="arch" type="xml">
             <xpath expr="//page[@name='notes']" position="before">
                 <page
-          name="salto_credentials"
-          string="Salto Credentials"
-          attrs="{'invisible': [('vendor_type', '!=', 'salto')]}"
-        >
+                    name="salto_credentials"
+                    string="Salto Credentials"
+                    attrs="{'invisible': [('vendor_type', '!=', 'salto')]}"
+                >
                     <group>
                         <field
-              name="salto_env"
-              attrs="{'required': [('vendor_type', '=', 'salto')]}"
-            />
+                            name="salto_env"
+                            attrs="{'required': [('vendor_type', '=', 'salto')]}"
+                        />
                         <field
-              name="salto_username"
-              attrs="{'required': [('vendor_type', '=', 'salto')]}"
-            />
+                            name="salto_username"
+                            attrs="{'required': [('vendor_type', '=', 'salto')]}"
+                        />
                         <field
-              name="salto_password"
-              password="True"
-              attrs="{'required': [('vendor_type', '=', 'salto')]}"
-            />
+                            name="salto_password"
+                            password="True"
+                            attrs="{'required': [('vendor_type', '=', 'salto')]}"
+                        />
                         <field
-              name="salto_site_id"
-              attrs="{'required': [('vendor_type', '=', 'salto')]}"
-            />
+                            name="salto_site_id"
+                            attrs="{'required': [('vendor_type', '=', 'salto')]}"
+                        />
                     </group>
                     <group string="Guest Role">
                         <field name="salto_role_id" />
                         <button
-              name="action_fetch_salto_roles"
-              type="object"
-              string="Fetch Salto roles"
-              icon="fa-refresh"
-              help="Pull the site's roles from Salto, then pick the basic 'User' role."
-            />
+                            name="action_fetch_salto_roles"
+                            type="object"
+                            string="Fetch Salto roles"
+                            icon="fa-refresh"
+                            help="Pull the site's roles from Salto, then pick the basic 'User' role."
+                        />
                         <field name="salto_role_ids" readonly="1">
                             <tree>
                                 <field name="name" />
@@ -58,5 +57,4 @@
             </xpath>
         </field>
     </record>
-
 </odoo>

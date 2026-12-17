@@ -34,12 +34,15 @@ class TestSaltoVendor(TransactionCase):
         cls.vendor.salto_role_id = cls.role
 
     def test_reads_env_credentials(self):
-        with patch.dict(
-            os.environ,
-            {"SALTO_CLIENT_ID": "cid", "SALTO_CLIENT_SECRET": "sec"},
-        ), patch(
-            "odoo.addons.pms_smartlock_salto.models.lock_vendor.SaltoProvider"
-        ) as provider_cls:
+        with (
+            patch.dict(
+                os.environ,
+                {"SALTO_CLIENT_ID": "cid", "SALTO_CLIENT_SECRET": "sec"},
+            ),
+            patch(
+                "odoo.addons.pms_smartlock_salto.models.lock_vendor.SaltoProvider"
+            ) as provider_cls,
+        ):
             self.vendor.get_connector()
             provider_cls.assert_called_once_with(
                 clientId="cid",
@@ -54,8 +57,9 @@ class TestSaltoVendor(TransactionCase):
 
     def test_missing_env_raises(self):
         """No app credentials in the environment → fail loudly."""
-        with patch.dict(os.environ, {}, clear=True), patch(
-            "odoo.addons.pms_smartlock_salto.models.lock_vendor.SaltoProvider"
+        with (
+            patch.dict(os.environ, {}, clear=True),
+            patch("odoo.addons.pms_smartlock_salto.models.lock_vendor.SaltoProvider"),
         ):
             with self.assertRaises(UserError):
                 self.vendor.get_connector()
@@ -140,12 +144,15 @@ class TestSaltoVendor(TransactionCase):
         reservation = SimpleNamespace(
             partner_name="Ann Lee", email="a@x.com", name="LOC-9"
         )
-        with patch.dict(
-            os.environ,
-            {"SALTO_CLIENT_ID": "cid", "SALTO_CLIENT_SECRET": "sec"},
-        ), patch(
-            "odoo.addons.pms_smartlock_salto.models.lock_vendor.SaltoProvider"
-        ) as provider_cls:
+        with (
+            patch.dict(
+                os.environ,
+                {"SALTO_CLIENT_ID": "cid", "SALTO_CLIENT_SECRET": "sec"},
+            ),
+            patch(
+                "odoo.addons.pms_smartlock_salto.models.lock_vendor.SaltoProvider"
+            ) as provider_cls,
+        ):
             self.vendor.with_context(
                 smartlock_grant_reservation=reservation
             ).get_connector()
