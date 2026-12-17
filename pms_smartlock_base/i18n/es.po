@@ -1,0 +1,737 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pms_smartlock_base
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pms_smartlock_base
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_view_form
+msgid "Access Log"
+msgstr "Registro de accesos"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_access_log__accessed_at
+msgid "Accessed At"
+msgstr "Accedido el"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__active
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_vendor__active
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_common_lock__active
+#: model:ir.model.fields.selection,name:pms_smartlock_base.selection__lock_code__state__active
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_view_search
+msgid "Active"
+msgstr "Activo"
+
+#. module: pms_smartlock_base
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_view_form
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_view_search
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_vendor_view_form
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_vendor_view_search
+msgid "Archived"
+msgstr "Archivado"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__cancelled
+#: model:ir.model.fields.selection,name:pms_smartlock_base.selection__lock_code__state__cancelled
+msgid "Cancelled"
+msgstr "Cancelado"
+
+#. module: pms_smartlock_base
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_pin_viewer_view_form
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_list_wizard_view_form
+msgid "Close"
+msgstr "Cerrar"
+
+#. module: pms_smartlock_base
+#: model:ir.ui.menu,name:pms_smartlock_base.lock_code_menu
+msgid "Codes"
+msgstr "Códigos"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields.selection,name:pms_smartlock_base.selection__lock_code_target__kind__common
+msgid "Common"
+msgstr "Común"
+
+#. module: pms_smartlock_base
+#: model:ir.model,name:pms_smartlock_base.model_pms_common_lock
+msgid "Common Area Lock"
+msgstr "Cerradura de zona común"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_target__common_lock_id
+msgid "Common Lock"
+msgstr "Cerradura común"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_property__common_lock_ids
+msgid "Common Locks"
+msgstr "Cerraduras comunes"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,help:pms_smartlock_base.field_pms_room__shared_lock_ids
+msgid ""
+"Common doors (entrance, garage…) a guest of this room also gets access to. "
+"The reservation's access grant covers this room's own lock plus these shared"
+" locks, all under the same PIN."
+msgstr ""
+"Puertas comunes (entrada, garaje…) a las que también accede un huésped de "
+"esta habitación. La concesión de acceso de la reserva cubre la cerradura "
+"propia de la habitación más estas cerraduras compartidas, todas con el mismo"
+" PIN."
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_vendor__company_id
+msgid "Company"
+msgstr "Compañía"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_vendor__pin_confirm_key
+msgid "Confirm Key"
+msgstr "Tecla de confirmación"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__create_uid
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_access_log__create_uid
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_pin_viewer__create_uid
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_target__create_uid
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_list_wizard__create_uid
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_vendor__create_uid
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_common_lock__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__create_date
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_access_log__create_date
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_pin_viewer__create_date
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_target__create_date
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_list_wizard__create_date
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_vendor__create_date
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_common_lock__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: pms_smartlock_base
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_access_log_view_search
+msgid "Date"
+msgstr "Fecha"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__date_from
+msgid "Date From"
+msgstr "Fecha desde"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__date_to
+msgid "Date To"
+msgstr "Fecha hasta"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,help:pms_smartlock_base.field_pms_common_lock__lock_device_id
+msgid "Device identifier used by the vendor API to target this lock."
+msgstr ""
+"Identificador del dispositivo que utiliza la API del proveedor para "
+"localizar esta cerradura."
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,help:pms_smartlock_base.field_pms_room__lock_device_id
+msgid "Device identifier used by the vendor API to target this room's lock."
+msgstr ""
+"Identificador del dispositivo que utiliza la API del proveedor para "
+"localizar la cerradura de esta habitación."
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__display_name
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_access_log__display_name
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_pin_viewer__display_name
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_target__display_name
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_list_wizard__display_name
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_vendor__display_name
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_common_lock__display_name
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_property__display_name
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_reservation__display_name
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_reservation_line__display_name
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_room__display_name
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_queue_job__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields.selection,name:pms_smartlock_base.selection__lock_code__state__expired
+msgid "Expired"
+msgstr "Expirado"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__failed
+#: model:ir.model.fields.selection,name:pms_smartlock_base.selection__lock_code__state__failed
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_view_search
+msgid "Failed"
+msgstr "Fallido"
+
+#. module: pms_smartlock_base
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_vendor_view_form
+msgid "Fetch Locks"
+msgstr "Obtener cerraduras"
+
+#. module: pms_smartlock_base
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.pms_reservation_view_form
+msgid ""
+"Force generation of lock codes for this reservation, ignoring the 24h "
+"horizon. No-op if codes already exist."
+msgstr ""
+"Fuerza la generación de códigos de cerradura para esta reserva, ignorando el"
+" horizonte de 24h. No hace nada si los códigos ya existen."
+
+#. module: pms_smartlock_base
+#: model:res.groups,comment:pms_smartlock_base.group_smartlock_admin
+msgid ""
+"Full manual control over lock.code records (create/edit/delete) and access "
+"to operator-driven actions like forced code generation. Intended for "
+"technical support and development; regular PMS users and managers cannot "
+"mutate codes — those flow through reservation automatisms."
+msgstr ""
+"Control manual completo sobre los registros lock.code (crear/editar/borrar) "
+"y acceso a acciones manuales como la generación forzada de códigos. Pensado "
+"para soporte técnico y desarrollo; los usuarios y responsables del PMS no "
+"pueden modificar los códigos — estos se gestionan a través de los "
+"automatismos de reserva."
+
+#. module: pms_smartlock_base
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.pms_reservation_view_form
+msgid "Generate Codes Now"
+msgstr "Generar códigos ahora"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,help:pms_smartlock_base.field_lock_vendor__pms_property_id
+msgid ""
+"Hotel this vendor configuration belongs to. Each property can hold its own "
+"set of credentials."
+msgstr ""
+"Hotel al que pertenece esta configuración de proveedor. Cada hotel puede "
+"tener su propio juego de credenciales."
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_access_log__id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_pin_viewer__id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_target__id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_list_wizard__id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_vendor__id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_common_lock__id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_property__id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_reservation__id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_reservation_line__id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_room__id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_queue_job__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pms_smartlock_base
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_vendor_view_form
+msgid "Internal notes..."
+msgstr "Notas internas..."
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,help:pms_smartlock_base.field_lock_vendor__pin_confirm_key
+msgid ""
+"Key the guest must press on the keypad after typing the PIN to validate it "
+"(e.g. '#' on most keypads). It is shown to the guest but is not part of the "
+"stored PIN. Defaults to the known key for the selected vendor; override it "
+"for unusual lock models."
+msgstr ""
+"Tecla que el huésped debe pulsar en el teclado tras introducir el PIN para "
+"validarlo (p. ej. '#' en la mayoría de teclados). Se muestra al huésped pero"
+" no forma parte del PIN almacenado. Por defecto toma la tecla conocida del "
+"proveedor seleccionado; cámbiala para modelos de cerradura poco habituales."
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_target__kind
+msgid "Kind"
+msgstr "Tipo"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__write_uid
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_access_log__write_uid
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_pin_viewer__write_uid
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_target__write_uid
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_list_wizard__write_uid
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_vendor__write_uid
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_common_lock__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__write_date
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_access_log__write_date
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_pin_viewer__write_date
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_target__write_date
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_list_wizard__write_date
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_vendor__write_date
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_common_lock__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,help:pms_smartlock_base.field_lock_code__state
+msgid ""
+"Lifecycle of the credential, derived from sync status and validity window: "
+"pending (not granted yet, no job in flight), syncing (a vendor sync job is "
+"enqueued or running), scheduled (granted, awaiting date_from), active "
+"(within validity window), expired (past date_to), failed (sync error), "
+"cancelled (revoked)."
+msgstr ""
+"Ciclo de vida de la credencial, derivado del estado de sincronización y la "
+"ventana de validez: pendiente (aún sin conceder, sin trabajo en curso), "
+"sincronizando (hay un trabajo de sincronización con el proveedor encolado o "
+"en ejecución), programado (concedido, a la espera de la fecha de inicio), "
+"activo (dentro de la ventana de validez), expirado (pasada la fecha de fin),"
+" fallido (error de sincronización), cancelado (revocado)."
+
+#. module: pms_smartlock_base
+#: model:ir.model,name:pms_smartlock_base.model_lock_code
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_access_log__lock_code_id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_pin_viewer__lock_code_id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_target__lock_code_id
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_view_form
+msgid "Lock Code"
+msgstr "Código de cerradura"
+
+#. module: pms_smartlock_base
+#: model:ir.model,name:pms_smartlock_base.model_lock_code_access_log
+msgid "Lock Code PIN Access Log"
+msgstr "Registro de accesos al PIN del código"
+
+#. module: pms_smartlock_base
+#: model:ir.model,name:pms_smartlock_base.model_lock_code_pin_viewer
+msgid "Lock Code PIN Viewer"
+msgstr "Visor del PIN del código"
+
+#. module: pms_smartlock_base
+#: model:ir.model,name:pms_smartlock_base.model_lock_code_target
+msgid "Lock Code Target"
+msgstr "Destino del código de cerradura"
+
+#. module: pms_smartlock_base
+#: model:ir.actions.act_window,name:pms_smartlock_base.lock_code_action
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_reservation__lock_code_ids
+msgid "Lock Codes"
+msgstr "Códigos de cerradura"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_target__lock_device_id
+msgid "Lock Device"
+msgstr "Dispositivo de cerradura"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_common_lock__lock_device_id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_room__lock_device_id
+msgid "Lock Device ID"
+msgstr "ID del dispositivo de cerradura"
+
+#. module: pms_smartlock_base
+#: model:ir.model,name:pms_smartlock_base.model_lock_vendor
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_common_lock__vendor_id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_room__lock_vendor_id
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_vendor_view_form
+msgid "Lock Vendor"
+msgstr "Proveedor de cerradura"
+
+#. module: pms_smartlock_base
+#: model:ir.actions.act_window,name:pms_smartlock_base.lock_vendor_action
+msgid "Lock Vendors"
+msgstr "Proveedores de cerraduras"
+
+#. module: pms_smartlock_base
+#. odoo-python
+#: code:addons/pms_smartlock_base/models/lock_vendor.py:0
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__target_ids
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_list_wizard__lock_listing
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_view_form
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_list_wizard_view_form
+msgid "Locks"
+msgstr "Cerraduras"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,help:pms_smartlock_base.field_lock_vendor__vendor_type
+msgid "Manufacturer connector used to communicate with the lock."
+msgstr "Conector del fabricante utilizado para comunicarse con la cerradura."
+
+#. module: pms_smartlock_base
+#. odoo-python
+#: code:addons/pms_smartlock_base/models/lock_vendor.py:0
+msgid ""
+"Missing environment variable '%(var)s' required by lock vendor '%(vendor)s'."
+" Set it in the deployment environment."
+msgstr ""
+"Falta la variable de entorno '%(var)s' requerida por el proveedor de "
+"cerraduras '%(vendor)s'. Configúrala en el entorno de despliegue."
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_vendor__name
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_common_lock__name
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_vendor_view_form
+msgid "Name"
+msgstr "Nombre"
+
+#. module: pms_smartlock_base
+#. odoo-python
+#: code:addons/pms_smartlock_base/models/lock_vendor.py:0
+msgid "No connector implementation for vendor '%s'."
+msgstr "No hay implementación de conector para el proveedor '%s'."
+
+#. module: pms_smartlock_base
+#. odoo-python
+#: code:addons/pms_smartlock_base/models/lock_vendor.py:0
+msgid "No locks returned."
+msgstr "No se ha devuelto ninguna cerradura."
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_vendor__note
+msgid "Note"
+msgstr "Nota"
+
+#. module: pms_smartlock_base
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_vendor_view_form
+msgid "Notes"
+msgstr "Notas"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,help:pms_smartlock_base.field_lock_code__vendor_grant_ref
+msgid ""
+"Opaque handle returned by the vendor connector for this access grant. "
+"Required to modify or revoke the grant. Not parsed by Odoo."
+msgstr ""
+"Identificador opaco devuelto por el conector del proveedor para esta "
+"concesión de acceso. Necesario para modificar o revocar la concesión. Odoo "
+"no lo interpreta."
+
+#. module: pms_smartlock_base
+#. odoo-python
+#: code:addons/pms_smartlock_base/models/lock_code.py:0
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_pin_viewer_view_form
+msgid "PIN"
+msgstr "PIN"
+
+#. module: pms_smartlock_base
+#: model:ir.actions.act_window,name:pms_smartlock_base.lock_code_access_log_action
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__access_log_ids
+#: model:ir.ui.menu,name:pms_smartlock_base.lock_code_access_log_menu
+msgid "PIN Access Log"
+msgstr "Registro de accesos al PIN"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,help:pms_smartlock_base.field_lock_code__pin
+msgid ""
+"PIN code the guest types on the keypad of every lock in the grant. Returned "
+"by the vendor connector. Field-level group locks down direct read for every "
+"internal user (admin included); the only way to surface the value is the "
+"audited ``action_reveal_pin`` button, which sudoes the read and records "
+"access in ``lock.code.access.log``."
+msgstr ""
+"Código PIN que el huésped teclea en el teclado de cada cerradura de la "
+"concesión. Lo devuelve el conector del proveedor. La restricción a nivel de "
+"campo bloquea la lectura directa para todo usuario interno (incluido el "
+"administrador); la única forma de mostrar el valor es el botón auditado "
+"``action_reveal_pin``, que lee con sudo y registra el acceso en "
+"``lock.code.access.log``."
+
+#. module: pms_smartlock_base
+#. odoo-python
+#: code:addons/pms_smartlock_base/models/lock_code.py:0
+msgid "PIN not generated yet. Wait until the vendor sync completes."
+msgstr ""
+"El PIN aún no se ha generado. Espera a que termine la sincronización con el "
+"proveedor."
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields.selection,name:pms_smartlock_base.selection__lock_code__state__pending
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_view_search
+msgid "Pending"
+msgstr "Pendiente"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__pin
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_pin_viewer__pin
+msgid "Pin"
+msgstr "PIN"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_pin_viewer__pin_confirm_key
+msgid "Pin Confirm Key"
+msgstr "Tecla de confirmación del PIN"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,help:pms_smartlock_base.field_lock_list_wizard__lock_listing
+msgid ""
+"Plain-text list of the vendor's locks (name and device id, one per line) so "
+"the operator can read the ids needed to configure rooms."
+msgstr ""
+"Lista en texto plano de las cerraduras del proveedor (nombre e ID del "
+"dispositivo, una por línea) para que el operador pueda leer los ID "
+"necesarios para configurar las habitaciones."
+
+#. module: pms_smartlock_base
+#: model:ir.model,name:pms_smartlock_base.model_pms_property
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_vendor__pms_property_id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_common_lock__pms_property_id
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_vendor_view_search
+msgid "Property"
+msgstr "Hotel"
+
+#. module: pms_smartlock_base
+#: model:ir.model,name:pms_smartlock_base.model_pms_room
+msgid "Property Room"
+msgstr "Habitación"
+
+#. module: pms_smartlock_base
+#: model:ir.model,name:pms_smartlock_base.model_queue_job
+msgid "Queue Job"
+msgstr "Cola de trabajos"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,help:pms_smartlock_base.field_lock_code__queue_job_ids
+msgid ""
+"Queue jobs that have synchronised this credential with the vendor. Useful to"
+" inspect retries, errors and traces from a failed sync."
+msgstr ""
+"Trabajos en cola que han sincronizado esta credencial con el proveedor. Útil"
+" para inspeccionar reintentos, errores y trazas de una sincronización "
+"fallida."
+
+#. module: pms_smartlock_base
+#: model:ir.model,name:pms_smartlock_base.model_pms_reservation
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__reservation_id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_access_log__reservation_id
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_access_log_view_search
+msgid "Reservation"
+msgstr "Reserva"
+
+#. module: pms_smartlock_base
+#: model:ir.model,name:pms_smartlock_base.model_pms_reservation_line
+msgid "Reservations by day"
+msgstr "Reservas por día"
+
+#. module: pms_smartlock_base
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_view_form
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.pms_reservation_view_form
+msgid "Reveal PIN"
+msgstr "Mostrar PIN"
+
+#. module: pms_smartlock_base
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_view_form
+msgid "Reveal the PIN. Each click is recorded in the audit log."
+msgstr "Muestra el PIN. Cada pulsación se registra en el log de auditoría."
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__room_id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_access_log__room_id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_target__room_id
+#: model:ir.model.fields.selection,name:pms_smartlock_base.selection__lock_code_target__kind__room
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_view_search
+msgid "Room"
+msgstr "Habitación"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,help:pms_smartlock_base.field_lock_code__room_id
+#: model:ir.model.fields,help:pms_smartlock_base.field_lock_code_access_log__room_id
+msgid "Room whose guest this credential belongs to."
+msgstr "Habitación a cuyo huésped pertenece esta credencial."
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields.selection,name:pms_smartlock_base.selection__lock_code__state__scheduled
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_view_search
+msgid "Scheduled"
+msgstr "Programado"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_vendor__sequence
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_common_lock__sequence
+msgid "Sequence"
+msgstr "Secuencia"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,help:pms_smartlock_base.field_lock_code__failed
+msgid ""
+"Set to True when a sync attempt failed permanently (non-retryable error from"
+" the vendor)."
+msgstr ""
+"Se marca a True cuando un intento de sincronización ha fallado de forma "
+"permanente (error no reintentable del proveedor)."
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,help:pms_smartlock_base.field_lock_code__cancelled
+msgid "Set to True when the grant has been revoked on the locks."
+msgstr "Se marca a True cuando la concesión se ha revocado en las cerraduras."
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,help:pms_smartlock_base.field_lock_code_target__common_lock_id
+msgid "Set when this target is a shared/common door."
+msgstr "Se establece cuando este destino es una puerta compartida/común."
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,help:pms_smartlock_base.field_lock_code_target__room_id
+msgid "Set when this target is the guest's room lock."
+msgstr ""
+"Se establece cuando este destino es la cerradura de la habitación del "
+"huésped."
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_room__shared_lock_ids
+msgid "Shared Locks"
+msgstr "Cerraduras compartidas"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,help:pms_smartlock_base.field_pms_property__common_lock_ids
+msgid ""
+"Shared doors of this property (entrance, garage, pool…) that rooms can grant"
+" their guests through their shared locks."
+msgstr ""
+"Puertas compartidas de este hotel (entrada, garaje, piscina…) que las "
+"habitaciones pueden conceder a sus huéspedes a través de sus cerraduras "
+"compartidas."
+
+#. module: pms_smartlock_base
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.pms_property_view_form
+msgid ""
+"Shared doors of this property (entrance, garage, pool…).\n"
+"                        Assign them to rooms from the room's Smart Lock tab so a\n"
+"                        guest's PIN also opens them."
+msgstr ""
+"Puertas compartidas de este hotel (entrada, garaje, piscina…).\n"
+"                        Asígnalas a las habitaciones desde la pestaña Cerradura inteligente de la habitación\n"
+"                        para que el PIN del huésped también las abra."
+
+#. module: pms_smartlock_base
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_pin_viewer_view_form
+msgid ""
+"Show this code to the guest. Each reveal is recorded in\n"
+"                        the audit log."
+msgstr ""
+"Muestra este código al huésped. Cada visualización queda registrada\n"
+"                        en el log de auditoría."
+
+#. module: pms_smartlock_base
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.pms_room_view_form
+msgid "Smart Lock"
+msgstr "Cerradura inteligente"
+
+#. module: pms_smartlock_base
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.pms_reservation_view_form
+msgid "Smart Lock Codes"
+msgstr "Códigos de cerradura inteligente"
+
+#. module: pms_smartlock_base
+#: model:ir.ui.menu,name:pms_smartlock_base.smartlock_menu
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.pms_property_view_form
+msgid "Smart Locks"
+msgstr "Cerraduras inteligentes"
+
+#. module: pms_smartlock_base
+#: model:ir.model,name:pms_smartlock_base.model_lock_list_wizard
+msgid "Smartlock Listing"
+msgstr "Listado de cerraduras inteligentes"
+
+#. module: pms_smartlock_base
+#: model:res.groups,name:pms_smartlock_base.group_smartlock_admin
+msgid "Smartlock: Administrator"
+msgstr "Cerradura inteligente: Administrador"
+
+#. module: pms_smartlock_base
+#: model:ir.actions.server,name:pms_smartlock_base.cron_generate_lock_codes_ir_actions_server
+msgid "Smartlocks: Generate Lock Codes (24h)"
+msgstr "Cerraduras inteligentes: Generar códigos (24h)"
+
+#. module: pms_smartlock_base
+#: model:ir.actions.server,name:pms_smartlock_base.cron_purge_access_log_ir_actions_server
+msgid "Smartlocks: Purge old PIN access logs"
+msgstr "Cerraduras inteligentes: Purgar registros antiguos de accesos al PIN"
+
+#. module: pms_smartlock_base
+#: model:ir.actions.server,name:pms_smartlock_base.cron_revoke_expired_codes_ir_actions_server
+msgid "Smartlocks: Revoke expired lock codes"
+msgstr "Cerraduras inteligentes: Revocar códigos caducados"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,help:pms_smartlock_base.field_lock_code__target_ids
+msgid ""
+"Snapshot of the locks this credential's grant covers (room door + shared "
+"common doors)."
+msgstr ""
+"Instantánea de las cerraduras que cubre la concesión de esta credencial "
+"(cerradura de la habitación + puertas comunes compartidas)."
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__state
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_view_search
+msgid "State"
+msgstr "Estado"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__queue_job_ids
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_view_form
+msgid "Sync Jobs"
+msgstr "Trabajos de sincronización"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields.selection,name:pms_smartlock_base.selection__lock_code__state__syncing
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_view_search
+msgid "Syncing"
+msgstr "Sincronizando"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,help:pms_smartlock_base.field_lock_vendor__company_id
+msgid "The company that owns or operates this property."
+msgstr "Compañía propietaria o gestora de este hotel."
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_vendor__vendor_type
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_vendor_view_search
+msgid "Type"
+msgstr "Tipo"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_access_log__user_id
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_access_log_view_search
+msgid "User"
+msgstr "Usuario"
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__vendor_id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_list_wizard__vendor_id
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_view_search
+msgid "Vendor"
+msgstr "Proveedor"
+
+#. module: pms_smartlock_base
+#. odoo-python
+#: code:addons/pms_smartlock_base/models/lock_vendor.py:0
+msgid "Vendor '%s' does not support listing locks yet."
+msgstr "El proveedor '%s' todavía no permite listar cerraduras."
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__vendor_grant_ref
+msgid "Vendor Grant Ref"
+msgstr "Referencia de concesión del proveedor"
+
+#. module: pms_smartlock_base
+#: model:ir.ui.menu,name:pms_smartlock_base.lock_vendor_menu
+msgid "Vendors"
+msgstr "Proveedores"
+
+#. module: pms_smartlock_base
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_vendor_view_form
+msgid "e.g. Main hotel locks"
+msgstr "p. ej. Cerraduras principales del hotel"
