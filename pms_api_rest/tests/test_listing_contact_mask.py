@@ -12,6 +12,7 @@ from odoo.addons.pms.tests.common import TestPms
 from ..models.pms_api_listing_limits import (
     PARAM_MASK_CONTACT,
     PARAM_MASK_CONTACT_EXEMPT,
+    PARAM_MASK_CONTACT_EXEMPT_ADDRESSES,
 )
 
 
@@ -100,6 +101,9 @@ class TestListingContactMask(TestPms):
 
     def test_an_exempt_login_gets_the_contact(self):
         self._set(PARAM_MASK_CONTACT_EXEMPT, f"someone, {self.env.user.login}")
+        self._set(PARAM_MASK_CONTACT_EXEMPT_ADDRESSES, "203.0.113.7")
+        limits = type(self.env["pms.api.listing.limits"])
+        self.patch(limits, "_client_address", lambda self: "203.0.113.7")
         listed = self._listed()
         self.assertEqual(listed.partnerEmail, "booker@example.org")
         self.assertEqual(listed.partnerPhone, "+34 600 123 789")
