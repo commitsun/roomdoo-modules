@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 22:26+0000\n"
-"PO-Revision-Date: 2026-12-17 22:26+0000\n"
+"POT-Creation-Date: 2026-12-17 23:01+0000\n"
+"PO-Revision-Date: 2026-12-17 23:01+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -112,10 +112,14 @@ msgstr "Final del periodo"
 
 #. module: pms_door_codes
 #: model:ir.model.fields,field_description:pms_door_codes.field_pms_reservation__door_codes
-#: model:ir.model.fields,field_description:pms_door_codes.field_pms_reservation__door_codes_text_plain
 #: model_terms:ir.ui.view,arch_db:pms_door_codes.pms_reservation_door_codes_form
 msgid "Entry Codes"
 msgstr "Códigos de entrada"
+
+#. module: pms_door_codes
+#: model:ir.model.fields,field_description:pms_door_codes.field_pms_reservation__door_codes_text_plain
+msgid "Entry Codes (Plain Text)"
+msgstr "Códigos de entrada (texto plano)"
 
 #. module: pms_door_codes
 #. odoo-python

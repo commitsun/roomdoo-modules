@@ -31,7 +31,9 @@ class InheritPmsReservation(models.Model):
 
     door_codes = fields.Html("Entry Codes", compute="_compute_door_codes")
     door_codes_text_plain = fields.Text(
-        "Entry Codes", compute="_compute_door_codes_text_plain", store=False
+        "Entry Codes (Plain Text)",
+        compute="_compute_door_codes_text_plain",
+        store=False,
     )
     box_number = fields.Integer("Box number")
     box_code = fields.Char("Box code")
