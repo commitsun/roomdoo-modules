@@ -1,0 +1,111 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pms_smartlock_tesa
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pms_smartlock_tesa
+#: model:ir.model.fields,field_description:pms_smartlock_tesa.field_lock_vendor__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: pms_smartlock_tesa
+#: model:ir.model.fields,help:pms_smartlock_tesa.field_lock_vendor__tesa_host
+msgid ""
+"Hostname or IP of the hotel's Smartair server, without scheme (e.g. "
+"192.168.1.50). TESA has no cloud: Odoo connects to the hotel's own on-prem "
+"instance."
+msgstr ""
+"Nombre de host o IP del servidor Smartair del hotel, sin esquema (p. ej. "
+"192.168.1.50). TESA no tiene nube: Odoo se conecta a la instalación propia "
+"del hotel."
+
+#. module: pms_smartlock_tesa
+#: model:ir.model.fields,field_description:pms_smartlock_tesa.field_lock_vendor__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pms_smartlock_tesa
+#: model:ir.model,name:pms_smartlock_tesa.model_lock_vendor
+msgid "Lock Vendor"
+msgstr "Proveedor de cerradura"
+
+#. module: pms_smartlock_tesa
+#: model:ir.model.fields,help:pms_smartlock_tesa.field_lock_vendor__vendor_type
+msgid "Manufacturer connector used to communicate with the lock."
+msgstr "Conector del fabricante utilizado para comunicarse con la cerradura."
+
+#. module: pms_smartlock_tesa
+#: model:ir.model.fields,help:pms_smartlock_tesa.field_lock_vendor__tesa_port
+msgid "Port of the Smartair server (default 8181)."
+msgstr "Puerto del servidor Smartair (8181 por defecto)."
+
+#. module: pms_smartlock_tesa
+#: model:ir.model.fields,help:pms_smartlock_tesa.field_lock_vendor__tesa_verify_ssl
+msgid ""
+"Require a valid server certificate. Off by default because on-prem Smartair "
+"servers usually present a self-signed certificate."
+msgstr ""
+"Exige un certificado de servidor válido. Desactivado por defecto porque los "
+"servidores Smartair locales suelen presentar un certificado autofirmado."
+
+#. module: pms_smartlock_tesa
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_tesa.lock_vendor_view_form
+msgid "TESA Credentials"
+msgstr "Credenciales de TESA"
+
+#. module: pms_smartlock_tesa
+#: model:ir.model.fields,field_description:pms_smartlock_tesa.field_lock_vendor__tesa_host
+msgid "TESA Host"
+msgstr "Host de TESA"
+
+#. module: pms_smartlock_tesa
+#: model:ir.model.fields,field_description:pms_smartlock_tesa.field_lock_vendor__tesa_operator_name
+msgid "TESA Operator"
+msgstr "Operador de TESA"
+
+#. module: pms_smartlock_tesa
+#: model:ir.model.fields,field_description:pms_smartlock_tesa.field_lock_vendor__tesa_operator_password
+msgid "TESA Operator Password"
+msgstr "Contraseña del operador de TESA"
+
+#. module: pms_smartlock_tesa
+#: model:ir.model.fields,field_description:pms_smartlock_tesa.field_lock_vendor__tesa_port
+msgid "TESA Port"
+msgstr "Puerto de TESA"
+
+#. module: pms_smartlock_tesa
+#: model:ir.model.fields.selection,name:pms_smartlock_tesa.selection__lock_vendor__vendor_type__tesa
+msgid "TESA Smartair"
+msgstr "TESA Smartair"
+
+#. module: pms_smartlock_tesa
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_tesa.lock_vendor_view_form
+msgid ""
+"TESA has no cloud service: Odoo connects to the hotel's\n"
+"                        own on-prem Smartair server over the host above."
+msgstr ""
+"TESA no tiene servicio en la nube: Odoo se conecta al servidor Smartair "
+"propio del hotel a través del host indicado arriba."
+
+#. module: pms_smartlock_tesa
+#: model:ir.model.fields,field_description:pms_smartlock_tesa.field_lock_vendor__vendor_type
+msgid "Type"
+msgstr "Tipo"
+
+#. module: pms_smartlock_tesa
+#: model:ir.model.fields,field_description:pms_smartlock_tesa.field_lock_vendor__tesa_verify_ssl
+msgid "Verify SSL"
+msgstr "Verificar SSL"
