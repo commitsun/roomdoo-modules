@@ -15,14 +15,14 @@
                         name="common_lock_ids"
                         context="{'default_pms_property_id': id}"
                     >
-                        <tree editable="bottom">
+                        <list editable="bottom">
                             <field name="sequence" widget="handle" />
-                            <field name="pms_property_id" invisible="1" />
+                            <field name="pms_property_id" column_invisible="1" />
                             <field name="name" />
                             <field name="vendor_id" />
                             <field name="lock_device_id" />
-                            <field name="active" invisible="1" />
-                        </tree>
+                            <field name="active" column_invisible="1" />
+                        </list>
                     </field>
                     <p class="text-muted">
                         Shared doors of this property (entrance, garage, pool…).

@@ -16,7 +16,7 @@
                             readonly="1"
                             nolabel="1"
                             class="d-inline"
-                            attrs="{'invisible': [('pin_confirm_key', '=', False)]}"
+                            invisible="not pin_confirm_key"
                         />
                     </h1>
                     <p class="text-center text-muted">

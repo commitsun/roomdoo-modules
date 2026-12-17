@@ -1,6 +1,6 @@
 import os
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 # Delay before a vendor sync retries after a transient error (vendor API or
@@ -74,7 +74,7 @@ class LockVendor(models.Model):
         """
         self.ensure_one()
         raise NotImplementedError(
-            _("No connector implementation for vendor '%s'.") % self.name
+            self.env._("No connector implementation for vendor '%s'.", self.name)
         )
 
     def action_fetch_locks(self):
@@ -87,18 +87,18 @@ class LockVendor(models.Model):
             locks = connector.list_locks()
         except NotImplementedError as exc:
             raise UserError(
-                _("Vendor '%s' does not support listing locks yet.") % self.name
+                self.env._("Vendor '%s' does not support listing locks yet.", self.name)
             ) from exc
         lines = [f"{lock.get('name') or ''}\t{lock.get('id') or ''}" for lock in locks]
         wizard = self.env["lock.list.wizard"].create(
             {
                 "vendor_id": self.id,
-                "lock_listing": "\n".join(lines) or _("No locks returned."),
+                "lock_listing": "\n".join(lines) or self.env._("No locks returned."),
             }
         )
         return {
             "type": "ir.actions.act_window",
-            "name": _("Locks"),
+            "name": self.env._("Locks"),
             "res_model": "lock.list.wizard",
             "res_id": wizard.id,
             "view_mode": "form",
@@ -116,10 +116,11 @@ class LockVendor(models.Model):
         value = os.environ.get(name)
         if not value:
             raise UserError(
-                _(
+                self.env._(
                     "Missing environment variable '%(var)s' required by lock "
-                    "vendor '%(vendor)s'. Set it in the deployment environment."
+                    "vendor '%(vendor)s'. Set it in the deployment environment.",
+                    var=name,
+                    vendor=self.name,
                 )
-                % {"var": name, "vendor": self.name}
             )
         return value

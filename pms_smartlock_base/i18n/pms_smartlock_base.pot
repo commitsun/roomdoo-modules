@@ -4,8 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0+e\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 11:54+0000\n"
+"PO-Revision-Date: 2026-12-17 11:54+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -48,6 +50,7 @@ msgstr ""
 
 #. module: pms_smartlock_base
 #: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_pin_viewer_view_form
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_list_wizard_view_form
 msgid "Close"
 msgstr ""
 
@@ -99,6 +102,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_access_log__create_uid
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_pin_viewer__create_uid
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_target__create_uid
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_list_wizard__create_uid
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_vendor__create_uid
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_common_lock__create_uid
 msgid "Created by"
@@ -109,6 +113,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_access_log__create_date
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_pin_viewer__create_date
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_target__create_date
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_list_wizard__create_date
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_vendor__create_date
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_common_lock__create_date
 msgid "Created on"
@@ -144,8 +149,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_access_log__display_name
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_pin_viewer__display_name
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_target__display_name
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_list_wizard__display_name
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_vendor__display_name
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_common_lock__display_name
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_property__display_name
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_reservation__display_name
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_reservation_line__display_name
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_room__display_name
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_queue_job__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -159,6 +170,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:pms_smartlock_base.selection__lock_code__state__failed
 #: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_view_search
 msgid "Failed"
+msgstr ""
+
+#. module: pms_smartlock_base
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_vendor_view_form
+msgid "Fetch Locks"
 msgstr ""
 
 #. module: pms_smartlock_base
@@ -183,13 +199,6 @@ msgid "Generate Codes Now"
 msgstr ""
 
 #. module: pms_smartlock_base
-#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_access_log_view_search
-#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_view_search
-#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_vendor_view_search
-msgid "Group By"
-msgstr ""
-
-#. module: pms_smartlock_base
 #: model:ir.model.fields,help:pms_smartlock_base.field_lock_vendor__pms_property_id
 msgid ""
 "Hotel this vendor configuration belongs to. Each property can hold its own "
@@ -201,8 +210,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_access_log__id
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_pin_viewer__id
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_target__id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_list_wizard__id
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_vendor__id
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_common_lock__id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_property__id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_reservation__id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_reservation_line__id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_room__id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_queue_job__id
 msgid "ID"
 msgstr ""
 
@@ -226,20 +241,11 @@ msgid "Kind"
 msgstr ""
 
 #. module: pms_smartlock_base
-#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code____last_update
-#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_access_log____last_update
-#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_pin_viewer____last_update
-#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_target____last_update
-#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_vendor____last_update
-#: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_common_lock____last_update
-msgid "Last Modified on"
-msgstr ""
-
-#. module: pms_smartlock_base
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__write_uid
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_access_log__write_uid
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_pin_viewer__write_uid
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_target__write_uid
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_list_wizard__write_uid
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_vendor__write_uid
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_common_lock__write_uid
 msgid "Last Updated by"
@@ -250,6 +256,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_access_log__write_date
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_pin_viewer__write_date
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_target__write_date
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_list_wizard__write_date
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_vendor__write_date
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_pms_common_lock__write_date
 msgid "Last Updated on"
@@ -320,8 +327,12 @@ msgid "Lock Vendors"
 msgstr ""
 
 #. module: pms_smartlock_base
+#. odoo-python
+#: code:addons/pms_smartlock_base/models/lock_vendor.py:0
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__target_ids
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_list_wizard__lock_listing
 #: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_view_form
+#: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_list_wizard_view_form
 msgid "Locks"
 msgstr ""
 
@@ -333,7 +344,6 @@ msgstr ""
 #. module: pms_smartlock_base
 #. odoo-python
 #: code:addons/pms_smartlock_base/models/lock_vendor.py:0
-#, python-format
 msgid ""
 "Missing environment variable '%(var)s' required by lock vendor '%(vendor)s'."
 " Set it in the deployment environment."
@@ -349,8 +359,13 @@ msgstr ""
 #. module: pms_smartlock_base
 #. odoo-python
 #: code:addons/pms_smartlock_base/models/lock_vendor.py:0
-#, python-format
 msgid "No connector implementation for vendor '%s'."
+msgstr ""
+
+#. module: pms_smartlock_base
+#. odoo-python
+#: code:addons/pms_smartlock_base/models/lock_vendor.py:0
+msgid "No locks returned."
 msgstr ""
 
 #. module: pms_smartlock_base
@@ -374,7 +389,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/pms_smartlock_base/models/lock_code.py:0
 #: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_pin_viewer_view_form
-#, python-format
 msgid "PIN"
 msgstr ""
 
@@ -398,7 +412,6 @@ msgstr ""
 #. module: pms_smartlock_base
 #. odoo-python
 #: code:addons/pms_smartlock_base/models/lock_code.py:0
-#, python-format
 msgid "PIN not generated yet. Wait until the vendor sync completes."
 msgstr ""
 
@@ -417,6 +430,13 @@ msgstr ""
 #. module: pms_smartlock_base
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code_pin_viewer__pin_confirm_key
 msgid "Pin Confirm Key"
+msgstr ""
+
+#. module: pms_smartlock_base
+#: model:ir.model.fields,help:pms_smartlock_base.field_lock_list_wizard__lock_listing
+msgid ""
+"Plain-text list of the vendor's locks (name and device id, one per line) so "
+"the operator can read the ids needed to configure rooms."
 msgstr ""
 
 #. module: pms_smartlock_base
@@ -561,25 +581,27 @@ msgid "Smart Locks"
 msgstr ""
 
 #. module: pms_smartlock_base
+#: model:ir.model,name:pms_smartlock_base.model_lock_list_wizard
+msgid "Smartlock Listing"
+msgstr ""
+
+#. module: pms_smartlock_base
 #: model:res.groups,name:pms_smartlock_base.group_smartlock_admin
 msgid "Smartlock: Administrator"
 msgstr ""
 
 #. module: pms_smartlock_base
 #: model:ir.actions.server,name:pms_smartlock_base.cron_generate_lock_codes_ir_actions_server
-#: model:ir.cron,cron_name:pms_smartlock_base.cron_generate_lock_codes
 msgid "Smartlocks: Generate Lock Codes (24h)"
 msgstr ""
 
 #. module: pms_smartlock_base
 #: model:ir.actions.server,name:pms_smartlock_base.cron_purge_access_log_ir_actions_server
-#: model:ir.cron,cron_name:pms_smartlock_base.cron_purge_access_log
 msgid "Smartlocks: Purge old PIN access logs"
 msgstr ""
 
 #. module: pms_smartlock_base
 #: model:ir.actions.server,name:pms_smartlock_base.cron_revoke_expired_codes_ir_actions_server
-#: model:ir.cron,cron_name:pms_smartlock_base.cron_revoke_expired_codes
 msgid "Smartlocks: Revoke expired lock codes"
 msgstr ""
 
@@ -627,8 +649,15 @@ msgstr ""
 
 #. module: pms_smartlock_base
 #: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_code__vendor_id
+#: model:ir.model.fields,field_description:pms_smartlock_base.field_lock_list_wizard__vendor_id
 #: model_terms:ir.ui.view,arch_db:pms_smartlock_base.lock_code_view_search
 msgid "Vendor"
+msgstr ""
+
+#. module: pms_smartlock_base
+#. odoo-python
+#: code:addons/pms_smartlock_base/models/lock_vendor.py:0
+msgid "Vendor '%s' does not support listing locks yet."
 msgstr ""
 
 #. module: pms_smartlock_base

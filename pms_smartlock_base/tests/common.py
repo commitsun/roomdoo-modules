@@ -33,7 +33,7 @@ class CommonSmartlock(TransactionCase):
         # without spraying ``sudo()`` across the test scaffold.
         cls.env.user.write(
             {
-                "groups_id": [
+                "group_ids": [
                     (4, cls.env.ref("pms_smartlock_base.group_smartlock_admin").id)
                 ]
             }
@@ -57,7 +57,7 @@ class CommonSmartlock(TransactionCase):
             {
                 "pms_property_ids": [cls.pms_property.id],
                 "name": "Smartlock Test Type",
-                "default_code": "SLT_%s" % cls.env.cr.now().strftime("%H%M%S%f"),
+                "default_code": f"SLT_{cls.env.cr.now().strftime('%H%M%S%f')}",
                 "class_id": cls.room_type_class.id,
                 "list_price": 50,
             }
@@ -124,6 +124,8 @@ class CommonSmartlock(TransactionCase):
         current = list(field.selection or [])
         if "test" not in (value for value, _ in current):
             field.selection = current + [("test", "Test")]
+            # Values are validated against this mapping, built at setup.
+            field._selection = dict(field.selection)
 
     def _create_reservation(self, **overrides):
         """Build a confirmed reservation in ``room_a`` 30 days out — far

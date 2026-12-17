@@ -4,7 +4,7 @@
         <field name="name">lock.code.tree</field>
         <field name="model">lock.code</field>
         <field name="arch" type="xml">
-            <tree
+            <list
                 decoration-success="state == 'active'"
                 decoration-info="state == 'scheduled'"
                 decoration-warning="state == 'syncing'"
@@ -21,8 +21,8 @@
                 <field name="date_to" />
                 <field name="state" />
                 <field name="vendor_grant_ref" optional="hide" />
-                <field name="active" invisible="1" />
-            </tree>
+                <field name="active" column_invisible="1" />
+            </list>
         </field>
     </record>
 
@@ -50,7 +50,7 @@
                         name="web_ribbon"
                         title="Archived"
                         bg_color="bg-danger"
-                        attrs="{'invisible': [('active', '=', True)]}"
+                        invisible="active"
                     />
                     <group>
                         <group>
@@ -75,17 +75,17 @@
                     <notebook>
                         <page string="Locks" name="targets">
                             <field name="target_ids" readonly="1">
-                                <tree>
+                                <list>
                                     <field name="kind" />
                                     <field name="room_id" />
                                     <field name="common_lock_id" />
                                     <field name="lock_device_id" />
-                                </tree>
+                                </list>
                             </field>
                         </page>
                         <page string="Sync Jobs" name="sync_jobs">
                             <field name="queue_job_ids" readonly="1">
-                                <tree
+                                <list
                                     decoration-success="state == 'done'"
                                     decoration-danger="state == 'failed'"
                                     decoration-warning="state in ('enqueued','started')"
@@ -97,7 +97,7 @@
                                     <field name="retry" />
                                     <field name="max_retries" optional="hide" />
                                     <field name="exc_info" optional="hide" />
-                                </tree>
+                                </list>
                             </field>
                         </page>
                         <page
@@ -106,10 +106,10 @@
                             groups="pms_smartlock_base.group_smartlock_admin"
                         >
                             <field name="access_log_ids" readonly="1">
-                                <tree>
+                                <list>
                                     <field name="accessed_at" />
                                     <field name="user_id" />
-                                </tree>
+                                </list>
                             </field>
                         </page>
                     </notebook>
@@ -161,7 +161,7 @@
                     string="Archived"
                     domain="[('active', '=', False)]"
                 />
-                <group expand="0" string="Group By">
+                <group>
                     <filter
                         name="group_state"
                         string="State"
@@ -186,7 +186,7 @@
     <record id="lock_code_action" model="ir.actions.act_window">
         <field name="name">Lock Codes</field>
         <field name="res_model">lock.code</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="lock_code_view_search" />
     </record>
 </odoo>

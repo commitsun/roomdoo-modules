@@ -7,9 +7,9 @@ from roomdoo_locks_base import (
     LockOfflineError,
 )
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
-from odoo.osv import expression
+from odoo.fields import Domain
 
 from odoo.addons.queue_job.exception import RetryableJobError
 
@@ -138,14 +138,12 @@ class LockCode(models.Model):
     )
     active = fields.Boolean(default=True)
 
-    def name_get(self):
-        return [
-            (
-                rec.id,
-                f"{rec.room_id.display_name or '?'} · {rec.date_from or ''}",
+    @api.depends("room_id.display_name", "date_from")
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = (
+                f"{rec.room_id.display_name or '?'} · {rec.date_from or ''}"
             )
-            for rec in self
-        ]
 
     @api.depends(
         "cancelled",
@@ -174,18 +172,14 @@ class LockCode(models.Model):
                 record.state = "active"
 
     def _search_state(self, operator, value):
+        if operator not in ("in", "not in"):
+            return NotImplemented
         all_states = {s[0] for s in _STATE_SELECTION}
-        if isinstance(value, list | tuple):
-            values = set(value)
-        else:
-            values = {value}
-        if operator in ("!=", "not in"):
+        values = all_states & set(value)
+        if operator == "not in":
             values = all_states - values
-        elif operator not in ("=", "in"):
-            raise ValueError(f"Unsupported operator '{operator}' on lock.code.state")
-        values &= all_states
         if not values:
-            return [("id", "=", False)]
+            return Domain.FALSE
 
         now = fields.Datetime.now()
         base_active_not = [("cancelled", "=", False), ("failed", "=", False)]
@@ -224,7 +218,7 @@ class LockCode(models.Model):
                 ("date_to", ">", now),
             ],
         }
-        return expression.OR([state_domains[v] for v in values])
+        return Domain.OR(state_domains[v] for v in values)
 
     @staticmethod
     def _to_utc(dt):
@@ -521,7 +515,9 @@ class LockCode(models.Model):
         self.ensure_one()
         if not self.sudo().pin:
             raise UserError(
-                _("PIN not generated yet. Wait until the vendor sync completes.")
+                self.env._(
+                    "PIN not generated yet. Wait until the vendor sync completes."
+                )
             )
         self.env["lock.code.access.log"].sudo().create(
             {"lock_code_id": self.id, "user_id": self.env.user.id}
@@ -539,7 +535,7 @@ class LockCode(models.Model):
         )
         return {
             "type": "ir.actions.act_window",
-            "name": _("PIN"),
+            "name": self.env._("PIN"),
             "res_model": "lock.code.pin.viewer",
             "view_mode": "form",
             "target": "new",

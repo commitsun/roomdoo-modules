@@ -58,7 +58,7 @@ class TestReservationTriggers(CommonSmartlock):
             {
                 "pms_property_ids": [self.pms_property.id],
                 "name": "Other Type",
-                "default_code": "OT_%s" % self.env.cr.now().strftime("%H%M%S%f"),
+                "default_code": f"OT_{self.env.cr.now().strftime('%H%M%S%f')}",
                 "class_id": self.room_type_class.id,
                 "list_price": 60,
             }

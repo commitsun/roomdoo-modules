@@ -12,12 +12,12 @@
                         type="object"
                         string="Generate Codes Now"
                         class="btn-secondary"
-                        attrs="{'invisible': [('state', 'in', ('draft', 'cancel'))]}"
+                        invisible="state in ('draft', 'cancel')"
                         groups="pms_smartlock_base.group_smartlock_admin"
                         help="Force generation of lock codes for this reservation, ignoring the 24h horizon. No-op if codes already exist."
                     />
                     <field name="lock_code_ids">
-                        <tree
+                        <list
                             decoration-success="state == 'active'"
                             decoration-info="state == 'scheduled'"
                             decoration-warning="state == 'syncing'"
@@ -41,7 +41,7 @@
                             <field name="date_to" />
                             <field name="state" />
                             <field name="vendor_grant_ref" optional="hide" />
-                        </tree>
+                        </list>
                     </field>
                 </page>
             </xpath>

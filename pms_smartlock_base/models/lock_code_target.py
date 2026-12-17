@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class LockCodeTarget(models.Model):
@@ -40,13 +40,12 @@ class LockCodeTarget(models.Model):
         help="Set when this target is a shared/common door.",
     )
 
-    def name_get(self):
-        result = []
+    @api.depends("room_id.display_name", "common_lock_id.name", "lock_device_id")
+    def _compute_display_name(self):
         for rec in self:
             label = (
                 rec.room_id.display_name
                 or rec.common_lock_id.name
                 or rec.lock_device_id
             )
-            result.append((rec.id, label or "?"))
-        return result
+            rec.display_name = label or "?"

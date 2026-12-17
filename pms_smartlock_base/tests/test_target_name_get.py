@@ -1,5 +1,5 @@
-"""``lock.code.target.name_get`` labels each snapshotted lock by the most
-meaningful name available, falling back through room → common door →
+"""The ``lock.code.target`` display name labels each snapshotted lock by
+the most meaningful name available, falling back through room → common door →
 raw device id."""
 
 from .common import CommonSmartlock
