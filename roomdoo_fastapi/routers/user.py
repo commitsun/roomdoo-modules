@@ -51,7 +51,9 @@ async def change_password(
     old_password = password_item.oldPassword.get_secret_value()
     new_password = password_item.newPassword.get_secret_value()
     try:
-        user._check_credentials(old_password, {"interactive": False})
+        # A person is typing it: otherwise an account with a second factor would
+        # only be accepted an API key here, never its password.
+        user._check_credentials(old_password, {"interactive": True})
     except AccessDenied as e:
         raise HTTPException(status_code=401, detail="Wrong user/password") from e
 
