@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="lock_vendor_view_form" model="ir.ui.view">
+        <field name="name">lock.vendor.form.ttlock</field>
+        <field name="model">lock.vendor</field>
+        <field name="inherit_id" ref="pms_smartlock_base.lock_vendor_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='notes']" position="before">
+                <page
+                    name="ttlock_credentials"
+                    string="TTLock Credentials"
+                    invisible="vendor_type != 'ttlock'"
+                >
+                    <group>
+                        <field
+                            name="ttlock_username"
+                            required="vendor_type == 'ttlock'"
+                        />
+                        <field
+                            name="ttlock_password"
+                            password="True"
+                            required="vendor_type == 'ttlock'"
+                        />
+                    </group>
+                    <p class="text-muted">
+                        Client ID and secret are Roomdoo app credentials, read
+                        from the deployment environment (TTLOCK_CLIENT_ID /
+                        TTLOCK_CLIENT_SECRET).
+                    </p>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
