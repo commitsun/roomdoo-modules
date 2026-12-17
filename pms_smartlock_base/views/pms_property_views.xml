@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-
     <record id="pms_property_view_form" model="ir.ui.view">
         <field name="name">pms.property.form.smartlock</field>
         <field name="model">pms.property</field>
@@ -8,14 +7,14 @@
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
                 <page
-          name="smartlock"
-          string="Smart Locks"
-          groups="pms_smartlock_base.group_smartlock_admin"
-        >
+                    name="smartlock"
+                    string="Smart Locks"
+                    groups="pms_smartlock_base.group_smartlock_admin"
+                >
                     <field
-            name="common_lock_ids"
-            context="{'default_pms_property_id': id}"
-          >
+                        name="common_lock_ids"
+                        context="{'default_pms_property_id': id}"
+                    >
                         <tree editable="bottom">
                             <field name="sequence" widget="handle" />
                             <field name="pms_property_id" invisible="1" />
@@ -34,5 +33,4 @@
             </xpath>
         </field>
     </record>
-
 </odoo>

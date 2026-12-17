@@ -1,23 +1,22 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-
     <record id="lock_code_view_tree" model="ir.ui.view">
         <field name="name">lock.code.tree</field>
         <field name="model">lock.code</field>
         <field name="arch" type="xml">
             <tree
-        decoration-success="state == 'active'"
-        decoration-info="state == 'scheduled'"
-        decoration-warning="state == 'syncing'"
-        decoration-muted="state in ('cancelled','expired')"
-        decoration-danger="state == 'failed'"
-      >
+                decoration-success="state == 'active'"
+                decoration-info="state == 'scheduled'"
+                decoration-warning="state == 'syncing'"
+                decoration-muted="state in ('cancelled','expired')"
+                decoration-danger="state == 'failed'"
+            >
                 <field name="room_id" />
                 <field name="reservation_id" />
                 <field
-          name="vendor_id"
-          groups="pms_smartlock_base.group_smartlock_admin"
-        />
+                    name="vendor_id"
+                    groups="pms_smartlock_base.group_smartlock_admin"
+                />
                 <field name="date_from" />
                 <field name="date_to" />
                 <field name="state" />
@@ -34,31 +33,31 @@
             <form string="Lock Code">
                 <header>
                     <button
-            name="action_reveal_pin"
-            type="object"
-            string="Reveal PIN"
-            class="btn-primary"
-            help="Reveal the PIN. Each click is recorded in the audit log."
-          />
+                        name="action_reveal_pin"
+                        type="object"
+                        string="Reveal PIN"
+                        class="btn-primary"
+                        help="Reveal the PIN. Each click is recorded in the audit log."
+                    />
                     <field
-            name="state"
-            widget="statusbar"
-            statusbar_visible="pending,syncing,scheduled,active,cancelled"
-          />
+                        name="state"
+                        widget="statusbar"
+                        statusbar_visible="pending,syncing,scheduled,active,cancelled"
+                    />
                 </header>
                 <sheet>
                     <widget
-            name="web_ribbon"
-            title="Archived"
-            bg_color="bg-danger"
-            attrs="{'invisible': [('active', '=', True)]}"
-          />
+                        name="web_ribbon"
+                        title="Archived"
+                        bg_color="bg-danger"
+                        attrs="{'invisible': [('active', '=', True)]}"
+                    />
                     <group>
                         <group>
                             <field
-                name="vendor_id"
-                groups="pms_smartlock_base.group_smartlock_admin"
-              />
+                                name="vendor_id"
+                                groups="pms_smartlock_base.group_smartlock_admin"
+                            />
                             <field name="room_id" />
                             <field name="reservation_id" />
                         </group>
@@ -66,10 +65,10 @@
                             <field name="date_from" />
                             <field name="date_to" />
                             <field
-                name="vendor_grant_ref"
-                readonly="1"
-                groups="pms_smartlock_base.group_smartlock_admin"
-              />
+                                name="vendor_grant_ref"
+                                readonly="1"
+                                groups="pms_smartlock_base.group_smartlock_admin"
+                            />
                             <field name="active" />
                         </group>
                     </group>
@@ -87,11 +86,11 @@
                         <page string="Sync Jobs" name="sync_jobs">
                             <field name="queue_job_ids" readonly="1">
                                 <tree
-                  decoration-success="state == 'done'"
-                  decoration-danger="state == 'failed'"
-                  decoration-warning="state in ('enqueued','started')"
-                  decoration-muted="state in ('cancelled','wait_dependencies')"
-                >
+                                    decoration-success="state == 'done'"
+                                    decoration-danger="state == 'failed'"
+                                    decoration-warning="state in ('enqueued','started')"
+                                    decoration-muted="state in ('cancelled','wait_dependencies')"
+                                >
                                     <field name="date_created" />
                                     <field name="method_name" />
                                     <field name="state" />
@@ -102,10 +101,10 @@
                             </field>
                         </page>
                         <page
-              string="Access Log"
-              name="access_log"
-              groups="pms_smartlock_base.group_smartlock_admin"
-            >
+                            string="Access Log"
+                            name="access_log"
+                            groups="pms_smartlock_base.group_smartlock_admin"
+                        >
                             <field name="access_log_ids" readonly="1">
                                 <tree>
                                     <field name="accessed_at" />
@@ -128,57 +127,57 @@
                 <field name="room_id" />
                 <field name="reservation_id" />
                 <field
-          name="vendor_id"
-          groups="pms_smartlock_base.group_smartlock_admin"
-        />
+                    name="vendor_id"
+                    groups="pms_smartlock_base.group_smartlock_admin"
+                />
                 <filter
-          name="state_active"
-          string="Active"
-          domain="[('state', '=', 'active')]"
-        />
+                    name="state_active"
+                    string="Active"
+                    domain="[('state', '=', 'active')]"
+                />
                 <filter
-          name="state_scheduled"
-          string="Scheduled"
-          domain="[('state', '=', 'scheduled')]"
-        />
+                    name="state_scheduled"
+                    string="Scheduled"
+                    domain="[('state', '=', 'scheduled')]"
+                />
                 <filter
-          name="state_syncing"
-          string="Syncing"
-          domain="[('state', '=', 'syncing')]"
-        />
+                    name="state_syncing"
+                    string="Syncing"
+                    domain="[('state', '=', 'syncing')]"
+                />
                 <filter
-          name="state_pending"
-          string="Pending"
-          domain="[('state', '=', 'pending')]"
-        />
+                    name="state_pending"
+                    string="Pending"
+                    domain="[('state', '=', 'pending')]"
+                />
                 <filter
-          name="state_failed"
-          string="Failed"
-          domain="[('state', '=', 'failed')]"
-        />
+                    name="state_failed"
+                    string="Failed"
+                    domain="[('state', '=', 'failed')]"
+                />
                 <separator />
                 <filter
-          name="archived"
-          string="Archived"
-          domain="[('active', '=', False)]"
-        />
+                    name="archived"
+                    string="Archived"
+                    domain="[('active', '=', False)]"
+                />
                 <group expand="0" string="Group By">
                     <filter
-            name="group_state"
-            string="State"
-            context="{'group_by': 'state'}"
-          />
+                        name="group_state"
+                        string="State"
+                        context="{'group_by': 'state'}"
+                    />
                     <filter
-            name="group_vendor"
-            string="Vendor"
-            context="{'group_by': 'vendor_id'}"
-            groups="pms_smartlock_base.group_smartlock_admin"
-          />
+                        name="group_vendor"
+                        string="Vendor"
+                        context="{'group_by': 'vendor_id'}"
+                        groups="pms_smartlock_base.group_smartlock_admin"
+                    />
                     <filter
-            name="group_room"
-            string="Room"
-            context="{'group_by': 'room_id'}"
-          />
+                        name="group_room"
+                        string="Room"
+                        context="{'group_by': 'room_id'}"
+                    />
                 </group>
             </search>
         </field>
@@ -190,5 +189,4 @@
         <field name="view_mode">tree,form</field>
         <field name="search_view_id" ref="lock_code_view_search" />
     </record>
-
 </odoo>

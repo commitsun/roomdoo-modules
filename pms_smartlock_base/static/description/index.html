@@ -369,28 +369,31 @@ ul.auto-toc {
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !! source digest: sha256:bad92ee70dbb5b12dc71e6dae89b86b8cc09e998a41a9dcd7554bdc608014adc
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
-<p><a class="reference external image-reference" href="https://odoo-community.org/page/development-status"><img alt="Beta" src="https://img.shields.io/badge/maturity-Beta-yellow.png" /></a> <a class="reference external image-reference" href="http://www.gnu.org/licenses/agpl-3.0-standalone.html"><img alt="License: AGPL-3" src="https://img.shields.io/badge/license-AGPL--3-blue.png" /></a> <a class="reference external image-reference" href="https://github.com/commitsun/roomdoo-modules/tree/16.0/pms_smartlock_base"><img alt="commitsun/roomdoo-modules" src="https://img.shields.io/badge/github-commitsun%2Froomdoo--modules-lightgray.png?logo=github" /></a></p>
+<p><a class="reference external image-reference" href="https://odoo-community.org/page/development-status"><img alt="Beta" src="https://img.shields.io/badge/maturity-Beta-yellow.png" /></a> <a class="reference external image-reference" href="http://www.gnu.org/licenses/agpl-3.0-standalone.html"><img alt="License: AGPL-3" src="https://img.shields.io/badge/license-AGPL--3-blue.png" /></a> <a class="reference external image-reference" href="https://github.com/commitsun/roomdoo-modules/tree/19.0/pms_smartlock_base"><img alt="commitsun/roomdoo-modules" src="https://img.shields.io/badge/github-commitsun%2Froomdoo--modules-lightgray.png?logo=github" /></a></p>
 <p>Base module for integrating smart locks with the PMS Roomdoo.</p>
-<p>It is provider-agnostic: it models the hotel-side concepts and delegates the
-actual lock communication to a vendor-specific connector module (e.g.
-<em>PMS Smartlock Omnitec</em> or <em>PMS Smartlock TTLock</em>). Installed on its own it
-has no usable vendor.</p>
+<p>It is provider-agnostic: it models the hotel-side concepts and delegates
+the actual lock communication to a vendor-specific connector module
+(e.g. <em>PMS Smartlock Omnitec</em> or <em>PMS Smartlock TTLock</em>). Installed on
+its own it has no usable vendor.</p>
 <p>Features:</p>
 <ul class="simple">
 <li><strong>Lock vendors</strong>: per-property vendor configuration (<tt class="docutils literal">lock.vendor</tt>)
 holding the hotel account and the keypad confirm key.</li>
-<li><strong>Access credentials</strong>: each reservation produces <tt class="docutils literal">lock.code</tt> records with
-a PIN the guest types on the keypad. One credential covers the guest’s room
-lock plus the common doors that room shares, all under the same PIN.</li>
-<li><strong>Common / shared locks</strong>: model the property’s shared doors (entrance,
-garage, pool…) and assign them to the rooms that grant them to their guests.</li>
-<li><strong>Audited PIN reveal</strong>: the PIN is hidden from every user (admins included);
-reception reveals it through an action that records each access in an audit
-log.</li>
-<li><strong>Automation</strong>: a cron grants codes for stays checking in within the next
-24h, reservation changes propagate to the locks, a cron revokes the expired
-codes nothing revoked (e.g. stays never checked in), and a cron purges old
-PIN access logs. Vendor sync runs through <tt class="docutils literal">queue_job</tt> with retries.</li>
+<li><strong>Access credentials</strong>: each reservation produces <tt class="docutils literal">lock.code</tt>
+records with a PIN the guest types on the keypad. One credential
+covers the guest’s room lock plus the common doors that room shares,
+all under the same PIN.</li>
+<li><strong>Common / shared locks</strong>: model the property’s shared doors
+(entrance, garage, pool…) and assign them to the rooms that grant them
+to their guests.</li>
+<li><strong>Audited PIN reveal</strong>: the PIN is hidden from every user (admins
+included); reception reveals it through an action that records each
+access in an audit log.</li>
+<li><strong>Automation</strong>: a cron grants codes for stays checking in within the
+next 24h, reservation changes propagate to the locks, a cron revokes
+the expired codes nothing revoked (e.g. stays never checked in), and a
+cron purges old PIN access logs. Vendor sync runs through
+<tt class="docutils literal">queue_job</tt> with retries.</li>
 </ul>
 <p><strong>Table of contents</strong></p>
 <div class="contents local topic" id="contents">
@@ -410,31 +413,33 @@ PIN access logs. Vendor sync runs through <tt class="docutils literal">queue_job
 <h1><a class="toc-backref" href="#toc-entry-1">Configuration</a></h1>
 <ol class="arabic simple">
 <li>Install a vendor connector module (e.g. <em>PMS Smartlock Omnitec</em> or
-<em>PMS Smartlock TTLock</em>) and configure its credentials as documented there.</li>
-<li>Go to <strong>PMS ‣ Smart Locks ‣ Vendors</strong> and create a vendor for the property:
-pick its <strong>Type</strong>, fill the connector’s credentials tab, and adjust the
-<strong>Confirm Key</strong> if it differs from the vendor default (the key the guest
-presses on the keypad after the PIN, e.g. <tt class="docutils literal">#</tt>).</li>
-<li>Go to <strong>PMS ‣ Rooms</strong>, open each room and, in the <strong>Smart Lock</strong> tab, set
-its <strong>Lock Vendor</strong> and <strong>Lock Device ID</strong> and assign the common doors the
-room shares with its guests.</li>
-<li>Open the property form and, in the <strong>Smart Locks</strong> section, register the
-property’s shared/common doors (entrance, garage, pool…).</li>
-<li>Grant the <strong>Smartlock: Administrator</strong> group to the technical users that
-need full manual control over codes. Regular PMS users cannot mutate codes;
-they only reveal PINs.</li>
+<em>PMS Smartlock TTLock</em>) and configure its credentials as documented
+there.</li>
+<li>Go to <strong>PMS ‣ Smart Locks ‣ Vendors</strong> and create a vendor for the
+property: pick its <strong>Type</strong>, fill the connector’s credentials tab,
+and adjust the <strong>Confirm Key</strong> if it differs from the vendor default
+(the key the guest presses on the keypad after the PIN, e.g. <tt class="docutils literal">#</tt>).</li>
+<li>Go to <strong>PMS ‣ Rooms</strong>, open each room and, in the <strong>Smart Lock</strong> tab,
+set its <strong>Lock Vendor</strong> and <strong>Lock Device ID</strong> and assign the common
+doors the room shares with its guests.</li>
+<li>Open the property form and, in the <strong>Smart Locks</strong> section, register
+the property’s shared/common doors (entrance, garage, pool…).</li>
+<li>Grant the <strong>Smartlock: Administrator</strong> group to the technical users
+that need full manual control over codes. Regular PMS users cannot
+mutate codes; they only reveal PINs.</li>
 </ol>
 </div>
 <div class="section" id="usage">
 <h1><a class="toc-backref" href="#toc-entry-2">Usage</a></h1>
 <ul class="simple">
-<li>Codes are generated automatically for reservations checking in within the
-next 24 hours. To issue them earlier, open the reservation and use
+<li>Codes are generated automatically for reservations checking in within
+the next 24 hours. To issue them earlier, open the reservation and use
 <strong>Generate Codes Now</strong> in the <em>Smart Lock Codes</em> section.</li>
-<li>To give a guest their PIN, open the reservation (or <strong>PMS ‣ Smart Locks ‣
-Codes</strong>) and click <strong>Reveal PIN</strong>. The viewer shows the PIN followed by the
-keypad confirm key (e.g. <tt class="docutils literal">#</tt>) the guest must press after typing it. Each
-reveal is recorded in <strong>PMS ‣ Smart Locks ‣ PIN Access Log</strong>.</li>
+<li>To give a guest their PIN, open the reservation (or <strong>PMS ‣ Smart
+Locks ‣ Codes</strong>) and click <strong>Reveal PIN</strong>. The viewer shows the PIN
+followed by the keypad confirm key (e.g. <tt class="docutils literal">#</tt>) the guest must press
+after typing it. Each reveal is recorded in <strong>PMS ‣ Smart Locks ‣ PIN
+Access Log</strong>.</li>
 <li>Lock communication runs in the background through queue jobs. Inspect
 retries and errors from the <strong>Sync Jobs</strong> listed on each code.</li>
 </ul>
@@ -444,7 +449,7 @@ retries and errors from the <strong>Sync Jobs</strong> listed on each code.</li>
 <p>Bugs are tracked on <a class="reference external" href="https://github.com/commitsun/roomdoo-modules/issues">GitHub Issues</a>.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us to smash it by providing a detailed and welcomed
-<a class="reference external" href="https://github.com/commitsun/roomdoo-modules/issues/new?body=module:%20pms_smartlock_base%0Aversion:%2016.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**">feedback</a>.</p>
+<a class="reference external" href="https://github.com/commitsun/roomdoo-modules/issues/new?body=module:%20pms_smartlock_base%0Aversion:%2019.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**">feedback</a>.</p>
 <p>Do not contact contributors directly about support or help with technical issues.</p>
 </div>
 <div class="section" id="credits">
@@ -466,7 +471,7 @@ If you spotted it first, help us to smash it by providing a detailed and welcome
 </div>
 <div class="section" id="maintainers">
 <h2><a class="toc-backref" href="#toc-entry-7">Maintainers</a></h2>
-<p>This module is part of the <a class="reference external" href="https://github.com/commitsun/roomdoo-modules/tree/16.0/pms_smartlock_base">commitsun/roomdoo-modules</a> project on GitHub.</p>
+<p>This module is part of the <a class="reference external" href="https://github.com/commitsun/roomdoo-modules/tree/19.0/pms_smartlock_base">commitsun/roomdoo-modules</a> project on GitHub.</p>
 <p>You are welcome to contribute.</p>
 </div>
 </div>

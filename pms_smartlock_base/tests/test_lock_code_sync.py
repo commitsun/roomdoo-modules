@@ -142,9 +142,12 @@ class TestSyncCreate(_SyncTestBase):
                 (record.id,),
             )
 
-        with patch.object(
-            type(self.code), "_enqueue_sync", autospec=True
-        ) as enqueue_mock, patch.object(type(self.code), "_apply_grant", race_apply):
+        with (
+            patch.object(
+                type(self.code), "_enqueue_sync", autospec=True
+            ) as enqueue_mock,
+            patch.object(type(self.code), "_apply_grant", race_apply),
+        ):
             self.code._sync_create()
             enqueue_mock.assert_called_once_with(self.code, "_sync_remove")
 

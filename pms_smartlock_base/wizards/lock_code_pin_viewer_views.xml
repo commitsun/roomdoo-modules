@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-
     <record id="lock_code_pin_viewer_view_form" model="ir.ui.view">
         <field name="name">lock.code.pin.viewer.form</field>
         <field name="model">lock.code.pin.viewer</field>
@@ -8,17 +7,17 @@
             <form string="PIN">
                 <sheet>
                     <h1
-            class="text-center"
-            style="font-size: 4rem; letter-spacing: 0.5rem;"
-          >
+                        class="text-center"
+                        style="font-size: 4rem; letter-spacing: 0.5rem;"
+                    >
                         <field name="pin" readonly="1" nolabel="1" class="d-inline" />
                         <field
-              name="pin_confirm_key"
-              readonly="1"
-              nolabel="1"
-              class="d-inline"
-              attrs="{'invisible': [('pin_confirm_key', '=', False)]}"
-            />
+                            name="pin_confirm_key"
+                            readonly="1"
+                            nolabel="1"
+                            class="d-inline"
+                            attrs="{'invisible': [('pin_confirm_key', '=', False)]}"
+                        />
                     </h1>
                     <p class="text-center text-muted">
                         Show this code to the guest. Each reveal is recorded in
@@ -31,5 +30,4 @@
             </form>
         </field>
     </record>
-
 </odoo>

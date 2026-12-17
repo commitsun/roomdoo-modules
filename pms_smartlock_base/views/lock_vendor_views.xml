@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-
     <record id="lock_vendor_view_tree" model="ir.ui.view">
         <field name="name">lock.vendor.tree</field>
         <field name="model">lock.vendor</field>
@@ -23,20 +22,20 @@
             <form string="Lock Vendor">
                 <header>
                     <button
-            name="action_fetch_locks"
-            type="object"
-            string="Fetch Locks"
-            class="btn-primary"
-            attrs="{'invisible': [('vendor_type', '=', False)]}"
-          />
+                        name="action_fetch_locks"
+                        type="object"
+                        string="Fetch Locks"
+                        class="btn-primary"
+                        attrs="{'invisible': [('vendor_type', '=', False)]}"
+                    />
                 </header>
                 <sheet>
                     <widget
-            name="web_ribbon"
-            title="Archived"
-            bg_color="bg-danger"
-            attrs="{'invisible': [('active', '=', True)]}"
-          />
+                        name="web_ribbon"
+                        title="Archived"
+                        bg_color="bg-danger"
+                        attrs="{'invisible': [('active', '=', True)]}"
+                    />
                     <div class="oe_title">
                         <label for="name" string="Name" />
                         <h1>
@@ -48,9 +47,9 @@
                             <field name="vendor_type" />
                             <field name="pms_property_id" />
                             <field
-                name="company_id"
-                groups="base.group_multi_company"
-              />
+                                name="company_id"
+                                groups="base.group_multi_company"
+                            />
                             <field name="pin_confirm_key" />
                         </group>
                         <group>
@@ -77,21 +76,21 @@
                 <field name="vendor_type" />
                 <field name="pms_property_id" />
                 <filter
-          name="archived"
-          string="Archived"
-          domain="[('active', '=', False)]"
-        />
+                    name="archived"
+                    string="Archived"
+                    domain="[('active', '=', False)]"
+                />
                 <group expand="0" string="Group By">
                     <filter
-            name="group_vendor_type"
-            string="Type"
-            context="{'group_by': 'vendor_type'}"
-          />
+                        name="group_vendor_type"
+                        string="Type"
+                        context="{'group_by': 'vendor_type'}"
+                    />
                     <filter
-            name="group_property"
-            string="Property"
-            context="{'group_by': 'pms_property_id'}"
-          />
+                        name="group_property"
+                        string="Property"
+                        context="{'group_by': 'pms_property_id'}"
+                    />
                 </group>
             </search>
         </field>
@@ -103,5 +102,4 @@
         <field name="view_mode">tree,form</field>
         <field name="search_view_id" ref="lock_vendor_view_search" />
     </record>
-
 </odoo>
