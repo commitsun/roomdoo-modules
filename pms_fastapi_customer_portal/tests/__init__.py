@@ -2,6 +2,7 @@ from . import test_pms_folio_invoice_partner
 from . import test_portal_access
 from . import test_portal_app
 from . import test_portal_billing_read
+from . import test_portal_billing_update
 from . import test_portal_checkin_abuse
 from . import test_portal_checkin_read
 from . import test_portal_checkin_scan

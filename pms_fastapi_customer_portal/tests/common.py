@@ -277,7 +277,7 @@ class CommonTestPortalBilling(CommonTestCustomerPortalApi):
             dict({"firstname": firstname, "lastname": lastname}, **values)
         )
 
-    def _id_number(self, category, number):
+    def _id_number(self, category, number, country=None):
         return [
             (
                 0,
@@ -285,7 +285,7 @@ class CommonTestPortalBilling(CommonTestCustomerPortalApi):
                 {
                     "name": number,
                     "category_id": category.id,
-                    "country_id": self.portugal.id,
+                    "country_id": (country or self.portugal).id,
                 },
             )
         ]

@@ -35,6 +35,7 @@ CHECKIN_REQUESTS = [
 BILLING_REQUESTS = [
     ("GET", "billing", {}),
     ("GET", "fiscal-document-types", {}),
+    ("PUT", "billing", {"json": {"recipientId": "partner:1"}}),
 ]
 
 

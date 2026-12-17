@@ -36,7 +36,7 @@ class TestPortalApp(CommonTestCustomerPortalApi):
 
 
 class TestPortalCheckinCors(CommonTestCustomerPortalApi):
-    """A browser on another origin may send the check-in writes."""
+    """A browser on another origin may send the portal writes."""
 
     def setUp(self):
         super().setUp()
@@ -84,14 +84,17 @@ class TestPortalCheckinCors(CommonTestCustomerPortalApi):
 
         self.assertEqual(response.headers["access-control-allow-origin"], "*")
 
-    def test_preflight_refuses_other_methods(self):
-        for method in ("PUT", "DELETE"):
-            with self.subTest(method=method):
-                response = self._preflight(method)
+    def test_preflight_allows_the_billing_put(self):
+        response = self._assert_preflight_allowed("PUT", OTHER_URL)
 
-                self.assertEqual(response.status_code, 400, response.text)
-                allowed = response.headers["access-control-allow-methods"]
-                self.assertNotIn(method, allowed.split(", "))
+        self.assertEqual(response.headers["access-control-allow-origin"], "*")
+
+    def test_preflight_refuses_other_methods(self):
+        response = self._preflight("DELETE")
+
+        self.assertEqual(response.status_code, 400, response.text)
+        allowed = response.headers["access-control-allow-methods"]
+        self.assertNotIn("DELETE", allowed.split(", "))
 
     def test_patch_carries_cors_headers(self):
         app = self.portal_app._get_app()

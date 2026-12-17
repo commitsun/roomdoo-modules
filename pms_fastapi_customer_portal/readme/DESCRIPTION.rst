@@ -69,8 +69,8 @@ the scan answers ``429`` with a problem of type
 ``ocrAvailable`` flag of the check-in context still tells whether the
 property scans documents at all.
 
-Browsers on another origin may send ``GET``, ``PATCH`` and ``POST`` requests,
-with any header.
+Browsers on another origin may send ``GET``, ``PATCH``, ``POST`` and ``PUT``
+requests, with any header.
 
 Invoice partner of the folio
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -110,6 +110,11 @@ company or person added from the portal.
 * ``GET /portal/{token}/billing``: whether the guest may choose
   (``available``), whether the choice can still be changed (``lock``), who can
   be chosen (``recipients``) and the one saved (``recipientId``).
+* ``PUT /portal/{token}/billing``: choose someone listed
+  (``{"recipientId": "..."}``), or add a company or person and choose it
+  (``{"other": {...}}``) with its name, fiscal document type and number,
+  street, zip code, city, country and, when the country has states, state.
+  Answers ``204``.
 * ``GET /portal/{token}/fiscal-document-types``: the fiscal document types an
   added company or person may be identified with, the items of the staff
   ``/contact-fiscal-document``, which localizations extend.
@@ -137,3 +142,45 @@ belongs to another one: the list must not tell whether a document exists.
 
 A company or person added is listed with the name typed, never with the one of
 its contact, which may be an existing one.
+
+Saving answers ``409`` with a problem of type ``/errors/billing-unavailable``
+for a folio invoiced to its agency, and ``/errors/billing-locked`` once the
+choice is locked (its ``lock`` member tells why). Invalid data answers ``422``
+with a problem of type ``/errors/billing-invalid`` whose ``errors`` hold a
+``field`` and a ``code`` each: ``unknownRecipient`` (not listed for the folio),
+``recipientWithoutDocument`` (not ``selectable``), ``required`` (a missing
+field, or an unknown fiscal document type or country), ``invalidState``,
+``invalidVat`` (a VAT that fails the check of ``base_vat`` for the country, or
+with ``%``, ``_`` or ``\``) and, with a localization, its own codes.
+
+Choosing a person invoices the folio to its contact with a document, or else
+to the contact that has the document of its check-in, as an identity document
+or as its VAT, which is not linked to the guest nor shown. Without either, it
+goes to its own contact, or to a new one made from the data of its check-in
+without the document. The guest notes that one apart (*Portal invoice
+contact*), so saving again makes no other and the reception can still link the
+guest to the contact that has its document. A contact without fiscal number gets its identity document
+copied to its VAT, as the staff ``set-fiscal-number`` does; when the copy
+fails, for instance because the number is not a valid VAT, the contact is
+invoiced all the same and the guest is not told.
+
+Adding a company or person invoices the folio to the contact that already has
+its fiscal document, found by the staff duplicate check
+(``get_duplicate_fiscal_number``), which is used as it is: it is never changed
+nor shown, and the answer is the same whether it exists or not. A VAT is looked
+up as ``base_vat`` stores it, compacted, and also with the code of the country
+typed when it has none, so separators such as spaces or dashes still find the
+contact, and then as the VAT uniqueness compares it, so a VAT with the code of
+another country still finds the contact of the country typed that has the
+number without it. Otherwise a new contact is created with the data typed, a
+company for a VAT and a person for any other document, whose fiscal document
+is set as the staff contacts set it. A contact that a constraint still rejects
+saves nothing and is answered as an ``invalidVat``.
+
+The company or person added replaces the one added before with the same name,
+or with the same document type and number (case, spaces, separators and the
+code of the country typed before a VAT ignored), so typing it again corrects
+it. The others stay listed, even when they are invoiced to the same contact.
+
+Every saved choice posts an internal note in the folio chatter, "Billing data
+changed from the customer portal".

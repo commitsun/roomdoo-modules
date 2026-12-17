@@ -433,8 +433,8 @@ the scan answers <tt class="docutils literal">429</tt> with a problem of type
 <tt class="docutils literal"><span class="pre">/errors/document-scan-limit</span></tt> and the service is not called. The
 <tt class="docutils literal">ocrAvailable</tt> flag of the check-in context still tells whether the
 property scans documents at all.</p>
-<p>Browsers on another origin may send <tt class="docutils literal">GET</tt>, <tt class="docutils literal">PATCH</tt> and <tt class="docutils literal">POST</tt> requests,
-with any header.</p>
+<p>Browsers on another origin may send <tt class="docutils literal">GET</tt>, <tt class="docutils literal">PATCH</tt>, <tt class="docutils literal">POST</tt> and <tt class="docutils literal">PUT</tt>
+requests, with any header.</p>
 </div>
 <div class="section" id="invoice-partner-of-the-folio">
 <h1>Invoice partner of the folio</h1>
@@ -467,6 +467,11 @@ company or person added from the portal.</p>
 <li><tt class="docutils literal">GET <span class="pre">/portal/{token}/billing</span></tt>: whether the guest may choose
 (<tt class="docutils literal">available</tt>), whether the choice can still be changed (<tt class="docutils literal">lock</tt>), who can
 be chosen (<tt class="docutils literal">recipients</tt>) and the one saved (<tt class="docutils literal">recipientId</tt>).</li>
+<li><tt class="docutils literal">PUT <span class="pre">/portal/{token}/billing</span></tt>: choose someone listed
+(<tt class="docutils literal">{&quot;recipientId&quot;: <span class="pre">&quot;...&quot;}</span></tt>), or add a company or person and choose it
+(<tt class="docutils literal">{&quot;other&quot;: <span class="pre">{...}}</span></tt>) with its name, fiscal document type and number,
+street, zip code, city, country and, when the country has states, state.
+Answers <tt class="docutils literal">204</tt>.</li>
 <li><tt class="docutils literal">GET <span class="pre">/portal/{token}/fiscal-document-types</span></tt>: the fiscal document types an
 added company or person may be identified with, the items of the staff
 <tt class="docutils literal"><span class="pre">/contact-fiscal-document</span></tt>, which localizations extend.</li>
@@ -490,6 +495,43 @@ check-in, now or before. The last one counts by itself because the portal leaves
 belongs to another one: the list must not tell whether a document exists.</p>
 <p>A company or person added is listed with the name typed, never with the one of
 its contact, which may be an existing one.</p>
+<p>Saving answers <tt class="docutils literal">409</tt> with a problem of type <tt class="docutils literal"><span class="pre">/errors/billing-unavailable</span></tt>
+for a folio invoiced to its agency, and <tt class="docutils literal"><span class="pre">/errors/billing-locked</span></tt> once the
+choice is locked (its <tt class="docutils literal">lock</tt> member tells why). Invalid data answers <tt class="docutils literal">422</tt>
+with a problem of type <tt class="docutils literal"><span class="pre">/errors/billing-invalid</span></tt> whose <tt class="docutils literal">errors</tt> hold a
+<tt class="docutils literal">field</tt> and a <tt class="docutils literal">code</tt> each: <tt class="docutils literal">unknownRecipient</tt> (not listed for the folio),
+<tt class="docutils literal">recipientWithoutDocument</tt> (not <tt class="docutils literal">selectable</tt>), <tt class="docutils literal">required</tt> (a missing
+field, or an unknown fiscal document type or country), <tt class="docutils literal">invalidState</tt>,
+<tt class="docutils literal">invalidVat</tt> (a VAT that fails the check of <tt class="docutils literal">base_vat</tt> for the country, or
+with <tt class="docutils literal">%</tt>, <tt class="docutils literal">_</tt> or <tt class="docutils literal">\</tt>) and, with a localization, its own codes.</p>
+<p>Choosing a person invoices the folio to its contact with a document, or else
+to the contact that has the document of its check-in, as an identity document
+or as its VAT, which is not linked to the guest nor shown. Without either, it
+goes to its own contact, or to a new one made from the data of its check-in
+without the document. The guest notes that one apart (<em>Portal invoice
+contact</em>), so saving again makes no other and the reception can still link the
+guest to the contact that has its document. A contact without fiscal number gets its identity document
+copied to its VAT, as the staff <tt class="docutils literal"><span class="pre">set-fiscal-number</span></tt> does; when the copy
+fails, for instance because the number is not a valid VAT, the contact is
+invoiced all the same and the guest is not told.</p>
+<p>Adding a company or person invoices the folio to the contact that already has
+its fiscal document, found by the staff duplicate check
+(<tt class="docutils literal">get_duplicate_fiscal_number</tt>), which is used as it is: it is never changed
+nor shown, and the answer is the same whether it exists or not. A VAT is looked
+up as <tt class="docutils literal">base_vat</tt> stores it, compacted, and also with the code of the country
+typed when it has none, so separators such as spaces or dashes still find the
+contact, and then as the VAT uniqueness compares it, so a VAT with the code of
+another country still finds the contact of the country typed that has the
+number without it. Otherwise a new contact is created with the data typed, a
+company for a VAT and a person for any other document, whose fiscal document
+is set as the staff contacts set it. A contact that a constraint still rejects
+saves nothing and is answered as an <tt class="docutils literal">invalidVat</tt>.</p>
+<p>The company or person added replaces the one added before with the same name,
+or with the same document type and number (case, spaces, separators and the
+code of the country typed before a VAT ignored), so typing it again corrects
+it. The others stay listed, even when they are invoiced to the same contact.</p>
+<p>Every saved choice posts an internal note in the folio chatter, “Billing data
+changed from the customer portal”.</p>
 <div class="admonition important">
 <p class="first admonition-title">Important</p>
 <p class="last">This is an alpha version, the data model and design can change at any time without warning.

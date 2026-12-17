@@ -28,6 +28,16 @@ class PmsCheckinPartner(models.Model):
         help="The guest has given from the customer portal, now or before, an "
         "identity document that stands for its VAT.",
     )
+    portal_invoice_partner_id = fields.Many2one(
+        string="Portal invoice contact",
+        comodel_name="res.partner",
+        readonly=True,
+        copy=False,
+        ondelete="set null",
+        help="Contact made to invoice this guest from the customer portal while "
+        "it has none. It is not the contact of the guest, which is left for the "
+        "reception to link.",
+    )
 
     def _has_vat_document(self):
         """Whether the guest has an identity document that stands for its VAT,
