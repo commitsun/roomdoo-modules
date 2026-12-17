@@ -59,6 +59,15 @@ class PmsPricelistService(Component):
                 lambda p: not p.pms_property_ids
                 or pms_search_param.pmsPropertyId in p.pms_property_ids.ids
             )
+        pricelists = self._filter_own_company_pricelists(
+            pricelists,
+            pms_search_param.pmsPropertyIds
+            or (
+                [pms_search_param.pmsPropertyId]
+                if pms_search_param.pmsPropertyId
+                else []
+            ),
+        )
         if pms_search_param.saleChannelId:
             pricelists = pricelists.filtered(
                 lambda p: not p.pms_sale_channel_ids
@@ -83,6 +92,27 @@ class PmsPricelistService(Component):
                 )
             )
         return result_pricelists
+
+    def _filter_own_company_pricelists(self, pricelists, property_ids):
+        """Leave out the pricelists shared by other companies.
+
+        A pricelist without properties and without company is offered to
+        every hotel of the instance. The hotels of a company marked with
+        ``pms_own_pricelists_only`` only keep the pricelists assigned to
+        them (already filtered by property before) or to their company.
+        When several properties are asked for, it applies only if all their
+        companies are marked, so a mixed search keeps the shared ones.
+        """
+        if not property_ids:
+            return pricelists
+        companies = (
+            self.env["pms.property"].sudo().browse(property_ids).exists().company_id
+        )
+        if not companies or not all(companies.mapped("pms_own_pricelists_only")):
+            return pricelists
+        return pricelists.filtered(
+            lambda p: p.pms_property_ids or p.company_id in companies
+        )
 
     @restapi.method(
         [
