@@ -18,7 +18,8 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #
 ##############################################################################
-from odoo import _, api, fields, models
+from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class PmsProperty(models.Model):
@@ -43,6 +44,6 @@ class PmsProperty(models.Model):
     def _check_seed_code(self):
         for record in self.filtered("seed_code"):
             if record.seed_code > 9999:
-                raise models.ValidationError(
-                    _("The seed for the code must be between 0 and 9999")
+                raise ValidationError(
+                    self.env._("The seed for the code must be between 0 and 9999")
                 )

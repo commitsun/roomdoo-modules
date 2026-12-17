@@ -4,21 +4,21 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 14.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2021-09-27 11:46+0000\n"
-"PO-Revision-Date: 2021-09-27 11:46+0000\n"
-"Last-Translator: Jose Luis Algara\n"
+"POT-Creation-Date: 2026-12-17 22:26+0000\n"
+"PO-Revision-Date: 2026-12-17 22:26+0000\n"
+"Last-Translator: \n"
 "Language-Team: \n"
+"Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
 
 #. module: pms_door_codes
+#. odoo-python
 #: code:addons/pms_door_codes/models/pms_reservation.py:0
-#: code:addons/pms_door_codes/models/pms_reservation.py:0
-#, python-format
 msgid " to:"
 msgstr " a: "
 
@@ -26,13 +26,6 @@ msgstr " a: "
 #: model:ir.model.fields,field_description:pms_door_codes.field_pms_property__seed_code
 msgid "4 digit Seed Code"
 msgstr "Código semilla de 4 dígitos"
-
-#. module: pms_door_codes
-#: model_terms:ir.ui.view,arch_db:pms_door_codes.hotel_door_code_view
-msgid ""
-"<i class=\"fa fa-long-arrow-right mx-2\" aria-label=\"Arrow icon\" "
-"title=\"Arrow\"/>"
-msgstr ""
 
 #. module: pms_door_codes
 #: model:ir.model.fields,field_description:pms_door_codes.field_pms_reservation__box_code
@@ -119,14 +112,14 @@ msgstr "Final del periodo"
 
 #. module: pms_door_codes
 #: model:ir.model.fields,field_description:pms_door_codes.field_pms_reservation__door_codes
+#: model:ir.model.fields,field_description:pms_door_codes.field_pms_reservation__door_codes_text_plain
 #: model_terms:ir.ui.view,arch_db:pms_door_codes.pms_reservation_door_codes_form
 msgid "Entry Codes"
 msgstr "Códigos de entrada"
 
 #. module: pms_door_codes
+#. odoo-python
 #: code:addons/pms_door_codes/models/pms_reservation.py:0
-#: code:addons/pms_door_codes/models/pms_reservation.py:0
-#, python-format
 msgid "Entry code: "
 msgstr "Códigos de entrada: "
 
@@ -143,33 +136,32 @@ msgid "ID"
 msgstr "Identificación"
 
 #. module: pms_door_codes
+#. odoo-python
 #: code:addons/pms_door_codes/models/pms_reservation.py:0
-#, python-format
+msgid "Información no disponible"
+msgstr "Información no disponible"
+
+#. module: pms_door_codes
+#. odoo-python
+#: code:addons/pms_door_codes/models/pms_reservation.py:0
 msgid "It will change on "
 msgstr "Cambiara el "
 
 #. module: pms_door_codes
+#. odoo-python
 #: code:addons/pms_door_codes/models/pms_reservation.py:0
-#, python-format
 msgid "It will change on monday "
 msgstr "Cambiara el lunes "
 
 #. module: pms_door_codes
-#: model:ir.model.fields,field_description:pms_door_codes.field_door_code____last_update
-#: model:ir.model.fields,field_description:pms_door_codes.field_pms_property____last_update
-#: model:ir.model.fields,field_description:pms_door_codes.field_pms_reservation____last_update
-msgid "Last Modified on"
-msgstr "Última modificación en"
-
-#. module: pms_door_codes
 #: model:ir.model.fields,field_description:pms_door_codes.field_door_code__write_uid
 msgid "Last Updated by"
-msgstr ""
+msgstr "Última actualización por"
 
 #. module: pms_door_codes
 #: model:ir.model.fields,field_description:pms_door_codes.field_door_code__write_date
 msgid "Last Updated on"
-msgstr ""
+msgstr "Última actualización el"
 
 #. module: pms_door_codes
 #: model:ir.model.fields,help:pms_door_codes.field_pms_property__seed_code
@@ -191,6 +183,8 @@ msgstr "Propiedades"
 msgid ""
 "Properties with access to the element; if not set, all properties can access"
 msgstr ""
+"Propiedades con acceso al elemento; si no se indica, todas las propiedades "
+"tienen acceso"
 
 #. module: pms_door_codes
 #: model:ir.model,name:pms_door_codes.model_pms_property
@@ -213,7 +207,7 @@ msgid "Start of the period"
 msgstr "Inicio del periodo"
 
 #. module: pms_door_codes
+#. odoo-python
 #: code:addons/pms_door_codes/models/pms_property.py:0
-#, python-format
 msgid "The seed for the code must be between 0 and 9999"
 msgstr "El código semilla tiene que estar entre 0 y 9999"

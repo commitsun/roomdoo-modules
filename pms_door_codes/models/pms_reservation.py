@@ -23,7 +23,7 @@ from datetime import datetime, timedelta
 
 from lxml import html as lxml_html
 
-from odoo import _, fields, models
+from odoo import fields, models
 
 
 class InheritPmsReservation(models.Model):
@@ -40,7 +40,7 @@ class InheritPmsReservation(models.Model):
         SEP = " - "  # cambia a ". " o " | " si prefieres
         for record in self:
             if not record.checkin or not record.checkout:
-                record.door_codes_text_plain = _("Información no disponible")
+                record.door_codes_text_plain = self.env._("Información no disponible")
                 continue
 
             html = record.door_codes_text(record.checkin, record.checkout) or ""
@@ -61,7 +61,9 @@ class InheritPmsReservation(models.Model):
 
             # Limpieza final: sin dobles espacios
             one_line = " ".join(one_line.split())
-            record.door_codes_text_plain = one_line or _("Información no disponible")
+            record.door_codes_text_plain = one_line or self.env._(
+                "Información no disponible"
+            )
 
     def doorcode4(self, date, pms_property_id=False):
         # Calculate de Door Code...
@@ -93,7 +95,7 @@ class InheritPmsReservation(models.Model):
             if exit_info.weekday() == 0:
                 exit_info = exit_info - timedelta(days=1)
             codes = (
-                _("Entry code: ")
+                self.env._("Entry code: ")
                 + '<strong><span style="font-size: 1.4em;">'
                 + self.doorcode4(entry, pms_property_id)
                 + "</span></strong>"
@@ -102,9 +104,9 @@ class InheritPmsReservation(models.Model):
                 if entry.weekday() == 0:
                     codes += (
                         "<br>"
-                        + _("It will change on monday ")
+                        + self.env._("It will change on monday ")
                         + datetime.strftime(entry, "%d-%m-%Y")
-                        + _(" to:")
+                        + self.env._(" to:")
                         + ' <strong><span style="font-size: 1.4em;">'
                         + self.doorcode4(entry, pms_property_id)
                         + "</span></strong>"
@@ -112,7 +114,7 @@ class InheritPmsReservation(models.Model):
                 entry = entry + timedelta(days=1)
         else:
             codes = (
-                _("Entry code: ")
+                self.env._("Entry code: ")
                 + '<strong><span style="font-size: 1.4em;">'
                 + self.doorcode4(entry, pms_property_id)
                 + "</span></strong>"
@@ -121,9 +123,9 @@ class InheritPmsReservation(models.Model):
             while entry < exit_info:
                 codes += (
                     "<br>"
-                    + _("It will change on ")
+                    + self.env._("It will change on ")
                     + datetime.strftime(entry, "%d-%m-%Y")
-                    + _(" to:")
+                    + self.env._(" to:")
                     + ' <strong><span style="font-size: 1.4em;">'
                     + self.doorcode4(entry, pms_property_id)
                     + "</span></strong>"

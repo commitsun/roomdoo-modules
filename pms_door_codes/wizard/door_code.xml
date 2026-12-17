@@ -14,19 +14,7 @@
                         widget="daterange"
                         nolabel="1"
                         class="oe_inline"
-                        options="{'related_end_date': 'date_end'}"
-                    />
-                    <i
-                        class="fa fa-long-arrow-right mx-2"
-                        aria-label="Arrow icon"
-                        title="Arrow"
-                    />
-                    <field
-                        name="date_end"
-                        widget="daterange"
-                        nolabel="1"
-                        class="oe_inline"
-                        options="{'related_start_date': 'date_start'}"
+                        options="{'end_date_field': 'date_end'}"
                     />
                     <group>
                         <field name="door_code" readonly="1" />
@@ -43,12 +31,11 @@
             </form>
         </field>
     </record>
-    <act_window
-        id="action_door_code_act"
-        name="Door Code Generator"
-        res_model="door_code"
-        view_mode="form"
-    />
+    <record id="action_door_code_act" model="ir.actions.act_window">
+        <field name="name">Door Code Generator</field>
+        <field name="res_model">door_code</field>
+        <field name="view_mode">form</field>
+    </record>
     <menuitem
         id="menu_hotel_door_code"
         name="Door Codes"
