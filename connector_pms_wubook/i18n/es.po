@@ -2107,20 +2107,20 @@ msgstr "Error al autorizar en el endpoint. %(code)s"
 #. odoo-python
 #: code:addons/connector_pms_wubook/components/adapter.py:0
 msgid ""
-"Error executing function %(function)s with params %(argumenst)s. %(values)s."
-" Wubook does not allow a 'dfrom' %(date)i days older"
+"Error executing function %(function)s with params %(arguments)s. %(values)s"
 msgstr ""
-"Error al ejecutar la función %(function)s con los parámetros %(argumenst)s. "
-"%(values)s. Wubook no admite un 'dfrom' de hace %(date)i días"
+"Error al ejecutar la función %(function)s con los parámetros %(arguments)s. "
+"%(values)s"
 
 #. module: connector_pms_wubook
 #. odoo-python
 #: code:addons/connector_pms_wubook/components/adapter.py:0
 msgid ""
-"Error executing function %(function)s with params %(arguments)s. %(values)s"
+"Error executing function %(function)s with params %(arguments)s. %(values)s."
+" Wubook does not allow a 'dfrom' %(date)i days older"
 msgstr ""
 "Error al ejecutar la función %(function)s con los parámetros %(arguments)s. "
-"%(values)s"
+"%(values)s. Wubook no admite un 'dfrom' de hace %(date)i días"
 
 #. module: connector_pms_wubook
 #. odoo-python

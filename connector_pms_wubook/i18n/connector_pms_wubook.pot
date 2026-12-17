@@ -2015,15 +2015,15 @@ msgstr ""
 #. odoo-python
 #: code:addons/connector_pms_wubook/components/adapter.py:0
 msgid ""
-"Error executing function %(function)s with params %(argumenst)s. %(values)s."
-" Wubook does not allow a 'dfrom' %(date)i days older"
+"Error executing function %(function)s with params %(arguments)s. %(values)s"
 msgstr ""
 
 #. module: connector_pms_wubook
 #. odoo-python
 #: code:addons/connector_pms_wubook/components/adapter.py:0
 msgid ""
-"Error executing function %(function)s with params %(arguments)s. %(values)s"
+"Error executing function %(function)s with params %(arguments)s. %(values)s."
+" Wubook does not allow a 'dfrom' %(date)i days older"
 msgstr ""
 
 #. module: connector_pms_wubook

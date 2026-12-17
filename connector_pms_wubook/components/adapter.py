@@ -292,7 +292,7 @@ class ChannelWubookAdapter(AbstractComponent):
                         raise ChannelAdapterError(
                             self.env._(
                                 "Error executing function %(function)s with "
-                                "params %(argumenst)s. %(values)s. "
+                                "params %(arguments)s. %(values)s. "
                                 "Wubook does not allow a 'dfrom' %(date)i days older",
                                 function=funcname,
                                 arguments=str(args),
