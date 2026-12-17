@@ -30,4 +30,5 @@ from . import test_room_type_occupancy
 from . import test_restrictions_json
 from . import test_cors_origins
 from . import test_product_search_board_services
+from . import test_listing_contact_mask
 from . import test_listing_limits

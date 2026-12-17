@@ -537,6 +537,9 @@ class PmsInvoiceService(Component):
         auth="jwt_api_pms",
     )
     def send_mail_print_invoices(self, account_send_search_param):
+        self.env["pms.api.listing.limits"].check_no_masked_address(
+            account_send_search_param.emailAddresses
+        )
         invoices = (
             self.env["account.move"].sudo().browse(account_send_search_param.invoiceIds)
         )
@@ -590,6 +593,7 @@ class PmsInvoiceService(Component):
         invoice = self.env["account.move"].sudo().browse(invoice_id)
         pms_api_check_access(user=self.env.user, records=invoice)
         recipients = pms_mail_info.emailAddresses
+        self.env["pms.api.listing.limits"].check_no_masked_address(recipients)
         template = self.env.ref(
             "account.email_template_edi_invoice", raise_if_not_found=False
         ).sudo()

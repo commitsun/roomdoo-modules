@@ -173,6 +173,9 @@ class PmsFolioService(Component):
     def get_folios(self, folio_search_param):  # noqa: C901
         limits = self.env["pms.api.listing.limits"]
         limits.check_page_size(folio_search_param.limit)
+        # The list is what can be read in bulk, so it only hints at the contact
+        # details; the full values come with each folio, one at a time.
+        mask_contact = limits.contact_is_masked()
         domain_fields = []
         result_folios = []
         pms_property_id = int(folio_search_param.pmsPropertyId)
@@ -512,14 +515,15 @@ class PmsFolioService(Component):
                         "isBlocked": reservation.blocked,
                     }
                 )
+            phone, email = limits.listed_contact(folio, mask_contact)
             result_folios.append(
                 PmsFolioShortInfo(
                     id=folio.id,
                     name=folio.name,
                     state=folio.state,
                     partnerName=folio.partner_name if folio.partner_name else None,
-                    partnerPhone=folio.mobile if folio.mobile else None,
-                    partnerEmail=folio.email if folio.email else None,
+                    partnerPhone=phone,
+                    partnerEmail=email,
                     amountTotal=round(folio.amount_total, 2),
                     pendingAmount=round(folio.pending_amount, 2),
                     reservations=[] if not reservations else reservations,
@@ -862,6 +866,9 @@ class PmsFolioService(Component):
         auth="jwt_api_pms",
     )
     def create_folio(self, pms_folio_info):  # noqa: C901
+        self.env["pms.api.listing.limits"].forget_masked_contact(
+            pms_folio_info, *(pms_folio_info.reservations or [])
+        )
         pms_property = (
             self.env["pms.property"].sudo().browse(pms_folio_info.pmsPropertyId)
         )
@@ -1320,6 +1327,7 @@ class PmsFolioService(Component):
     )
     # noqa: C901
     def update_folio(self, folio_id, pms_folio_info):
+        self.env["pms.api.listing.limits"].forget_masked_contact(pms_folio_info)
         folio_record = self.env["pms.folio"].sudo().search([("id", "=", folio_id)])
         if not folio_record:
             raise MissingError(_("Folio not found"))
@@ -1473,6 +1481,7 @@ class PmsFolioService(Component):
         folio = self.env["pms.folio"].sudo().browse(folio_id)
         pms_api_check_access(user=self.env.user, records=folio)
         recipients = pms_mail_info.emailAddresses
+        self.env["pms.api.listing.limits"].check_no_masked_address(recipients)
 
         email_values = {
             "email_to": ",".join(recipients) if recipients else False,
@@ -2313,6 +2322,9 @@ class PmsFolioService(Component):
                 return 0
 
     def update_folio_values(self, folio, pms_folio_info):  # noqa: C901
+        self.env["pms.api.listing.limits"].forget_masked_contact(
+            pms_folio_info, *(pms_folio_info.reservations or [])
+        )
         external_app = self.env.user.pms_api_client
         folio_vals = {}
         if pms_folio_info.state == "cancel":
