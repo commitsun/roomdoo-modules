@@ -34,9 +34,7 @@ class PmsLoginService(Component):
         cors="*",
     )
     def login(self, user):
-        user_record = (
-            self.env["res.users"].sudo().search([("login", "=", user.username)])
-        )
+        user_record = self.env["res.users"]._pms_api_find_login_user(user.username)
         # formula = ms_now + 24 hours
         timestamp_expire_in_a_sec = int(time.time()) + 24 * 60 * 60
 
@@ -69,7 +67,9 @@ class PmsLoginService(Component):
                 "aud": "api_pms",
                 "iss": "pms",
                 "exp": timestamp_expire_in_a_sec,
-                "username": user.username,
+                # The real login, not what was typed: the token is resolved
+                # back to its user by an exact match.
+                "username": user_record.login,
             },
             key=validator.secret_key,
             algorithm=validator.secret_algorithm,
