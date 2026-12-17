@@ -5,18 +5,21 @@ from datetime import timedelta
 from odoo import api, fields, models
 from odoo.exceptions import AccessDenied
 
-from odoo.addons.pms_api_rest.models.res_users import escape_like
-
 _logger = logging.getLogger(__name__)
 
 # Seconds a refresh token stays usable once it has been exchanged.
 REFRESH_TOKEN_REUSE_INTERVAL = 60
 
-# How long a password reset link stays valid. The mail tells the time left.
-RESET_PASSWORD_VALIDITY = timedelta(hours=1)
+# How long a password reset link stays valid.
+RESET_PASSWORD_VALIDITY = timedelta(minutes=15)
 # Reset mails one user can receive within RESET_PASSWORD_WINDOW.
 RESET_PASSWORD_MAX_MAILS = 5
 RESET_PASSWORD_WINDOW = timedelta(hours=1)
+
+
+def escape_like(value):
+    """Make ``value`` match only itself in a ``like``/``ilike`` comparison."""
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 class ResUsers(models.Model):
@@ -60,20 +63,24 @@ class ResUsers(models.Model):
 
     @api.model
     def _pms_reset_password_recipients(self, identifier):
-        """Active users who can enter the PMS, by email or by login.
+        """The one user ``identifier`` stands for, as Odoo's own reset does.
 
-        Letter case and surrounding spaces are ignored. Several users may
-        share an email: each of them gets a link of its own, and the mail says
-        which login it is for.
+        The login must match exactly; failing that, the email, whose letter
+        case and surrounding spaces do not matter in an address. Like
+        ``auth_signup``, nothing is sent when several accounts match. The user
+        must also be able to enter the PMS.
         """
-        identifier = (identifier or "").strip()
-        if not identifier:
-            return self.browse()
-        pattern = escape_like(identifier)
-        users = self.sudo().search(
-            ["|", ("login", "=ilike", pattern), ("email", "=ilike", pattern)]
-        )
-        return users.filtered(lambda user: user._pms_api_check_access())
+        users = self.sudo()
+        if not (identifier or "").strip():
+            return users.browse()
+        found = users.search([("login", "=", identifier)])
+        if not found:
+            found = users.search(
+                [("email", "=ilike", escape_like(identifier.strip()))]
+            )
+        if len(found) != 1:
+            return users.browse()
+        return found.filtered(lambda user: user._pms_api_check_access())
 
     @api.model
     def _pms_app_url(self):
@@ -119,22 +126,14 @@ class ResUsers(models.Model):
         return True
 
     def _pms_reset_password_token(self, now):
-        """Expiration of the token the reset link carries.
+        """Expiration of a new token for the reset link.
 
-        A link still valid is sent again rather than replaced, so that asking
-        twice does not break the mail that is already on its way.
+        Every request makes a new token, so the link of an earlier mail stops
+        working, as in Odoo's own reset.
         """
         self.ensure_one()
-        partner = self.partner_id.sudo()
-        expiration = partner.signup_expiration
-        if (
-            partner.signup_token
-            and expiration
-            and now < expiration <= now + RESET_PASSWORD_VALIDITY
-        ):
-            return expiration
         expiration = now + RESET_PASSWORD_VALIDITY
-        partner.signup_prepare(signup_type="reset", expiration=expiration)
+        self.partner_id.sudo().signup_prepare(signup_type="reset", expiration=expiration)
         return expiration
 
     def _add_refresh_token(self, token, expire):
