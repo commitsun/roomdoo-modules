@@ -14,11 +14,6 @@ ONE_TIME_KEY_MAX_AGE = 2 * 60
 API_ACCESS_ENFORCE_PARAM = "pms_api_rest.api_access_enforce"
 
 
-def escape_like(value):
-    """Make ``value`` match only itself in a ``like``/``ilike`` comparison."""
-    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-
-
 class ResUsers(models.Model):
     _inherit = "res.users"
 
@@ -94,26 +89,6 @@ class ResUsers(models.Model):
             user.id,
         )
         return not enforce
-
-    @api.model
-    def _pms_api_find_login_user(self, login):
-        """The user a login typed in the PMS apps is meant for.
-
-        People type their login as they remember it, with capitals or a space
-        the autocompletion left behind. An exact match wins; otherwise the
-        letter case and the surrounding spaces are ignored, as long as only
-        one user matches, since two logins that differ in case alone cannot
-        both be the one meant. Inactive users are never found.
-        """
-        users = self.sudo()
-        user = users.search([("login", "=", login)])
-        if user:
-            return user
-        login = (login or "").strip()
-        if not login:
-            return users
-        candidates = users.search([("login", "=ilike", escape_like(login))])
-        return candidates if len(candidates) == 1 else users
 
     def _get_default_avail_rule_fields(self):
         """Fields the calendar lets a user edit, by default.

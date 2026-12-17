@@ -51,7 +51,7 @@ async def login(user: PmsLoginInput, request: Request, env: PublicEnv):
     this device was remembered on a previous login.
     """
     endpoint = env["pms.fastapi.login.endpoint"]
-    user_record = env["res.users"]._pms_api_find_login_user(user.username)
+    user_record = env["res.users"].sudo().search([("login", "=", user.username)])
     if not user_record:
         return endpoint._invalid_credentials_response()
     try:
