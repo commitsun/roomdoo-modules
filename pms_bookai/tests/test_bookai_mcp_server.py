@@ -1,8 +1,12 @@
+import threading
 from unittest.mock import MagicMock, patch
+
+import requests
 
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
+from ..models import bookai_mcp_server as mcp_server
 from .common import TestBookaiCommon
 
 WEBHOOK_PATH = "odoo.addons.pms_bookai.models.bookai_webhook_mixin.requests.post"
@@ -146,6 +150,77 @@ class TestBookaiMcpServer(TestBookaiCommon):
             self.env["bookai.mcp.server"].action_health_check_all()
         self.server_stdio.invalidate_recordset()
         self.assertEqual(self.server_stdio.connection_status, "connected")
+
+    def _answer(self, data):
+        resp = MagicMock()
+        resp.json.return_value = data
+        resp.raise_for_status = MagicMock()
+        return resp
+
+    def test_health_check_without_servers_does_not_call_bookai(self):
+        self.env["bookai.mcp.server"].search([]).write({"active": False})
+        with patch(f"{MCP_REQUEST_PATH}.get") as get, patch(
+            f"{MCP_REQUEST_PATH}.post"
+        ) as post:
+            self.env["bookai.mcp.server"].action_health_check_all()
+        get.assert_not_called()
+        post.assert_not_called()
+
+    def test_health_check_takes_a_listed_server_as_connected(self):
+        """BooKAI lists the servers it is connected to, with no flag."""
+        servers = self.env["bookai.mcp.server"].search([("active", "=", True)])
+        servers.write({"connection_status": "connected"})
+        listed = {"servers": [{"server_id": s.id, "name": s.name} for s in servers]}
+        with patch(f"{MCP_REQUEST_PATH}.get", return_value=self._answer(listed)), patch(
+            f"{MCP_REQUEST_PATH}.post"
+        ) as post, patch.object(type(servers), "write", autospec=True) as write:
+            self.env["bookai.mcp.server"].action_health_check_all()
+        post.assert_not_called()
+        write.assert_not_called()  # nothing changed: nothing is written
+
+    def test_health_check_marks_a_failed_reconnect_as_disconnected(self):
+        self.server_stdio.write({"connection_status": "connected"})
+        with patch(
+            f"{MCP_REQUEST_PATH}.get", return_value=self._answer({"servers": []})
+        ), patch.object(
+            type(self.server_stdio),
+            "_bookai_request",
+            side_effect=UserError("unreachable"),
+        ):
+            self.env["bookai.mcp.server"].action_health_check_all()
+        self.server_stdio.invalidate_recordset()
+        self.assertEqual(self.server_stdio.connection_status, "disconnected")
+
+    def test_a_call_that_never_comes_back_is_given_up(self):
+        """Whatever it is waiting for: the caller is not kept for ever."""
+        release = threading.Event()
+        self.addCleanup(release.set)
+
+        def never(*args, **kwargs):
+            release.wait(30)
+
+        with self.assertRaises(requests.exceptions.Timeout):
+            mcp_server._call_with_deadline(never, deadline=0.2)
+
+    def test_health_check_survives_a_call_that_never_comes_back(self):
+        release = threading.Event()
+        self.addCleanup(release.set)
+        self.server_stdio.write({"connection_status": "connected"})
+        with patch.object(mcp_server, "_TOTAL_TIMEOUT", 0.2), patch(
+            f"{MCP_REQUEST_PATH}.get", side_effect=lambda *a, **k: release.wait(30)
+        ), patch(f"{MCP_REQUEST_PATH}.post") as post:
+            self.env["bookai.mcp.server"].action_health_check_all()
+        post.assert_not_called()
+        self.server_stdio.invalidate_recordset()
+        self.assertEqual(self.server_stdio.connection_status, "connected")
+
+    def test_an_error_of_the_call_reaches_the_caller(self):
+        def boom():
+            raise requests.exceptions.ConnectionError("down")
+
+        with self.assertRaises(requests.exceptions.ConnectionError):
+            mcp_server._call_with_deadline(boom, deadline=5)
+        self.assertEqual(mcp_server._call_with_deadline(lambda: 7, deadline=5), 7)
 
     def test_write_status_only_skips_webhook(self):
         with patch(WEBHOOK_PATH) as mock_post:
