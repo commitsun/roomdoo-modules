@@ -8,6 +8,7 @@ class ResCompany(models.Model):
         string="Self billed journal",
         help="Journal used to create self billing",
         comodel_name="account.journal",
+        domain="[('type', '=', 'sale'), ('company_id', '=', id)]",
         index=True,
         ondelete="restrict",
     )
