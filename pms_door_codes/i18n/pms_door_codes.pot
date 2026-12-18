@@ -1,0 +1,214 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pms_door_codes
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 23:01+0000\n"
+"PO-Revision-Date: 2026-12-17 23:01+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pms_door_codes
+#. odoo-python
+#: code:addons/pms_door_codes/models/pms_reservation.py:0
+msgid " to:"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields,field_description:pms_door_codes.field_pms_property__seed_code
+msgid "4 digit Seed Code"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields,field_description:pms_door_codes.field_pms_reservation__box_code
+msgid "Box code"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields,field_description:pms_door_codes.field_pms_reservation__box_number
+msgid "Box number"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields.selection,name:pms_door_codes.selection__pms_property__code_period__1
+msgid "Change Diary"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields.selection,name:pms_door_codes.selection__pms_property__code_period__7
+msgid "Change Monday"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields,field_description:pms_door_codes.field_pms_property__chararters_postcode
+msgid "Characters after the code"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields,field_description:pms_door_codes.field_pms_property__chararters_precode
+msgid "Characters before the door code"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model,name:pms_door_codes.model_door_code
+msgid "Check the door codes"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields,field_description:pms_door_codes.field_door_code__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields,field_description:pms_door_codes.field_door_code__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields,field_description:pms_door_codes.field_door_code__display_name
+#: model:ir.model.fields,field_description:pms_door_codes.field_pms_property__display_name
+#: model:ir.model.fields,field_description:pms_door_codes.field_pms_reservation__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pms_door_codes
+#: model_terms:ir.ui.view,arch_db:pms_door_codes.view_property_form_door_code
+msgid "Door Code"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.actions.act_window,name:pms_door_codes.action_door_code_act
+#: model_terms:ir.ui.view,arch_db:pms_door_codes.hotel_door_code_view
+msgid "Door Code Generator"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.ui.menu,name:pms_door_codes.menu_hotel_door_code
+msgid "Door Codes"
+msgstr ""
+
+#. module: pms_door_codes
+#: model_terms:ir.ui.view,arch_db:pms_door_codes.view_property_form_door_code
+msgid "Door code settings"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields,field_description:pms_door_codes.field_door_code__door_code
+msgid "Door codes"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields,field_description:pms_door_codes.field_door_code__date_end
+msgid "End of period"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields,field_description:pms_door_codes.field_pms_reservation__door_codes
+#: model_terms:ir.ui.view,arch_db:pms_door_codes.pms_reservation_door_codes_form
+msgid "Entry Codes"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields,field_description:pms_door_codes.field_pms_reservation__door_codes_text_plain
+msgid "Entry Codes (Plain Text)"
+msgstr ""
+
+#. module: pms_door_codes
+#. odoo-python
+#: code:addons/pms_door_codes/models/pms_reservation.py:0
+msgid "Entry code: "
+msgstr ""
+
+#. module: pms_door_codes
+#: model_terms:ir.ui.view,arch_db:pms_door_codes.hotel_door_code_view
+msgid "Generate Code"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields,field_description:pms_door_codes.field_door_code__id
+#: model:ir.model.fields,field_description:pms_door_codes.field_pms_property__id
+#: model:ir.model.fields,field_description:pms_door_codes.field_pms_reservation__id
+msgid "ID"
+msgstr ""
+
+#. module: pms_door_codes
+#. odoo-python
+#: code:addons/pms_door_codes/models/pms_reservation.py:0
+msgid "Información no disponible"
+msgstr ""
+
+#. module: pms_door_codes
+#. odoo-python
+#: code:addons/pms_door_codes/models/pms_reservation.py:0
+msgid "It will change on "
+msgstr ""
+
+#. module: pms_door_codes
+#. odoo-python
+#: code:addons/pms_door_codes/models/pms_reservation.py:0
+msgid "It will change on monday "
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields,field_description:pms_door_codes.field_door_code__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields,field_description:pms_door_codes.field_door_code__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields,help:pms_door_codes.field_pms_property__seed_code
+msgid "Must be between 0 and 9999"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields,field_description:pms_door_codes.field_pms_property__code_period
+msgid "Period of code change"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields,field_description:pms_door_codes.field_door_code__pms_property_ids
+msgid "Properties"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields,help:pms_door_codes.field_door_code__pms_property_ids
+msgid ""
+"Properties with access to the element; if not set, all properties can access"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model,name:pms_door_codes.model_pms_property
+msgid "Property"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model,name:pms_door_codes.model_pms_reservation
+msgid "Reservation"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields,help:pms_door_codes.field_pms_property__code_period
+msgid "Select a valid period type"
+msgstr ""
+
+#. module: pms_door_codes
+#: model:ir.model.fields,field_description:pms_door_codes.field_door_code__date_start
+msgid "Start of the period"
+msgstr ""
+
+#. module: pms_door_codes
+#. odoo-python
+#: code:addons/pms_door_codes/models/pms_property.py:0
+msgid "The seed for the code must be between 0 and 9999"
+msgstr ""
