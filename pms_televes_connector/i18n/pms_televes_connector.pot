@@ -1,0 +1,186 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pms_televes_connector
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 09:30+0000\n"
+"PO-Revision-Date: 2026-12-18 09:30+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pms_televes_connector
+#: model:ir.model.fields,help:pms_televes_connector.field_pms_property__televes_url
+msgid ""
+"Base URL of the Televes PMS Adapter API (e.g. "
+"http://atv3demo.arantia.com:8094)"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model.fields,help:pms_televes_connector.field_pms_property__televes_base_path
+msgid "Base path of the Televes PMS Adapter API"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model_terms:ir.ui.view,arch_db:pms_televes_connector.pms_property_views_form_televes
+msgid "Connection"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model_terms:ir.ui.view,arch_db:pms_televes_connector.pms_property_views_form_televes
+msgid "Credentials"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model.fields,field_description:pms_televes_connector.field_pms_property__display_name
+#: model:ir.model.fields,field_description:pms_televes_connector.field_pms_reservation__display_name
+#: model:ir.model.fields,field_description:pms_televes_connector.field_pms_reservation_line__display_name
+#: model:ir.model.fields,field_description:pms_televes_connector.field_pms_room__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model.fields,field_description:pms_televes_connector.field_pms_property__televes_enabled
+msgid "Enable Televes Integration"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model.fields,help:pms_televes_connector.field_pms_property__televes_enabled
+#: model:ir.model.fields,help:pms_televes_connector.field_pms_room__televes_enabled
+msgid "Enable the integration with the Televes/Arantia ATV3 IPTV system"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model.fields,field_description:pms_televes_connector.field_pms_property__id
+#: model:ir.model.fields,field_description:pms_televes_connector.field_pms_reservation__id
+#: model:ir.model.fields,field_description:pms_televes_connector.field_pms_reservation_line__id
+#: model:ir.model.fields,field_description:pms_televes_connector.field_pms_room__id
+msgid "ID"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model.fields,help:pms_televes_connector.field_pms_reservation__televes_current_room_id
+msgid "Last room sent to the Televes system for this reservation"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model.fields,help:pms_televes_connector.field_pms_property__televes_pms_password
+msgid "Password for Televes PMS Adapter API authentication"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model,name:pms_televes_connector.model_pms_property
+msgid "Property"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model,name:pms_televes_connector.model_pms_room
+msgid "Property Room"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model,name:pms_televes_connector.model_pms_reservation
+msgid "Reservation"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model,name:pms_televes_connector.model_pms_reservation_line
+msgid "Reservations by day"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model.fields,help:pms_televes_connector.field_pms_room__televes_room_number
+msgid ""
+"Room number used in the Televes/Arantia ATV3 IPTV system. Must match the "
+"room number configured in ATV3."
+msgstr ""
+
+#. module: pms_televes_connector
+#: model_terms:ir.ui.view,arch_db:pms_televes_connector.pms_property_views_form_televes
+msgid "Televes"
+msgstr ""
+
+#. module: pms_televes_connector
+#. odoo-python
+#: code:addons/pms_televes_connector/models/pms_property.py:0
+msgid "Televes API error: change-data notification could not be sent."
+msgstr ""
+
+#. module: pms_televes_connector
+#. odoo-python
+#: code:addons/pms_televes_connector/models/pms_property.py:0
+msgid "Televes API error: change-room notification could not be sent."
+msgstr ""
+
+#. module: pms_televes_connector
+#. odoo-python
+#: code:addons/pms_televes_connector/models/pms_property.py:0
+msgid "Televes API error: check-in notification could not be sent."
+msgstr ""
+
+#. module: pms_televes_connector
+#. odoo-python
+#: code:addons/pms_televes_connector/models/pms_property.py:0
+msgid "Televes API error: check-out notification could not be sent."
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model.fields,field_description:pms_televes_connector.field_pms_property__televes_base_path
+msgid "Televes Base Path"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model.fields,field_description:pms_televes_connector.field_pms_reservation__televes_checkin_sent
+msgid "Televes Check-in Sent"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model.fields,field_description:pms_televes_connector.field_pms_reservation__televes_current_room_id
+msgid "Televes Current Room"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model.fields,field_description:pms_televes_connector.field_pms_room__televes_enabled
+msgid "Televes Enabled"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model.fields,field_description:pms_televes_connector.field_pms_property__televes_pms_password
+msgid "Televes PMS Password"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model.fields,field_description:pms_televes_connector.field_pms_property__televes_pms_user
+msgid "Televes PMS User"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model.fields,field_description:pms_televes_connector.field_pms_room__televes_room_number
+msgid "Televes Room Number"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model.fields,field_description:pms_televes_connector.field_pms_property__televes_url
+msgid "Televes URL"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.actions.server,name:pms_televes_connector.ir_cron_televes_check_room_changes_ir_actions_server
+msgid "Televes: Check room changes"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model.fields,help:pms_televes_connector.field_pms_property__televes_pms_user
+msgid "Username for Televes PMS Adapter API authentication"
+msgstr ""
+
+#. module: pms_televes_connector
+#: model:ir.model.fields,help:pms_televes_connector.field_pms_reservation__televes_checkin_sent
+msgid "Whether a check-in notification has been sent to Televes"
+msgstr ""
