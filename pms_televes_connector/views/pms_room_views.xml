@@ -8,9 +8,9 @@
             <field name="sequence" position="after">
                 <field name="televes_enabled" invisible="1" />
                 <field
-          name="televes_room_number"
-          attrs="{'invisible': [('televes_enabled', '=', False)]}"
-        />
+                    name="televes_room_number"
+                    attrs="{'invisible': [('televes_enabled', '=', False)]}"
+                />
             </field>
         </field>
     </record>

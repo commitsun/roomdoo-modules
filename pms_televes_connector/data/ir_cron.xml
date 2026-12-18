@@ -10,8 +10,8 @@
         <field name="numbercall">-1</field>
         <field name="active">True</field>
         <field
-      name="nextcall"
-      eval="(DateTime.now().replace(hour=12, minute=0, second=0, microsecond=0)).strftime('%Y-%m-%d %H:%M:%S')"
-    />
+            name="nextcall"
+            eval="(DateTime.now().replace(hour=12, minute=0, second=0, microsecond=0)).strftime('%Y-%m-%d %H:%M:%S')"
+        />
     </record>
 </odoo>

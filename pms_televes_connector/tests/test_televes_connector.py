@@ -339,7 +339,7 @@ class TestErrorHandling(TestTelevesConnector):
                 reservation.action_reservation_checkout()
             except Exception:
                 self.fail(
-                    "action_reservation_checkout() raised an exception" " on API error"
+                    "action_reservation_checkout() raised an exception on API error"
                 )
 
         self.assertEqual(reservation.state, "done")
