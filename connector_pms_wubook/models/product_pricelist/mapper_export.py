@@ -64,11 +64,26 @@ class ChannelWubookProductPricelistChildBinderMapperExport(Component):
 
     _apply_on = "channel.wubook.product.pricelist.item"
 
+    def _is_backend_room_type_item(self, item):
+        """Whether the item prices a room type bound to this backend.
+
+        Only those items travel to Wubook as daily prices. Items on other
+        products (board services, extras) may legitimately span a date
+        range: they are skipped below instead of blocking the export of
+        the whole pricelist.
+        """
+        return bool(
+            item.product_id.room_type_id.channel_wubook_bind_ids.filtered(
+                lambda x: x.backend_id == self.backend_record
+            )
+        )
+
     def skip_item(self, map_record):
         if (
             map_record.source.wubook_item_type == "standard"
             and map_record.source.date_start_consumption
             != map_record.source.date_end_consumption
+            and self._is_backend_room_type_item(map_record.source)
         ):
             raise ValidationError(
                 _("Consumption dates must be the same on daily standard pricelists")
