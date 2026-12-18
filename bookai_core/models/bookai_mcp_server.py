@@ -1,5 +1,6 @@
 import json
 import logging
+import threading
 
 import requests
 
@@ -9,6 +10,39 @@ from odoo.exceptions import UserError
 _logger = logging.getLogger(__name__)
 
 _REQUEST_TIMEOUT = 30
+# Seconds a whole call to BooKAI may take, whatever it is waiting for.
+_TOTAL_TIMEOUT = 45
+
+
+def _call_with_deadline(func, deadline=None):
+    """Run ``func`` in a thread and stop waiting for it after ``deadline`` s.
+
+    The timeout of ``requests`` is per socket operation: it bounds neither the
+    whole call nor what happens around the socket (name resolution, a lock
+    inside the HTTP stack). A call that never came back kept a cron worker,
+    with its transaction open, until Odoo killed it hours later. Whoever
+    calls gets ``requests.exceptions.Timeout`` at the deadline; the thread is
+    a daemon and is left behind. ``func`` must not use the ORM nor the cursor.
+    """
+    deadline = _TOTAL_TIMEOUT if deadline is None else deadline
+    box = {}
+
+    def run():
+        try:
+            box["result"] = func()
+        except BaseException as exc:  # noqa: B902 handed to the caller below
+            box["error"] = exc
+
+    thread = threading.Thread(target=run, name="bookai-http", daemon=True)
+    thread.start()
+    thread.join(deadline)
+    if thread.is_alive():
+        raise requests.exceptions.Timeout(
+            "No answer from BooKAI in %s seconds" % deadline
+        )
+    if "error" in box:
+        raise box["error"]
+    return box["result"]
 
 
 class BookaiMcpServer(models.Model):
@@ -114,7 +148,8 @@ class BookaiMcpServer(models.Model):
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
         }
-        try:
+
+        def call():
             resp = getattr(requests, method)(
                 url,
                 data=json.dumps(payload or {}),
@@ -123,6 +158,9 @@ class BookaiMcpServer(models.Model):
             )
             resp.raise_for_status()
             return resp.json()
+
+        try:
+            return _call_with_deadline(call)
         except requests.exceptions.ConnectionError as exc:
             raise UserError(_("Cannot connect to BooKAI.")) from exc
         except requests.exceptions.Timeout as exc:
@@ -330,7 +368,16 @@ class BookaiMcpServer(models.Model):
 
     @api.model
     def action_health_check_all(self):
-        """Cron: check all active MCP servers and reconnect."""
+        """Cron: check the active MCP servers and reconnect those that are down.
+
+        Every call to BooKAI is made before the first write, and each one has
+        a deadline: the transaction of the cron holds no lock while it waits,
+        and cannot wait for ever.
+        """
+        servers = self.search([("active", "=", True)])
+        if not servers:
+            # Nothing to check: an instance without MCP servers does not call
+            return
         icp = self.env["ir.config_parameter"].sudo()
         base_url = icp.get_param("pms_bookai.api_endpoint", "")
         token = icp.get_param("pms_bookai.api_token", "")
@@ -341,10 +388,14 @@ class BookaiMcpServer(models.Model):
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
         }
-        try:
+
+        def status():
             resp = requests.get(url, headers=headers, timeout=_REQUEST_TIMEOUT)
             resp.raise_for_status()
-            data = resp.json()
+            return resp.json()
+
+        try:
+            data = _call_with_deadline(status)
         except Exception:
             _logger.warning(
                 "MCP health check failed",
@@ -352,32 +403,50 @@ class BookaiMcpServer(models.Model):
             )
             return
 
-        status_map = {s["server_id"]: s for s in data.get("servers", [])}
-        servers = self.search([("active", "=", True)])
-        for server in servers:
-            info = status_map.get(server.id)
-            if info and info.get("connected"):
-                server.write(
-                    {
-                        "connection_status": "connected",
-                        "status_message": "",
-                    }
+        # BooKAI lists the servers it is connected to; an entry that says
+        # nothing about it is a connected one.
+        connected_ids = {
+            info.get("server_id")
+            for info in data.get("servers", [])
+            if info.get("connected", True)
+        }
+        connected = servers.filtered(lambda s: s.id in connected_ids)
+        answers = {}
+        for server in servers - connected:
+            try:
+                answers[server.id] = server._bookai_request(
+                    "post",
+                    f"/api/v1/mcp/servers/{server.id}/connect",
+                    server._build_server_payload(),
                 )
+            except Exception:
+                _logger.warning(
+                    "MCP reconnect failed for %s",
+                    server.name,
+                    exc_info=True,
+                )
+                answers[server.id] = None
+
+        # Only what changed is written: this runs every few minutes
+        now_connected = connected.filtered(
+            lambda s: s.connection_status != "connected" or s.status_message
+        )
+        if now_connected:
+            now_connected.write(
+                {"connection_status": "connected", "status_message": ""}
+            )
+        for server in servers - connected:
+            answer = answers[server.id]
+            if answer is None:
+                vals = {"connection_status": "disconnected"}
             else:
-                # Reconnect
-                server.write(
-                    {
-                        "connection_status": "disconnected",
-                    }
-                )
-                try:
-                    server.action_connect()
-                except Exception:
-                    _logger.warning(
-                        "MCP reconnect failed for %s",
-                        server.name,
-                        exc_info=True,
-                    )
+                ok = answer.get("status", "error") == "ok"
+                vals = {
+                    "connection_status": "connected" if ok else "error",
+                    "status_message": answer.get("message", ""),
+                }
+            if any((server[field] or "") != value for field, value in vals.items()):
+                server.write(vals)
 
     # -----------------------------------------------------------------
     # Webhook payload

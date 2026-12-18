@@ -3,7 +3,7 @@
 {
     "name": "BookAI Core",
     "summary": "Agents, tools, knowledge base and traces of BookAI, without PMS",
-    "version": "17.0.1.0.0",
+    "version": "17.0.1.0.1",
     "category": "Productivity",
     "author": "Commit [Sun]",
     "website": "https://github.com/commitsun/roomdoo-modules",
