@@ -7,7 +7,6 @@
         <field name="code">model.televes_cron_check_room_changes()</field>
         <field name="interval_number">1</field>
         <field name="interval_type">days</field>
-        <field name="numbercall">-1</field>
         <field name="active">True</field>
         <field
             name="nextcall"

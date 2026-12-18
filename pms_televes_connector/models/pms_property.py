@@ -5,7 +5,7 @@ import logging
 
 import requests
 
-from odoo import _, fields, models
+from odoo import api, fields, models
 
 _logger = logging.getLogger(__name__)
 
@@ -123,7 +123,9 @@ class PmsProperty(models.Model):
         success = self._televes_request(_CHECKIN_ENDPOINT, payload)
         if not success:
             reservation.message_post(
-                body=_("Televes API error: check-in notification could not be sent.")
+                body=self.env._(
+                    "Televes API error: check-in notification could not be sent."
+                )
             )
         return success
 
@@ -136,7 +138,9 @@ class PmsProperty(models.Model):
         success = self._televes_request(_CHANGEDATA_ENDPOINT, payload)
         if not success:
             reservation.message_post(
-                body=_("Televes API error: change-data notification could not be sent.")
+                body=self.env._(
+                    "Televes API error: change-data notification could not be sent."
+                )
             )
         return success
 
@@ -158,7 +162,9 @@ class PmsProperty(models.Model):
         success = self._televes_request(_CHANGEROOM_ENDPOINT, payload)
         if not success:
             reservation.message_post(
-                body=_("Televes API error: change-room notification could not be sent.")
+                body=self.env._(
+                    "Televes API error: change-room notification could not be sent."
+                )
                 + f" ({from_room.name} \u2192 {to_room.name})"
             )
         return success
@@ -178,10 +184,13 @@ class PmsProperty(models.Model):
         success = self._televes_request(_CHECKOUT_ENDPOINT, payload)
         if not success:
             reservation.message_post(
-                body=_("Televes API error: check-out notification could not be sent.")
+                body=self.env._(
+                    "Televes API error: check-out notification could not be sent."
+                )
             )
         return success
 
+    @api.private
     def televes_cron_check_room_changes(self):
         """Cron: detect pre-planned room changes at noon and notify Televes."""
         today = fields.Date.today()

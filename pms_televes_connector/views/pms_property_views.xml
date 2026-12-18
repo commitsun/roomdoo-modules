@@ -10,7 +10,7 @@
                     <group>
                         <field name="televes_enabled" />
                     </group>
-                    <group attrs="{'invisible': [('televes_enabled', '=', False)]}">
+                    <group invisible="not televes_enabled">
                         <group string="Connection">
                             <field name="televes_url" />
                             <field name="televes_base_path" />
