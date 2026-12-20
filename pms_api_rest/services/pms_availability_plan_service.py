@@ -49,8 +49,13 @@ class PmsAvailabilityPlanService(Component):
             .search([("pms_property_ids", "=", False)])
         )
         availabilities = set()
-        if pms_search_param.pmsPropertyIds:
-            for index, prop in enumerate(pms_search_param.pmsPropertyIds):
+        # The app asks for one property (pmsPropertyId): without this, the plans
+        # restricted to it never reached the planning nor the batch changes.
+        property_ids = pms_search_param.pmsPropertyIds or (
+            [pms_search_param.pmsPropertyId] if pms_search_param.pmsPropertyId else []
+        )
+        if property_ids:
+            for index, prop in enumerate(property_ids):
                 availabilities_with_query_property = (
                     self.env["pms.availability.plan"]
                     .sudo()

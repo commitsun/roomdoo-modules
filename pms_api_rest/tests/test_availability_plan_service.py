@@ -224,3 +224,64 @@ class TestAvailabilityPlanService(TestPms):
         self.assertTrue(changed.closed)
         self.assertEqual(changed.minStay, 5)
         self.assertFalse(by_date[str(today)].closed)
+
+
+@tagged("post_install", "-at_install")
+class TestAvailabilityPlanList(TestPms):
+    """GET /availability-plans: the shared plans plus those of the property.
+
+    The app asks with pmsPropertyId; pmsPropertyIds must keep working.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env = cls.env(user=cls.env["res.users"].browse(1))
+        cls.pms_property1.user_ids = [(4, cls.env.user.id)]
+        cls.pms_property2 = cls.env["pms.property"].create(
+            {
+                "name": "Property 2",
+                "company_id": cls.company1.id,
+                "default_pricelist_id": cls.pricelist1.id,
+            }
+        )
+        Plan = cls.env["pms.availability.plan"]
+        cls.plan_property1 = Plan.create(
+            {
+                "name": "Plan of property 1",
+                "pms_property_ids": [(6, 0, cls.pms_property1.ids)],
+            }
+        )
+        cls.plan_property2 = Plan.create(
+            {
+                "name": "Plan of property 2",
+                "pms_property_ids": [(6, 0, cls.pms_property2.ids)],
+            }
+        )
+
+    def _plan_ids(self, **params):
+        collection = _PseudoCollection("pms.services", self.env)
+        work = WorkContext(
+            model_name="rest.service.registration", collection=collection
+        )
+        service = work.component(usage="availability-plans")
+        search_param = self.env.datamodels["pms.search.param"](**params)
+        return {plan.id for plan in service.get_availability_plans(search_param)}
+
+    def test_property_id_lists_the_plans_of_that_property(self):
+        plan_ids = self._plan_ids(pmsPropertyId=self.pms_property1.id)
+        self.assertIn(self.availability_plan1.id, plan_ids)
+        self.assertIn(self.plan_property1.id, plan_ids)
+        self.assertNotIn(self.plan_property2.id, plan_ids)
+
+    def test_property_ids_keep_working(self):
+        plan_ids = self._plan_ids(pmsPropertyIds=[self.pms_property1.id])
+        self.assertIn(self.availability_plan1.id, plan_ids)
+        self.assertIn(self.plan_property1.id, plan_ids)
+        self.assertNotIn(self.plan_property2.id, plan_ids)
+
+    def test_without_property_only_shared_plans(self):
+        plan_ids = self._plan_ids()
+        self.assertIn(self.availability_plan1.id, plan_ids)
+        self.assertNotIn(self.plan_property1.id, plan_ids)
+        self.assertNotIn(self.plan_property2.id, plan_ids)
