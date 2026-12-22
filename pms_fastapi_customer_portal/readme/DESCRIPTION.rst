@@ -68,9 +68,9 @@ the contact made when none holds it could not be saved with a longer name.
 So does a document number with ``\``, which the search of the contacts would
 reject only when a number starts with the text before it, or with a character
 that the ``unaccent`` extension of PostgreSQL turns into ``\``, ``%`` or ``_``.
-And so does clearing both the first name and the last name of a guest that has
-one of them, as only a guest whose document no contact holds has a contact, and
-a contact cannot be left without a name.
+And so does clearing every name of a guest that has one, as only a guest whose
+document no contact holds has a contact, and a contact cannot be left without a
+name.
 
 Each guest may ask for 5 document scans from the portal. Every scan of a
 guest that can be modified counts, whether the document is read or not, and

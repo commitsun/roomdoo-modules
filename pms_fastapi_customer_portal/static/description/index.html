@@ -432,9 +432,9 @@ the contact made when none holds it could not be saved with a longer name.</p>
 <p>So does a document number with <tt class="docutils literal">\</tt>, which the search of the contacts would
 reject only when a number starts with the text before it, or with a character
 that the <tt class="docutils literal">unaccent</tt> extension of PostgreSQL turns into <tt class="docutils literal">\</tt>, <tt class="docutils literal">%</tt> or <tt class="docutils literal">_</tt>.
-And so does clearing both the first name and the last name of a guest that has
-one of them, as only a guest whose document no contact holds has a contact, and
-a contact cannot be left without a name.</p>
+And so does clearing every name of a guest that has one, as only a guest whose
+document no contact holds has a contact, and a contact cannot be left without a
+name.</p>
 <p>Each guest may ask for 5 document scans from the portal. Every scan of a
 guest that can be modified counts, whether the document is read or not, and
 the count is kept on the guest (<em>Portal document scans</em>). Once it is reached,

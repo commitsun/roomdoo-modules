@@ -6,6 +6,7 @@ from fastapi import status
 from .common import MERGE_PATCH, CommonTestPortalCheckinUpdate
 
 UNKNOWN_NUMBER = "NOBODY-0001"
+NAMES = ("firstname", "lastname", "lastname2")
 
 
 class TestPortalCheckinAbuse(CommonTestPortalCheckinUpdate):
@@ -127,42 +128,87 @@ class TestPortalCheckinAbuse(CommonTestPortalCheckinUpdate):
                         self.assertFalse(self.guest.partner_id)
         self.assertEqual(self._row_hash(holder), holder_before)
 
-    def test_the_names_of_a_guest_are_never_both_cleared(self):
+    def _names(self, record):
+        return tuple(record[name] or None for name in NAMES)
+
+    def _restart_guest(self, number, payload):
+        """The guest as new, checked in with the document number and data."""
+        self.guest.with_context(skip_set_partner_data=True).write(
+            dict.fromkeys(("partner_id", "document_number", *NAMES), False)
+        )
+        response = self._patch(dict(self._complete_data(number), **payload))
+        self.assertEqual(
+            response.status_code, status.HTTP_204_NO_CONTENT, response.text
+        )
+
+    def test_a_guest_is_never_left_without_any_name(self):
         """Only a guest whose document no contact holds has a contact, which
         refuses to be left without a name."""
         self._create_contact_with_document("X1234")
+        both = {"firstname": None, "lastname": None}
         no_document = {"documentNumber": None, "documentType": None}
-        for kind in ("held", "free", "none"):
-            for index, (before, names) in enumerate(
-                (
-                    ({}, {"firstname": None, "lastname": None}),
-                    ({}, {"firstname": "", "lastname": ""}),
-                    ({"firstname": None}, {"lastname": None}),
-                    ({"lastname2": "Kim"}, {"firstname": None, "lastname": None}),
-                    (no_document, {"firstname": None, "lastname": None}),
-                )
-            ):
-                number = {"held": "X1234", "free": f"Z{index}"}.get(kind)
-                with self.subTest(number=number, before=before, names=names):
-                    self.guest.with_context(skip_set_partner_data=True).write(
-                        {"partner_id": False, "document_number": False}
-                    )
-                    for payload in (self._complete_data(number), before):
-                        self.assertEqual(
-                            self._patch(payload).status_code,
-                            status.HTTP_204_NO_CONTENT,
-                        )
-                    self.assertEqual(bool(self.guest.partner_id), kind == "free")
+        for index, (first, then, clear) in enumerate(
+            (
+                ({}, {}, both),
+                ({}, {}, {"firstname": "", "lastname": ""}),
+                ({}, {"firstname": None}, {"lastname": None}),
+                ({}, {"lastname2": "Kim"}, dict.fromkeys(NAMES)),
+                (dict(both, lastname2="Kim"), {}, {"lastname2": None}),
+                (dict(both, lastname2="Kim"), {}, {"lastname2": ""}),
+                ({}, no_document, both),
+            )
+        ):
+            for number in ("X1234", f"FREE{index}", None):
+                with self.subTest(number=number, first=first, then=then, clear=clear):
+                    self._restart_guest(number, first)
+                    self._patch(then)
+                    is_free = bool(number) and number != "X1234"
+                    self.assertEqual(bool(self.guest.partner_id), is_free)
+                    names = self._names(self.guest)
 
-                    response = self._patch(dict(names, city="Porto"))
+                    response = self._patch(dict(clear, city="Porto"))
 
                     self._assert_problem(
                         response,
                         status.HTTP_422_UNPROCESSABLE_ENTITY,
                         "/errors/guest-invalid",
                     )
-                    self.assertEqual(self.guest.lastname, "Lee")
+                    self.assertEqual(self._names(self.guest), names)
                     self.assertEqual(self.guest.city, "Lisbon")
+
+    def test_a_name_may_replace_the_others(self):
+        """The names are written to the contact one by one, and it refuses to
+        be without any of them even between two of them."""
+        self._create_contact_with_document("X1234")
+        both = {"firstname": None, "lastname": None}
+        for index, (first, then, names) in enumerate(
+            (
+                (
+                    {"lastname": None},
+                    {"firstname": None, "lastname": "Lee"},
+                    (None, "Lee", None),
+                ),
+                ({}, dict(both, lastname2="Kim"), (None, None, "Kim")),
+                (
+                    dict(both, lastname2="Kim"),
+                    {"firstname": "Ann", "lastname2": None},
+                    ("Ann", None, None),
+                ),
+                ({"lastname2": "Kim"}, both, (None, None, "Kim")),
+            )
+        ):
+            for number in ("X1234", f"FREE{index}", None):
+                with self.subTest(number=number, first=first, then=then):
+                    self._restart_guest(number, first)
+
+                    response = self._patch(then)
+
+                    self.assertEqual(
+                        response.status_code, status.HTTP_204_NO_CONTENT, response.text
+                    )
+                    self.assertEqual(self._names(self.guest), names)
+                    if self.guest.partner_id:
+                        self.assertEqual(self._names(self.guest.partner_id), names)
 
     def test_a_guest_without_names_may_send_them_empty(self):
         response = self._patch({"firstname": None, "lastname": "", "city": "Porto"})
