@@ -37,7 +37,10 @@ A tool is a private method of ``pms.ai.tools`` decorated with
   token signed with the database secret and bound to the user, the tool, the
   arguments and the data the preview saw; the second one must repeat the
   same arguments with the token, and it aborts if anything changed or the
-  token expired (10 minutes by default);
+  token expired (10 minutes by default). A write tool declared with
+  ``simulate=True`` builds its preview by making the change for real in a
+  savepoint that is always rolled back, and also drops the work queued
+  meanwhile for the end of the transaction (``cr.postcommit``...);
 * returns a common envelope with the environment, period, definitions, data
   quality warnings and generation time;
 * fails with a plain message, never with a traceback.
