@@ -101,6 +101,13 @@ when it has none, and each contact counts once per user and hour. The counts
 are kept in ``pms.api.contact.reveal`` for 48 hours; the daily auto-vacuum
 removes older ones.
 
+Each contact is counted in a short transaction of its own, apart from the one
+of the request, so that the requests of a user never wait for each other. A
+count that would wait more than two seconds for a lock, or that the database
+fails, is given up: the details are shown in full, nothing is counted and the
+log gets one line,
+``contact reveal quota not counted: user=<id> contact=<model>,<id> error=<error>``.
+
 Bug Tracker
 ===========
 

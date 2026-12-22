@@ -3,7 +3,10 @@
 import logging
 from datetime import timedelta
 
+import psycopg2
+
 from odoo import api, fields, models
+from odoo.modules import module as odoo_module
 
 _logger = logging.getLogger(__name__)
 
@@ -23,6 +26,9 @@ DEFAULT_REVEAL_LIMITS = {
 }
 # The rows only serve the current hour; two days are kept to look into them.
 KEEP_HOURS = 48
+# Longest that counting a contact waits for a lock held by another
+# transaction: past it, the details are shown in full and nothing is counted.
+LOCK_TIMEOUT = "2s"
 # Attributes of the API responses that carry contact details, and what hides
 # each one; the lists hold items whose given attribute is the value.
 MASKED_VALUES = {
@@ -113,9 +119,14 @@ class PmsApiContactReveal(models.Model):
 
     @api.model
     def _counting(self):
-        """Whether the table of the counts is there. A server restarted with
-        this code before the module is updated serves the details in full,
-        counting nothing, instead of failing every one of them."""
+        """Whether the counts can be kept. A server restarted with this code
+        before the module is updated serves the details in full, counting
+        nothing, instead of failing every one of them. Tests count only in the
+        test mode of the registry, where the cursor of the counts shares their
+        transaction: any other would neither see their records nor be rolled
+        back with them."""
+        if odoo_module.current_test and not self.pool.in_test_mode():
+            return False
         if not getattr(self.pool, "_pms_api_contact_reveal_table", False):
             self.env.cr.execute("SELECT to_regclass(%s)", (self._table,))
             self.pool._pms_api_contact_reveal_table = bool(self.env.cr.fetchone()[0])
@@ -134,7 +145,13 @@ class PmsApiContactReveal(models.Model):
     def reveal(self, contact):
         """Whether the current user may see in full the contact details of
         `contact`, a partner, a folio or a guest, in the response being built.
-        Counts it among the contacts of the user in the current hour."""
+        Counts it among the contacts of the user in the current hour.
+
+        The count is kept in a short transaction of its own, never in the one
+        of the request: that one would hold the lock of the count until the
+        whole request is over, and any other request of the user that shows
+        the same contact would wait for it. When the count cannot be kept at
+        once, the details are shown in full and nothing is counted."""
         if not contact:
             return True
         mode = self._mode()
@@ -145,46 +162,90 @@ class PmsApiContactReveal(models.Model):
         ):
             return True
         user = self.env.user
+        two_factor = self._two_factor(user)
+        limit = self._limit(two_factor)
         hour = fields.Datetime.now().replace(minute=0, second=0, microsecond=0)
         reference = self._contact_reference(contact)
-        cr = self.env.cr
+        try:
+            with self.pool.cursor() as cr:
+                if not self.pool.in_test_mode():
+                    # A count of the same contact committed meanwhile by
+                    # another request is then seen, not a serialization error
+                    cr.execute(
+                        "SET TRANSACTION ISOLATION LEVEL READ COMMITTED",
+                        log_exceptions=False,
+                    )
+                timeout = self._lock_timeout(cr, LOCK_TIMEOUT)
+                shown, count = self._count(cr, user.id, hour, reference, mode, limit)
+                # Under tests the cursor shares the transaction of the test,
+                # which keeps its own timeout
+                self._lock_timeout(cr, timeout)
+        except psycopg2.Error as error:
+            _logger.warning(
+                "contact reveal quota not counted: user=%s contact=%s error=%s",
+                user.id,
+                reference,
+                type(error).__name__,
+            )
+            return True
+        if count:
+            self._warn(user, count, limit, two_factor, mode)
+        return shown
+
+    @api.model
+    def _lock_timeout(self, cr, timeout):
+        """Set the lock timeout of the transaction of `cr`; returns the one it
+        had."""
+        cr.execute(
+            "SELECT current_setting('lock_timeout'), "
+            "set_config('lock_timeout', %s, true)",
+            (timeout,),
+            log_exceptions=False,
+        )
+        return cr.fetchone()[0]
+
+    @api.model
+    def _count(self, cr, user_id, hour, reference, mode, limit):
+        """Count the contact `reference` among those of the user in `hour`, on
+        the cursor `cr`. Returns whether it is shown in full and, when it is
+        the first one past the limit in this mode, the count to warn about."""
         cr.execute(
             "SELECT masked FROM pms_api_contact_reveal "
             "WHERE user_id = %s AND hour = %s AND contact = %s",
-            (user.id, hour, reference),
+            (user_id, hour, reference),
+            log_exceptions=False,
         )
         row = cr.fetchone()
         if row and not row[0]:
-            return True
+            return True, None
         cr.execute(
             "SELECT count(*) FROM pms_api_contact_reveal "
             "WHERE user_id = %s AND hour = %s AND NOT masked",
-            (user.id, hour),
+            (user_id, hour),
+            log_exceptions=False,
         )
         count = cr.fetchone()[0]
-        two_factor = self._two_factor(user)
-        limit = self._limit(two_factor)
         if mode == "log" or count < limit:
-            self._record(user, hour, reference, masked=False)
-            if mode == "log" and count == limit:
-                self._warn(user, count + 1, limit, two_factor, mode)
-            return True
-        if self._record(user, hour, reference, masked=True) and not row:
+            self._record(cr, user_id, hour, reference, masked=False)
+            return True, (count + 1 if mode == "log" and count == limit else None)
+        if self._record(cr, user_id, hour, reference, masked=True) and not row:
             cr.execute(
                 "SELECT count(*) FROM pms_api_contact_reveal "
                 "WHERE user_id = %s AND hour = %s AND masked",
-                (user.id, hour),
+                (user_id, hour),
+                log_exceptions=False,
             )
             if cr.fetchone()[0] == 1:
-                self._warn(user, count + 1, limit, two_factor, mode)
-        return False
+                return False, count + 1
+        return False, None
 
     @api.model
-    def _record(self, user, hour, reference, masked):
-        """Store that the user was shown the contact in this hour. Requests run
-        at the same time never fail on it: the first one stores it. Returns
-        whether a row was stored or turned from masked into shown."""
-        self.env.cr.execute(
+    def _record(self, cr, user_id, hour, reference, masked):
+        """Store on the cursor `cr` that the user was shown the contact in this
+        hour. Requests run at the same time never fail on it: the first one
+        stores it. Returns whether a row was stored or turned from masked into
+        shown."""
+        cr.execute(
             """
             INSERT INTO pms_api_contact_reveal (user_id, hour, contact, masked)
             VALUES (%s, %s, %s, %s)
@@ -192,9 +253,10 @@ class PmsApiContactReveal(models.Model):
             WHERE pms_api_contact_reveal.masked AND NOT excluded.masked
             RETURNING id
             """,
-            (user.id, hour, reference, masked),
+            (user_id, hour, reference, masked),
+            log_exceptions=False,
         )
-        return bool(self.env.cr.fetchone())
+        return bool(cr.fetchone())
 
     @api.model
     def _warn(self, user, count, limit, two_factor, mode):

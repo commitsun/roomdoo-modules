@@ -49,6 +49,13 @@ class TestContactRevealDetails(CommonTestCheckin):
         )
         cls.folio.partner_id.email = "customer@example.org"
 
+    def setUp(self):
+        super().setUp()
+        # The counts are kept on a cursor of their own, which shares the
+        # transaction of the test only in the test mode of the registry
+        self.registry.enter_test_mode(self.cr)
+        self.addCleanup(self.registry.leave_test_mode)
+
     def _set(self, key, value):
         self.env["ir.config_parameter"].sudo().set_param(key, value)
 
