@@ -18,6 +18,9 @@ class CommonTestAuth(CommonTestPmsApi):
             )
 
     def test_reset_password_mail(self):
+        self.env["ir.config_parameter"].sudo().set_param(
+            "roomdoo_app_url", "https://app.example.org"
+        )
         with self._create_test_client() as test_client:
             self.test_user.signup_token = None
             self.test_user.password = "a_different_password"
