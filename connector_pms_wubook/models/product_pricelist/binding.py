@@ -56,12 +56,20 @@ class ChannelWubookProductPriceBinding(models.Model):
         synced = super()._is_synced_export()
         if not synced:
             return False
+        # In a form onchange the binding and its pricelist are NewId records
+        # (e.g. the lines already saved when another backend line is added):
+        # the query needs the ids stored in the database. A line that was
+        # never saved has nothing to compare against.
+        pricelist = self.odoo_id._origin
+        backend = self.backend_id._origin
+        if not (pricelist and backend):
+            return synced
         wubook_date_valid = fields.Date.today() - relativedelta(days=2)
         room_product_ids = (
             self.env["pms.room.type"]
             .search(
                 [
-                    ("channel_wubook_bind_ids.backend_id", "=", self.backend_id.id),
+                    ("channel_wubook_bind_ids.backend_id", "=", backend.id),
                 ]
             )
             .mapped("product_id.id")
@@ -97,12 +105,12 @@ class ChannelWubookProductPriceBinding(models.Model):
                 )
             """,
             (
-                self.odoo_id.id,
+                pricelist.id,
                 wubook_date_valid,
                 tuple(room_product_ids) if room_product_ids else (0,),
-                self.backend_id.pms_property_id.id,
-                self.backend_id.id,
-                self.backend_id.id,
+                backend.pms_property_id.id,
+                backend.id,
+                backend.id,
             ),
         )
         rules_to_export = self.env.cr.fetchone()
