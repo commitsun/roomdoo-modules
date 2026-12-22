@@ -229,6 +229,16 @@ msgid "Refresh Token Secret"
 msgstr "Secreto del token de refresco"
 
 #. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_res_users__reset_password_mail_count
+msgid "Reset Password Mails"
+msgstr "Correos de restablecimiento de contraseña"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_res_users__reset_password_window_start
+msgid "Reset Password Window Start"
+msgstr "Inicio de la ventana de restablecimiento de contraseña"
+
+#. module: roomdoo_fastapi
 #: model_terms:ir.ui.view,arch_db:roomdoo_fastapi.res_config_settings_view_form
 msgid "Roomdoo"
 msgstr "Roomdoo"

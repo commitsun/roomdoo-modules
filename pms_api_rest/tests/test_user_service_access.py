@@ -3,9 +3,7 @@
 """Access rules of the users service.
 
 Every user reads, edits and changes the password of itself. Internal users
-also read the other users, and only access rights managers edit them. The
-password reset link always points at the front configured for this instance,
-and no mail is sent when there is none.
+also read the other users, and only access rights managers edit them.
 """
 
 import time
@@ -24,8 +22,6 @@ from odoo.addons.pms.tests.common import TestPms
 
 SERVICE_MODULE = "odoo.addons.pms_api_rest.services.pms_user_service"
 IMAGE_URL_BUILDER = f"{SERVICE_MODULE}.url_image_pms_api_rest"
-FRONT_URL = "https://front.example.com"
-REQUESTED_URL = "https://somewhere-else.example.com"
 PORTAL_PASSWORD = "portal-secret"
 RECEPTIONIST_PASSWORD = "receptionist-secret"
 NEW_PASSWORD = "brand-new-secret"
@@ -108,17 +104,6 @@ class TestUserServiceAccess(TestPms):
         )
         return self._users(caller).change_password(user.id, passwords)
 
-    def _ask_for_a_reset(self, email):
-        reset_request = self.env.datamodels["pms.api.rest.user.input"](
-            userEmail=email, url=REQUESTED_URL
-        )
-        public_user = self.env.ref("base.public_user")
-        with patch.object(
-            type(self.env["mail.template"]), "send_mail", autospec=True
-        ) as send_mail:
-            sent = self._users(public_user).send_mail_to_reset_password(reset_request)
-        return sent, send_mail
-
     def test_a_portal_account_cannot_read_someone_else(self):
         with self.assertRaises(AccessError):
             self._read(self.portal_user, self.receptionist)
@@ -196,39 +181,6 @@ class TestUserServiceAccess(TestPms):
         self.portal_user.with_user(self.portal_user)._check_credentials(
             NEW_PASSWORD, {"interactive": True}
         )
-
-    def test_the_reset_link_points_at_the_front_whatever_the_request_says(self):
-        self.env["ir.config_parameter"].sudo().set_param(
-            "roomdoo_app_url", FRONT_URL + "/"
-        )
-
-        sent, send_mail = self._ask_for_a_reset("receptionist@example.org")
-
-        self.assertTrue(sent)
-        template = send_mail.call_args.args[0]
-        body = template._render_field("body_html", self.receptionist.ids)[
-            self.receptionist.id
-        ]
-        token = self.receptionist.partner_id.signup_token
-        self.assertIn(f"{FRONT_URL}/reset-password?token={token}", body)
-        self.assertNotIn(REQUESTED_URL, body)
-
-    def test_without_a_usable_front_no_reset_mail_is_sent(self):
-        """The backend has no page of its own to point the link at instead."""
-        for app_url in (False, "False", "*", "front.example.com"):
-            with self.subTest(app_url=app_url):
-                self.env["ir.config_parameter"].sudo().set_param(
-                    "roomdoo_app_url", app_url
-                )
-
-                with self.assertLogs(SERVICE_MODULE, level="WARNING") as logs:
-                    sent, send_mail = self._ask_for_a_reset("receptionist@example.org")
-
-                self.assertFalse(sent)
-                send_mail.assert_not_called()
-                self.assertFalse(self.receptionist.partner_id.signup_token)
-                # The only trace operations get of the mails not being sent
-                self.assertIn("roomdoo_app_url", logs.output[0])
 
 
 @tagged("post_install", "-at_install")

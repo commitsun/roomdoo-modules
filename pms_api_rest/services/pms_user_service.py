@@ -1,8 +1,6 @@
 import base64
-import logging
 import os
 import tempfile
-from datetime import datetime, timedelta
 
 import werkzeug.exceptions
 
@@ -14,8 +12,6 @@ from odoo.addons.base_rest_datamodel.restapi import Datamodel
 from odoo.addons.component.core import Component
 
 from ..pms_api_rest_utils import url_image_pms_api_rest
-
-_logger = logging.getLogger(__name__)
 
 
 class PmsRoomTypeClassService(Component):
@@ -180,94 +176,3 @@ class PmsRoomTypeClassService(Component):
         return PmsUserInfo(
             login=user.login,
         )
-
-    @restapi.method(
-        [
-            (
-                [
-                    "/p/reset-password",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.api.rest.user.input", is_list=False),
-        auth="public",
-        cors="*",
-    )
-    def reset_password(self, input_data):
-        values = {
-            "password": input_data.password,
-        }
-        self.env["res.users"].sudo().signup(values, input_data.resetToken)
-        return True
-
-    @restapi.method(
-        [
-            (
-                [
-                    "/send-mail-reset-password",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.api.rest.user.input", is_list=False),
-        auth="public",
-        cors="*",
-    )
-    def send_mail_to_reset_password(self, input_data):
-        user = (
-            self.env["res.users"].sudo().search([("email", "=", input_data.userEmail)])
-        )
-        if user:
-            template_id = self.env.ref("pms_api_rest.pms_reset_password_email").id
-            template = self.env["mail.template"].sudo().browse(template_id)
-            if not template:
-                return False
-            app_url = self._get_app_url()
-            if not app_url:
-                return False
-            expiration_datetime = datetime.now() + timedelta(minutes=15)
-            user.partner_id.sudo().signup_prepare(expiration=expiration_datetime)
-            template.with_context(app_url=app_url).send_mail(user.id, force_send=True)
-            return True
-        return False
-
-    def _get_app_url(self):
-        """Origin of this instance's front, where the reset link points.
-
-        The link is built from ``roomdoo_app_url`` only; the ``url`` field of
-        the request is not used. The parameter ships as the literal ``False``
-        until the install hook fills it in, and the backend serves no page at
-        that path, so without an http(s) URL no mail is sent at all.
-        """
-        app_url = self.env["ir.config_parameter"].sudo().get_param("roomdoo_app_url")
-        app_url = (app_url or "").strip().rstrip("/")
-        if app_url.lower().startswith(("http://", "https://")):
-            return app_url
-        _logger.warning(
-            "Password reset mail not sent: roomdoo_app_url is not an http(s) URL"
-        )
-        return None
-
-    @restapi.method(
-        [
-            (
-                [
-                    "/check-reset-password-token/<string:reset_token>",
-                ],
-                "GET",
-            )
-        ],
-        auth="public",
-        cors="*",
-    )
-    def check_reset_password_token(self, reset_token):
-        user = (
-            self.env["res.partner"].sudo().search([("signup_token", "=", reset_token)])
-        )
-        is_token_expired = False
-        if not user:
-            return True
-        if user.sudo().signup_expiration < datetime.now():
-            is_token_expired = True
-        return is_token_expired

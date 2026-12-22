@@ -20,6 +20,15 @@ class ResUsers(models.Model):
         string="Feature Flags",
     )
 
+    # Fixed window of the password reset mail limit: when it opened and how
+    # many mails went out in it.
+    reset_password_window_start = fields.Datetime(
+        string="Reset Password Window Start", copy=False, groups="base.group_system"
+    )
+    reset_password_mail_count = fields.Integer(
+        string="Reset Password Mails", copy=False, groups="base.group_system"
+    )
+
     def _add_refresh_token(self, token, expire):
         self.ensure_one()
         expire_datetime = fields.Datetime.now() + timedelta(seconds=expire)
