@@ -45,7 +45,7 @@ class TestPortalCheckinUpdate(CommonTestPortalCheckinUpdate):
         self.assertEqual(contact.id_numbers.mapped("name"), ["Z999"])
         detail = self._get(self._url()).json()
         self.assertEqual(detail["documentNumber"], "Z999")
-        self.assertEqual(
+        self._assert_includes(
             detail["documentType"], {"id": self.category.id, "name": "Portal document"}
         )
 
@@ -131,10 +131,14 @@ class TestPortalCheckinUpdate(CommonTestPortalCheckinUpdate):
         )
         self.assertFalse(self.guest.partner_id)
         self.assertEqual(self.guest.document_number, "X1234")
+        detail = self._get(self._url()).json()
+        self._assert_includes(
+            detail.pop("documentType"),
+            {"id": self.category.id, "name": "Portal document"},
+        )
         self.assertEqual(
-            self._get(self._url()).json(),
+            detail,
             {
-                "documentType": {"id": self.category.id, "name": "Portal document"},
                 "documentNumber": "X1234",
                 "documentCountry": {
                     "id": self.portugal.id,

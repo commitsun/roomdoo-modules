@@ -64,15 +64,19 @@ class TestPortalCheckinDocumentScan(CommonTestCustomerPortalApi):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
         portugal = {"id": self.portugal.id, "name": self.portugal.name}
+        scanned = response.json()
+        self._assert_includes(
+            scanned.pop("documentType"),
+            {"id": self.category.id, "name": "Portal document"},
+        )
         self.assertEqual(
-            response.json(),
+            scanned,
             {
                 "firstname": "Ann",
                 "lastname": "Lee",
                 "gender": "female",
                 "birthdate": "1990-05-17",
                 "nationality": portugal,
-                "documentType": {"id": self.category.id, "name": "Portal document"},
                 "documentNumber": "AB123",
                 "documentCountry": portugal,
             },

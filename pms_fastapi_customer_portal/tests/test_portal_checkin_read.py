@@ -104,13 +104,16 @@ class TestPortalCheckinRead(CommonTestCustomerPortalApi):
         response = self._get(f"{self.base}/checkin-partners/{self.guest.id}")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        detail = response.json()
+        self._assert_includes(
+            detail.pop("documentType"), {"id": category.id, "name": "Portal document"}
+        )
         self.assertEqual(
-            response.json(),
+            detail,
             {
                 "firstname": "Ann",
                 "lastname": "Lee",
                 "nationality": {"id": spain.id, "name": spain.name},
-                "documentType": {"id": category.id, "name": "Portal document"},
                 "documentNumber": "X1234",
                 "documentCountry": {"id": spain.id, "name": spain.name},
                 "email": "ann@example.org",
@@ -239,7 +242,7 @@ class TestPortalCheckinCatalogs(CommonTestCustomerPortalApi):
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
         body = {item["id"]: item for item in response.json()}
         self.assertNotIn(portuguese.id, body)
-        self.assertEqual(
+        self._assert_includes(
             body[anywhere.id],
             {
                 "id": anywhere.id,

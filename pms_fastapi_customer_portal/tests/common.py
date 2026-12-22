@@ -157,6 +157,11 @@ class CommonTestCustomerPortalApi(FastAPITransactionCase):
         with self._create_test_client() as test_client:
             return test_client.request(method, path, **kwargs)
 
+    def _assert_includes(self, item, expected):
+        """The item has the values expected. Other addons may extend its
+        schema with fields of their own, which are not checked."""
+        self.assertEqual({key: item.get(key) for key in expected}, expected)
+
     def _assert_problem(self, response, status_code, type_):
         self.assertEqual(response.status_code, status_code, response.text)
         self.assertEqual(response.headers["content-type"], "application/problem+json")

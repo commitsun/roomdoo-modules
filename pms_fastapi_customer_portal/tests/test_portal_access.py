@@ -208,7 +208,7 @@ class TestPortalAppBoundary(CommonTestCustomerPortalApi):
             {route.path for route in customer_portal_router.routes}, PORTAL_PATHS
         )
         self.assertFalse(PORTAL_PATHS & {route.path for route in pms_api_router.routes})
-        app_paths = {route.path for route in self.portal_app._get_app().routes}
+        app_paths = set(self.portal_app._get_app().openapi()["paths"])
         self.assertTrue(PORTAL_PATHS <= app_paths)
         self.assertFalse(
             {route.path for route in pms_api_router.routes} & app_paths - PORTAL_PATHS
