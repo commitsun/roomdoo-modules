@@ -1,6 +1,7 @@
 import hashlib
 
 from odoo import api, fields, models
+from odoo.tools.sql import table_exists
 
 
 def access_challenge_digest(token):
@@ -47,5 +48,8 @@ class PmsFastapiAccessChallenge(models.Model):
 
     @api.autovacuum
     def _remove_expired_challenges(self):
+        # The table is new: code may run before the module update creates it.
+        if not table_exists(self.env.cr, self._table):
+            return self.browse()
         records = self.search([("expire", "<", fields.Datetime.now())])
         return records.unlink()

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
     <!-- Marking in bulk, from the list of users. Each mark also ends the
-         sessions of the app, so that the next login asks for the step. -->
+         sessions of the app, so that the next login asks for the step. The
+         API clients, the users let in from host and whoever runs the action
+         are left out. -->
     <record
     id="action_res_users_require_password_renewal"
     model="ir.actions.server"
@@ -14,7 +16,7 @@
         <field name="state">code</field>
         <field
       name="code"
-    >records.write({"pms_api_renew_password": True})</field>
+    >records._pms_api_steps_can_be_required().write({"pms_api_renew_password": True})</field>
     </record>
     <record
     id="action_res_users_require_strong_password"
@@ -28,7 +30,7 @@
         <field name="state">code</field>
         <field
       name="code"
-    >records.write({"pms_api_strong_password": True})</field>
+    >records._pms_api_steps_can_be_required().write({"pms_api_strong_password": True})</field>
     </record>
     <record id="action_res_users_require_two_factor" model="ir.actions.server">
         <field name="name">Require two-factor authentication</field>
@@ -39,6 +41,6 @@
         <field name="state">code</field>
         <field
       name="code"
-    >records.write({"pms_api_require_two_factor": True})</field>
+    >records._pms_api_steps_can_be_required().write({"pms_api_require_two_factor": True})</field>
     </record>
 </odoo>

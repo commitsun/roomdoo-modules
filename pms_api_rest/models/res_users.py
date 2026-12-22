@@ -152,6 +152,19 @@ class ResUsers(models.Model):
             steps.append(ACCESS_STEP_TWO_FACTOR)
         return steps
 
+    def _pms_api_steps_can_be_required(self):
+        """The users of this set that may be required steps at their next login.
+
+        Not an API client, nobody is in front of it to take them; nor a person
+        let in from host (``roomdoo_host_sso``), who never logs in here with a
+        password; nor whoever is marking, who would lose the session in use.
+        """
+        return self.filtered(
+            lambda user: not user.pms_api_client
+            and user.id != self.env.uid
+            and not ("host_sso_user" in user._fields and user.host_sso_user)
+        )
+
     def _rpc_api_keys_only(self):
         # A password alone must not open what the required steps guard: while
         # they are pending, the logins that cannot ask for them take API keys

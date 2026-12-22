@@ -19,6 +19,7 @@ from odoo.addons.pms_fastapi.models.fastapi_endpoint import pms_api_router
 from odoo.addons.pms_fastapi.models.pms_access_challenge import (
     access_challenge_digest,
 )
+from odoo.addons.pms_fastapi.models.res_users import KEEP_STEPS_CONTEXT
 from odoo.addons.pms_fastapi.schemas.pms_login import (
     PmsLoginInput,
     PmsMfaInput,
@@ -339,7 +340,9 @@ class PmsFastapiLoginEndpoint(models.AbstractModel):
         if not user_record._pms_api_check_access():
             return self._invalid_credentials_response()
         response = self._session_or_steps_response(user_record, weak_password)
-        if remember:
+        # Only with the session: a new password in the steps would forget the
+        # device at once, and the next login would ask for the code anyway.
+        if remember and response.status_code == status.HTTP_204_NO_CONTENT:
             self._remember_device(user_record, response, user_agent)
         self._set_cookie(response, MFA_COOKIE, "", 0)
         return response
@@ -416,10 +419,16 @@ class PmsFastapiLoginEndpoint(models.AbstractModel):
         return response
 
     def _out_of_order_response(self, challenge, steps):
-        """Asked for a step that is not the next one: name the one that is."""
+        """Asked for a step that is not the next one: name the one that is.
+
+        Never the session, nor anything that reads as the step done. With
+        nothing left to take, the login starts over, and the next one opens
+        the session straight away.
+        """
         if steps:
             return self._steps_response(steps)
-        return self._next_step_or_session_response(challenge)
+        challenge.unlink()
+        return self._steps_expired_response()
 
     def _renew_password_response(self, token, new_password):
         challenge = self._open_steps(token)
@@ -447,8 +456,9 @@ class PmsFastapiLoginEndpoint(models.AbstractModel):
                 unmet,
             )
         # As any other change of password, it ends the other sessions of the
-        # app and forgets the remembered devices.
-        user_record.sudo().write(
+        # app, forgets the remembered devices and closes the other logins
+        # still on their way in: only this one goes on.
+        user_record.sudo().with_context(**{KEEP_STEPS_CONTEXT: challenge.ids}).write(
             {"password": new_password, "pms_api_renew_password": False}
         )
         _logger.info(
@@ -511,8 +521,12 @@ class PmsFastapiLoginEndpoint(models.AbstractModel):
             return two_factor._offer_required_response()
         try:
             # As the user: auth_totp only lets an account set its own factor.
-            accepted = user_record.with_user(user_record)._totp_try_setting(
-                pending.secret, int(re.sub(r"\s", "", code))
+            # The other logins still on their way in are closed, this one goes
+            # on.
+            accepted = (
+                user_record.with_user(user_record)
+                .with_context(**{KEEP_STEPS_CONTEXT: challenge.ids})
+                ._totp_try_setting(pending.secret, int(re.sub(r"\s", "", code)))
             )
         except ValueError:
             accepted = False
