@@ -7,11 +7,60 @@ from odoo.addons.base_rest import restapi
 from odoo.addons.base_rest_datamodel.restapi import Datamodel
 from odoo.addons.component.core import Component
 from odoo.addons.pms.models.date_ranges import collapse_dates
+from odoo.addons.pms.models.pms_inventory_rule import LEVEL_GENERAL
 
 from ..pms_api_rest_utils import (
     pms_api_check_access,
     pms_api_check_internal_user,
 )
+
+
+def general_quota_sold(env, pms_property_id, date_from, date_to, room_type_ids=None):
+    """Room nights already sold at the general scope, night by night.
+
+    The quota of a general inventory rule is a cap that the resolver reduces
+    by what the scope has sold, while the planning has always shown and edited
+    the quota LEFT to sell (the plan rules decremented it on every sale). Both
+    directions of the translation use this same count, taken from the
+    resolver, so what the planning shows, what it saves and what the channels
+    are told stay aligned.
+
+    :return: ``{(room_type_id, date): nights sold}``, only the keys that sold.
+    """
+    consumption = (
+        env["pms.inventory.rule"]
+        .sudo()
+        ._get_quota_consumption(
+            pms_property_id, date_from, date_to, room_type_ids=room_type_ids
+        )
+    )
+    return {
+        (room_type_id, date): sold
+        for (level, room_type_id, date), sold in consumption.items()
+        if level == LEVEL_GENERAL
+    }
+
+
+def quota_left_to_sell(quota, sold):
+    """A declared quota as the planning shows it: what is left to sell.
+
+    ``-1`` (no limit) and ``None`` are returned as they are.
+    """
+    if quota is None or quota < 0:
+        return quota
+    return max(quota - sold, 0)
+
+
+def quota_to_declare(quota_left, sold):
+    """The quota the planning sends, what is left to sell, as the cap a
+    general inventory rule declares.
+
+    ``-1`` (no limit) and ``None`` are returned as they are.
+    """
+    if quota_left is None or quota_left < 0:
+        return quota_left
+    return quota_left + sold
+
 
 # What a night says when no rule covers it: nothing is restricted. Ordered,
 # because the value tuples that group the nights into ranges are built from it.
@@ -167,6 +216,18 @@ class PmsAvailabilityPlanService(Component):
             if target_dates and room_type_ids
             else {}
         )
+        # Shown as the quota left to sell, as the planning always did.
+        sold = (
+            general_quota_sold(
+                self.env,
+                pms_property_id,
+                min(target_dates),
+                max(target_dates),
+                room_type_ids=room_type_ids,
+            )
+            if target_dates and room_type_ids
+            else {}
+        )
 
         result = []
         PmsAvailabilityPlanRuleInfo = self.env.datamodels[
@@ -202,7 +263,10 @@ class PmsAvailabilityPlanService(Component):
                     resolved_inventory = inventory.get(
                         (room_type_id, date), {"quota": -1, "max_avail": -1}
                     )
-                    quota = resolved_inventory["quota"]
+                    quota = quota_left_to_sell(
+                        resolved_inventory["quota"],
+                        sold.get((room_type_id, date), 0),
+                    )
                     max_avail = resolved_inventory["max_avail"]
                 result.append(
                     PmsAvailabilityPlanRuleInfo(
@@ -262,8 +326,8 @@ class PmsAvailabilityPlanService(Component):
             if row:
                 row.write(vals)
                 continue
-            room_type = self.env["pms.room.type"].sudo().browse(
-                avail_plan_rule.roomTypeId
+            room_type = (
+                self.env["pms.room.type"].sudo().browse(avail_plan_rule.roomTypeId)
             )
             Inventory.create(
                 {
@@ -287,8 +351,33 @@ class PmsAvailabilityPlanService(Component):
         expresses a period as one record, so the nights that share a room type
         and the same values are collapsed into ranges. A massive change over a
         fortnight for five room types lands as five rules, not as eighty.
+
+        The quota the planning sends is the quota left to sell, as it always
+        was, and a general rule declares the cap the resolver reduces by what
+        is sold. So the nights already sold are added back (see
+        ``general_quota_sold``), as the migration did with the counters of the
+        plan rules: writing 1 puts one more room on sale.
         """
         InventoryRule = self.env["pms.inventory.rule"].sudo()
+        nights_by_property = {}
+        for avail_plan_rule in avail_plan_rules:
+            if avail_plan_rule.quota is not None and avail_plan_rule.quota >= 0:
+                nights_by_property.setdefault(avail_plan_rule.pmsPropertyId, set()).add(
+                    (
+                        avail_plan_rule.roomTypeId,
+                        datetime.strptime(avail_plan_rule.date, "%Y-%m-%d").date(),
+                    )
+                )
+        sold_by_property = {}
+        for pms_property_id, nights in nights_by_property.items():
+            dates = [date for _room_type_id, date in nights]
+            sold_by_property[pms_property_id] = general_quota_sold(
+                self.env,
+                pms_property_id,
+                min(dates),
+                max(dates),
+                room_type_ids=list({room_type_id for room_type_id, _date in nights}),
+            )
         dates_by_scope = {}
         for avail_plan_rule in avail_plan_rules:
             if (
@@ -296,13 +385,17 @@ class PmsAvailabilityPlanService(Component):
                 and avail_plan_rule.maxAvailability is None
             ):
                 continue
+            date = datetime.strptime(avail_plan_rule.date, "%Y-%m-%d").date()
+            sold = sold_by_property.get(avail_plan_rule.pmsPropertyId, {})
             key = (
                 avail_plan_rule.pmsPropertyId,
                 avail_plan_rule.roomTypeId,
-                avail_plan_rule.quota,
+                quota_to_declare(
+                    avail_plan_rule.quota,
+                    sold.get((avail_plan_rule.roomTypeId, date), 0),
+                ),
                 avail_plan_rule.maxAvailability,
             )
-            date = datetime.strptime(avail_plan_rule.date, "%Y-%m-%d").date()
             dates_by_scope.setdefault(key, []).append(date)
 
         for key, dates in dates_by_scope.items():

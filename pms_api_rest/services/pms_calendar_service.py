@@ -6,6 +6,7 @@ from odoo.addons.base_rest_datamodel.restapi import Datamodel
 from odoo.addons.component.core import Component
 
 from ..pms_api_rest_utils import pms_api_check_access
+from .pms_availability_plan_service import general_quota_sold, quota_left_to_sell
 
 
 def build_reservation_line_info(calendar_item, previous_item=False, next_item=False):
@@ -358,6 +359,7 @@ class PmsCalendarService(Component):
                 COALESCE(plan_inv.max_avail, inv.max_avail, dr.default_max_avail)
                     max_avail,
                 COALESCE(plan_inv.quota, inv.quota, dr.default_quota) quota,
+                plan_inv.quota IS NULL quota_is_general,
                 COALESCE(av.closed, FALSE) closed,
                 COALESCE(av.closed_arrival, FALSE) closed_arrival,
                 COALESCE(av.closed_Departure, FALSE) closed_departure,
@@ -427,8 +429,9 @@ class PmsCalendarService(Component):
                 -- what pms.inventory.rule resolves at the general scope: the
                 -- rule written last wins the overlap, and with no rule at all
                 -- the room type defaults apply (the COALESCE above). The
-                -- declared value is what the calendar edits, so the quota is
-                -- NOT reduced here by what the scope already sold.
+                -- calendar shows and edits the quota LEFT to sell, so what the
+                -- scope already sold is taken off below, in Python, with the
+                -- count of the resolver (general_quota_sold).
                 LEFT JOIN LATERAL (
                     SELECT ir.quota, ir.max_avail
                     FROM pms_inventory_rule ir
@@ -485,6 +488,14 @@ class PmsCalendarService(Component):
         self._apply_derived_room_type_prices(
             result, calendar_search_param.pricelistId, pms_property.id
         )
+        # The quota of the general scope is shown as what is left to sell, as
+        # the planning always did; the rows of a plan keep their own reading.
+        sold = general_quota_sold(self.env, pms_property.id, date_from, date_to)
+        for item in result:
+            if item["quota_is_general"]:
+                item["quota"] = quota_left_to_sell(
+                    item["quota"], sold.get((item["room_type_id"], item["date"]), 0)
+                )
         CalendarPricesRulesRenderInfo = self.env.datamodels[
             "pms.calendar.prices.rules.render.info"
         ]
