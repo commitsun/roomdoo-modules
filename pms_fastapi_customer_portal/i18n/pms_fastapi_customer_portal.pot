@@ -1,0 +1,338 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pms_fastapi_customer_portal
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 16.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-25 11:32+0000\n"
+"PO-Revision-Date: 2026-11-25 11:32+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_fastapi_endpoint__app
+msgid "App"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#. odoo-python
+#: code:addons/pms_fastapi_customer_portal/routers/billing.py:0
+#, python-format
+msgid "Billing data changed from the customer portal"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#. odoo-python
+#: code:addons/pms_fastapi_customer_portal/routers/billing.py:0
+#, python-format
+msgid "Billing data locked"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#. odoo-python
+#: code:addons/pms_fastapi_customer_portal/routers/billing.py:0
+#, python-format
+msgid "Billing data not available"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_folio_portal_recipient__city
+msgid "City"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_folio_portal_recipient__partner_id
+msgid "Contact"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,help:pms_fastapi_customer_portal.field_pms_checkin_partner__portal_invoice_partner_id
+msgid ""
+"Contact made to invoice this guest from the customer portal while it has "
+"none. It is not the contact of the guest, which is left for the reception to "
+"link."
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,help:pms_fastapi_customer_portal.field_pms_folio_portal_recipient__partner_id
+msgid ""
+"Contact the folio is invoiced to when the guest chooses this recipient: the "
+"one that had its fiscal document, or a new one."
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,help:pms_fastapi_customer_portal.field_pms_folio__invoice_partner_id
+msgid ""
+"Contact the nights and services of the folio are invoiced to, except those "
+"invoiced to the agency. Setting it sets the invoice contact of every night "
+"and service of the folio, and those added later take it as well. Clearing it"
+" changes no night or service."
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_folio_portal_recipient__country_id
+msgid "Country"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_folio_portal_recipient__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_folio_portal_recipient__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields.selection,name:pms_fastapi_customer_portal.selection__fastapi_endpoint__app__customer_portal
+msgid "Customer Portal API"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model,name:pms_fastapi_customer_portal.model_pms_fastapi_customer_portal_portal_router_helper
+msgid "Customer portal API router helper"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model,name:pms_fastapi_customer_portal.model_pms_fastapi_customer_portal_billing_router_helper
+msgid "Customer portal billing API router helper"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model,name:pms_fastapi_customer_portal.model_pms_fastapi_customer_portal_checkin_router_helper
+msgid "Customer portal check-in API router helper"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#. odoo-python
+#: code:addons/pms_fastapi_customer_portal/routers/portal.py:0
+#, python-format
+msgid "Discounts"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_folio_portal_recipient__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#. odoo-python
+#: code:addons/pms_fastapi_customer_portal/routers/checkin.py:0
+#, python-format
+msgid "Document scan limit reached"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model,name:pms_fastapi_customer_portal.model_fastapi_endpoint
+msgid "FastAPI Endpoint"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_folio_portal_recipient__fiscal_document_number
+msgid "Fiscal Document Number"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_folio_portal_recipient__fiscal_document_type
+msgid "Fiscal Document Type"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_folio_portal_recipient__folio_id
+msgid "Folio"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#. odoo-python
+#: code:addons/pms_fastapi_customer_portal/routers/checkin.py:0
+#, python-format
+msgid "Guest data not valid"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#. odoo-python
+#: code:addons/pms_fastapi_customer_portal/routers/checkin.py:0
+#, python-format
+msgid "Guest not found"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_folio_portal_recipient__id
+msgid "ID"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,help:pms_fastapi_customer_portal.field_pms_checkin_partner__portal_document_scan_count
+msgid ""
+"Identity documents scanned for this guest from the customer portal, read or "
+"not. The portal scans no more once the limit is reached."
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#. odoo-python
+#: code:addons/pms_fastapi_customer_portal/routers/billing.py:0
+#, python-format
+msgid "Invalid billing data"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_folio__invoice_partner_id
+msgid "Invoice partner"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model,name:pms_fastapi_customer_portal.model_pms_folio_portal_recipient
+msgid "Invoice recipient of a folio added from the customer portal"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_folio_portal_recipient____last_update
+msgid "Last Modified on"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_folio_portal_recipient__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_folio_portal_recipient__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,help:pms_fastapi_customer_portal.field_pms_folio__portal_invoice_recipient
+msgid ""
+"Line of the customer portal billing list the guest chose, as the portal API "
+"identifies it."
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#. odoo-python
+#: code:addons/pms_fastapi_customer_portal/routers/portal.py:0
+#, python-format
+msgid "Link not found"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_folio_portal_recipient__name
+msgid "Name"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#. odoo-python
+#: code:addons/pms_fastapi_customer_portal/routers/checkin.py:0
+#, python-format
+msgid "No more documents can be scanned for this guest."
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model,name:pms_fastapi_customer_portal.model_pms_folio
+msgid "PMS Folio"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model,name:pms_fastapi_customer_portal.model_pms_checkin_partner
+msgid "Partner Checkins"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_checkin_partner__portal_document_scan_count
+msgid "Portal document scans"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_checkin_partner__portal_invoice_partner_id
+msgid "Portal invoice contact"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_folio__portal_invoice_recipient
+msgid "Portal invoice recipient"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model,name:pms_fastapi_customer_portal.model_pms_reservation_line
+msgid "Reservations by day"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model,name:pms_fastapi_customer_portal.model_pms_service
+msgid "Services and its charges"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#. odoo-python
+#: code:addons/pms_fastapi_customer_portal/routers/billing.py:0
+#, python-format
+msgid "Some billing data is missing or not valid."
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_folio_portal_recipient__state_id
+msgid "State"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_folio_portal_recipient__street
+msgid "Street"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#. odoo-python
+#: code:addons/pms_fastapi_customer_portal/routers/checkin.py:0
+#, python-format
+msgid "The guest data is not valid."
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,help:pms_fastapi_customer_portal.field_pms_checkin_partner__portal_vat_document
+msgid ""
+"The guest has given from the customer portal, now or before, an identity "
+"document that stands for its VAT."
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#. odoo-python
+#: code:addons/pms_fastapi_customer_portal/routers/checkin.py:0
+#, python-format
+msgid "The guest is not part of this booking."
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#. odoo-python
+#: code:addons/pms_fastapi_customer_portal/routers/billing.py:0
+#, python-format
+msgid "The invoice of this booking is already in process."
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#. odoo-python
+#: code:addons/pms_fastapi_customer_portal/routers/billing.py:0
+#, python-format
+msgid "This booking is invoiced to the agency it was booked with."
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#. odoo-python
+#: code:addons/pms_fastapi_customer_portal/routers/portal.py:0
+#, python-format
+msgid "This link is not valid."
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_checkin_partner__portal_vat_document
+msgid "VAT document given in the portal"
+msgstr ""
+
+#. module: pms_fastapi_customer_portal
+#: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_folio_portal_recipient__zip
+msgid "Zip"
+msgstr ""
