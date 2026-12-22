@@ -207,7 +207,8 @@ class TestRequiredStepsLifecycle(CommonTestPmsApi):
             self._assert_started_over(response, test_client)
         self._assert_password(WEAK_PASSWORD)
 
-    def test_a_renewal_out_of_order_names_the_next_step(self):
+    def test_a_renewal_out_of_order_starts_over(self):
+        # Never the next step: the app would count the password as changed.
         self._mark(pms_api_renew_password=True, pms_api_require_two_factor=True)
         with self._create_test_client() as test_client:
             self._post_login(test_client)
@@ -217,10 +218,31 @@ class TestRequiredStepsLifecycle(CommonTestPmsApi):
                 "/login/password", json={"newPassword": NEW_PASSWORD}
             )
 
-            self.assertEqual(self._type(response), TWO_FACTOR_STEP)
-            self.assertEqual(response.json()["pendingSteps"], [TWO_FACTOR_STEP])
-            self.assertIn(STEPS_COOKIE, test_client.cookies)
+            self._assert_started_over(response, test_client)
+            self.assertNotIn(STEPS_COOKIE, test_client.cookies)
+            self.assertFalse(
+                self.Challenge.search([("user_id", "=", self.test_user.id)])
+            )
+            # The next login asks for what is still missing.
+            self.assertEqual(self._type(self._post_login(test_client)), TWO_FACTOR_STEP)
         self._assert_password(WEAK_PASSWORD)
+
+    def test_a_two_factor_setup_out_of_order_starts_over(self):
+        self._mark(pms_api_require_two_factor=True)
+        with self._create_test_client() as test_client:
+            self._post_login(test_client)
+            self._mark(pms_api_renew_password=True)
+
+            offer = test_client.get("/login/two-factor")
+
+            self._assert_started_over(offer, test_client)
+            self.assertFalse(
+                self.Challenge.search([("user_id", "=", self.test_user.id)])
+            )
+            activation = test_client.post("/login/two-factor", json={"code": "123456"})
+            self.assertEqual(self._type(activation), START_OVER)
+            self.assertEqual(self._type(self._post_login(test_client)), PASSWORD_STEP)
+        self.assertFalse(self.test_user.sudo().totp_enabled)
 
     # Remembered devices.
 
@@ -293,6 +315,18 @@ class TestRequiredStepsLifecycle(CommonTestPmsApi):
         try:
             with self._create_test_client() as test_client:
                 self._login(test_client)
+                self.assertEqual(
+                    test_client.post("/logout").status_code,
+                    status.HTTP_204_NO_CONTENT,
+                )
+            # A cookie of the steps that arrives before the table exists.
+            with self._create_test_client() as test_client:
+                test_client.cookies.set(STEPS_COOKIE, "issued-elsewhere")
+                response = test_client.post(
+                    "/login/password", json={"newPassword": NEW_PASSWORD}
+                )
+                self.assertEqual(self._type(response), START_OVER)
+                test_client.cookies.set(STEPS_COOKIE, "issued-elsewhere")
                 self.assertEqual(
                     test_client.post("/logout").status_code,
                     status.HTTP_204_NO_CONTENT,

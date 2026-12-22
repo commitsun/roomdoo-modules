@@ -1,11 +1,13 @@
 # Copyright 2026 Commit [Sun]
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 """An account required some steps at its next login uses no token of the PMS
-APIs until it takes them, and the bulk actions only mark who can take them."""
+APIs nor any password already checked until it takes them, and only accounts
+that can take them are marked."""
 from unittest.mock import patch
 
 import werkzeug.exceptions
 
+from odoo.exceptions import AccessDenied, ValidationError
 from odoo.tests import tagged
 
 from odoo.addons.auth_jwt.exceptions import UnauthorizedInvalidToken
@@ -125,3 +127,51 @@ class TestRequiredAccessSteps(TestPms):
         markable = users.with_user(self.admin)._pms_api_steps_can_be_required()
 
         self.assertEqual(markable, self.employee)
+
+    def test_a_password_checked_before_the_marking_is_refused_after_it(self):
+        # XML-RPC and JSON-RPC check credentials through a cache per worker.
+        Users = self.registry["res.users"]
+        self.env.flush_all()
+        self.registry.enter_test_mode(self.cr)
+        self.addCleanup(self.registry.leave_test_mode)
+        Users.check(self.cr.dbname, self.employee.id, PASSWORD)
+
+        self.employee.pms_api_renew_password = True
+        self.env.flush_all()
+
+        with self.assertRaises(AccessDenied):
+            Users.check(self.cr.dbname, self.employee.id, PASSWORD)
+
+    def test_an_api_client_cannot_be_marked(self):
+        for field in ACTIONS.values():
+            with self.subTest(field=field), self.assertRaises(ValidationError):
+                self.api_client.with_user(self.admin).write({field: True})
+        # Nor can a marked account become an API client.
+        self.employee.pms_api_require_two_factor = True
+        with self.assertRaises(ValidationError):
+            self.employee.pms_api_client = True
+
+    def test_a_user_let_in_from_host_cannot_be_marked_while_in_access(self):
+        users = self.employee | self.colleague
+        Users = type(self.env["res.users"])
+        with patch.object(Users, "_host_sso_in_access", create=True) as in_access:
+            in_access.return_value = True
+            self.assertFalse(
+                users.with_user(self.admin)._pms_api_steps_can_be_required()
+            )
+            with self.assertRaises(ValidationError):
+                self.employee.with_user(self.admin).pms_api_renew_password = True
+
+            # A portal user taken over by host and given back logs in with its
+            # own password again.
+            in_access.return_value = False
+            self.assertEqual(
+                users.with_user(self.admin)._pms_api_steps_can_be_required(), users
+            )
+            self.employee.with_user(self.admin).pms_api_renew_password = True
+        self.assertTrue(self.employee.pms_api_renew_password)
+
+    def test_an_administrator_can_mark_their_own_account_from_the_form(self):
+        self.admin.with_user(self.admin).pms_api_renew_password = True
+
+        self.assertTrue(self.admin.pms_api_renew_password)

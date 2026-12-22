@@ -280,3 +280,13 @@ msgstr "Pedir una contraseña nueva en el próximo acceso"
 #: model:ir.model,name:pms_api_rest.model_pms_api_password_policy
 msgid "Password policy of the PMS APIs"
 msgstr "Política de contraseñas de las API del PMS"
+
+#. module: pms_api_rest
+#: code:addons/pms_api_rest/models/res_users.py:0
+#, python-format
+msgid ""
+"%(user)s cannot be required steps at the next login: nobody can take them on"
+" an API client or on a user let in from host."
+msgstr ""
+"No se pueden exigir pasos en el próximo acceso a %(user)s: nadie puede "
+"completarlos en un cliente de la API ni en un usuario que entra desde host."

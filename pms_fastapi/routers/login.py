@@ -418,15 +418,14 @@ class PmsFastapiLoginEndpoint(models.AbstractModel):
         self._set_cookie(response, STEPS_COOKIE, "", 0)
         return response
 
-    def _out_of_order_response(self, challenge, steps):
-        """Asked for a step that is not the next one: name the one that is.
+    def _out_of_order_response(self, challenge):
+        """Asked for a step that is not the next one: the login starts over.
 
-        Never the session, nor anything that reads as the step done. With
-        nothing left to take, the login starts over, and the next one opens
-        the session straight away.
+        Never the session, nor anything that reads as the step done: the app
+        counts a step as taken on any answer it can go on from, the next step
+        included. Starting over is the one answer it always follows, and the
+        next login asks for whatever is still missing, or opens the session.
         """
-        if steps:
-            return self._steps_response(steps)
         challenge.unlink()
         return self._steps_expired_response()
 
@@ -436,7 +435,7 @@ class PmsFastapiLoginEndpoint(models.AbstractModel):
             return self._steps_expired_response()
         steps = self._pending_steps(challenge)
         if not steps or steps[0] != ACCESS_STEP_PASSWORD:
-            return self._out_of_order_response(challenge, steps)
+            return self._out_of_order_response(challenge)
         user_record = challenge.user_id
         unmet = self.env["pms.api.password.policy"]._unmet_rules(
             user_record, new_password
@@ -492,7 +491,7 @@ class PmsFastapiLoginEndpoint(models.AbstractModel):
             return two_factor._already_protected_response()
         steps = self._pending_steps(challenge)
         if not steps or steps[0] != ACCESS_STEP_TWO_FACTOR:
-            return self._out_of_order_response(challenge, steps)
+            return self._out_of_order_response(challenge)
         return two_factor._offer(user_record)
 
     def _required_two_factor_activation(self, token, code):
@@ -505,7 +504,7 @@ class PmsFastapiLoginEndpoint(models.AbstractModel):
             return two_factor._already_protected_response()
         steps = self._pending_steps(challenge)
         if not steps or steps[0] != ACCESS_STEP_TWO_FACTOR:
-            return self._out_of_order_response(challenge, steps)
+            return self._out_of_order_response(challenge)
         pending = (
             self.env["pms.fastapi.mfa.setup"]
             .sudo()

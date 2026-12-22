@@ -36,7 +36,9 @@ class PmsFastapiAccessChallenge(models.Model):
 
     @api.model
     def _open(self, token):
-        if not token:
+        # The table is new: a cookie may arrive before the module update
+        # creates it, and it is then a login to start over, not an error.
+        if not token or not table_exists(self.env.cr, self._table):
             return self.browse()
         return self.search(
             [

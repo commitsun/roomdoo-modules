@@ -156,10 +156,14 @@ class TestLoginRequiredSteps(CommonTestPmsApi):
                 (PASSWORD_STEP, [PASSWORD_STEP, TWO_FACTOR_STEP]),
             )
 
-            # The second factor is not offered before the password is renewed.
+            # The second factor is not offered before the password is renewed:
+            # asked for out of order, the login starts over.
             early = test_client.get("/login/two-factor")
+            self.assertEqual(early.status_code, status.HTTP_401_UNAUTHORIZED)
+            self.assertEqual(early.json()["type"], "/errors/mfa-too-many-attempts")
             self.assertEqual(
-                self._steps(early), (PASSWORD_STEP, response.json()["pendingSteps"])
+                self._steps(self._post_login(test_client)),
+                (PASSWORD_STEP, [PASSWORD_STEP, TWO_FACTOR_STEP]),
             )
 
             renewed = test_client.post(

@@ -1,7 +1,8 @@
 import logging
 from datetime import timedelta
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 from odoo.tools import str2bool
 
 from odoo.addons.base.models.res_users import INDEX_SIZE, KEY_CRYPT_CONTEXT
@@ -152,18 +153,60 @@ class ResUsers(models.Model):
             steps.append(ACCESS_STEP_TWO_FACTOR)
         return steps
 
+    def _pms_api_steps_cannot_be_taken(self):
+        """Whether nobody will ever take the required steps on this account.
+
+        An API client has nobody in front of it. A person let in from host
+        (``roomdoo_host_sso``) never logs in here with a password while the
+        access lasts. A portal user that host took over and then gave back
+        logs in with its own password again, although it is still told as
+        created by host: what that module says about the access in course
+        wins over the raw field.
+        """
+        self.ensure_one()
+        user = self.sudo()
+        if user.pms_api_client:
+            return True
+        if hasattr(user, "_host_sso_in_access"):
+            return bool(user._host_sso_in_access())
+        return bool("host_sso_user" in user._fields and user.host_sso_user)
+
     def _pms_api_steps_can_be_required(self):
         """The users of this set that may be required steps at their next login.
 
-        Not an API client, nobody is in front of it to take them; nor a person
-        let in from host (``roomdoo_host_sso``), who never logs in here with a
-        password; nor whoever is marking, who would lose the session in use.
+        None who can never take them, nor whoever is marking, who would lose
+        the session in use.
         """
         return self.filtered(
-            lambda user: not user.pms_api_client
-            and user.id != self.env.uid
-            and not ("host_sso_user" in user._fields and user.host_sso_user)
+            lambda user: user.id != self.env.uid
+            and not user._pms_api_steps_cannot_be_taken()
         )
+
+    @api.constrains(*ACCESS_STEP_FIELDS, "pms_api_client")
+    def _check_pms_api_access_steps(self):
+        # The bulk actions leave these accounts out, but the form does not:
+        # a marked account that can never take the steps is only locked out,
+        # with errors that do not say why.
+        for user in self.sudo():
+            if (
+                any(user[field] for field in ACCESS_STEP_FIELDS)
+                and user._pms_api_steps_cannot_be_taken()
+            ):
+                raise ValidationError(
+                    _(
+                        "%(user)s cannot be required steps at the next login: "
+                        "nobody can take them on an API client or on a user "
+                        "let in from host.",
+                        user=user.display_name,
+                    )
+                )
+
+    @api.model
+    def _get_invalidation_fields(self):
+        # check() keeps every user id and password it let in, per worker, until
+        # the caches are cleared: without this, a password that XML-RPC or
+        # JSON-RPC took before the marking would still be taken after it.
+        return super()._get_invalidation_fields() | set(ACCESS_STEP_FIELDS)
 
     def _rpc_api_keys_only(self):
         # A password alone must not open what the required steps guard: while

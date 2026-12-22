@@ -97,14 +97,19 @@ the steps are taken, the account gets no session: the login of the app answers
 ``401`` naming the next step, ``/api/login`` refuses the account whatever the
 credential, XML-RPC and JSON-RPC take API keys only, and a login in the back
 office sends the user to the app. A new password or second factor, or
-archiving the account, closes the logins still taking their steps.
+archiving the account, closes the logins still taking their steps. A step
+asked for when it is no longer pending, because a requirement changed while
+the user was taking the steps, makes the login start over.
 
-Only mark people who log in to the app with a password. Never the account of
-an API client (*PMS API Client*): nobody is in front of it to take the steps.
-Nor a user let in from host, who never logs in with a password. The actions of
-the list of users leave both out, as well as whoever runs the action. Do not
-mark anybody in a database without ``pms_fastapi``: the steps are taken at its
-login.
+Only mark people who log in to the app with a password. The account of an API
+client (*PMS API Client*), with nobody in front of it to take the steps, and a
+user let in from host, who never logs in with a password while the access
+lasts, cannot be marked: saving the mark is refused. The actions of the list
+of users also leave out whoever runs the action. From the user form, an
+administrator can still mark their own account: requiring a new password or
+two-factor authentication there ends their session of the back office at the
+next click. Do not mark anybody in a database without ``pms_fastapi``: the
+steps are taken at its login.
 
 Whoever knows the password can take the steps first. Do not mark an account
 whose password may have been stolen: reset it by email instead. For now,
