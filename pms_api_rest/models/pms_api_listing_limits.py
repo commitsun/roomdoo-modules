@@ -161,6 +161,12 @@ class PmsApiListingLimits(models.AbstractModel):
         return f"{MASK}{digits[-3:]}" if len(digits) > 3 else MASK
 
     @api.model
+    def mask_number(self, number):
+        """VAT and identity document numbers get the hint of a phone: `***678`,
+        only the last three digits."""
+        return self.mask_phone(number)
+
+    @api.model
     def listed_contact(self, folio, masked):
         """Phone and email of a folio as a listing gives them: only a hint of
         each when the listing is masked for the current user."""

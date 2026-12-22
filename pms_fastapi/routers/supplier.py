@@ -36,15 +36,14 @@ async def list_suppliers(
     orderBy: Annotated[str, Depends(ContactOrderDependency)],
 ) -> PagedCollection[SupplierSummary]:
     """Get the list of the suppliers"""
-    count, suppliers = (
-        env["pms_api_supplier.supplier_router.helper"]
-        .new()
-        ._search(paging, filters, orderBy)
-    )
+    helper = env["pms_api_supplier.supplier_router.helper"].new()
+    count, suppliers = helper._search(paging, filters, orderBy)
 
     return PagedCollection[SupplierSummary](
         count=count,
-        items=[SupplierSummary.from_res_partner(supplier) for supplier in suppliers],
+        items=helper.listed(
+            [SupplierSummary.from_res_partner(supplier) for supplier in suppliers]
+        ),
     )
 
 

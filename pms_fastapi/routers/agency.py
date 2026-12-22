@@ -36,15 +36,14 @@ async def list_agencies(
     orderBy: Annotated[str, Depends(ContactOrderDependency)],
 ) -> PagedCollection[AgencySummary]:
     """Get the list of the agencies"""
-    count, agencies = (
-        env["pms_api_agency.agency_router.helper"]
-        .new()
-        ._search(paging, filters, orderBy)
-    )
+    helper = env["pms_api_agency.agency_router.helper"].new()
+    count, agencies = helper._search(paging, filters, orderBy)
 
     return PagedCollection[AgencySummary](
         count=count,
-        items=[AgencySummary.from_res_partner(agency) for agency in agencies],
+        items=helper.listed(
+            [AgencySummary.from_res_partner(agency) for agency in agencies]
+        ),
     )
 
 

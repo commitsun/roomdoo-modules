@@ -87,15 +87,14 @@ async def list_contacts(
     orderBy: Annotated[str, Depends(ContactOrderDependency)],
 ) -> PagedCollection[ContactSummary]:
     """Get the list of the contacts without differentiating type"""
-    count, contacts = (
-        env["pms_api_contact.contact_router.helper"]
-        .new()
-        ._search(paging, filters, orderBy)
-    )
+    helper = env["pms_api_contact.contact_router.helper"].new()
+    count, contacts = helper._search(paging, filters, orderBy)
 
     return PagedCollection[ContactSummary](
         count=count,
-        items=[ContactSummary.from_res_partner(contact) for contact in contacts],
+        items=helper.listed(
+            [ContactSummary.from_res_partner(contact) for contact in contacts]
+        ),
     )
 
 
@@ -215,6 +214,7 @@ class PmsApiContactRouterHelper(models.AbstractModel):
             ) from err
 
     def _search(self, paging, params, order) -> tuple[int, Partner]:
+        self.env["pms.api.listing.limits"].check_page_size(paging.limit)
         return self.model_adapter.search_with_count(
             params.to_odoo_domain(self.env),
             limit=paging.limit,
@@ -222,6 +222,30 @@ class PmsApiContactRouterHelper(models.AbstractModel):
             order=order,
             context=params.to_odoo_context(self.env),
         )
+
+    def listed(self, summaries):
+        """The summaries as a listing gives them. Listings are what can be read
+        in bulk, so they only hint at the contact details, the same way as the
+        folio lists of the legacy API and with the same exemptions; the full
+        values come with each contact, one at a time."""
+        limits = self.env["pms.api.listing.limits"]
+        if limits.contact_is_masked():
+            for summary in summaries:
+                self._mask_summary(limits, summary)
+        return summaries
+
+    def _mask_summary(self, limits, summary):
+        """Hint at the contact details that a summary carries, whichever of the
+        listings it comes from."""
+        if getattr(summary, "email", None):
+            summary.email = limits.mask_email(summary.email)
+        for phone in getattr(summary, "phones", None) or []:
+            phone.number = limits.mask_phone(phone.number)
+        if getattr(summary, "vat", None):
+            summary.vat = limits.mask_number(summary.vat)
+        for document in getattr(summary, "identificationDocuments", None) or []:
+            if document.number:
+                document.number = limits.mask_number(document.number)
 
     def count(self, params=None) -> int:
         if params:
