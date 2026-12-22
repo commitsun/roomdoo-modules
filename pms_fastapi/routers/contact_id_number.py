@@ -105,9 +105,14 @@ async def contact_id_numbers(
     """Get identification numbers of a contact"""
     helper = env["pms_api_contact.contact_id_number_router.helper"].new()
     partner = helper._get_partner_or_404(contact_id)
+    reveal = env["pms.api.contact.reveal"]
+    shown = reveal.reveal(partner)
     id_numbers = []
     for id_number in partner.id_numbers:
-        id_numbers.append(ContactIdNumberSummary.from_res_partner_id_number(id_number))
+        summary = ContactIdNumberSummary.from_res_partner_id_number(id_number)
+        if not shown:
+            reveal.mask_response(summary, name="mask_number")
+        id_numbers.append(summary)
     return id_numbers
 
 
@@ -141,7 +146,11 @@ async def update_contact_id_number(
     helper = env["pms_api_contact.contact_id_number_router.helper"].new()
     id_number = helper._get_id_number_for_contact(contact_id, idNumber_id)
     helper.write_id_number(id_number, idNumberData)
-    return ContactIdNumberSummary.from_res_partner_id_number(id_number)
+    return env["pms.api.contact.reveal"].shown(
+        ContactIdNumberSummary.from_res_partner_id_number(id_number),
+        id_number.partner_id,
+        name="mask_number",
+    )
 
 
 @pms_api_router.put(
@@ -157,7 +166,11 @@ async def set_fiscal_number_contact_id_number(
     helper = env["pms_api_contact.contact_id_number_router.helper"].new()
     id_number = helper._get_id_number_for_contact(contact_id, idNumber_id)
     id_number.sudo().set_partner_id_field()
-    return ContactIdNumberSummary.from_res_partner_id_number(id_number)
+    return env["pms.api.contact.reveal"].shown(
+        ContactIdNumberSummary.from_res_partner_id_number(id_number),
+        id_number.partner_id,
+        name="mask_number",
+    )
 
 
 @pms_api_router.delete(

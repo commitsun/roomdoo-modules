@@ -139,14 +139,20 @@ class PmsApiListingLimits(models.AbstractModel):
         switch = (get_param(PARAM_MASK_CONTACT) or "1").strip().lower()
         if switch in ("0", "false", "no"):
             return False
+        return not self.contact_exempt()
+
+    @api.model
+    def contact_exempt(self):
+        """Whether the current user is one of the logins that get the contact
+        details in full, calling from one of the addresses listed for them."""
+        get_param = self.env["ir.config_parameter"].sudo().get_param
         exempt = {
             login.strip()
             for login in (get_param(PARAM_MASK_CONTACT_EXEMPT) or "").split(",")
             if login.strip()
         }
-        return not (
-            self.env.user.login in exempt
-            and self._called_from(PARAM_MASK_CONTACT_EXEMPT_ADDRESSES)
+        return self.env.user.login in exempt and self._called_from(
+            PARAM_MASK_CONTACT_EXEMPT_ADDRESSES
         )
 
     @api.model

@@ -428,6 +428,29 @@ stolen password, is not enough.</li>
 stored value, as a form does with what it was given, the stored value stays;
 any other hint is refused (HTTP 400). The legacy API drops any hint it gets.
 No email is sent to a masked address.</p>
+<p>Contacts shown in full. The endpoints that give the details of one contact,
+folio or guest, in either API, count the distinct contacts that each user sees
+in full in each clock hour; the listings never count. Past the limit, the log
+gets one line per user and hour,
+<tt class="docutils literal">contact reveal quota exceeded: <span class="pre">user=&lt;id&gt;</span> <span class="pre">count=&lt;n&gt;</span> <span class="pre">limit=&lt;l&gt;</span> <span class="pre">two_factor=&lt;bool&gt;</span> <span class="pre">mode=&lt;mode&gt;</span></tt>,
+and, when the limit is enforced, the details of any other contact come with the
+hints of the listings until the hour is over:</p>
+<ul class="simple">
+<li><tt class="docutils literal">pms_api_rest.contact_reveal_mode</tt> (default <tt class="docutils literal">log</tt>): <tt class="docutils literal">off</tt> counts
+nothing; <tt class="docutils literal">log</tt> counts and warns but hides nothing; <tt class="docutils literal">enforce</tt> also hides
+past the limit. Any other value works as <tt class="docutils literal">log</tt>.</li>
+<li><tt class="docutils literal">pms_api_rest.contact_reveal_limit_2fa</tt> (default <tt class="docutils literal">150</tt>): distinct
+contacts per hour for an account with two-factor authentication.</li>
+<li><tt class="docutils literal">pms_api_rest.contact_reveal_limit_no_2fa</tt> (default <tt class="docutils literal">20</tt>): the same for
+an account without it. <tt class="docutils literal">0</tt> with <tt class="docutils literal">enforce</tt> hides every detail from those
+accounts until they enable two-factor authentication.</li>
+</ul>
+<p>The logins exempt from the hints of the listings, calling from their
+addresses, are not counted. Only API requests count: scheduled actions, RPC
+and reports do not. A folio or a guest counts as its contact, or as itself
+when it has none, and each contact counts once per user and hour. The counts
+are kept in <tt class="docutils literal">pms.api.contact.reveal</tt> for 48 hours; the daily auto-vacuum
+removes older ones.</p>
 </div>
 <div class="section" id="bug-tracker">
 <h1><a class="toc-backref" href="#toc-entry-2">Bug Tracker</a></h1>

@@ -279,3 +279,59 @@ msgid ""
 msgstr ""
 "%(value)s está enmascarado: escribe el valor completo para cambiarlo, o "
 "déjalo como estaba."
+
+#. module: pms_api_rest
+#: model:ir.model,name:pms_api_rest.model_pms_api_contact_reveal
+msgid "Contact shown in full by the PMS API"
+msgstr "Contacto mostrado completo por la API del PMS"
+
+#. module: pms_api_rest
+#: model:ir.model.fields,field_description:pms_api_rest.field_pms_api_contact_reveal__user_id
+msgid "User"
+msgstr "Usuario"
+
+#. module: pms_api_rest
+#: model:ir.model.fields,field_description:pms_api_rest.field_pms_api_contact_reveal__hour
+msgid "Hour"
+msgstr "Hora"
+
+#. module: pms_api_rest
+#: model:ir.model.fields,help:pms_api_rest.field_pms_api_contact_reveal__hour
+msgid "Start of the hour, in UTC, in which the contact was shown."
+msgstr "Inicio de la hora, en UTC, en la que se mostró el contacto."
+
+#. module: pms_api_rest
+#: model:ir.model.fields,field_description:pms_api_rest.field_pms_api_contact_reveal__contact
+#: model:ir.model.fields.selection,name:pms_api_rest.selection__pms_api_contact_reveal__contact__res_partner
+msgid "Contact"
+msgstr "Contacto"
+
+#. module: pms_api_rest
+#: model:ir.model.fields,help:pms_api_rest.field_pms_api_contact_reveal__contact
+msgid "Contact shown, or the folio or the guest when they have none."
+msgstr "Contacto mostrado, o el folio o el huésped cuando no tienen."
+
+#. module: pms_api_rest
+#: model:ir.model.fields.selection,name:pms_api_rest.selection__pms_api_contact_reveal__contact__pms_folio
+msgid "Folio"
+msgstr "Folio"
+
+#. module: pms_api_rest
+#: model:ir.model.fields.selection,name:pms_api_rest.selection__pms_api_contact_reveal__contact__pms_checkin_partner
+msgid "Guest"
+msgstr "Huésped"
+
+#. module: pms_api_rest
+#: model:ir.model.fields,field_description:pms_api_rest.field_pms_api_contact_reveal__masked
+msgid "Masked"
+msgstr "Enmascarado"
+
+#. module: pms_api_rest
+#: model:ir.model.fields,help:pms_api_rest.field_pms_api_contact_reveal__masked
+msgid "Shown with hints only: the user was over the limit."
+msgstr "Mostrado solo con pistas: el usuario había superado el límite."
+
+#. module: pms_api_rest
+#: model:ir.model.constraint,message:pms_api_rest.constraint_pms_api_contact_reveal_contact_uniq
+msgid "A contact is counted once per user and hour."
+msgstr "Un contacto se cuenta una vez por usuario y hora."

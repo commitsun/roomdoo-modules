@@ -361,7 +361,10 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
         partners |= active_reservations.mapped(
             "checkin_partner_ids.partner_id"
         ).filtered("id")
-        return [ContactIdImageEmail.from_res_partner(p) for p in partners]
+        reveal = self.env["pms.api.contact.reveal"]
+        return [
+            reveal.shown(ContactIdImageEmail.from_res_partner(p), p) for p in partners
+        ]
 
     @api.model
     def extra_features(self):

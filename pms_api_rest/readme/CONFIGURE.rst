@@ -42,3 +42,27 @@ A hint is never stored. When a ``/pmsApi`` client sends back the hint of the
 stored value, as a form does with what it was given, the stored value stays;
 any other hint is refused (HTTP 400). The legacy API drops any hint it gets.
 No email is sent to a masked address.
+
+Contacts shown in full. The endpoints that give the details of one contact,
+folio or guest, in either API, count the distinct contacts that each user sees
+in full in each clock hour; the listings never count. Past the limit, the log
+gets one line per user and hour,
+``contact reveal quota exceeded: user=<id> count=<n> limit=<l> two_factor=<bool> mode=<mode>``,
+and, when the limit is enforced, the details of any other contact come with the
+hints of the listings until the hour is over:
+
+* ``pms_api_rest.contact_reveal_mode`` (default ``log``): ``off`` counts
+  nothing; ``log`` counts and warns but hides nothing; ``enforce`` also hides
+  past the limit. Any other value works as ``log``.
+* ``pms_api_rest.contact_reveal_limit_2fa`` (default ``150``): distinct
+  contacts per hour for an account with two-factor authentication.
+* ``pms_api_rest.contact_reveal_limit_no_2fa`` (default ``20``): the same for
+  an account without it. ``0`` with ``enforce`` hides every detail from those
+  accounts until they enable two-factor authentication.
+
+The logins exempt from the hints of the listings, calling from their
+addresses, are not counted. Only API requests count: scheduled actions, RPC
+and reports do not. A folio or a guest counts as its contact, or as itself
+when it has none, and each contact counts once per user and hour. The counts
+are kept in ``pms.api.contact.reveal`` for 48 hours; the daily auto-vacuum
+removes older ones.

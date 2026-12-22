@@ -124,7 +124,9 @@ async def contactDetail(
     instead."""
     helper = env["pms_api_contact.contact_router.helper"].new()
     partner = helper.get_or_404(contact_id)
-    return ContactDetail.from_res_partner(partner)
+    return env["pms.api.contact.reveal"].shown(
+        ContactDetail.from_res_partner(partner), partner
+    )
 
 
 @pms_api_router.post(
@@ -174,7 +176,9 @@ async def update_contact(
         helper.update_contact(contactData, contact_id)
     except _ContactProblem as problem:
         return problem.response
-    return ContactDetail.from_res_partner(contact)
+    return env["pms.api.contact.reveal"].shown(
+        ContactDetail.from_res_partner(contact), contact
+    )
 
 
 class PmsApiContactRouterHelper(models.AbstractModel):

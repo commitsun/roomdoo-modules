@@ -284,7 +284,10 @@ class PmsApiCheckinRouterHelper(models.AbstractModel):
     def get_partner_detail(self, folio_id, checkin_partner_id) -> CheckinPartnerDetail:
         folio = self._get_folio(folio_id)
         cp = self._get_checkin_partner_or_404(folio, checkin_partner_id)
-        return CheckinPartnerDetail(**self._present(self._partner_detail_values(cp)))
+        return self.env["pms.api.contact.reveal"].shown(
+            CheckinPartnerDetail(**self._present(self._partner_detail_values(cp))),
+            cp,
+        )
 
     def _partner_detail_values(self, cp):
         return {

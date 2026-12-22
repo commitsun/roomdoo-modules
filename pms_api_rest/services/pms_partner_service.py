@@ -632,7 +632,7 @@ class PmsPartnerService(Component):
         PmsPartnerService = self.env.datamodels["pms.partner.info"]
         if not partner:
             return PmsPartnerService()
-        return PmsPartnerService(
+        info = PmsPartnerService(
             id=partner.id,
             name=partner.name if partner.name else None,
             firstname=partner.firstname if partner.firstname else None,
@@ -719,6 +719,7 @@ class PmsPartnerService(Component):
             else None,
             tagIds=partner.category_id.ids if partner.category_id else [],
         )
+        return self.env["pms.api.contact.reveal"].shown(info, partner)
 
     @restapi.method(
         [
@@ -793,6 +794,7 @@ class PmsPartnerService(Component):
                     countryState=partner.residence_partner_id.state_id.id or None,
                 )
             )
+            self.env["pms.api.contact.reveal"].shown(partners[0], partner)
         return partners
 
     @restapi.method(
@@ -893,7 +895,7 @@ class PmsPartnerService(Component):
             return PmsPartnerInfo()
         else:
             pms_api_check_access(user=self.env.user, records=partner)
-            return PmsPartnerInfo(
+            info = PmsPartnerInfo(
                 id=partner.id,
                 name=partner.name if partner.name else None,
                 firstname=partner.firstname if partner.firstname else None,
@@ -968,6 +970,7 @@ class PmsPartnerService(Component):
                 if partner.invoice_to_agency
                 else None,
             )
+            return self.env["pms.api.contact.reveal"].shown(info, partner)
 
     def mapping_partner_values(self, pms_partner_info):
         self.env["pms.api.listing.limits"].forget_masked_contact(pms_partner_info)
