@@ -199,3 +199,19 @@ class TestListingContactMask(TestPms):
         vals = self._service("partners").mapping_partner_values(info)
         self.assertEqual(vals["email"], "new@example.org")
         self.assertNotIn("mobile", vals)
+
+    def test_a_document_hint_is_not_stored_in_a_guest(self):
+        info = self.env.datamodels["pms.checkin.partner.info"](
+            firstname="Mask", documentNumber="***567", mobile="600 123 789"
+        )
+        vals = self._service("reservations").mapping_checkin_partner_values(info)
+        self.assertNotIn("document_number", vals)
+        self.assertEqual(vals["mobile"], "600 123 789")
+
+    def test_a_vat_hint_is_not_stored_in_a_contact(self):
+        info = self.env.datamodels["pms.partner.info"](
+            firstname="Mask", isCompany=True, vatNumber="***678"
+        )
+        vals = self._service("partners").mapping_partner_values(info)
+        self.assertNotIn("vat", vals)
+        self.assertNotIn("aeat_identification", vals)

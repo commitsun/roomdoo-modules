@@ -1616,9 +1616,11 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
 
     def _resolve_free_emails(self, addresses):
         valid, invalid = [], []
+        limits = self.env["pms.api.listing.limits"]
         for address in addresses:
             normalized = tools.email_normalize(address)
-            if normalized:
+            # The hint of a masked address looks like one, but nobody reads it
+            if normalized and not limits.is_masked(address):
                 valid.append(normalized)
             else:
                 invalid.append(address)

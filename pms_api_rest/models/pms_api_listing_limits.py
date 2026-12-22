@@ -27,8 +27,18 @@ PARAM_MASK_CONTACT_EXEMPT_ADDRESSES = (
 # What a masked value carries in place of the hidden part. No real phone or
 # email does, which is how a hint is told apart when a client sends it back.
 MASK = "***"
-# Where a phone or an email comes in the data that API clients send.
-CONTACT_INPUTS = ("partnerEmail", "partnerPhone", "email", "mobile", "phone")
+# Where a phone, an email, a VAT or an identity document number comes in the
+# data that API clients send.
+CONTACT_INPUTS = (
+    "partnerEmail",
+    "partnerPhone",
+    "email",
+    "mobile",
+    "phone",
+    "vatNumber",
+    "documentNumber",
+    "document_number",
+)
 DEFAULT_LIMITS = {
     PARAM_MAX_PAGE_SIZE: 1000,
     PARAM_MAX_DAYS: 93,
@@ -198,6 +208,26 @@ class PmsApiListingLimits(models.AbstractModel):
             for name, value in vals.items()
             if not (name in CONTACT_INPUTS and self.is_masked(value))
         }
+
+    @api.model
+    def kept_hint(self, value, stored, mask):
+        """Whether `value`, a contact detail that a client sends to be stored,
+        is the hint that `mask` gives of the `stored` one: the client sends
+        back what a masked response gave it, so the stored value must stay. A
+        value that is not a hint is a new one, to be stored. Any other hint
+        can never be stored, and keeping the stored value instead would drop
+        what the user typed without a word: it is refused."""
+        if not self.is_masked(value):
+            return False
+        if stored and value.strip().casefold() == mask(stored).casefold():
+            return True
+        raise ValidationError(
+            _(
+                "%(value)s is masked: type the full value to change it, or leave "
+                "it as it was.",
+                value=value,
+            )
+        )
 
     @api.model
     def check_no_masked_address(self, addresses):

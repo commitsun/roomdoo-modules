@@ -269,3 +269,13 @@ msgid ""
 msgstr ""
 "Una dirección de correo está enmascarada, como la dan los listados: vuelve a "
 "abrir el folio para obtener la dirección completa."
+
+#. module: pms_api_rest
+#: code:addons/pms_api_rest/models/pms_api_listing_limits.py:0
+#, python-format
+msgid ""
+"%(value)s is masked: type the full value to change it, or leave it as it "
+"was."
+msgstr ""
+"%(value)s está enmascarado: escribe el valor completo para cambiarlo, o "
+"déjalo como estaba."

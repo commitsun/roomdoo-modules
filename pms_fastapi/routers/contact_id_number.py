@@ -229,10 +229,26 @@ class PmsApiContactIdNumberRouterHelper(models.AbstractModel):
             )
         return vals
 
+    def _without_kept_hint(self, vals, id_number=None):
+        """The values to write without the document number when it comes back
+        as the hint that a masked response gave of the stored one, which
+        stays. Any other hint is refused: a hint is never stored."""
+        limits = self.env["pms.api.listing.limits"]
+        stored = id_number.name if id_number else False
+        if "name" in vals and limits.kept_hint(
+            vals["name"], stored, limits.mask_number
+        ):
+            del vals["name"]
+        return vals
+
     def create_id_number(self, contact_id: int, data: ContactIdNumberInsert):
-        vals = self._prepare_create_id_number_vals(contact_id, data)
+        vals = self._without_kept_hint(
+            self._prepare_create_id_number_vals(contact_id, data)
+        )
         return self.env["res.partner.id_number"].sudo().create(vals)
 
     def write_id_number(self, idNumber, data: ContactIdNumberUpdate):
-        vals = self._prepare_update_id_number_vals(data)
+        vals = self._without_kept_hint(
+            self._prepare_update_id_number_vals(data), idNumber
+        )
         idNumber.write(vals)

@@ -37,3 +37,8 @@ folio or contact, one at a time:
   addresses or networks, separated by commas, that those logins must call from
   to be exempt. With none listed, nobody is exempt: a login alone, and so a
   stolen password, is not enough.
+
+A hint is never stored. When a ``/pmsApi`` client sends back the hint of the
+stored value, as a form does with what it was given, the stored value stays;
+any other hint is refused (HTTP 400). The legacy API drops any hint it gets.
+No email is sent to a masked address.

@@ -340,11 +340,44 @@ class PmsApiContactRouterHelper(models.AbstractModel):
         vals.update(self._prepare_name_vals(data, partner))
         return vals
 
+    def _without_kept_hints(self, vals, partner=None):
+        """The values to write without the contact details that come back as
+        the hint a masked response gave of the stored ones, which stay. Any
+        other hint is refused: a hint is never stored."""
+        limits = self.env["pms.api.listing.limits"]
+        masks = {
+            "email": limits.mask_email,
+            "phone": limits.mask_phone,
+            "mobile": limits.mask_phone,
+        }
+        for name, mask in masks.items():
+            stored = partner[name] if partner else False
+            if name in vals and limits.kept_hint(vals[name], stored, mask):
+                del vals[name]
+        return vals
+
+    def _fiscal_number_to_write(self, data, partner=None):
+        """The fiscal number of the payload, or False when it is the hint that
+        a masked response gave of the stored one: given no number,
+        set_fiscal_document_data keeps the stored one."""
+        number = data.fiscalIdNumber
+        limits = self.env["pms.api.listing.limits"]
+        if limits.is_masked(number):
+            stored = (
+                ContactDetail.from_res_partner(partner).fiscalIdNumber
+                if partner
+                else False
+            )
+            if limits.kept_hint(number, stored, limits.mask_number):
+                return False
+        return number
+
     def create_contact(self, data: ContactInsert):
-        vals = self._prepare_create_res_partner_vals(data)
+        vals = self._without_kept_hints(self._prepare_create_res_partner_vals(data))
+        fiscal_number = self._fiscal_number_to_write(data)
         res = self.env["res.partner"].sudo().create(vals)
-        if data.fiscalIdNumberType or data.fiscalIdNumber:
-            res.set_fiscal_document_data(data.fiscalIdNumber, data.fiscalIdNumberType)
+        if data.fiscalIdNumberType or fiscal_number:
+            res.set_fiscal_document_data(fiscal_number, data.fiscalIdNumberType)
         return res
 
     def _check_user_partner_email_change(self, partner, vals):
@@ -363,11 +396,12 @@ class PmsApiContactRouterHelper(models.AbstractModel):
 
     def update_contact(self, data: ContactUpdate, contact_id: int):
         partner = self.env["res.partner"].sudo().browse(contact_id)
-        vals = self._prepare_write_res_partner_vals(data, partner)
+        vals = self._without_kept_hints(
+            self._prepare_write_res_partner_vals(data, partner), partner
+        )
+        fiscal_number = self._fiscal_number_to_write(data, partner)
         self._check_user_partner_email_change(partner, vals)
         res = partner.write(vals)
-        if data.fiscalIdNumberType or data.fiscalIdNumber:
-            partner.set_fiscal_document_data(
-                data.fiscalIdNumber, data.fiscalIdNumberType
-            )
+        if data.fiscalIdNumberType or fiscal_number:
+            partner.set_fiscal_document_data(fiscal_number, data.fiscalIdNumberType)
         return res
