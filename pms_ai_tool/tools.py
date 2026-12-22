@@ -37,7 +37,6 @@ from datetime import date, datetime, timezone
 
 from psycopg2 import errors as pg_errors
 
-from odoo import _
 from odoo.exceptions import UserError
 from odoo.tools.misc import hmac as odoo_hmac
 
@@ -148,7 +147,12 @@ def guarded_tool(
             return _run_guarded(self, func, guard, kwargs)
 
         setattr(wrapper, GUARD_ATTR, guard)
-        return aitool(declared_schema, envelope_schema, required_inputs)(wrapper)
+        return aitool(
+            declared_schema,
+            envelope_schema,
+            required_inputs,
+            need="write" if write else "read",
+        )(wrapper)
 
     return decorator
 
@@ -191,12 +195,12 @@ def _check_property(name, spec):
         _check_property(f"{name}[]", spec.get("items") or {})
 
 
-def _validate_arguments(guard, kwargs):
+def _validate_arguments(env, guard, kwargs):
     properties = guard["input_schema"]
     unknown = sorted(set(kwargs) - set(properties))
     if unknown:
         raise UserError(
-            _("Unknown arguments: %(unknown)s. Accepted: %(accepted)s.")
+            env._("Unknown arguments: %(unknown)s. Accepted: %(accepted)s.")
             % {
                 "unknown": ", ".join(unknown),
                 "accepted": ", ".join(sorted(properties)) or "-",
@@ -206,68 +210,70 @@ def _validate_arguments(guard, kwargs):
     for name, value in kwargs.items():
         if value is None:
             continue
-        cleaned[name] = _validate_value(name, value, properties[name])
+        cleaned[name] = _validate_value(env, name, value, properties[name])
     missing = [name for name in guard["required"] if name not in cleaned]
     if missing:
-        raise UserError(_("Missing arguments: %s.") % ", ".join(missing))
+        raise UserError(env._("Missing arguments: %s.") % ", ".join(missing))
     return cleaned
 
 
-def _validate_value(name, value, spec):  # noqa: C901
+def _validate_value(env, name, value, spec):  # noqa: C901
     kind = spec["type"]
     if kind == "string":
         if not isinstance(value, str):
-            raise UserError(_("%s must be a text.") % name)
+            raise UserError(env._("%s must be a text.") % name)
         if spec.get("format") == "date":
             try:
                 return date.fromisoformat(value)
             except ValueError:
                 raise UserError(
-                    _("%s must be a date in YYYY-MM-DD format.") % name
+                    env._("%s must be a date in YYYY-MM-DD format.") % name
                 ) from None
         if spec.get("maxLength") and len(value) > spec["maxLength"]:
             raise UserError(
-                _("%(name)s is longer than %(limit)s characters.")
+                env._("%(name)s is longer than %(limit)s characters.")
                 % {"name": name, "limit": spec["maxLength"]}
             )
         if spec.get("pattern") and not re.fullmatch(spec["pattern"], value):
-            raise UserError(_("%s has an invalid format.") % name)
+            raise UserError(env._("%s has an invalid format.") % name)
     elif kind == "integer":
         if isinstance(value, bool) or not isinstance(value, int):
-            raise UserError(_("%s must be an integer.") % name)
+            raise UserError(env._("%s must be an integer.") % name)
     elif kind == "number":
         if isinstance(value, bool) or not isinstance(value, int | float):
-            raise UserError(_("%s must be a number.") % name)
+            raise UserError(env._("%s must be a number.") % name)
     elif kind == "boolean":
         if not isinstance(value, bool):
-            raise UserError(_("%s must be true or false.") % name)
+            raise UserError(env._("%s must be true or false.") % name)
     elif kind == "array":
         if not isinstance(value, list):
-            raise UserError(_("%s must be a list.") % name)
+            raise UserError(env._("%s must be a list.") % name)
         if len(value) > spec["maxItems"]:
             raise UserError(
-                _("%(name)s accepts at most %(limit)s items.")
+                env._("%(name)s accepts at most %(limit)s items.")
                 % {"name": name, "limit": spec["maxItems"]}
             )
         if len(value) < spec.get("minItems", 0):
             raise UserError(
-                _("%(name)s needs at least %(limit)s items.")
+                env._("%(name)s needs at least %(limit)s items.")
                 % {"name": name, "limit": spec["minItems"]}
             )
-        return [_validate_value(f"{name}[]", item, spec["items"]) for item in value]
+        return [
+            _validate_value(env, f"{name}[]", item, spec["items"]) for item in value
+        ]
     if "enum" in spec and value not in spec["enum"]:
         raise UserError(
-            _("%(name)s must be one of: %(values)s.")
+            env._("%(name)s must be one of: %(values)s.")
             % {"name": name, "values": ", ".join(map(str, spec["enum"]))}
         )
     if "minimum" in spec and value < spec["minimum"]:
         raise UserError(
-            _("%(name)s must be at least %(limit)s.")
+            env._("%(name)s must be at least %(limit)s.")
             % {"name": name, "limit": spec["minimum"]}
         )
     if "maximum" in spec and value > spec["maximum"]:
         raise UserError(
-            _("%(name)s must be at most %(limit)s.")
+            env._("%(name)s must be at most %(limit)s.")
             % {"name": name, "limit": spec["maximum"]}
         )
     return value
@@ -285,8 +291,8 @@ def _run_guarded(model, func, guard, kwargs):
         confirm = kwargs.pop("confirm", None)
         token = kwargs.pop("confirmation_token", None)
         if confirm is not None and not isinstance(confirm, bool):
-            raise UserError(_("confirm must be true or false."))
-    arguments = _validate_arguments(guard, kwargs)
+            raise UserError(env._("confirm must be true or false."))
+    arguments = _validate_arguments(env, guard, kwargs)
     timeout_ms = guard["timeout_ms"] or int(
         env["ir.config_parameter"].sudo().get_param(PARAM_TIMEOUT, DEFAULT_TIMEOUT_MS)
     )
@@ -303,11 +309,14 @@ def _run_guarded(model, func, guard, kwargs):
             response["confirmation"] = _make_confirmation(env, signature)
             if not _writes_enabled(env, tool):
                 response["warnings"].append(
-                    _("Changes are disabled for this tool: the confirmation will fail.")
+                    env._(
+                        "Changes are disabled for this tool: "
+                        "the confirmation will fail."
+                    )
                 )
             return response
         if not _writes_enabled(env, tool):
-            raise UserError(_("Changes are disabled for the tool %s.") % label)
+            raise UserError(env._("Changes are disabled for the tool %s.") % label)
         _verify_confirmation(env, token, signature)
         with _guarded_transaction(env, False, timeout_ms):
             # Spent with the change itself: if the change fails, the token
@@ -319,7 +328,7 @@ def _run_guarded(model, func, guard, kwargs):
         raise
     except pg_errors.QueryCanceled:
         raise UserError(
-            _(
+            env._(
                 "The query took longer than %s seconds and was cancelled. "
                 "Narrow the period or the hotels and try again."
             )
@@ -328,13 +337,15 @@ def _run_guarded(model, func, guard, kwargs):
     except pg_errors.ReadOnlySqlTransaction:
         _logger.exception("AI tool %s tried to write", label)
         raise UserError(
-            _("The tool %s tried to change data and was stopped; nothing was saved.")
+            env._(
+                "The tool %s tried to change data and was stopped; nothing was saved."
+            )
             % label
         ) from None
     except Exception:
         _logger.exception("AI tool %s failed", label)
         raise UserError(
-            _("Internal error in the tool %s. It has been logged.") % label
+            env._("Internal error in the tool %s. It has been logged.") % label
         ) from None
 
 
@@ -346,12 +357,9 @@ def _guarded_transaction(env, read_only, timeout_ms):
     timeout. Write blocks are released, so the timeout is reset by hand.
     """
     cr = env.cr
-    # Leave nothing pending for the read-only block: flushing some fields can
-    # queue the recomputation of others, so flush until nothing is left.
-    for _attempt in range(10):
-        env.flush_all()
-        if not env.fields_to_compute() and not env.cache.get_dirty_fields():
-            break
+    # Leave nothing pending for the read-only block. flush_all() recomputes
+    # and flushes until nothing is left.
+    env.flush_all()
     cr.execute("SHOW statement_timeout")
     previous_timeout = cr.fetchone()[0]
     savepoint = cr.savepoint()
@@ -451,7 +459,7 @@ def _make_confirmation(env, signature):
     return {
         "required": True,
         "expires_at": datetime.fromtimestamp(expires_at, timezone.utc).isoformat(),
-        "instructions": _(
+        "instructions": env._(
             "Show this preview to the user. Only if they approve it, call the "
             "tool again with exactly the same arguments plus confirm=true and "
             "this confirmation_token."
@@ -463,21 +471,23 @@ def _make_confirmation(env, signature):
 def _verify_confirmation(env, token, signature):
     if not token:
         raise UserError(
-            _("Missing confirmation_token: call the tool with confirm=false first.")
+            env._("Missing confirmation_token: call the tool with confirm=false first.")
         )
     try:
         expires_str, received = token.split(".", 1)
         expires_at = int(expires_str)
     except ValueError:
         raise UserError(
-            _("Invalid confirmation_token: preview the change again.")
+            env._("Invalid confirmation_token: preview the change again.")
         ) from None
     if time.time() > expires_at:
-        raise UserError(_("The confirmation has expired: preview the change again."))
+        raise UserError(
+            env._("The confirmation has expired: preview the change again.")
+        )
     expected = _sign(env, signature, expires_at)
     if not hmac_lib.compare_digest(received.encode(), expected.encode()):
         raise UserError(
-            _(
+            env._(
                 "The confirmation does not match: the arguments, the user or the "
                 "data changed since the preview. Preview the change again."
             )

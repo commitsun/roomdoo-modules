@@ -1,4 +1,4 @@
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import AccessError
 
 from ..tools import TOOL_CONTEXT_KEY, get_guard
@@ -50,10 +50,15 @@ class AiTool(models.Model):
             return False
         return not allowed_users or self.env.user in allowed_users
 
+    def _ai_allowed(self):
+        return super()._ai_allowed() and self._pms_ai_is_allowed()
+
     def _execute_tool(self, *args, record=None, **kwargs):
         self.ensure_one()
         if not self._pms_ai_is_allowed():
-            raise AccessError(_("You are not allowed to use the tool %s.") % self.name)
+            raise AccessError(
+                self.env._("You are not allowed to use the tool %s.") % self.name
+            )
         tool = self.with_context(**{TOOL_CONTEXT_KEY: self.id})
         return super(AiTool, tool)._execute_tool(*args, record=record, **kwargs)
 

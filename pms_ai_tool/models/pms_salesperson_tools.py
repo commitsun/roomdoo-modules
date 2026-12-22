@@ -2,7 +2,7 @@ import re
 from collections import defaultdict
 from datetime import timedelta
 
-from odoo import _, api, models
+from odoo import api, models
 from odoo.exceptions import UserError
 
 from ..tools import guarded_tool
@@ -247,7 +247,7 @@ class PmsAiTools(models.AbstractModel):
             salesperson_ids = [int(uid) for uid in re.findall(r"\d+", param)]
         if not salesperson_ids:
             raise UserError(
-                _(
+                self.env._(
                     "No salespeople given: pass salesperson_ids or set the system "
                     "parameter %s."
                 )
@@ -257,7 +257,7 @@ class PmsAiTools(models.AbstractModel):
         missing = set(salesperson_ids) - set(users.ids)
         if missing:
             raise UserError(
-                _("Unknown salesperson users: %s.")
+                self.env._("Unknown salesperson users: %s.")
                 % ", ".join(map(str, sorted(missing)))
             )
         return users
@@ -265,7 +265,7 @@ class PmsAiTools(models.AbstractModel):
     @api.model
     def _ai_salesperson_definitions(self):
         return [
-            _(
+            self.env._(
                 "Salesperson: the user set as Salesperson on the company of the "
                 "customer or of the agency."
             ),
@@ -334,7 +334,7 @@ class PmsAiTools(models.AbstractModel):
         warnings = []
         if zero_folios:
             warnings.append(
-                _(
+                self.env._(
                     "%(folios)s folios whose stay is worth 0 (%(nights)s nights) are "
                     "counted in nights and production but left out of the ADR: "
                     "they are usually invoiced outside the PMS or courtesies."
@@ -342,25 +342,27 @@ class PmsAiTools(models.AbstractModel):
                 % {"folios": zero_folios, "nights": zero_nights}
             )
         return {
-            "summary": _("Production of %(count)s salespeople from %(from)s to %(to)s.")
+            "summary": self.env._(
+                "Production of %(count)s salespeople from %(from)s to %(to)s."
+            )
             % {"count": len(users), "from": date_from, "to": date_to},
             "period": period,
             "definitions": self._ai_salesperson_definitions()
             + [
-                _(
+                self.env._(
                     "Production attribution: the salesperson of the folio's agency "
                     "and, if it has none, that of the customer company "
                     "(by_channel 'agency' / 'company')."
                 ),
-                _(
+                self.env._(
                     "Nights: room nights dated in the period that occupy "
                     "availability in normal reservations of folios not cancelled."
                 ),
-                _(
+                self.env._(
                     "Production: final night price stored in the PMS (after "
                     "discounts); it includes taxes when the room prices do."
                 ),
-                _(
+                self.env._(
                     "ADR: production / nights, leaving out folios whose whole stay "
                     "is worth 0. Consolidated group folios do count."
                 ),
@@ -417,7 +419,7 @@ class PmsAiTools(models.AbstractModel):
             negative = [r for r in customers if r["net"] < 0]
             if negative:
                 warnings.append(
-                    _(
+                    self.env._(
                         "%(name)s: %(count)s customers have a negative total (more "
                         "refunds than invoices in the period)."
                     )
@@ -449,22 +451,22 @@ class PmsAiTools(models.AbstractModel):
                 }
             )
         return {
-            "summary": _(
+            "summary": self.env._(
                 "Top customers of %(count)s salespeople from %(from)s to %(to)s."
             )
             % {"count": len(users), "from": date_from, "to": date_to},
             "period": period,
             "definitions": self._ai_salesperson_definitions()
             + [
-                _(
+                self.env._(
                     "Invoicing attribution: the salesperson of the invoiced company "
                     "(commercial partner of the invoice)."
                 ),
-                _(
+                self.env._(
                     "Invoiced: untaxed amount of the posted customer invoices dated "
                     "in the period minus their refunds."
                 ),
-                _(
+                self.env._(
                     "dependency: the customer is more than %(pct)s%% of what the "
                     "salesperson invoiced. self_employed: the tax id is a natural "
                     "person's (DNI/NIE)."
@@ -547,33 +549,35 @@ class PmsAiTools(models.AbstractModel):
                 }
             )
         return {
-            "summary": _("Portfolio of %(count)s salespeople on %(date)s.")
+            "summary": self.env._("Portfolio of %(count)s salespeople on %(date)s.")
             % {"count": len(users), "date": date_to},
             "period": dict(period, active_from=active_from),
             "definitions": self._ai_salesperson_definitions()
             + [
-                _(
+                self.env._(
                     "Assigned companies: active companies with the salesperson set. "
                     "Active: they have a folio not cancelled dated in the last "
                     "%(weeks)s weeks, as customer or agency."
                 )
                 % {"weeks": active_weeks},
-                _(
+                self.env._(
                     "New companies: companies the salesperson created in Odoo between "
                     "date_from and date_to (it is not the same as assigned)."
                 ),
-                _(
+                self.env._(
                     "Overdue: posted customer invoices of the last 365 days due on "
                     "or before date_to and not fully paid, residual amount."
                 ),
-                _(
+                self.env._(
                     "Overdue paid on the folio: overdue invoices whose folios hold a "
                     "payment of the same customer still open on the receivable "
                     "account, up to the invoice residual; each payment counts once, "
                     "for the invoice due first. The money arrived but was not "
                     "applied."
                 ),
-                _("Dates of folios and companies are taken in the time zone %s.")
+                self.env._(
+                    "Dates of folios and companies are taken in the time zone %s."
+                )
                 % self._ai_timezone(),
             ],
             "warnings": [],
@@ -671,14 +675,16 @@ class PmsAiTools(models.AbstractModel):
         warnings = []
         if seasonal_total:
             warnings.append(
-                _(
+                self.env._(
                     "%s cooling companies had no folios in the same weeks last year "
                     "either: it may be seasonality rather than a lost customer."
                 )
                 % seasonal_total
             )
         return {
-            "summary": _("Cooling companies of %(count)s salespeople on %(date)s.")
+            "summary": self.env._(
+                "Cooling companies of %(count)s salespeople on %(date)s."
+            )
             % {"count": len(users), "date": date_to},
             "period": {
                 "date_to": date_to,
@@ -688,14 +694,14 @@ class PmsAiTools(models.AbstractModel):
             },
             "definitions": self._ai_salesperson_definitions()
             + [
-                _(
+                self.env._(
                     "Cooling company: an assigned company with at least %(min)s "
                     "folios not cancelled in the 12 months before the last "
                     "%(weeks)s weeks and none in those weeks, as customer or "
                     "agency, by folio date."
                 )
                 % {"min": min_folios, "weeks": recent_weeks},
-                _(
+                self.env._(
                     "maybe_seasonal: it had no folios in the same weeks last year "
                     "either. self_employed: the tax id is a natural person's."
                 ),

@@ -1,7 +1,7 @@
 import re
 from collections import defaultdict
 
-from odoo import _, api, models
+from odoo import api, models
 from odoo.exceptions import UserError
 
 from ..tools import guarded_tool
@@ -64,14 +64,17 @@ class PmsAiTools(models.AbstractModel):
             product_ids = [int(pid) for pid in re.findall(r"\d+", param)]
         if not product_ids:
             raise UserError(
-                _("No product given: pass product_ids or set the system parameter %s.")
+                self.env._(
+                    "No product given: pass product_ids or set the system parameter %s."
+                )
                 % PARAM_PRODUCTS
             )
         products = self.env["product.product"].browse(product_ids).exists()
         missing = set(product_ids) - set(products.ids)
         if missing:
             raise UserError(
-                _("Unknown products: %s.") % ", ".join(map(str, sorted(missing)))
+                self.env._("Unknown products: %s.")
+                % ", ".join(map(str, sorted(missing)))
             )
         return products
 
@@ -138,7 +141,7 @@ class PmsAiTools(models.AbstractModel):
         warnings = []
         if totals["outside_stay"]:
             warnings.append(
-                _(
+                self.env._(
                     "%s service lines fall outside the stay of their reservation "
                     "(probably loaded by hand on another day): they are not "
                     "counted. Review them with the hotel."
@@ -147,7 +150,7 @@ class PmsAiTools(models.AbstractModel):
             )
         if repeated:
             warnings.append(
-                _(
+                self.env._(
                     "%s service lines repeat a night that already has the service "
                     "(loaded twice): each night is counted once."
                 )
@@ -159,14 +162,14 @@ class PmsAiTools(models.AbstractModel):
         )
         if odd_products:
             warnings.append(
-                _(
+                self.env._(
                     "The rules assume products charged per night before or after "
                     "it; check the result for: %s."
                 )
                 % ", ".join(odd_products.mapped("display_name"))
             )
         return {
-            "summary": _(
+            "summary": self.env._(
                 "%(nights)s nights with the service; left out: %(one)s in one-night "
                 "stays, %(last)s on the last night, %(cancel)s in cancelled "
                 "reservations; %(outside)s lines outside the stay."
@@ -180,21 +183,21 @@ class PmsAiTools(models.AbstractModel):
             },
             "period": period,
             "definitions": [
-                _(
+                self.env._(
                     "Night: a room and night (reservation and date) with a service "
                     "line of the products dated in the period with a quantity above "
                     "0; counted once whatever the quantity or the number of lines."
                 ),
-                _(
+                self.env._(
                     "Left out: reservations of one night, the line of the last "
                     "night of the stay and cancelled reservations."
                 ),
-                _(
+                self.env._(
                     "Last night: for a product consumed after the night, the line "
                     "dated on the checkout date; consumed before the night, the line "
                     "of the day before the checkout."
                 ),
-                _(
+                self.env._(
                     "Outside the stay: a line whose date is not one of the nights "
                     "of its reservation for that product setting."
                 ),

@@ -11,8 +11,9 @@ System parameters, all optional:
   Each write tool must also have *Write enabled* ticked.
 - `pms_ai_tool.log_max_chars`: size kept of each request, response and
   error in the MCP log (4000).
-- `pms_ai_tool.log_retention_days`: age at which MCP logs are purged
-  (90).
+
+ai_oca_mcp purges the MCP logs after `ai_oca_mcp.log_retention_days`
+days (90).
 
 In *AI \> AI Tool*, set the users allowed to run each tool. Create one
 MCP server per person with the tools they need, and a key for that

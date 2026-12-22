@@ -191,6 +191,22 @@ class TestGuardedTool(PmsAiToolTestMixin, TransactionCase):
             self._confirm(token)
         self.assertEqual(self._db_ref(), "orig")
 
+    def test_spent_confirmations_are_purged_after_two_days(self):
+        confirmations = self.env["pms.ai.confirmation"]
+        old, recent = confirmations.create(
+            [{"token_hash": "old"}, {"token_hash": "recent"}]
+        )
+        for confirmation, days in ((old, 3), (recent, 1)):
+            self.env.cr.execute(
+                "UPDATE pms_ai_confirmation SET create_date = "
+                "(now() AT TIME ZONE 'UTC') - %s * interval '1 day' WHERE id = %s",
+                [days, confirmation.id],
+            )
+        confirmations.invalidate_model(["create_date"])
+        confirmations._gc_spent()
+        self.assertFalse(old.exists())
+        self.assertTrue(recent.exists())
+
     def test_confirmation_is_bound_to_the_environment(self):
         token = self._preview_token()
         params = self.env["ir.config_parameter"].sudo()

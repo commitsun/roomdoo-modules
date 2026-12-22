@@ -1,7 +1,7 @@
 from collections import defaultdict
 from datetime import timedelta
 
-from odoo import _, models
+from odoo import models
 
 from ..tools import guarded_tool
 
@@ -202,7 +202,9 @@ class PmsAiTools(models.AbstractModel):
         channel_rows = sorted(
             (
                 {
-                    "channel": channel_info.get(channel_id, (_("No channel"), ""))[0],
+                    "channel": channel_info.get(
+                        channel_id, (self.env._("No channel"), "")
+                    )[0],
                     "channel_type": channel_info.get(channel_id, ("", ""))[1],
                     **_metrics(counters),
                 }
@@ -215,21 +217,21 @@ class PmsAiTools(models.AbstractModel):
         warnings = []
         if totals["zero_price_nights"]:
             warnings.append(
-                _(
+                self.env._(
                     "%(nights)s nights have a price of 0. They count in the "
                     "denominator, so they lower the share of discounted nights."
                 )
                 % {"nights": totals["zero_price_nights"]}
             )
         warnings.append(
-            _(
+            self.env._(
                 "The discount field does not tell whether a person or an "
                 "automatic rule set it: channels can send discounts too."
             )
         )
         totals_metrics = _metrics(totals)
         return {
-            "summary": _(
+            "summary": self.env._(
                 "%(pct)s%% of %(nights)s nights had a discount, %(amount)s "
                 "discounted; %(n50)s nights at 50%% or more (%(n100)s at 100%%)."
             )
@@ -242,24 +244,24 @@ class PmsAiTools(models.AbstractModel):
             },
             "period": dict(period, days=days, history=history),
             "definitions": [
-                _(
+                self.env._(
                     "Nights: reservation lines dated in the period that occupy "
                     "availability (neither cancelled nor resold) of normal "
                     "reservations (staff and out of service are left out)."
                 ),
-                _(
+                self.env._(
                     "Discounted night: discount above 0%. The share is "
                     "measured over all the nights, including those priced at 0."
                 ),
-                _(
+                self.env._(
                     "Discount amount: night price minus final price, as stored "
                     "in the PMS; it includes taxes when the room prices do."
                 ),
-                _(
+                self.env._(
                     "Nights at 100% are reported apart as well "
                     "(discount_amount_100), since they are usually invitations."
                 ),
-                _(
+                self.env._(
                     "History: the same property over the %(periods)s previous "
                     "periods of the same length; change_pct_points compares "
                     "the share of discounted nights with their average."

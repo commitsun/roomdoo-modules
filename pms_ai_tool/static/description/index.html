@@ -431,9 +431,9 @@ seconds (600).</li>
 all. Each write tool must also have <em>Write enabled</em> ticked.</li>
 <li><tt class="docutils literal">pms_ai_tool.log_max_chars</tt>: size kept of each request, response and
 error in the MCP log (4000).</li>
-<li><tt class="docutils literal">pms_ai_tool.log_retention_days</tt>: age at which MCP logs are purged
-(90).</li>
 </ul>
+<p>ai_oca_mcp purges the MCP logs after <tt class="docutils literal">ai_oca_mcp.log_retention_days</tt>
+days (90).</p>
 <p>In <em>AI &gt; AI Tool</em>, set the users allowed to run each tool. Create one
 MCP server per person with the tools they need, and a key for that
 person with an expiration date.</p>

@@ -1,8 +1,6 @@
-from datetime import datetime, time, timedelta
+from datetime import datetime, time, timedelta, timezone
 
-import pytz
-
-from odoo import _, api, models
+from odoo import api, models
 from odoo.exceptions import AccessError, UserError
 
 PARAM_MAX_ROWS = "pms_ai_tool.max_rows"
@@ -32,7 +30,7 @@ class PmsAiTools(models.AbstractModel):
         foreign = set(property_ids) - set(allowed.ids)
         if foreign:
             raise AccessError(
-                _("You have no access to the properties %s.")
+                self.env._("You have no access to the properties %s.")
                 % ", ".join(map(str, sorted(foreign)))
             )
         return list(property_ids)
@@ -44,9 +42,11 @@ class PmsAiTools(models.AbstractModel):
     @api.model
     def _ai_check_period(self, date_from, date_to, max_days):
         if date_to < date_from:
-            raise UserError(_("The end date is earlier than the start date."))
+            raise UserError(self.env._("The end date is earlier than the start date."))
         if (date_to - date_from).days + 1 > max_days:
-            raise UserError(_("The period cannot be longer than %s days.") % max_days)
+            raise UserError(
+                self.env._("The period cannot be longer than %s days.") % max_days
+            )
         return {"date_from": date_from, "date_to": date_to}
 
     @api.model
@@ -64,7 +64,7 @@ class PmsAiTools(models.AbstractModel):
         limit = self._ai_max_rows(limit)
         if len(rows) > limit:
             warnings.append(
-                _("Only the first %(shown)s of %(total)s rows are shown.")
+                self.env._("Only the first %(shown)s of %(total)s rows are shown.")
                 % {"shown": limit, "total": len(rows)}
             )
         return rows[:limit]
@@ -77,7 +77,7 @@ class PmsAiTools(models.AbstractModel):
 
     @api.model
     def _ai_timezone(self):
-        return self.env.context.get("tz") or self.env.user.tz or "UTC"
+        return self.env.tz.zone
 
     @api.model
     def _ai_utc_bounds(self, date_from, date_to):
@@ -86,10 +86,10 @@ class PmsAiTools(models.AbstractModel):
         Compare datetime columns with these instead of casting them to a date:
         the cast takes the UTC day and keeps Postgres from using the index.
         """
-        tz = pytz.timezone(self._ai_timezone())
+        tz = self.env.tz
 
         def utc(day):
             local = tz.localize(datetime.combine(day, time.min))
-            return local.astimezone(pytz.utc).replace(tzinfo=None)
+            return local.astimezone(timezone.utc).replace(tzinfo=None)
 
         return utc(date_from), utc(date_to + timedelta(days=1))

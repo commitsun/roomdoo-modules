@@ -1,11 +1,9 @@
 import json
-from datetime import timedelta
 
-from odoo import fields
 from odoo.tests.common import HttpCase, tagged
 from odoo.tools import mute_logger
 
-from ..models.mcp_server_key import PARAM_LOG_MAX_CHARS
+from ..models.mcp_server_access import PARAM_LOG_MAX_CHARS
 from .common import PmsAiToolTestMixin
 
 
@@ -26,9 +24,7 @@ class TestMcp(PmsAiToolTestMixin, HttpCase):
             .with_context(default_server_id=cls.server.id)
             .create({"name": "AI test key", "user_id": cls.user_a.id})
         )
-        wizard.generate_key()
-        cls.key = wizard.key_id
-        cls.secret = wizard.key
+        cls.secret = wizard.generate_key()["params"]["message"]
 
     def setUp(self):
         super().setUp()
@@ -36,7 +32,7 @@ class TestMcp(PmsAiToolTestMixin, HttpCase):
         # holds several of them.
         self.authenticate(None, None)
 
-    def _post(self, method, params=None):
+    def _post(self, method, params=None, secret=None):
         payload = {"jsonrpc": "2.0", "id": "1", "method": method}
         if params is not None:
             payload["params"] = params
@@ -45,14 +41,20 @@ class TestMcp(PmsAiToolTestMixin, HttpCase):
             data=json.dumps(payload),
             headers={
                 "Content-Type": "application/json",
-                "Authorization": f"Bearer {self.secret}",
+                "Authorization": f"Bearer {secret or self.secret}",
             },
         )
         self.assertEqual(response.status_code, 200)
         return response.json()
 
-    def _call(self, name, **arguments):
-        return self._post("tools/call", {"name": name, "arguments": arguments})
+    def _call(self, name, secret=None, **arguments):
+        return self._post(
+            "tools/call", {"name": name, "arguments": arguments}, secret=secret
+        )
+
+    def _tool_error(self, response):
+        self.assertTrue(response["result"]["isError"])
+        return response["result"]["content"][0]["text"]
 
     def _last_log(self):
         return self.env["mcp.server.log"].search(
@@ -97,14 +99,15 @@ class TestMcp(PmsAiToolTestMixin, HttpCase):
     def test_errors_are_plain_and_logged(self):
         with mute_logger("odoo.addons.pms_ai_tool.tools"):
             response = self._call("crash")
-        self.assertIn("Internal error", response["error"]["message"])
-        self.assertNotIn("Traceback", response["error"]["message"])
+        message = self._tool_error(response)
+        self.assertIn("Internal error", message)
+        self.assertNotIn("Traceback", message)
         self.assertIn("Internal error", self._last_log().error)
 
     def test_read_tool_cannot_write_over_http(self):
         with mute_logger("odoo.addons.pms_ai_tool.tools", "odoo.sql_db"):
             response = self._call("sneaky_write", partner_id=self.partner.id, via="sql")
-        self.assertIn("nothing was saved", response["error"]["message"])
+        self.assertIn("nothing was saved", self._tool_error(response))
         self.partner.invalidate_recordset(["ref"])
         self.assertEqual(self.partner.ref, "orig")
 
@@ -126,29 +129,30 @@ class TestMcp(PmsAiToolTestMixin, HttpCase):
         self.partner.invalidate_recordset(["ref"])
         self.assertEqual(self.partner.ref, "new")
 
-    def _assert_cut(self):
-        response = self._post("tools/list")
-        self.assertEqual(response["error"]["message"], "Connection failed")
-
-    def test_archiving_the_server_cuts_access_at_once(self):
-        self.assertIn("result", self._post("tools/list"))
-        self.server.active = False
-        self._assert_cut()
-
-    def test_expiring_the_key_cuts_access_at_once(self):
-        self.assertIn("result", self._post("tools/list"))
-        self.key.expiration_date = fields.Datetime.now() - timedelta(minutes=1)
-        self._assert_cut()
-
-    def test_deleting_the_key_cuts_access_at_once(self):
-        self.assertIn("result", self._post("tools/list"))
-        self.key.unlink()
-        self._assert_cut()
-
-    def test_old_logs_are_purged(self):
-        self._call("echo", date_from="2026-09-21")
-        recent = self._last_log()
-        old = recent.copy({"date": fields.Datetime.now() - timedelta(days=91)})
-        self.env["mcp.server.log"]._cron_purge_old_logs()
-        self.assertTrue(recent.exists())
-        self.assertFalse(old.exists())
+    def test_oauth_connection_is_filtered_and_logged_as_its_user(self):
+        self.server.allow_oauth = True
+        client = self.env["mcp.oauth.client"].create(
+            {
+                "name": "AI test client",
+                "redirect_uris": "https://client.example/callback",
+                "state": "approved",
+            }
+        )
+        connection = self.env["mcp.oauth.token"]._connect(
+            client, self.user_b, self.server
+        )
+        secret = connection._issue_tokens()["access_token"]
+        self.tools["echo"].allowed_user_ids = self.user_a
+        names = {
+            tool["name"]
+            for tool in self._post("tools/list", secret=secret)["result"]["tools"]
+        }
+        self.assertNotIn("echo", names)
+        self.assertNotIn("set_ref", names)
+        self.assertIn("slow", names)
+        self._call("personal", secret=secret)
+        log = self._last_log()
+        self.assertEqual(log.oauth_token_id, connection)
+        self.assertEqual(log.tool_name, "personal")
+        self.assertEqual(log.user_id, self.user_b)
+        self.assertNotIn("Jane Doe", log.response)

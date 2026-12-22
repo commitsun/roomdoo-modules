@@ -3,7 +3,7 @@ from hashlib import sha256
 
 import psycopg2
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import mute_logger
 
@@ -19,13 +19,10 @@ class PmsAiConfirmation(models.Model):
     tool = fields.Char(readonly=True)
     user_id = fields.Many2one("res.users", readonly=True)
 
-    _sql_constraints = [
-        (
-            "token_hash_uniq",
-            "unique(token_hash)",
-            "This confirmation was already used.",
-        ),
-    ]
+    _token_hash_uniq = models.Constraint(
+        "unique(token_hash)",
+        "This confirmation was already used.",
+    )
 
     @api.model
     def _consume(self, token, tool):
@@ -40,14 +37,14 @@ class PmsAiConfirmation(models.Model):
                 )
         except psycopg2.IntegrityError:
             raise UserError(
-                _(
+                self.env._(
                     "This confirmation was already used: preview the change "
                     "again if it is still needed."
                 )
             ) from None
 
-    @api.model
-    def _purge(self):
+    @api.autovacuum
+    def _gc_spent(self):
         """Spent tokens only matter while they are valid (minutes)."""
         limit = fields.Datetime.now() - timedelta(days=2)
         self.sudo().search([("create_date", "<", limit)]).unlink()

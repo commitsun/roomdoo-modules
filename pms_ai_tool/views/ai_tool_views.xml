@@ -14,7 +14,7 @@
                 <field
                     name="write_enabled"
                     groups="base.group_system"
-                    attrs="{'invisible': [('guard_mode', '!=', 'write')]}"
+                    invisible="guard_mode != 'write'"
                 />
             </field>
         </field>
@@ -22,7 +22,7 @@
 
     <record id="ai_tool_tree_view" model="ir.ui.view">
         <field name="model">ai.tool</field>
-        <field name="inherit_id" ref="ai_tool.ai_tool_tree_view" />
+        <field name="inherit_id" ref="ai_tool.ai_tool_list_view" />
         <field name="arch" type="xml">
             <field name="name" position="after">
                 <field name="guard_mode" />

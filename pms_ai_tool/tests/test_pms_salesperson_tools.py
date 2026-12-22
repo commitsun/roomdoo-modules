@@ -17,15 +17,10 @@ class TestPmsSalespersonTools(TransactionCase):
         # The invoices below need a sale journal, which only exists with a chart
         # of accounts; CI databases may have none.
         company = cls.env.ref("base.main_company")
-        if not company.chart_template_id:
-            coa = cls.env.ref("l10n_generic_coa.configurable_chart_template", False)
-            if not coa:
-                coa = cls.env["account.chart.template"].search(
-                    [("visible", "=", True)], limit=1
-                )
-            if not coa:
-                cls.skipTest(cls, "No chart of accounts available.")
-            coa.try_loading(company=company, install_demo=False)
+        if not company.chart_template:
+            cls.env["account.chart.template"].try_loading(
+                "generic_coa", company=company, install_demo=False
+            )
         plan = cls.env["pms.availability.plan"].create({"name": "AI plan"})
         pricelist = cls.env["product.pricelist"].create(
             {
