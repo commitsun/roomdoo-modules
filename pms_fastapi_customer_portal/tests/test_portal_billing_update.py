@@ -800,7 +800,21 @@ class TestPortalBillingUpdate(CommonTestPortalBilling):
         state = self.env["res.country.state"].search(
             [("country_id", "=", usa.id)], limit=1
         )
-        for number in ("%", "US%", "US1234_", "US1234\\5"):
+        for number in (
+            "%",
+            "US%",
+            "US1234_",
+            "US1234\\5",
+            "US1234\\",
+            # The ``unaccent`` extension of PostgreSQL turns them into the
+            # ones above.
+            "US1234\u2216",
+            "US1234\ufe68",
+            "US1234\uff3c",
+            "US\ufe6a",
+            "US\uff05",
+            "US1234\uff3f",
+        ):
             with self.subTest(number=number):
                 typed = self._other_input(
                     fiscalDocumentNumber=number, countryId=usa.id, stateId=state.id

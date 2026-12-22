@@ -89,6 +89,13 @@ A name or a document number over 200 characters answers ``422`` with a problem
 of type ``/errors/guest-invalid``, whether a contact holds the document or not:
 the contact made when none holds it could not be saved with a longer name.
 
+So does a document number with ``\``, which the search of the contacts would
+reject only when a number starts with the text before it, or with a character
+that the ``unaccent`` extension of PostgreSQL turns into ``\``, ``%`` or ``_``.
+And so does clearing both the first name and the last name of a guest that has
+one of them, as only a guest whose document no contact holds has a contact, and
+a contact cannot be left without a name.
+
 Each guest may ask for 5 document scans from the portal. Every scan of a
 guest that can be modified counts, whether the document is read or not, and
 the count is kept on the guest (*Portal document scans*). Once it is reached,
@@ -178,9 +185,10 @@ with a problem of type ``/errors/billing-invalid`` whose ``errors`` hold a
 ``field`` and a ``code`` each: ``unknownRecipient`` (not listed for the folio),
 ``recipientWithoutDocument`` (not ``selectable``), ``required`` (a missing
 field, or an unknown fiscal document type or country), ``tooLong`` (a text
-over 200 characters), ``invalidState``,
-``invalidVat`` (a VAT that fails the check of ``base_vat`` for the country, or
-with ``%``, ``_`` or ``\``) and, with a localization, its own codes.
+over 200 characters), ``invalidState``, ``invalidVat`` (a VAT that fails the
+check of ``base_vat`` for the country, or with ``%``, ``_``, ``\`` or a
+character that ``unaccent`` turns into them) and, with a localization, its own
+codes.
 
 Choosing a person invoices the folio to its contact with a document, or else
 to the contact that has the document of its check-in, as an identity document

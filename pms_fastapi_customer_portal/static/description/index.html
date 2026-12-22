@@ -429,6 +429,12 @@ check-in still rejects such a number.</p>
 <p>A name or a document number over 200 characters answers <tt class="docutils literal">422</tt> with a problem
 of type <tt class="docutils literal"><span class="pre">/errors/guest-invalid</span></tt>, whether a contact holds the document or not:
 the contact made when none holds it could not be saved with a longer name.</p>
+<p>So does a document number with <tt class="docutils literal">\</tt>, which the search of the contacts would
+reject only when a number starts with the text before it, or with a character
+that the <tt class="docutils literal">unaccent</tt> extension of PostgreSQL turns into <tt class="docutils literal">\</tt>, <tt class="docutils literal">%</tt> or <tt class="docutils literal">_</tt>.
+And so does clearing both the first name and the last name of a guest that has
+one of them, as only a guest whose document no contact holds has a contact, and
+a contact cannot be left without a name.</p>
 <p>Each guest may ask for 5 document scans from the portal. Every scan of a
 guest that can be modified counts, whether the document is read or not, and
 the count is kept on the guest (<em>Portal document scans</em>). Once it is reached,
@@ -505,9 +511,10 @@ with a problem of type <tt class="docutils literal"><span class="pre">/errors/bi
 <tt class="docutils literal">field</tt> and a <tt class="docutils literal">code</tt> each: <tt class="docutils literal">unknownRecipient</tt> (not listed for the folio),
 <tt class="docutils literal">recipientWithoutDocument</tt> (not <tt class="docutils literal">selectable</tt>), <tt class="docutils literal">required</tt> (a missing
 field, or an unknown fiscal document type or country), <tt class="docutils literal">tooLong</tt> (a text
-over 200 characters), <tt class="docutils literal">invalidState</tt>,
-<tt class="docutils literal">invalidVat</tt> (a VAT that fails the check of <tt class="docutils literal">base_vat</tt> for the country, or
-with <tt class="docutils literal">%</tt>, <tt class="docutils literal">_</tt> or <tt class="docutils literal">\</tt>) and, with a localization, its own codes.</p>
+over 200 characters), <tt class="docutils literal">invalidState</tt>, <tt class="docutils literal">invalidVat</tt> (a VAT that fails the
+check of <tt class="docutils literal">base_vat</tt> for the country, or with <tt class="docutils literal">%</tt>, <tt class="docutils literal">_</tt>, <tt class="docutils literal">\</tt> or a
+character that <tt class="docutils literal">unaccent</tt> turns into them) and, with a localization, its own
+codes.</p>
 <p>Choosing a person invoices the folio to its contact with a document, or else
 to the contact that has the document of its check-in, as an identity document
 or as its VAT, which is not linked to the guest nor shown. Without either, it

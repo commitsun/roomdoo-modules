@@ -40,6 +40,12 @@ MAX_PORTAL_DOCUMENT_SCANS = 5
 # of a contact, also indexed, joins up to three texts of 4 bytes a character.
 MAX_CONTACT_TEXT_LENGTH = 200
 CONTACT_TEXT_FIELDS = ("firstname", "lastname", "lastname2", "documentNumber")
+# Characters no document number may have, as the lookups of the contacts cannot
+# be kept from reading them as a pattern. One that ends with a backslash fails
+# only when a stored number starts with the text before it, so the failure
+# would tell the numbers. The others are the characters that the ``unaccent``
+# extension of PostgreSQL turns into ``\``, ``%`` or ``_`` once escaped.
+UNSAFE_LOOKUP_CHARS = "\\\u2216\ufe68\uff3c\ufe6a\uff05\uff3f"
 
 # The check-in routes of the staff API, with the folio of the token in place of
 # the folio id. Every problem of the check-in helper, its own and the staff
@@ -225,12 +231,10 @@ class CustomerPortalCheckinRouterHelper(models.AbstractModel):
         return res
 
     def _prepare_update_vals(self, folio, cp, data):
-        """Refuse the texts too long for a contact before looking for one, so
-        that the answer is the same whether the document exists or not."""
-        if any(
-            len(data.get(field) or "") > MAX_CONTACT_TEXT_LENGTH
-            for field in CONTACT_TEXT_FIELDS
-        ):
+        """Refuse the data a contact or its lookup would reject before looking
+        for one, so that the answer is the same whether the document exists or
+        not."""
+        if not self._is_safe_for_any_document(cp, data):
             self._raise_problem(
                 422,
                 "/errors/guest-invalid",
@@ -238,6 +242,26 @@ class CustomerPortalCheckinRouterHelper(models.AbstractModel):
                 _("The guest data is not valid."),
             )
         return super()._prepare_update_vals(folio, cp, data)
+
+    def _is_safe_for_any_document(self, cp, data):
+        """Whether the data is accepted for a document that a contact holds and
+        for one that none does.
+
+        Only a guest with the latter has a contact, which refuses to lose its
+        names. The guest may have changed its document since, so no guest may
+        be left without both names once it has one.
+        """
+        too_long = any(
+            len(data.get(field) or "") > MAX_CONTACT_TEXT_LENGTH
+            for field in CONTACT_TEXT_FIELDS
+        )
+        unsafe_document = any(
+            char in UNSAFE_LOOKUP_CHARS for char in data.get("documentNumber") or ""
+        )
+        loses_names = (cp.firstname or cp.lastname) and not (
+            data.get("firstname", cp.firstname) or data.get("lastname", cp.lastname)
+        )
+        return not (too_long or unsafe_document or loses_names)
 
     # Document scan
 

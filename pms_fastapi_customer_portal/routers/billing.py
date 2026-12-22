@@ -23,7 +23,7 @@ from odoo.addons.pms_fastapi_customer_portal.schemas.portal_billing import (
     PortalFiscalDocumentTypes,
 )
 
-from .checkin import CHECKIN_HELPER, MAX_CONTACT_TEXT_LENGTH
+from .checkin import CHECKIN_HELPER, MAX_CONTACT_TEXT_LENGTH, UNSAFE_LOOKUP_CHARS
 
 _logger = logging.getLogger(__name__)
 
@@ -36,7 +36,7 @@ CONTACT_LOOKUP_HELPER = "pms_api_contact.contact_id_number_router.helper"
 VAT_TYPE = "vat"
 # The contact lookup takes them as wildcards, or their escape, and no VAT has
 # them.
-VAT_WILDCARDS = ("%", "_", "\\")
+VAT_WILDCARDS = ("%", "_", *UNSAFE_LOOKUP_CHARS)
 # The text fields of the company or person to add, in the order their errors
 # are answered, with the field of pms.folio.portal.recipient that keeps each
 # one.

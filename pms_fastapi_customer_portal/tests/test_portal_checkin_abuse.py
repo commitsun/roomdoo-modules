@@ -102,6 +102,76 @@ class TestPortalCheckinAbuse(CommonTestPortalCheckinUpdate):
             holder,
         )
 
+    def test_a_document_number_with_a_backslash_is_refused_for_any_number(self):
+        """The document lookup fails with a backslash at the end only when a
+        stored number starts with the text before it. PostgreSQL turns the
+        other characters into a backslash or a wildcard when the database has
+        the ``unaccent`` extension."""
+        holder = self._create_contact_with_document("X1234")
+        holder_before = self._row_hash(holder)
+        for char in ("\\", "\u2216", "\ufe68", "\uff3c", "\ufe6a", "\uff05", "\uff3f"):
+            for number in ("X12" + char, "Q12" + char, "X1" + char + "234", char):
+                for payload in (
+                    {"documentType": self.category.id, "documentNumber": number},
+                    self._complete_data(number),
+                ):
+                    with self.subTest(number=number, fields=len(payload)):
+                        response = self._patch(payload)
+
+                        self._assert_problem(
+                            response,
+                            status.HTTP_422_UNPROCESSABLE_ENTITY,
+                            "/errors/guest-invalid",
+                        )
+                        self.assertFalse(self.guest.document_number)
+                        self.assertFalse(self.guest.partner_id)
+        self.assertEqual(self._row_hash(holder), holder_before)
+
+    def test_the_names_of_a_guest_are_never_both_cleared(self):
+        """Only a guest whose document no contact holds has a contact, which
+        refuses to be left without a name."""
+        self._create_contact_with_document("X1234")
+        no_document = {"documentNumber": None, "documentType": None}
+        for kind in ("held", "free", "none"):
+            for index, (before, names) in enumerate(
+                (
+                    ({}, {"firstname": None, "lastname": None}),
+                    ({}, {"firstname": "", "lastname": ""}),
+                    ({"firstname": None}, {"lastname": None}),
+                    ({"lastname2": "Kim"}, {"firstname": None, "lastname": None}),
+                    (no_document, {"firstname": None, "lastname": None}),
+                )
+            ):
+                number = {"held": "X1234", "free": f"Z{index}"}.get(kind)
+                with self.subTest(number=number, before=before, names=names):
+                    self.guest.with_context(skip_set_partner_data=True).write(
+                        {"partner_id": False, "document_number": False}
+                    )
+                    for payload in (self._complete_data(number), before):
+                        self.assertEqual(
+                            self._patch(payload).status_code,
+                            status.HTTP_204_NO_CONTENT,
+                        )
+                    self.assertEqual(bool(self.guest.partner_id), kind == "free")
+
+                    response = self._patch(dict(names, city="Porto"))
+
+                    self._assert_problem(
+                        response,
+                        status.HTTP_422_UNPROCESSABLE_ENTITY,
+                        "/errors/guest-invalid",
+                    )
+                    self.assertEqual(self.guest.lastname, "Lee")
+                    self.assertEqual(self.guest.city, "Lisbon")
+
+    def test_a_guest_without_names_may_send_them_empty(self):
+        response = self._patch({"firstname": None, "lastname": "", "city": "Porto"})
+
+        self.assertEqual(
+            response.status_code, status.HTTP_204_NO_CONTENT, response.text
+        )
+        self.assertEqual(self.guest.city, "Porto")
+
     def test_a_document_type_change_answers_alike(self):
         other_category = self.env["res.partner.id_category"].create(
             {"name": "Other document", "code": "ODOC"}
