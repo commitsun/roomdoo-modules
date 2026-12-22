@@ -159,8 +159,10 @@ class TestFolioInvoicing(CommonTestPmsApi):
                 "is_downpayment": True,
                 "product_id": product.id,
                 "product_uom": product.uom_id.id,
-                "product_uom_qty": 1,
+                # Nothing ordered: once invoiced, the line is left to deduct.
+                "product_uom_qty": 0,
                 "price_unit": amount,
+                "default_invoice_to": self.customer.id,
             }
         )
         return self.env["account.move"].create(
@@ -597,6 +599,21 @@ class TestFolioInvoicing(CommonTestPmsApi):
         self.assertEqual(response.json()["type"], "/errors/duplicate-downpayment-lines")
 
     # ------------------------------------------------------------------
+    # GET /folios/{id}/down-payment-invoices
+    # ------------------------------------------------------------------
+    def test_down_payment_invoices_exclude_the_invoices_that_deduct_them(self):
+        folio = self._confirmed_folio()
+        downpayment = self._downpayment_invoice(folio)
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            self._create_invoice_with_downpayment(test_client, folio, downpayment)
+            response = test_client.get(f"/folios/{folio.id}/down-payment-invoices")
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        self.assertEqual(
+            [invoice["id"] for invoice in response.json()], downpayment.ids
+        )
+
+    # ------------------------------------------------------------------
     # GET /invoices/{id} — detail
     # ------------------------------------------------------------------
     def test_get_invoice_detail_lists_folios_of_all_lines(self):
@@ -640,6 +657,20 @@ class TestFolioInvoicing(CommonTestPmsApi):
             ],
             "downpaymentLines": [],
         }
+
+    def _create_invoice_with_downpayment(
+        self, test_client, folio, downpayment, qty=2, validate=False
+    ):
+        payload = self._create_payload(
+            self._room_line(folio),
+            qty=qty,
+            customer_id=self.customer.id,
+            validate=validate,
+        )
+        payload["downpaymentLines"] = downpayment.ids
+        response = self._post_invoice(test_client, payload)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.text)
+        return self.env["account.move"].browse(response.json()["id"])
 
     def _create_two_folio_invoice(self, test_client):
         # Different dates so the single test room stays available.
@@ -765,6 +796,55 @@ class TestFolioInvoicing(CommonTestPmsApi):
             response.json()["type"], "/errors/simplified-invoice-limit-exceeded"
         )
 
+    def test_edit_draft_invoice_with_downpayment(self):
+        folio = self._confirmed_folio()
+        downpayment = self._downpayment_invoice(folio)
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice = self._create_invoice_with_downpayment(
+                test_client, folio, downpayment
+            )
+            self.assertEqual(invoice.amount_total, 150)
+            payload = self._payload_from_detail(test_client, invoice.id)
+            self.assertEqual(payload["downpaymentLines"], downpayment.ids)
+            payload["folioLines"][0]["description"] = "Edited"
+            response = test_client.put(f"/invoices/{invoice.id}", json=payload)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        self.assertEqual(invoice.amount_total, 150)
+        self.assertEqual(
+            invoice.invoice_line_ids.sorted(
+                lambda line: (line.sequence, line.id)
+            ).mapped(
+                lambda line: (line.display_type, line.folio_line_ids.is_downpayment)
+            ),
+            [
+                ("line_section", False),
+                ("product", False),
+                ("line_section", False),
+                ("product", True),
+            ],
+        )
+
+    def test_edit_invoice_downpayment_already_deducted(self):
+        folio = self._confirmed_folio()
+        downpayment = self._downpayment_invoice(folio)
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            self._create_invoice_with_downpayment(
+                test_client, folio, downpayment, qty=1
+            )
+            invoice_id, line = self._create_draft_invoice(test_client, folio, qty=1)
+            payload = self._edit_payload(line)
+            payload["downpaymentLines"] = downpayment.ids
+            response = test_client.put(f"/invoices/{invoice_id}", json=payload)
+        self.assertEqual(
+            response.status_code, status.HTTP_422_UNPROCESSABLE_ENTITY, response.text
+        )
+        self.assertIn(
+            "/errors/downpayment-not-available",
+            [error["type"] for error in response.json()["errors"]],
+        )
+
     def test_edit_draft_invoice_null_date_clears_it(self):
         folio = self._confirmed_folio()
         line = self._room_line(folio)
@@ -832,6 +912,50 @@ class TestFolioInvoicing(CommonTestPmsApi):
         data = response.json()
         self.assertEqual(data["replaces"]["id"], invoice.id)
         self.assertCountEqual([line["id"] for line in data["folioLines"]], lines.ids)
+
+    def test_edit_replacement_invoice_again(self):
+        folio = self._confirmed_folio()
+        downpayment = self._downpayment_invoice(folio)
+        downpayment.action_post()
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice = self._create_invoice_with_downpayment(
+                test_client, folio, downpayment, validate=True
+            )
+            # Posted invoice -> draft that replaces it -> same draft again.
+            invoice_id = invoice.id
+            for description in ("Edited", "Edited again"):
+                payload = self._payload_from_detail(test_client, invoice_id)
+                self.assertEqual(payload["downpaymentLines"], downpayment.ids)
+                payload["folioLines"][0]["description"] = description
+                response = test_client.put(
+                    f"/invoices/{invoice_id}",
+                    params={"confirmRefund": True},
+                    json=payload,
+                )
+                self.assertEqual(
+                    response.status_code, status.HTTP_200_OK, response.text
+                )
+                data = response.json()
+                self.assertEqual(data["totalAmount"], 150)
+                self.assertEqual(data["replaces"]["id"], invoice.id)
+                invoice_id = data["id"]
+
+    def test_edit_refunded_invoice_is_refused(self):
+        folio = self._confirmed_folio()
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice_id, line = self._create_draft_invoice(test_client, folio, qty=2)
+            test_client.post(f"/invoices/{invoice_id}/validate")
+            payload = self._edit_payload(line, quantity=2)
+            for expected_status in (status.HTTP_200_OK, status.HTTP_409_CONFLICT):
+                response = test_client.put(
+                    f"/invoices/{invoice_id}",
+                    params={"confirmRefund": True},
+                    json=payload,
+                )
+                self.assertEqual(response.status_code, expected_status, response.text)
+        self.assertEqual(response.json()["type"], "/errors/invoice-not-editable")
 
     def test_edit_invoice_composition_already_invoiced(self):
         folio = self._confirmed_folio()
@@ -1077,6 +1201,23 @@ class TestFolioInvoicing(CommonTestPmsApi):
             moves_before,
             "No refund and no replacement: only the notes change.",
         )
+
+    def test_edit_posted_invoice_with_downpayment_only_narration(self):
+        folio = self._confirmed_folio()
+        downpayment = self._downpayment_invoice(folio)
+        downpayment.action_post()
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice = self._create_invoice_with_downpayment(
+                test_client, folio, downpayment, validate=True
+            )
+            payload = self._payload_from_detail(test_client, invoice.id)
+            payload["downpaymentLines"] = downpayment.ids
+            payload["narration"] = "Only the notes"
+            response = test_client.put(f"/invoices/{invoice.id}", json=payload)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        self.assertEqual(response.json()["id"], invoice.id)
+        self.assertFalse(invoice.reversal_move_id)
 
     def test_edit_posted_invoice_narration_and_line_still_refunds(self):
         folio = self._confirmed_folio()
