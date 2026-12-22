@@ -328,7 +328,7 @@ class TestPortalAccessCodeTokens(CommonTestPortalAccessCodes):
 
     def test_routes_are_served_by_the_portal_app_only(self):
         paths = {"/portal/{token}/access-codes", "/portal/{token}/access-codes/reveal"}
-        portal_paths = {route.path for route in self.portal_app._get_app().routes}
+        portal_paths = set(self.portal_app._get_app().openapi()["paths"])
         staff = self.env["fastapi.endpoint"].new({"app": "pms_api"})
         staff_paths = {
             route.path

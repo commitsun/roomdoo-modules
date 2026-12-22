@@ -26,5 +26,5 @@ class TestPortalAccessCodeRouter(CommonTestPortalAccessCodes):
         self.assertLessEqual(ACCESS_CODE_PATHS, _paths(portal._get_fastapi_routers()))
         self.assertFalse(ACCESS_CODE_PATHS & _paths(staff._get_fastapi_routers()))
         self.assertFalse(ACCESS_CODE_PATHS & _paths([pms_api_router]))
-        app_paths = {route.path for route in self.portal_app._get_app().routes}
+        app_paths = set(self.portal_app._get_app().openapi()["paths"])
         self.assertLessEqual(ACCESS_CODE_PATHS, app_paths)
