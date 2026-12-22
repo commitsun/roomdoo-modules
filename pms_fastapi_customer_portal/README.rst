@@ -85,6 +85,10 @@ otherwise the guest keeps the document sent, its contact keeps the one it had,
 and the update answers ``204`` as it does for any other number. The reception
 check-in still rejects such a number.
 
+A name or a document number over 200 characters answers ``422`` with a problem
+of type ``/errors/guest-invalid``, whether a contact holds the document or not:
+the contact made when none holds it could not be saved with a longer name.
+
 Each guest may ask for 5 document scans from the portal. Every scan of a
 guest that can be modified counts, whether the document is read or not, and
 the count is kept on the guest (*Portal document scans*). Once it is reached,
@@ -173,7 +177,8 @@ choice is locked (its ``lock`` member tells why). Invalid data answers ``422``
 with a problem of type ``/errors/billing-invalid`` whose ``errors`` hold a
 ``field`` and a ``code`` each: ``unknownRecipient`` (not listed for the folio),
 ``recipientWithoutDocument`` (not ``selectable``), ``required`` (a missing
-field, or an unknown fiscal document type or country), ``invalidState``,
+field, or an unknown fiscal document type or country), ``tooLong`` (a text
+over 200 characters), ``invalidState``,
 ``invalidVat`` (a VAT that fails the check of ``base_vat`` for the country, or
 with ``%``, ``_`` or ``\``) and, with a localization, its own codes.
 

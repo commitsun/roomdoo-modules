@@ -34,6 +34,12 @@ CHECKIN_HELPER = "pms_fastapi_customer_portal.checkin_router.helper"
 CHECKIN_FOLIO_STATES = ("confirm",)
 # Document scans a guest may ask for from the portal.
 MAX_PORTAL_DOCUMENT_SCANS = 5
+# Characters of a text that ends in a new contact. PostgreSQL refuses to index
+# a name over 2704 bytes, and a contact is only made when no other has the
+# document given: the failure would tell which documents exist. The full name
+# of a contact, also indexed, joins up to three texts of 4 bytes a character.
+MAX_CONTACT_TEXT_LENGTH = 200
+CONTACT_TEXT_FIELDS = ("firstname", "lastname", "lastname2", "documentNumber")
 
 # The check-in routes of the staff API, with the folio of the token in place of
 # the folio id. Every problem of the check-in helper, its own and the staff
@@ -217,6 +223,21 @@ class CustomerPortalCheckinRouterHelper(models.AbstractModel):
         )
         guest._note_portal_vat_document()
         return res
+
+    def _prepare_update_vals(self, folio, cp, data):
+        """Refuse the texts too long for a contact before looking for one, so
+        that the answer is the same whether the document exists or not."""
+        if any(
+            len(data.get(field) or "") > MAX_CONTACT_TEXT_LENGTH
+            for field in CONTACT_TEXT_FIELDS
+        ):
+            self._raise_problem(
+                422,
+                "/errors/guest-invalid",
+                _("Guest data not valid"),
+                _("The guest data is not valid."),
+            )
+        return super()._prepare_update_vals(folio, cp, data)
 
     # Document scan
 

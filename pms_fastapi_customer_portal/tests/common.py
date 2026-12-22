@@ -157,6 +157,11 @@ class CommonTestCustomerPortalApi(FastAPITransactionCase):
         with self._create_test_client() as test_client:
             return test_client.request(method, path, **kwargs)
 
+    def _long_text(self, length):
+        """Characters of 4 bytes that PostgreSQL can hardly compress, the
+        worst case for the indexes of the names of the contacts."""
+        return "".join(chr(0x20000 + index * 7919 % 42000) for index in range(length))
+
     def _assert_includes(self, item, expected):
         """The item has the values expected. Other addons may extend its
         schema with fields of their own, which are not checked."""

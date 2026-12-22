@@ -161,6 +161,13 @@ msgstr "Ficha"
 #. odoo-python
 #: code:addons/pms_fastapi_customer_portal/routers/checkin.py:0
 #, python-format
+msgid "Guest data not valid"
+msgstr "Datos del huésped no válidos"
+
+#. module: pms_fastapi_customer_portal
+#. odoo-python
+#: code:addons/pms_fastapi_customer_portal/routers/checkin.py:0
+#, python-format
 msgid "Guest not found"
 msgstr "Huésped no encontrado"
 
@@ -291,6 +298,13 @@ msgstr "Provincia"
 #: model:ir.model.fields,field_description:pms_fastapi_customer_portal.field_pms_folio_portal_recipient__street
 msgid "Street"
 msgstr "Calle"
+
+#. module: pms_fastapi_customer_portal
+#. odoo-python
+#: code:addons/pms_fastapi_customer_portal/routers/checkin.py:0
+#, python-format
+msgid "The guest data is not valid."
+msgstr "Los datos del huésped no son válidos."
 
 #. module: pms_fastapi_customer_portal
 #: model:ir.model.fields,help:pms_fastapi_customer_portal.field_pms_checkin_partner__portal_vat_document

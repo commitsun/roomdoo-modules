@@ -115,6 +115,41 @@ class TestPortalCheckinUpdate(CommonTestPortalCheckinUpdate):
                 self.assertFalse(guest.firstname)
                 self.assertFalse(guest.origin_input_data)
 
+    def test_too_long_name_is_answered_alike_for_any_document(self):
+        """A new contact cannot be indexed with a very long name, and only a
+        document that no contact has needs a new one."""
+        self._create_contact_with_document("X1234")
+        for number in ("X1234", "Z999"):
+            for field in ("firstname", "lastname", "documentNumber"):
+                for length in (3000, 201):
+                    with self.subTest(number=number, field=field, length=length):
+                        data = dict(
+                            self._complete_data(number),
+                            **{field: self._long_text(length)},
+                        )
+
+                        response = self._patch(data)
+
+                        self._assert_problem(
+                            response,
+                            status.HTTP_422_UNPROCESSABLE_ENTITY,
+                            "/errors/guest-invalid",
+                        )
+                        self.assertFalse(self.guest.document_number)
+                        self.assertFalse(self.guest.partner_id)
+
+    def test_names_of_the_maximum_length_are_saved(self):
+        name = self._long_text(200)
+
+        response = self._patch(
+            dict(self._complete_data("Z999"), firstname=name, lastname=name)
+        )
+
+        self.assertEqual(
+            response.status_code, status.HTTP_204_NO_CONTENT, response.text
+        )
+        self.assertEqual(self.guest.partner_id.firstname, name)
+
     def test_the_contact_of_a_document_is_never_linked(self):
         contact = self._create_contact_with_document("X1234")
 

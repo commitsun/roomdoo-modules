@@ -692,6 +692,44 @@ class TestPortalBillingUpdate(CommonTestPortalBilling):
                 )
                 self._assert_nothing_saved()
 
+    def test_too_long_text_is_answered_alike_for_any_document(self):
+        """A new contact cannot be indexed with a very long name, and only a
+        document that no contact has needs a new one."""
+        self._create_person(
+            "Mallory", "Stranger", country_id=self.portugal.id, vat="PT501964843"
+        )
+        for number in ("PT501964843", "PT500000000"):
+            for length in (3000, 201):
+                with self.subTest(number=number, length=length):
+                    typed = self._other_input(
+                        name=self._long_text(length), fiscalDocumentNumber=number
+                    )
+
+                    response = self._put_billing({"other": typed})
+
+                    self._assert_invalid(
+                        response, [{"field": "name", "code": "tooLong"}]
+                    )
+                    self._assert_nothing_saved()
+
+    def test_every_text_field_has_a_maximum_length(self):
+        fields = ("name", "fiscalDocumentNumber", "street", "zipCode", "city")
+        typed = self._other_input(**dict.fromkeys(fields, self._long_text(201)))
+
+        response = self._put_billing({"other": typed})
+
+        self._assert_invalid(
+            response, [{"field": field, "code": "tooLong"} for field in fields]
+        )
+        self._assert_nothing_saved()
+
+    def test_text_of_the_maximum_length_is_saved(self):
+        name = self._long_text(200)
+
+        self._assert_saved(self._put_billing({"other": self._other_input(name=name)}))
+
+        self.assertEqual(self.folio.invoice_partner_id.name, name)
+
     def test_unknown_document_type_or_country_count_as_missing(self):
         typed = self._other_input(fiscalDocumentType="driving_licence", countryId=-1)
 

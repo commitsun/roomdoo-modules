@@ -426,6 +426,9 @@ contact holds the number (<tt class="docutils literal">%</tt> and <tt class="doc
 otherwise the guest keeps the document sent, its contact keeps the one it had,
 and the update answers <tt class="docutils literal">204</tt> as it does for any other number. The reception
 check-in still rejects such a number.</p>
+<p>A name or a document number over 200 characters answers <tt class="docutils literal">422</tt> with a problem
+of type <tt class="docutils literal"><span class="pre">/errors/guest-invalid</span></tt>, whether a contact holds the document or not:
+the contact made when none holds it could not be saved with a longer name.</p>
 <p>Each guest may ask for 5 document scans from the portal. Every scan of a
 guest that can be modified counts, whether the document is read or not, and
 the count is kept on the guest (<em>Portal document scans</em>). Once it is reached,
@@ -501,7 +504,8 @@ choice is locked (its <tt class="docutils literal">lock</tt> member tells why). 
 with a problem of type <tt class="docutils literal"><span class="pre">/errors/billing-invalid</span></tt> whose <tt class="docutils literal">errors</tt> hold a
 <tt class="docutils literal">field</tt> and a <tt class="docutils literal">code</tt> each: <tt class="docutils literal">unknownRecipient</tt> (not listed for the folio),
 <tt class="docutils literal">recipientWithoutDocument</tt> (not <tt class="docutils literal">selectable</tt>), <tt class="docutils literal">required</tt> (a missing
-field, or an unknown fiscal document type or country), <tt class="docutils literal">invalidState</tt>,
+field, or an unknown fiscal document type or country), <tt class="docutils literal">tooLong</tt> (a text
+over 200 characters), <tt class="docutils literal">invalidState</tt>,
 <tt class="docutils literal">invalidVat</tt> (a VAT that fails the check of <tt class="docutils literal">base_vat</tt> for the country, or
 with <tt class="docutils literal">%</tt>, <tt class="docutils literal">_</tt> or <tt class="docutils literal">\</tt>) and, with a localization, its own codes.</p>
 <p>Choosing a person invoices the folio to its contact with a document, or else

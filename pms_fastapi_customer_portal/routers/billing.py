@@ -23,7 +23,7 @@ from odoo.addons.pms_fastapi_customer_portal.schemas.portal_billing import (
     PortalFiscalDocumentTypes,
 )
 
-from .checkin import CHECKIN_HELPER
+from .checkin import CHECKIN_HELPER, MAX_CONTACT_TEXT_LENGTH
 
 _logger = logging.getLogger(__name__)
 
@@ -498,6 +498,8 @@ class CustomerPortalBillingRouterHelper(models.AbstractModel):
         pms.folio.portal.recipient, or a 422 with every field error.
 
         An unknown fiscal document type or country counts as a missing one.
+        A text too long is refused before any contact is looked up, as only a
+        new contact would fail with it.
         The fiscal document is only checked once its type, number and country
         are valid.
         """
@@ -511,6 +513,8 @@ class CustomerPortalBillingRouterHelper(models.AbstractModel):
                 field == "fiscal_document_type" and values[field] not in document_types
             ):
                 errors.append(self._field_error(api_field, "required"))
+            elif len(values[field]) > MAX_CONTACT_TEXT_LENGTH:
+                errors.append(self._field_error(api_field, "tooLong"))
         country = self.env["res.country"].sudo().browse(other.countryId or [])
         country = country.exists()
         if not country:
