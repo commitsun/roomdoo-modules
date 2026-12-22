@@ -10,7 +10,9 @@ from odoo.addons.pms_fastapi.models.res_users import REQUIRED_STEPS_URL
 class TestRequiredStepsPage(HttpCase):
     def setUp(self):
         super().setUp()
+        # Either language may be inactive in a fresh database
         self.env["res.lang"]._activate_lang("es_ES")
+        self.env["res.lang"]._activate_lang("en_US")
 
     def _marked_user(self, lang):
         return self.env["res.users"].create(
