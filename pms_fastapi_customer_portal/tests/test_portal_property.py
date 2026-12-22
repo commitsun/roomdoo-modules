@@ -58,7 +58,8 @@ class TestPortalProperty(CommonTestCustomerPortalApi):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
         body = response.json()
-        self.assertEqual(set(body), PROPERTY_KEYS)
+        # Bridge modules may add their own keys.
+        self.assertLessEqual(PROPERTY_KEYS, set(body))
         self.assertEqual(body["id"], self.property.id)
         self.assertEqual(body["name"], "Hotel Portal")
         self.assertEqual(
