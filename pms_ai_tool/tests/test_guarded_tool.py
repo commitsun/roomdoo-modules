@@ -83,8 +83,9 @@ class TestGuardedTool(PmsAiToolTestMixin, TransactionCase):
 
     def test_read_tool_has_a_statement_timeout(self):
         before = self._show("statement_timeout")
-        with mute_logger(SQL_LOGGER), self.assertRaisesRegex(
-            UserError, "was cancelled"
+        with (
+            mute_logger(SQL_LOGGER),
+            self.assertRaisesRegex(UserError, "was cancelled"),
         ):
             self._run("slow", self.user_a)
         self.assertEqual(self._show("statement_timeout"), before)
@@ -152,8 +153,9 @@ class TestGuardedTool(PmsAiToolTestMixin, TransactionCase):
     def test_confirmation_expires(self):
         with freeze_time("2026-10-15 10:00:00"):
             token = self._preview_token()
-        with freeze_time("2026-10-15 10:11:00"), self.assertRaisesRegex(
-            UserError, "expired"
+        with (
+            freeze_time("2026-10-15 10:11:00"),
+            self.assertRaisesRegex(UserError, "expired"),
         ):
             self._confirm(token)
         self.assertEqual(self._db_ref(), "orig")
@@ -263,8 +265,9 @@ class TestGuardedTool(PmsAiToolTestMixin, TransactionCase):
             ({}, {}, public),
         ]
         for schema, options, func in declarations:
-            with self.subTest(schema=schema, options=options), self.assertRaises(
-                ValueError
+            with (
+                self.subTest(schema=schema, options=options),
+                self.assertRaises(ValueError),
             ):
                 guarded_tool(schema, **options)(func)
 

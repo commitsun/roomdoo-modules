@@ -369,36 +369,38 @@ ul.auto-toc {
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !! source digest: sha256:b79b28dc0d48c2bea8bb284ad497f9dd6e27a1f3f3ce22d1ee7b95bca22594aa
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
-<p><a class="reference external image-reference" href="https://odoo-community.org/page/development-status"><img alt="Beta" src="https://img.shields.io/badge/maturity-Beta-yellow.png" /></a> <a class="reference external image-reference" href="http://www.gnu.org/licenses/agpl-3.0-standalone.html"><img alt="License: AGPL-3" src="https://img.shields.io/badge/license-AGPL--3-blue.png" /></a> <a class="reference external image-reference" href="https://github.com/commitsun/roomdoo-modules/tree/16.0/pms_ai_tool"><img alt="commitsun/roomdoo-modules" src="https://img.shields.io/badge/github-commitsun%2Froomdoo--modules-lightgray.png?logo=github" /></a></p>
-<p>Guardrails for the AI tools that Odoo serves over MCP (<tt class="docutils literal">ai_oca_mcp</tt>), and the
-home of the PMS tools.</p>
+<p><a class="reference external image-reference" href="https://odoo-community.org/page/development-status"><img alt="Beta" src="https://img.shields.io/badge/maturity-Beta-yellow.png" /></a> <a class="reference external image-reference" href="http://www.gnu.org/licenses/agpl-3.0-standalone.html"><img alt="License: AGPL-3" src="https://img.shields.io/badge/license-AGPL--3-blue.png" /></a> <a class="reference external image-reference" href="https://github.com/commitsun/roomdoo-modules/tree/19.0/pms_ai_tool"><img alt="commitsun/roomdoo-modules" src="https://img.shields.io/badge/github-commitsun%2Froomdoo--modules-lightgray.png?logo=github" /></a></p>
+<p>Guardrails for the AI tools that Odoo serves over MCP (<tt class="docutils literal">ai_oca_mcp</tt>),
+and the home of the PMS tools.</p>
 <p>A tool is a private method of <tt class="docutils literal">pms.ai.tools</tt> decorated with
 <tt class="docutils literal">guarded_tool</tt>. Every call:</p>
 <ul class="simple">
-<li>validates its arguments against the declared schema and refuses unknown
-ones, so no client can send a domain or raw SQL;</li>
+<li>validates its arguments against the declared schema and refuses
+unknown ones, so no client can send a domain or raw SQL;</li>
 <li>runs under a statement timeout (15 s by default);</li>
-<li>for read tools, runs in a read-only transaction that is always rolled back:
-an accidental write fails and nothing is saved;</li>
-<li>for write tools, needs two calls. The first one returns a preview and a
-token signed with the database secret and bound to the user, the tool, the
-arguments and the data the preview saw; the second one must repeat the
-same arguments with the token, and it aborts if anything changed or the
-token expired (10 minutes by default);</li>
-<li>returns a common envelope with the environment, period, definitions, data
-quality warnings and generation time;</li>
+<li>for read tools, runs in a read-only transaction that is always rolled
+back: an accidental write fails and nothing is saved;</li>
+<li>for write tools, needs two calls. The first one returns a preview and
+a token signed with the database secret and bound to the user, the
+tool, the arguments and the data the preview saw; the second one must
+repeat the same arguments with the token, and it aborts if anything
+changed or the token expired (10 minutes by default);</li>
+<li>returns a common envelope with the environment, period, definitions,
+data quality warnings and generation time;</li>
 <li>fails with a plain message, never with a traceback.</li>
 </ul>
 <p>On top of <tt class="docutils literal">ai_tool</tt> and <tt class="docutils literal">ai_oca_mcp</tt> the module adds:</p>
 <ul class="simple">
-<li>the users allowed to run each tool. Write tools always need an explicit
-list, and <tt class="docutils literal">tools/list</tt> only shows the tools the key owner may run;</li>
+<li>the users allowed to run each tool. Write tools always need an
+explicit list, and <tt class="docutils literal">tools/list</tt> only shows the tools the key owner
+may run;</li>
 <li>a per-tool and a global switch for confirmed changes;</li>
 <li>MCP annotations (<tt class="docutils literal">readOnlyHint</tt>, <tt class="docutils literal">destructiveHint</tt>);</li>
-<li>the user, tool and duration of each call in the MCP log, with truncated
-payloads and a daily purge;</li>
-<li>immediate revocation: archiving a server, or expiring, changing or deleting
-a key, cuts access at once instead of waiting for the key cache to expire.</li>
+<li>the user, tool and duration of each call in the MCP log, with
+truncated payloads and a daily purge;</li>
+<li>immediate revocation: archiving a server, or expiring, changing or
+deleting a key, cuts access at once instead of waiting for the key
+cache to expire.</li>
 </ul>
 <p><strong>Table of contents</strong></p>
 <div class="contents local topic" id="contents">
@@ -418,25 +420,28 @@ a key, cuts access at once instead of waiting for the key cache to expire.</li>
 <h1><a class="toc-backref" href="#toc-entry-1">Configuration</a></h1>
 <p>System parameters, all optional:</p>
 <ul class="simple">
-<li><tt class="docutils literal">pms_ai_tool.environment</tt>: label shown in every answer. Defaults to the
-<tt class="docutils literal">DOODBA_ENVIRONMENT</tt> variable.</li>
-<li><tt class="docutils literal">pms_ai_tool.statement_timeout_ms</tt>: statement timeout per call (15000).</li>
+<li><tt class="docutils literal">pms_ai_tool.environment</tt>: label shown in every answer. Defaults to
+the <tt class="docutils literal">DOODBA_ENVIRONMENT</tt> variable.</li>
+<li><tt class="docutils literal">pms_ai_tool.statement_timeout_ms</tt>: statement timeout per call
+(15000).</li>
 <li><tt class="docutils literal">pms_ai_tool.max_rows</tt>: row limit of the listings (50).</li>
-<li><tt class="docutils literal">pms_ai_tool.confirmation_ttl</tt>: life of a confirmation token, in seconds
-(600).</li>
-<li><tt class="docutils literal">pms_ai_tool.write_enabled</tt>: <tt class="docutils literal">True</tt> to allow confirmed changes at all.
-Each write tool must also have <em>Write enabled</em> ticked.</li>
+<li><tt class="docutils literal">pms_ai_tool.confirmation_ttl</tt>: life of a confirmation token, in
+seconds (600).</li>
+<li><tt class="docutils literal">pms_ai_tool.write_enabled</tt>: <tt class="docutils literal">True</tt> to allow confirmed changes at
+all. Each write tool must also have <em>Write enabled</em> ticked.</li>
 <li><tt class="docutils literal">pms_ai_tool.log_max_chars</tt>: size kept of each request, response and
 error in the MCP log (4000).</li>
-<li><tt class="docutils literal">pms_ai_tool.log_retention_days</tt>: age at which MCP logs are purged (90).</li>
+<li><tt class="docutils literal">pms_ai_tool.log_retention_days</tt>: age at which MCP logs are purged
+(90).</li>
 </ul>
-<p>In <em>AI &gt; AI Tool</em>, set the users allowed to run each tool. Create one MCP
-server per person with the tools they need, and a key for that person with an
-expiration date.</p>
+<p>In <em>AI &gt; AI Tool</em>, set the users allowed to run each tool. Create one
+MCP server per person with the tools they need, and a key for that
+person with an expiration date.</p>
 </div>
 <div class="section" id="usage">
 <h1><a class="toc-backref" href="#toc-entry-2">Usage</a></h1>
-<p>Connect Claude Code with the server URL and the personal key, for example:</p>
+<p>Connect Claude Code with the server URL and the personal key, for
+example:</p>
 <pre class="literal-block">
 claude mcp add --transport http odoo https://&lt;host&gt;/mcp/&lt;server key&gt; \
     --header &quot;Authorization: Bearer &lt;personal key&gt;&quot;
@@ -470,7 +475,7 @@ class PmsAiTools(models.AbstractModel):
 <p>Bugs are tracked on <a class="reference external" href="https://github.com/commitsun/roomdoo-modules/issues">GitHub Issues</a>.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us to smash it by providing a detailed and welcomed
-<a class="reference external" href="https://github.com/commitsun/roomdoo-modules/issues/new?body=module:%20pms_ai_tool%0Aversion:%2016.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**">feedback</a>.</p>
+<a class="reference external" href="https://github.com/commitsun/roomdoo-modules/issues/new?body=module:%20pms_ai_tool%0Aversion:%2019.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**">feedback</a>.</p>
 <p>Do not contact contributors directly about support or help with technical issues.</p>
 </div>
 <div class="section" id="credits">
@@ -492,7 +497,7 @@ If you spotted it first, help us to smash it by providing a detailed and welcome
 </div>
 <div class="section" id="maintainers">
 <h2><a class="toc-backref" href="#toc-entry-7">Maintainers</a></h2>
-<p>This module is part of the <a class="reference external" href="https://github.com/commitsun/roomdoo-modules/tree/16.0/pms_ai_tool">commitsun/roomdoo-modules</a> project on GitHub.</p>
+<p>This module is part of the <a class="reference external" href="https://github.com/commitsun/roomdoo-modules/tree/19.0/pms_ai_tool">commitsun/roomdoo-modules</a> project on GitHub.</p>
 <p>You are welcome to contribute.</p>
 </div>
 </div>

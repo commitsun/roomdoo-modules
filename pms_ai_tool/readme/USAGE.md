@@ -1,9 +1,10 @@
-Connect Claude Code with the server URL and the personal key, for example::
+Connect Claude Code with the server URL and the personal key, for
+example:
 
     claude mcp add --transport http odoo https://<host>/mcp/<server key> \
         --header "Authorization: Bearer <personal key>"
 
-To declare a tool::
+To declare a tool:
 
     from odoo.addons.pms_ai_tool.tools import guarded_tool
 
@@ -24,5 +25,5 @@ To declare a tool::
             ...
             return {"result": {"nights": nights}, "period": period}
 
-and register it with an ``ai.tool`` record of kind *generic* pointing to
-``pms.ai.tools`` and the method name.
+and register it with an `ai.tool` record of kind *generic* pointing to
+`pms.ai.tools` and the method name.

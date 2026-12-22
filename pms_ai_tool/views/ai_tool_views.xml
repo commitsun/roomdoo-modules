@@ -7,15 +7,15 @@
             <field name="kind" position="after">
                 <field name="guard_mode" />
                 <field
-          name="allowed_user_ids"
-          widget="many2many_tags"
-          groups="base.group_system"
-        />
+                    name="allowed_user_ids"
+                    widget="many2many_tags"
+                    groups="base.group_system"
+                />
                 <field
-          name="write_enabled"
-          groups="base.group_system"
-          attrs="{'invisible': [('guard_mode', '!=', 'write')]}"
-        />
+                    name="write_enabled"
+                    groups="base.group_system"
+                    attrs="{'invisible': [('guard_mode', '!=', 'write')]}"
+                />
             </field>
         </field>
     </record>
@@ -27,10 +27,10 @@
             <field name="name" position="after">
                 <field name="guard_mode" />
                 <field
-          name="allowed_user_ids"
-          widget="many2many_tags"
-          groups="base.group_system"
-        />
+                    name="allowed_user_ids"
+                    widget="many2many_tags"
+                    groups="base.group_system"
+                />
             </field>
         </field>
     </record>

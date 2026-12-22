@@ -64,10 +64,7 @@ class PmsAiTools(models.AbstractModel):
             product_ids = [int(pid) for pid in re.findall(r"\d+", param)]
         if not product_ids:
             raise UserError(
-                _(
-                    "No product given: pass product_ids or set the system "
-                    "parameter %s."
-                )
+                _("No product given: pass product_ids or set the system parameter %s.")
                 % PARAM_PRODUCTS
             )
         products = self.env["product.product"].browse(product_ids).exists()
