@@ -1,0 +1,807 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pms_ai_tool
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 12:27+0000\n"
+"PO-Revision-Date: 2026-12-22 12:27+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid ""
+"%(folios)s folios whose stay is worth 0 (%(nights)s nights) are counted in "
+"nights and production but left out of the ADR: they are usually invoiced "
+"outside the PMS or courtesies."
+msgstr ""
+"%(folios)s fichas cuya estancia vale 0 (%(nights)s noches) cuentan en noches"
+" y producción pero quedan fuera del ADR: suelen facturarse fuera del PMS o "
+"ser cortesías."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "%(name)s accepts at most %(limit)s items."
+msgstr "%(name)s admite como máximo %(limit)s elementos."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "%(name)s is longer than %(limit)s characters."
+msgstr "%(name)s tiene más de %(limit)s caracteres."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "%(name)s must be at least %(limit)s."
+msgstr "%(name)s debe ser como mínimo %(limit)s."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "%(name)s must be at most %(limit)s."
+msgstr "%(name)s debe ser como máximo %(limit)s."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "%(name)s must be one of: %(values)s."
+msgstr "%(name)s debe ser uno de: %(values)s."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "%(name)s needs at least %(limit)s items."
+msgstr "%(name)s necesita al menos %(limit)s elementos."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid ""
+"%(name)s: %(count)s customers have a negative total (more refunds than "
+"invoices in the period)."
+msgstr ""
+"%(name)s: %(count)s clientes tienen un total negativo (más rectificativas "
+"que facturas en el periodo)."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_discounts_summary.py:0
+msgid ""
+"%(nights)s nights have a price of 0. They count in the denominator, so they "
+"lower the share of discounted nights."
+msgstr ""
+"%(nights)s noches tienen precio 0. Cuentan en el denominador, así que bajan "
+"la proporción de noches con descuento."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_service_nights.py:0
+msgid ""
+"%(nights)s nights with the service; left out: %(one)s in one-night stays, "
+"%(last)s on the last night, %(cancel)s in cancelled reservations; "
+"%(outside)s lines outside the stay."
+msgstr ""
+"%(nights)s noches con el servicio; excluidas: %(one)s en estancias de una "
+"noche, %(last)s en la última noche, %(cancel)s en reservas canceladas; "
+"%(outside)s líneas fuera de la estancia."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_discounts_summary.py:0
+msgid ""
+"%(pct)s%% of %(nights)s nights had a discount, %(amount)s discounted; "
+"%(n50)s nights at 50%% or more (%(n100)s at 100%%)."
+msgstr ""
+"%(pct)s%% de %(nights)s noches tuvieron descuento, %(amount)s descontado; "
+"%(n50)s noches al 50%% o más (%(n100)s al 100%%)."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid ""
+"%s cooling companies had no folios in the same weeks last year either: it "
+"may be seasonality rather than a lost customer."
+msgstr ""
+"%s empresas en enfriamiento tampoco tuvieron fichas en las mismas semanas "
+"del año pasado: puede ser estacionalidad y no un cliente perdido."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "%s has an invalid format."
+msgstr "%s tiene un formato no válido."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "%s must be a date in YYYY-MM-DD format."
+msgstr "%s debe ser una fecha con formato AAAA-MM-DD."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "%s must be a list."
+msgstr "%s debe ser una lista."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "%s must be a number."
+msgstr "%s debe ser un número."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "%s must be a text."
+msgstr "%s debe ser un texto."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "%s must be an integer."
+msgstr "%s debe ser un entero."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "%s must be true or false."
+msgstr "%s debe ser true o false."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_service_nights.py:0
+msgid ""
+"%s service lines fall outside the stay of their reservation (probably loaded"
+" by hand on another day): they are not counted. Review them with the hotel."
+msgstr ""
+"%s líneas de servicio caen fuera de la estancia de su reserva (probablemente"
+" cargadas a mano otro día): no se cuentan. Revísalas con el hotel."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_service_nights.py:0
+msgid ""
+"%s service lines repeat a night that already has the service (loaded twice):"
+" each night is counted once."
+msgstr ""
+"%s líneas de servicio repiten una noche que ya tiene el servicio (cargadas "
+"dos veces): cada noche se cuenta una vez."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/mcp_server_access.py:0
+msgid "(not logged: the tool returns personal data)"
+msgstr "(no registrado: la herramienta devuelve datos personales)"
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid ""
+"ADR: production / nights, leaving out folios whose whole stay is worth 0. "
+"Consolidated group folios do count."
+msgstr ""
+"ADR: producción / noches, sin contar las fichas cuya estancia entera vale 0."
+" Las fichas de grupo consolidadas sí cuentan."
+
+#. module: pms_ai_tool
+#: model:ir.model,name:pms_ai_tool.model_ai_tool
+msgid "AI Tool"
+msgstr "Herramienta IA"
+
+#. module: pms_ai_tool
+#: model:ir.model.fields,help:pms_ai_tool.field_ai_tool__write_enabled
+msgid ""
+"Allow confirmed changes. The system parameter pms_ai_tool.write_enabled must"
+" be enabled as well."
+msgstr ""
+"Permite cambios confirmados. El parámetro del sistema "
+"pms_ai_tool.write_enabled también debe estar activado."
+
+#. module: pms_ai_tool
+#: model:ir.model.fields,field_description:pms_ai_tool.field_ai_tool__allowed_user_ids
+msgid "Allowed users"
+msgstr "Usuarios permitidos"
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid ""
+"Assigned companies: active companies with the salesperson set. Active: they "
+"have a folio not cancelled dated in the last %(weeks)s weeks, as customer or"
+" agency."
+msgstr ""
+"Empresas asignadas: empresas activas que tienen puesto al comercial. "
+"Activas: tienen una ficha no cancelada con fecha en las últimas %(weeks)s "
+"semanas, como cliente o agencia."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "Changes are disabled for the tool %s."
+msgstr "Los cambios están desactivados para la herramienta %s."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "Changes are disabled for this tool: the confirmation will fail."
+msgstr ""
+"Los cambios están desactivados para esta herramienta: la confirmación "
+"fallará."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid "Cooling companies of %(count)s salespeople on %(date)s."
+msgstr "Empresas en enfriamiento de %(count)s comerciales a %(date)s."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid ""
+"Cooling company: an assigned company with at least %(min)s folios not "
+"cancelled in the 12 months before the last %(weeks)s weeks and none in those"
+" weeks, as customer or agency, by folio date."
+msgstr ""
+"Empresa en enfriamiento: una empresa asignada con al menos %(min)s fichas no"
+" canceladas en los 12 meses anteriores a las últimas %(weeks)s semanas y "
+"ninguna en esas semanas, como cliente o agencia, por fecha de la ficha."
+
+#. module: pms_ai_tool
+#: model:ir.model.fields,field_description:pms_ai_tool.field_pms_ai_confirmation__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: pms_ai_tool
+#: model:ir.model.fields,field_description:pms_ai_tool.field_pms_ai_confirmation__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid "Dates of folios and companies are taken in the time zone %s."
+msgstr "Las fechas de fichas y empresas se toman en la zona horaria %s."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_discounts_summary.py:0
+msgid ""
+"Discount amount: night price minus final price, as stored in the PMS; it "
+"includes taxes when the room prices do."
+msgstr ""
+"Importe de descuento: precio de la noche menos precio final, tal como los "
+"guarda el PMS; incluye impuestos cuando los precios de habitación los "
+"incluyen."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_discounts_summary.py:0
+msgid ""
+"Discounted night: discount above 0%. The share is measured over all the "
+"nights, including those priced at 0."
+msgstr ""
+"Noche con descuento: descuento por encima del 0%. La proporción se mide "
+"sobre todas las noches, incluidas las de precio 0."
+
+#. module: pms_ai_tool
+#: model:ir.model.fields,field_description:pms_ai_tool.field_ai_tool__display_name
+#: model:ir.model.fields,field_description:pms_ai_tool.field_mcp_server_access__display_name
+#: model:ir.model.fields,field_description:pms_ai_tool.field_mcp_server_log__display_name
+#: model:ir.model.fields,field_description:pms_ai_tool.field_pms_ai_confirmation__display_name
+#: model:ir.model.fields,field_description:pms_ai_tool.field_pms_ai_tools__display_name
+msgid "Display Name"
+msgstr "Nombre para mostrar"
+
+#. module: pms_ai_tool
+#: model:ir.model.fields,field_description:pms_ai_tool.field_mcp_server_log__duration_ms
+msgid "Duration (ms)"
+msgstr "Duración (ms)"
+
+#. module: pms_ai_tool
+#: model:ir.model.fields,field_description:pms_ai_tool.field_ai_tool__guard_mode
+msgid "Guard Mode"
+msgstr "Modo de protección"
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_discounts_summary.py:0
+msgid ""
+"History: the same property over the %(periods)s previous periods of the same"
+" length; change_pct_points compares the share of discounted nights with "
+"their average."
+msgstr ""
+"Histórico: el mismo hotel en los %(periods)s periodos anteriores de la misma"
+" duración; change_pct_points compara la proporción de noches con descuento "
+"con su media."
+
+#. module: pms_ai_tool
+#: model:ir.model.fields,field_description:pms_ai_tool.field_ai_tool__id
+#: model:ir.model.fields,field_description:pms_ai_tool.field_mcp_server_access__id
+#: model:ir.model.fields,field_description:pms_ai_tool.field_mcp_server_log__id
+#: model:ir.model.fields,field_description:pms_ai_tool.field_pms_ai_confirmation__id
+#: model:ir.model.fields,field_description:pms_ai_tool.field_pms_ai_tools__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "Internal error in the tool %s. It has been logged."
+msgstr "Error interno en la herramienta %s. Se ha registrado."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "Invalid confirmation_token: preview the change again."
+msgstr "confirmation_token no válido: previsualiza el cambio de nuevo."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid ""
+"Invoiced: untaxed amount of the posted customer invoices dated in the period"
+" minus their refunds."
+msgstr ""
+"Facturado: base imponible de las facturas de cliente publicadas con fecha en"
+" el periodo menos sus rectificativas."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid ""
+"Invoicing attribution: the salesperson of the invoiced company (commercial "
+"partner of the invoice)."
+msgstr ""
+"Atribución de la facturación: el comercial de la empresa facturada (entidad "
+"comercial de la factura)."
+
+#. module: pms_ai_tool
+#: model:ir.model.fields,field_description:pms_ai_tool.field_pms_ai_confirmation__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: pms_ai_tool
+#: model:ir.model.fields,field_description:pms_ai_tool.field_pms_ai_confirmation__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_service_nights.py:0
+msgid ""
+"Last night: for a product consumed after the night, the line dated on the "
+"checkout date; consumed before the night, the line of the day before the "
+"checkout."
+msgstr ""
+"Última noche: para un producto que se consume después de la noche, la línea "
+"con fecha del día de salida; si se consume antes de la noche, la línea del "
+"día anterior a la salida."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_service_nights.py:0
+msgid ""
+"Left out: reservations of one night, the line of the last night of the stay "
+"and cancelled reservations."
+msgstr ""
+"Excluidas: reservas de una noche, la línea de la última noche de la estancia"
+" y reservas canceladas."
+
+#. module: pms_ai_tool
+#: model:ir.model,name:pms_ai_tool.model_mcp_server_access
+msgid "Mcp Server Access"
+msgstr "Acceso a servidor MCP"
+
+#. module: pms_ai_tool
+#: model:ir.model,name:pms_ai_tool.model_mcp_server_log
+msgid "Mcp Server Log"
+msgstr "Registro de servidor MCP"
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "Missing arguments: %s."
+msgstr "Faltan argumentos: %s."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "Missing confirmation_token: call the tool with confirm=false first."
+msgstr ""
+"Falta confirmation_token: llama primero a la herramienta con confirm=false."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid ""
+"New companies: companies the salesperson created in Odoo between date_from "
+"and date_to (it is not the same as assigned)."
+msgstr ""
+"Empresas nuevas: empresas que el comercial creó en Odoo entre date_from y "
+"date_to (no es lo mismo que asignadas)."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_service_nights.py:0
+msgid ""
+"Night: a room and night (reservation and date) with a service line of the "
+"products dated in the period with a quantity above 0; counted once whatever "
+"the quantity or the number of lines."
+msgstr ""
+"Noche: una habitación y noche (reserva y fecha) con una línea de servicio de"
+" los productos con fecha en el periodo y cantidad mayor que 0; se cuenta una"
+" vez sea cual sea la cantidad o el número de líneas."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_discounts_summary.py:0
+msgid ""
+"Nights at 100% are reported apart as well (discount_amount_100), since they "
+"are usually invitations."
+msgstr ""
+"Las noches al 100% se informan también aparte (discount_amount_100), porque "
+"suelen ser invitaciones."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_discounts_summary.py:0
+msgid ""
+"Nights: reservation lines dated in the period that occupy availability "
+"(neither cancelled nor resold) of normal reservations (staff and out of "
+"service are left out)."
+msgstr ""
+"Noches: líneas de reserva con fecha en el periodo que ocupan disponibilidad "
+"(ni canceladas ni revendidas) de reservas normales (se excluyen staff y "
+"fuera de servicio)."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid ""
+"Nights: room nights dated in the period that occupy availability in normal "
+"reservations of folios not cancelled."
+msgstr ""
+"Noches: noches de habitación con fecha en el periodo que ocupan "
+"disponibilidad en reservas normales de fichas no canceladas."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_discounts_summary.py:0
+msgid "No channel"
+msgstr "Sin canal"
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_service_nights.py:0
+msgid "No product given: pass product_ids or set the system parameter %s."
+msgstr ""
+"No se ha indicado ningún producto: pasa product_ids o configura el parámetro"
+" del sistema %s."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid ""
+"No salespeople given: pass salesperson_ids or set the system parameter %s."
+msgstr ""
+"No se ha indicado ningún comercial: pasa salesperson_ids o configura el "
+"parámetro del sistema %s."
+
+#. module: pms_ai_tool
+#: model:ir.model.fields.selection,name:pms_ai_tool.selection__ai_tool__guard_mode__unguarded
+msgid "Not guarded"
+msgstr "Sin protección"
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_ai_tools.py:0
+msgid "Only the first %(shown)s of %(total)s rows are shown."
+msgstr "Solo se muestran las primeras %(shown)s de %(total)s filas."
+
+#. module: pms_ai_tool
+#: model:ir.model.fields,help:pms_ai_tool.field_ai_tool__allowed_user_ids
+msgid ""
+"Only these users can run the tool. Empty means any user whose MCP server "
+"includes it, except for write tools, which always need an explicit list."
+msgstr ""
+"Solo estos usuarios pueden ejecutar la herramienta. Vacío significa "
+"cualquier usuario cuyo servidor MCP la incluya, salvo en las herramientas de"
+" escritura, que siempre necesitan una lista explícita."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_service_nights.py:0
+msgid ""
+"Outside the stay: a line whose date is not one of the nights of its "
+"reservation for that product setting."
+msgstr ""
+"Fuera de la estancia: una línea cuya fecha no es una de las noches de su "
+"reserva según la configuración del producto."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid ""
+"Overdue paid on the folio: overdue invoices whose folios hold a payment of "
+"the same customer still open on the receivable account, up to the invoice "
+"residual; each payment counts once, for the invoice due first. The money "
+"arrived but was not applied."
+msgstr ""
+"Vencido pagado en la ficha: facturas vencidas cuyas fichas tienen un pago "
+"del mismo cliente aún abierto en la cuenta a cobrar, hasta el pendiente de "
+"la factura; cada pago cuenta una vez, para la factura que vence antes. El "
+"dinero llegó pero no se aplicó."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid ""
+"Overdue: posted customer invoices of the last 365 days due on or before "
+"date_to and not fully paid, residual amount."
+msgstr ""
+"Vencido: facturas de cliente publicadas de los últimos 365 días con "
+"vencimiento igual o anterior a date_to y no pagadas del todo, importe "
+"pendiente."
+
+#. module: pms_ai_tool
+#: model:ir.model,name:pms_ai_tool.model_pms_ai_tools
+msgid "PMS AI tools"
+msgstr "Herramientas IA del PMS"
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid "Portfolio of %(count)s salespeople on %(date)s."
+msgstr "Cartera de %(count)s comerciales a %(date)s."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid ""
+"Production attribution: the salesperson of the folio's agency and, if it has"
+" none, that of the customer company (by_channel 'agency' / 'company')."
+msgstr ""
+"Atribución de la producción: el comercial de la agencia de la ficha y, si no"
+" tiene, el de la empresa cliente (by_channel 'agency' / 'company')."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid "Production of %(count)s salespeople from %(from)s to %(to)s."
+msgstr "Producción de %(count)s comerciales del %(from)s al %(to)s."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid ""
+"Production: final night price stored in the PMS (after discounts); it "
+"includes taxes when the room prices do."
+msgstr ""
+"Producción: precio final de la noche guardado en el PMS (tras descuentos); "
+"incluye impuestos cuando los precios de habitación los incluyen."
+
+#. module: pms_ai_tool
+#: model:ir.model.fields.selection,name:pms_ai_tool.selection__ai_tool__guard_mode__read
+msgid "Read"
+msgstr "Lectura"
+
+#. module: pms_ai_tool
+#: model:ir.model.fields,help:pms_ai_tool.field_ai_tool__guard_mode
+msgid ""
+"Read tools run in a read-only transaction. Write tools need a preview and an"
+" explicit confirmation."
+msgstr ""
+"Las herramientas de lectura se ejecutan en una transacción de solo lectura. "
+"Las de escritura necesitan una previsualización y una confirmación "
+"explícita."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid ""
+"Salesperson: the user set as Salesperson on the company of the customer or "
+"of the agency."
+msgstr ""
+"Comercial: el usuario puesto como Comercial en la empresa del cliente o de "
+"la agencia."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid ""
+"Show this preview to the user. Only if they approve it, call the tool again "
+"with exactly the same arguments plus confirm=true and this "
+"confirmation_token."
+msgstr ""
+"Muestra esta previsualización al usuario. Solo si la aprueba, llama de nuevo"
+" a la herramienta con exactamente los mismos argumentos más confirm=true y "
+"este confirmation_token."
+
+#. module: pms_ai_tool
+#: model:ir.model,name:pms_ai_tool.model_pms_ai_confirmation
+msgid "Spent confirmation of an AI tool"
+msgstr "Confirmación usada de una herramienta IA"
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid ""
+"The confirmation does not match: the arguments, the user or the data changed"
+" since the preview. Preview the change again."
+msgstr ""
+"La confirmación no coincide: los argumentos, el usuario o los datos "
+"cambiaron desde la previsualización. Previsualiza el cambio de nuevo."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "The confirmation has expired: preview the change again."
+msgstr "La confirmación ha caducado: previsualiza el cambio de nuevo."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_discounts_summary.py:0
+msgid ""
+"The discount field does not tell whether a person or an automatic rule set "
+"it: channels can send discounts too."
+msgstr ""
+"El campo de descuento no indica si lo puso una persona o una regla "
+"automática: los canales también pueden enviar descuentos."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_ai_tools.py:0
+msgid "The end date is earlier than the start date."
+msgstr "La fecha de fin es anterior a la de inicio."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_ai_tools.py:0
+msgid "The period cannot be longer than %s days."
+msgstr "El periodo no puede superar los %s días."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid ""
+"The query took longer than %s seconds and was cancelled. Narrow the period "
+"or the hotels and try again."
+msgstr ""
+"La consulta tardó más de %s segundos y se canceló. Acota el periodo o los "
+"hoteles y vuelve a intentarlo."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_service_nights.py:0
+msgid ""
+"The rules assume products charged per night before or after it; check the "
+"result for: %s."
+msgstr ""
+"Las reglas suponen productos que se cobran por noche, antes o después de "
+"ella; revisa el resultado para: %s."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "The tool %s tried to change data and was stopped; nothing was saved."
+msgstr ""
+"La herramienta %s intentó cambiar datos y se detuvo; no se guardó nada."
+
+#. module: pms_ai_tool
+#: model:ir.model.constraint,message:pms_ai_tool.constraint_pms_ai_confirmation_token_hash_uniq
+msgid "This confirmation was already used."
+msgstr "Esta confirmación ya se usó."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_ai_confirmation.py:0
+msgid ""
+"This confirmation was already used: preview the change again if it is still "
+"needed."
+msgstr ""
+"Esta confirmación ya se usó: previsualiza el cambio de nuevo si aún hace "
+"falta."
+
+#. module: pms_ai_tool
+#: model:ir.model.fields,field_description:pms_ai_tool.field_pms_ai_confirmation__token_hash
+msgid "Token Hash"
+msgstr "Hash del token"
+
+#. module: pms_ai_tool
+#: model:ir.model.fields,field_description:pms_ai_tool.field_pms_ai_confirmation__tool
+msgid "Tool"
+msgstr "Herramienta"
+
+#. module: pms_ai_tool
+#: model:ir.model.fields,field_description:pms_ai_tool.field_mcp_server_log__tool_name
+msgid "Tool Name"
+msgstr "Nombre de la herramienta"
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid "Top customers of %(count)s salespeople from %(from)s to %(to)s."
+msgstr "Mejores clientes de %(count)s comerciales del %(from)s al %(to)s."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "Unknown arguments: %(unknown)s. Accepted: %(accepted)s."
+msgstr "Argumentos desconocidos: %(unknown)s. Aceptados: %(accepted)s."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_service_nights.py:0
+msgid "Unknown products: %s."
+msgstr "Productos desconocidos: %s."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid "Unknown salesperson users: %s."
+msgstr "Usuarios comerciales desconocidos: %s."
+
+#. module: pms_ai_tool
+#: model:ir.model.fields,field_description:pms_ai_tool.field_mcp_server_log__user_id
+#: model:ir.model.fields,field_description:pms_ai_tool.field_pms_ai_confirmation__user_id
+msgid "User"
+msgstr "Usuario"
+
+#. module: pms_ai_tool
+#: model:ir.model.fields.selection,name:pms_ai_tool.selection__ai_tool__guard_mode__write
+msgid "Write"
+msgstr "Escritura"
+
+#. module: pms_ai_tool
+#: model:ir.model.fields,field_description:pms_ai_tool.field_ai_tool__write_enabled
+msgid "Write Enabled"
+msgstr "Escritura habilitada"
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/ai_tool.py:0
+msgid "You are not allowed to use the tool %s."
+msgstr "No tienes permiso para usar la herramienta %s."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_ai_tools.py:0
+msgid "You have no access to the properties %s."
+msgstr "No tienes acceso a los hoteles %s."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/tools.py:0
+msgid "confirm must be true or false."
+msgstr "confirm debe ser true o false."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid ""
+"dependency: the customer is more than %(pct)s%% of what the salesperson "
+"invoiced. self_employed: the tax id is a natural person's (DNI/NIE)."
+msgstr ""
+"dependency: el cliente supone más del %(pct)s%% de lo que facturó el "
+"comercial. self_employed: el NIF es de una persona física (DNI/NIE)."
+
+#. module: pms_ai_tool
+#. odoo-python
+#: code:addons/pms_ai_tool/models/pms_salesperson_tools.py:0
+msgid ""
+"maybe_seasonal: it had no folios in the same weeks last year either. "
+"self_employed: the tax id is a natural person's."
+msgstr ""
+"maybe_seasonal: tampoco tuvo fichas en las mismas semanas del año pasado. "
+"self_employed: el NIF es de una persona física."
