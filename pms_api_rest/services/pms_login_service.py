@@ -56,6 +56,11 @@ class PmsLoginService(Component):
         # accounts exist.
         if not user_record._pms_api_check_access():
             raise werkzeug.exceptions.Unauthorized(_("wrong user/pass"))
+        # This login cannot ask for the required steps either: an account that
+        # owes them has to go through the one that can.
+        weak_password = user_record._pms_api_password_is_weak(user.password)
+        if user_record._pms_api_pending_access_steps(weak_password=weak_password):
+            raise werkzeug.exceptions.Unauthorized(_("wrong user/pass"))
 
         validator = (
             self.env["auth.jwt.validator"].sudo()._get_validator_by_name("api_pms")

@@ -4,6 +4,7 @@ from fastapi import status
 
 from odoo import fields
 
+from odoo.addons.pms_api_rest.models.res_users import ACCESS_STEP_FIELDS
 from odoo.addons.pms_fastapi.tests.common import CommonTestPmsApi
 
 from ..models.res_users import REFRESH_TOKEN_REUSE_INTERVAL, refresh_token_digest
@@ -99,6 +100,20 @@ class TestRefreshToken(CommonTestPmsApi):
             self.assertEqual(
                 response.status_code, status.HTTP_401_UNAUTHORIZED, response.text
             )
+
+    def test_requiring_a_step_at_the_next_login_ends_the_sessions(self):
+        for flag in ACCESS_STEP_FIELDS:
+            with self.subTest(flag=flag), self._create_test_client() as test_client:
+                self.test_user.sudo().write(dict.fromkeys(ACCESS_STEP_FIELDS, False))
+                token = self._login_token(test_client)
+
+                self.test_user.sudo().write({flag: True})
+
+                self.assertFalse(self._token_record(token))
+                response = self._refresh(test_client, token)
+                self.assertEqual(
+                    response.status_code, status.HTTP_401_UNAUTHORIZED, response.text
+                )
 
     def test_archiving_the_user_ends_the_sessions(self):
         with self._create_test_client() as test_client:

@@ -233,3 +233,50 @@ msgstr "Reserva no encontrada"
 #: code:addons/pms_api_rest/services/pms_reservation_service.py:0
 msgid "Reservation ready for checkout. You can check out directly from here."
 msgstr "Reserva lista para el checkout. Marca la salida directamente desde aquí."
+
+#. module: pms_api_rest
+#: model:ir.model.fields,field_description:pms_api_rest.field_res_users__pms_api_renew_password
+msgid "Renew password at next login"
+msgstr "Renovar la contraseña en el próximo acceso"
+
+#. module: pms_api_rest
+#: model:ir.model.fields,help:pms_api_rest.field_res_users__pms_api_renew_password
+msgid "The next login through the PMS app asks for a new password before letting the user in. It is cleared once the password is renewed."
+msgstr "El próximo acceso a la app del PMS pide una contraseña nueva antes de dejar entrar al usuario. Se desmarca al renovarla."
+
+#. module: pms_api_rest
+#: model:ir.actions.server,name:pms_api_rest.action_res_users_require_strong_password
+#: model:ir.model.fields,field_description:pms_api_rest.field_res_users__pms_api_strong_password
+msgid "Require a strong password"
+msgstr "Exigir una contraseña segura"
+
+#. module: pms_api_rest
+#: model:ir.model.fields,help:pms_api_rest.field_res_users__pms_api_strong_password
+msgid "A password that does not follow the password policy has to be replaced at the next login through the PMS app."
+msgstr "Una contraseña que no cumpla la política de contraseñas hay que cambiarla en el próximo acceso a la app del PMS."
+
+#. module: pms_api_rest
+#: model:ir.actions.server,name:pms_api_rest.action_res_users_require_two_factor
+#: model:ir.model.fields,field_description:pms_api_rest.field_res_users__pms_api_require_two_factor
+msgid "Require two-factor authentication"
+msgstr "Exigir la verificación en dos pasos"
+
+#. module: pms_api_rest
+#: model:ir.model.fields,help:pms_api_rest.field_res_users__pms_api_require_two_factor
+msgid "Logins through the PMS app ask to set up two-factor authentication before letting the user in, for as long as it is off."
+msgstr "Mientras la verificación en dos pasos esté desactivada, los accesos a la app del PMS piden activarla antes de dejar entrar al usuario."
+
+#. module: pms_api_rest
+#: model_terms:ir.ui.view,arch_db:pms_api_rest.res_users_view_form
+msgid "Required at the next login in the app"
+msgstr "Obligatorio en el próximo acceso a la app"
+
+#. module: pms_api_rest
+#: model:ir.actions.server,name:pms_api_rest.action_res_users_require_password_renewal
+msgid "Require a new password at the next login"
+msgstr "Pedir una contraseña nueva en el próximo acceso"
+
+#. module: pms_api_rest
+#: model:ir.model,name:pms_api_rest.model_pms_api_password_policy
+msgid "Password policy of the PMS APIs"
+msgstr "Política de contraseñas de las API del PMS"

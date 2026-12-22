@@ -19,6 +19,14 @@
               domain="['|', '&amp;', ('model_id', '=', 'pms.availability.plan.rule'), ('name', 'in', ('min_stay', 'max_stay', 'max_stay_arrival', 'closed_arrival', 'closed', 'closed_departure', 'min_stay_arrival')), '&amp;', ('model_id', '=', 'pms.inventory.rule'), ('name', 'in', ('quota', 'max_avail'))]"
             />
                     </group>
+                    <group
+            string="Required at the next login in the app"
+            groups="base.group_system"
+          >
+                        <field name="pms_api_renew_password" />
+                        <field name="pms_api_strong_password" />
+                        <field name="pms_api_require_two_factor" />
+                    </group>
                     <group string="Client API configuration">
                         <field
               name="pms_api_client"

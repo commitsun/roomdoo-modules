@@ -3,7 +3,7 @@
     "author": "Commit [Sun], Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/pms",
     "category": "Generic Modules/Property Management System",
-    "version": "16.0.1.8.1",
+    "version": "16.0.1.11.0",
     "license": "AGPL-3",
     "depends": [
         "pms",
@@ -30,6 +30,7 @@
         "data/auth_jwt_validator.xml",
         "data/pms_app_reset_password_template.xml",
         "data/cron_jobs.xml",
+        "data/res_users_access_steps_actions.xml",
         "data/roomdoo_data.xml",
         "data/roomdoo_app_menu.xml",
         "views/pms_property_views.xml",

@@ -15,3 +15,5 @@ from . import pms_payment_refund_line
 from . import account_payment
 from . import pms_mfa_challenge
 from . import pms_mfa_setup
+from . import pms_access_challenge
+from . import res_users

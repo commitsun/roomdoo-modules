@@ -69,6 +69,33 @@ origin that must stop working at once. Even then, browsers may reuse a
 preflight answer they already have, for up to 24 hours on the legacy API and 10
 minutes on this one.
 
+Required steps at the next login
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+In the user form (Preferences tab, group *Required at the next login in the
+app*) or from the list of users (Action menu), an administrator can require:
+
+* **Renew password at next login**: the next login through the app asks for a
+  new password. It is cleared once done.
+* **Require a strong password**: a password that breaks the password policy
+  has to be replaced at the next login. The policy is public at
+  ``GET /password-policy``: ``pms_api_rest.password_min_length`` characters
+  (12 by default, never fewer than ``auth_password_policy.minlength``), upper
+  and lower case letters, a number and a symbol, without the login in it, and
+  different from the current password.
+* **Require two-factor authentication**: logins ask to set it up for as long
+  as it is off.
+
+Marking an account ends its sessions in the app, so that its next login asks
+for the steps. Until they are taken, the account gets no session: the login
+answers ``401`` naming the next step, the logins that cannot ask for the steps
+(``/api/login``, XML-RPC and JSON-RPC with a password) take API keys only, and
+the back office sends the user to the app.
+
+Whoever knows the password can take the steps first. Do not mark an account
+whose password may have been stolen: reset it by email instead. Never mark
+the account of an API client: nobody is in front of it to take the steps.
+
 Bug Tracker
 ===========
 
