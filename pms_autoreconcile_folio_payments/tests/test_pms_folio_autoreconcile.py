@@ -172,7 +172,7 @@ class TestPmsFolioAutoreconcile(TestPms, AccountTestInvoicingCommon):
         self.assertEqual(
             invoice.payment_state,
             "partial",
-            "Sole invoice should be partially reconciled" " with a partial payment.",
+            "Sole invoice should be partially reconciled with a partial payment.",
         )
 
     def test_sole_invoice_multiple_payments(self):
@@ -271,14 +271,12 @@ class TestPmsFolioAutoreconcile(TestPms, AccountTestInvoicingCommon):
         self.assertEqual(
             invoice1.payment_state,
             "not_paid",
-            "Ambiguous: payment could match either"
-            " invoice, should not auto-reconcile.",
+            "Ambiguous: payment could match either invoice, should not auto-reconcile.",
         )
         self.assertEqual(
             invoice2.payment_state,
             "not_paid",
-            "Ambiguous: payment could match either"
-            " invoice, should not auto-reconcile.",
+            "Ambiguous: payment could match either invoice, should not auto-reconcile.",
         )
 
     def test_unambiguous_different_amounts(self):
@@ -336,7 +334,7 @@ class TestPmsFolioAutoreconcile(TestPms, AccountTestInvoicingCommon):
         self.assertEqual(
             invoice1.payment_state,
             "paid",
-            "Invoice should be paid" " (unambiguous exact match).",
+            "Invoice should be paid (unambiguous exact match).",
         )
 
         # Payment matching invoice2 (50€)
