@@ -17,7 +17,10 @@ from odoo.addons.base_rest_datamodel.restapi import Datamodel
 from odoo.addons.component.core import Component
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
-from ..models.pms_api_listing_limits import PARAM_MAX_UNPAGED_RESERVATIONS
+from ..models.pms_api_listing_limits import (
+    PARAM_LIMITS_EXEMPT_ADDRESSES,
+    PARAM_MAX_UNPAGED_RESERVATIONS,
+)
 from ..pms_api_rest_utils import (
     pms_api_check_access,
     precheckin_share_url,
@@ -943,7 +946,20 @@ class PmsReservationService(Component):
                 )
             )
 
-        if not pms_search_param.limit and limits._limit(PARAM_MAX_UNPAGED_RESERVATIONS):
+        # The app asks for the reservations to assign without pages after each
+        # room assignment, where a refusal shows the user an error: it gets the
+        # nearest arrivals instead, as many as the unpaged bound allows. The
+        # exempt addresses get the whole list, and a bound below 0 still
+        # refuses, as it does for any other listing.
+        bound = 0
+        if (
+            pms_search_param.toAssign
+            and not pms_search_param.limit
+            and not limits._called_from(PARAM_LIMITS_EXEMPT_ADDRESSES)
+        ):
+            bound = max(limits._limit(PARAM_MAX_UNPAGED_RESERVATIONS), 0)
+        search_limit = pms_search_param.limit or bound
+        if not search_limit and limits._limit(PARAM_MAX_UNPAGED_RESERVATIONS):
             limits.check_unpaged_count(
                 self.env["pms.reservation"].sudo().search_count(domain),
                 pms_search_param.limit,
@@ -955,8 +971,8 @@ class PmsReservationService(Component):
             .sudo()
             .search(
                 domain,
-                order="id" if pms_search_param.limit else None,
-                limit=pms_search_param.limit,
+                order="checkin, id" if bound else "id" if search_limit else None,
+                limit=search_limit,
                 offset=pms_search_param.offset,
             )
         )

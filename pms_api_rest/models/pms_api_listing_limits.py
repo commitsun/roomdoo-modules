@@ -42,6 +42,10 @@ class PmsApiListingLimits(models.AbstractModel):
     """Bounds on what a single request to a listing endpoint can return, so that
     one account cannot pull a whole hotel in a handful of calls. A request out
     of bounds gets an explicit error (HTTP 400), never a silently shorter list.
+    The one exception is the list of reservations to assign asked without
+    pages, which the app requests after each room assignment: the reservation
+    service serves it up to the unpaged bound, the nearest arrivals first, so
+    that the assignment does not end in an error.
     """
 
     _name = "pms.api.listing.limits"
