@@ -27,8 +27,18 @@ PARAM_MASK_CONTACT_EXEMPT_ADDRESSES = (
 # What a masked value carries in place of the hidden part. No real phone or
 # email does, which is how a hint is told apart when a client sends it back.
 MASK = "***"
-# Where a phone or an email comes in the data that API clients send.
-CONTACT_INPUTS = ("partnerEmail", "partnerPhone", "email", "mobile", "phone")
+# Where a phone, an email, a VAT or an identity document number comes in the
+# data that API clients send.
+CONTACT_INPUTS = (
+    "partnerEmail",
+    "partnerPhone",
+    "email",
+    "mobile",
+    "phone",
+    "vatNumber",
+    "documentNumber",
+    "document_number",
+)
 DEFAULT_LIMITS = {
     PARAM_MAX_PAGE_SIZE: 1000,
     PARAM_MAX_DAYS: 93,
@@ -129,14 +139,20 @@ class PmsApiListingLimits(models.AbstractModel):
         switch = (get_param(PARAM_MASK_CONTACT) or "1").strip().lower()
         if switch in ("0", "false", "no"):
             return False
+        return not self.contact_exempt()
+
+    @api.model
+    def contact_exempt(self):
+        """Whether the current user is one of the logins that get the contact
+        details in full, calling from one of the addresses listed for them."""
+        get_param = self.env["ir.config_parameter"].sudo().get_param
         exempt = {
             login.strip()
             for login in (get_param(PARAM_MASK_CONTACT_EXEMPT) or "").split(",")
             if login.strip()
         }
-        return not (
-            self.env.user.login in exempt
-            and self._called_from(PARAM_MASK_CONTACT_EXEMPT_ADDRESSES)
+        return self.env.user.login in exempt and self._called_from(
+            PARAM_MASK_CONTACT_EXEMPT_ADDRESSES
         )
 
     @api.model
@@ -159,6 +175,12 @@ class PmsApiListingLimits(models.AbstractModel):
             return phone
         digits = re.sub(r"\D", "", phone)
         return f"{MASK}{digits[-3:]}" if len(digits) > 3 else MASK
+
+    @api.model
+    def mask_number(self, number):
+        """VAT and identity document numbers get the hint of a phone: `***678`,
+        only the last three digits."""
+        return self.mask_phone(number)
 
     @api.model
     def listed_contact(self, folio, masked):
@@ -192,6 +214,26 @@ class PmsApiListingLimits(models.AbstractModel):
             for name, value in vals.items()
             if not (name in CONTACT_INPUTS and self.is_masked(value))
         }
+
+    @api.model
+    def kept_hint(self, value, stored, mask):
+        """Whether `value`, a contact detail that a client sends to be stored,
+        is the hint that `mask` gives of the `stored` one: the client sends
+        back what a masked response gave it, so the stored value must stay. A
+        value that is not a hint is a new one, to be stored. Any other hint
+        can never be stored, and keeping the stored value instead would drop
+        what the user typed without a word: it is refused."""
+        if not self.is_masked(value):
+            return False
+        if stored and value.strip().casefold() == mask(stored).casefold():
+            return True
+        raise ValidationError(
+            _(
+                "%(value)s is masked: type the full value to change it, or leave "
+                "it as it was.",
+                value=value,
+            )
+        )
 
     @api.model
     def check_no_masked_address(self, addresses):

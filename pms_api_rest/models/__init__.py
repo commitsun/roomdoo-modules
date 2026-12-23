@@ -18,3 +18,4 @@ from . import res_partner
 from . import ir_http
 from . import auth_jwt_validator
 from . import pms_api_listing_limits
+from . import pms_api_contact_reveal

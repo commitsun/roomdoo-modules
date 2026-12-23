@@ -20,7 +20,11 @@ async def list_reservation_guests(
     """Get the list of guests associated with a reservation."""
     helper = env["pms_api_reservation_guest.router.helper"].new()
     checkin_partners = helper.get_reservation_guests(reservation_id)
-    return [ReservationGuest.from_pms_checkin_partner(cp) for cp in checkin_partners]
+    reveal = env["pms.api.contact.reveal"]
+    return [
+        reveal.shown(ReservationGuest.from_pms_checkin_partner(cp), cp)
+        for cp in checkin_partners
+    ]
 
 
 class PmsApiReservationGuestRouterHelper(models.AbstractModel):

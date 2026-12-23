@@ -284,7 +284,10 @@ class PmsApiCheckinRouterHelper(models.AbstractModel):
     def get_partner_detail(self, folio_id, checkin_partner_id) -> CheckinPartnerDetail:
         folio = self._get_folio(folio_id)
         cp = self._get_checkin_partner_or_404(folio, checkin_partner_id)
-        return CheckinPartnerDetail(**self._present(self._partner_detail_values(cp)))
+        return self.env["pms.api.contact.reveal"].shown(
+            CheckinPartnerDetail(**self._present(self._partner_detail_values(cp))),
+            cp,
+        )
 
     def _partner_detail_values(self, cp):
         return {
@@ -361,7 +364,9 @@ class PmsApiCheckinRouterHelper(models.AbstractModel):
         folio = self._get_folio(folio_id)
         cp = self._get_checkin_partner_or_404(folio, checkin_partner_id)
         self._check_not_read_only(cp)
-        data = payload.model_dump(mode="json", exclude_unset=True)
+        data = self._without_kept_hints(
+            cp, payload.model_dump(mode="json", exclude_unset=True)
+        )
         if not data:
             return
         vals = self._prepare_update_vals(folio, cp, data)
@@ -385,6 +390,21 @@ class PmsApiCheckinRouterHelper(models.AbstractModel):
                 _("Guest data not valid"),
                 _("The guest data is not valid."),
             )
+
+    def _without_kept_hints(self, cp, data):
+        """The payload without the contact details that come back as the hint
+        a masked response gave of the stored ones, which stay. Any other hint
+        is refused: a hint is never stored."""
+        limits = self.env["pms.api.listing.limits"]
+        masks = {
+            "email": ("email", limits.mask_email),
+            "mobile": ("mobile", limits.mask_phone),
+            "documentNumber": ("document_number", limits.mask_number),
+        }
+        for key, (field, mask) in masks.items():
+            if key in data and limits.kept_hint(data[key], cp[field], mask):
+                del data[key]
+        return data
 
     def _prepare_update_vals(self, folio, cp, data):
         vals = {}

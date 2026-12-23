@@ -80,7 +80,7 @@ class PmsFolioService(Component):
                 property_tz
             )
             PmsFolioInfo = self.env.datamodels["pms.folio.info"]
-            return PmsFolioInfo(
+            info = PmsFolioInfo(
                 id=folio.id,
                 name=folio.name,
                 partnerId=folio.partner_id if folio.partner_id else None,
@@ -115,6 +115,8 @@ class PmsFolioService(Component):
                 accessToken=folio.access_token,
                 language=folio.lang if folio.lang else None,
             )
+            # One folio at a time carries the contact in full, up to the quota
+            return self.env["pms.api.contact.reveal"].shown(info, folio)
         else:
             raise MissingError(_("Folio not found"))
 
@@ -1912,7 +1914,9 @@ class PmsFolioService(Component):
                         else None,
                     )
                 )
-        return checkin_partners
+        return self.env["pms.api.contact.reveal"].shown_checkin_partners(
+            checkin_partners
+        )
 
     @restapi.method(
         [

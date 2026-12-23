@@ -818,7 +818,9 @@ class PmsReservationService(Component):
                         **checkin_partner._get_api_minors_values(),
                     )
                 )
-        return checkin_partners
+        return self.env["pms.api.contact.reveal"].shown_checkin_partners(
+            checkin_partners
+        )
 
     @restapi.method(
         [

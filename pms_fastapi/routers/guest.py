@@ -36,13 +36,12 @@ async def list_guests(
     orderBy: Annotated[str, Depends(ContactOrderDependency)],
 ) -> PagedCollection[GuestSummary]:
     """Get the list of the guests"""
-    count, guests = (
-        env["pms_api_guest.guest_router.helper"].new()._search(paging, filters, orderBy)
-    )
+    helper = env["pms_api_guest.guest_router.helper"].new()
+    count, guests = helper._search(paging, filters, orderBy)
 
     return PagedCollection[GuestSummary](
         count=count,
-        items=[GuestSummary.from_res_partner(guest) for guest in guests],
+        items=helper.listed([GuestSummary.from_res_partner(guest) for guest in guests]),
     )
 
 

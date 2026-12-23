@@ -87,15 +87,14 @@ async def list_contacts(
     orderBy: Annotated[str, Depends(ContactOrderDependency)],
 ) -> PagedCollection[ContactSummary]:
     """Get the list of the contacts without differentiating type"""
-    count, contacts = (
-        env["pms_api_contact.contact_router.helper"]
-        .new()
-        ._search(paging, filters, orderBy)
-    )
+    helper = env["pms_api_contact.contact_router.helper"].new()
+    count, contacts = helper._search(paging, filters, orderBy)
 
     return PagedCollection[ContactSummary](
         count=count,
-        items=[ContactSummary.from_res_partner(contact) for contact in contacts],
+        items=helper.listed(
+            [ContactSummary.from_res_partner(contact) for contact in contacts]
+        ),
     )
 
 
@@ -125,7 +124,9 @@ async def contactDetail(
     instead."""
     helper = env["pms_api_contact.contact_router.helper"].new()
     partner = helper.get_or_404(contact_id)
-    return ContactDetail.from_res_partner(partner)
+    return env["pms.api.contact.reveal"].shown(
+        ContactDetail.from_res_partner(partner), partner
+    )
 
 
 @pms_api_router.post(
@@ -175,7 +176,9 @@ async def update_contact(
         helper.update_contact(contactData, contact_id)
     except _ContactProblem as problem:
         return problem.response
-    return ContactDetail.from_res_partner(contact)
+    return env["pms.api.contact.reveal"].shown(
+        ContactDetail.from_res_partner(contact), contact
+    )
 
 
 class PmsApiContactRouterHelper(models.AbstractModel):
@@ -215,6 +218,7 @@ class PmsApiContactRouterHelper(models.AbstractModel):
             ) from err
 
     def _search(self, paging, params, order) -> tuple[int, Partner]:
+        self.env["pms.api.listing.limits"].check_page_size(paging.limit)
         return self.model_adapter.search_with_count(
             params.to_odoo_domain(self.env),
             limit=paging.limit,
@@ -222,6 +226,30 @@ class PmsApiContactRouterHelper(models.AbstractModel):
             order=order,
             context=params.to_odoo_context(self.env),
         )
+
+    def listed(self, summaries):
+        """The summaries as a listing gives them. Listings are what can be read
+        in bulk, so they only hint at the contact details, the same way as the
+        folio lists of the legacy API and with the same exemptions; the full
+        values come with each contact, one at a time."""
+        limits = self.env["pms.api.listing.limits"]
+        if limits.contact_is_masked():
+            for summary in summaries:
+                self._mask_summary(limits, summary)
+        return summaries
+
+    def _mask_summary(self, limits, summary):
+        """Hint at the contact details that a summary carries, whichever of the
+        listings it comes from."""
+        if getattr(summary, "email", None):
+            summary.email = limits.mask_email(summary.email)
+        for phone in getattr(summary, "phones", None) or []:
+            phone.number = limits.mask_phone(phone.number)
+        if getattr(summary, "vat", None):
+            summary.vat = limits.mask_number(summary.vat)
+        for document in getattr(summary, "identificationDocuments", None) or []:
+            if document.number:
+                document.number = limits.mask_number(document.number)
 
     def count(self, params=None) -> int:
         if params:
@@ -316,11 +344,44 @@ class PmsApiContactRouterHelper(models.AbstractModel):
         vals.update(self._prepare_name_vals(data, partner))
         return vals
 
+    def _without_kept_hints(self, vals, partner=None):
+        """The values to write without the contact details that come back as
+        the hint a masked response gave of the stored ones, which stay. Any
+        other hint is refused: a hint is never stored."""
+        limits = self.env["pms.api.listing.limits"]
+        masks = {
+            "email": limits.mask_email,
+            "phone": limits.mask_phone,
+            "mobile": limits.mask_phone,
+        }
+        for name, mask in masks.items():
+            stored = partner[name] if partner else False
+            if name in vals and limits.kept_hint(vals[name], stored, mask):
+                del vals[name]
+        return vals
+
+    def _fiscal_number_to_write(self, data, partner=None):
+        """The fiscal number of the payload, or False when it is the hint that
+        a masked response gave of the stored one: given no number,
+        set_fiscal_document_data keeps the stored one."""
+        number = data.fiscalIdNumber
+        limits = self.env["pms.api.listing.limits"]
+        if limits.is_masked(number):
+            stored = (
+                ContactDetail.from_res_partner(partner).fiscalIdNumber
+                if partner
+                else False
+            )
+            if limits.kept_hint(number, stored, limits.mask_number):
+                return False
+        return number
+
     def create_contact(self, data: ContactInsert):
-        vals = self._prepare_create_res_partner_vals(data)
+        vals = self._without_kept_hints(self._prepare_create_res_partner_vals(data))
+        fiscal_number = self._fiscal_number_to_write(data)
         res = self.env["res.partner"].sudo().create(vals)
-        if data.fiscalIdNumberType or data.fiscalIdNumber:
-            res.set_fiscal_document_data(data.fiscalIdNumber, data.fiscalIdNumberType)
+        if data.fiscalIdNumberType or fiscal_number:
+            res.set_fiscal_document_data(fiscal_number, data.fiscalIdNumberType)
         return res
 
     def _check_user_partner_email_change(self, partner, vals):
@@ -339,11 +400,12 @@ class PmsApiContactRouterHelper(models.AbstractModel):
 
     def update_contact(self, data: ContactUpdate, contact_id: int):
         partner = self.env["res.partner"].sudo().browse(contact_id)
-        vals = self._prepare_write_res_partner_vals(data, partner)
+        vals = self._without_kept_hints(
+            self._prepare_write_res_partner_vals(data, partner), partner
+        )
+        fiscal_number = self._fiscal_number_to_write(data, partner)
         self._check_user_partner_email_change(partner, vals)
         res = partner.write(vals)
-        if data.fiscalIdNumberType or data.fiscalIdNumber:
-            partner.set_fiscal_document_data(
-                data.fiscalIdNumber, data.fiscalIdNumberType
-            )
+        if data.fiscalIdNumberType or fiscal_number:
+            partner.set_fiscal_document_data(fiscal_number, data.fiscalIdNumberType)
         return res
