@@ -16,7 +16,7 @@ class TestPmsFolioAutoreconcile(TestPms, AccountTestInvoicingCommon):
         cls.payment_method_manual_in = cls.env.ref(
             "account.account_payment_method_manual_in"
         )
-        cls.company_reconcile = cls.company_data_2["company"]
+        cls.company_reconcile = cls.setup_other_company()["company"]
         cls.payment_journal = cls.env["account.journal"].create(
             {
                 "name": "Test Payment Journal",
@@ -67,6 +67,8 @@ class TestPmsFolioAutoreconcile(TestPms, AccountTestInvoicingCommon):
                 "default_code": "DBL_Test",
                 "class_id": cls.room_type_class1.id,
                 "list_price": 25,
+                # No taxes, so that the amounts in the tests are the prices.
+                "taxes_id": [(5, 0, 0)],
             }
         )
 

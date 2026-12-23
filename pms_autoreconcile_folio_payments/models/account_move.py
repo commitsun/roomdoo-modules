@@ -1,6 +1,6 @@
 import itertools
 
-from odoo import _, models
+from odoo import models
 from odoo.tools import float_compare, float_is_zero
 
 
@@ -156,12 +156,13 @@ class AccountMove(models.Model):
                     try:
                         (pay_term_lines + to_reconcile).reconcile()
                     except Exception as e:
-                        message = _(
+                        message = self.env._(
                             """
                             An error occurred while reconciling
                             the invoice with the payments: %s
-                            """
-                        ) % str(e)
+                            """,
+                            str(e),
+                        )
                         move.message_post(body=message)
         return True
 
