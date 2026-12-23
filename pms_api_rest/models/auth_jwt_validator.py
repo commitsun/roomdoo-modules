@@ -13,11 +13,13 @@ class AuthJwtValidator(models.Model):
 
         Both the REST services and the FastAPI routes resolve their user here,
         so this is the one place that also stops the tokens and cookies that
-        were handed out before the user lost its access.
+        were handed out before the user lost its access, or before it was
+        required some steps at its next login.
         """
         uid = super()._get_and_check_uid(payload)
         if self.name != PMS_API_VALIDATOR:
             return uid
-        if not self.env["res.users"].sudo().browse(uid)._pms_api_check_access():
+        user = self.env["res.users"].sudo().browse(uid)
+        if not user._pms_api_check_access() or user._pms_api_pending_access_steps():
             raise UnauthorizedInvalidToken()
         return uid

@@ -1806,3 +1806,81 @@ msgstr "supplierPayment requiere partnerId."
 #, python-format
 msgid "wrong user/pass"
 msgstr "usuario/contraseña incorrectos"
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+#, python-format
+msgid "New password required"
+msgstr "Hace falta una contraseña nueva"
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+#, python-format
+msgid "Choose a new password to go on."
+msgstr "Elige una contraseña nueva para continuar."
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+#, python-format
+msgid "Two-factor authentication required"
+msgstr "Hace falta la verificación en dos pasos"
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+#, python-format
+msgid "Set up an authentication app to go on."
+msgstr "Configura una app de autenticación para continuar."
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+#, python-format
+msgid "Password too weak"
+msgstr "Contraseña poco segura"
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+#, python-format
+msgid "The password does not follow the password policy."
+msgstr "La contraseña no cumple la política de contraseñas."
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+#, python-format
+msgid "Password reused"
+msgstr "Contraseña repetida"
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+#, python-format
+msgid "The new password has to be different from the current one."
+msgstr "La contraseña nueva tiene que ser distinta de la actual."
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/controllers/required_steps.py:0
+#, python-format
+msgid ""
+"This account has pending steps: a new password or two-factor authentication."
+" Log in to the app to complete them, then come back."
+msgstr ""
+"Esta cuenta tiene pasos pendientes: una contraseña nueva o la verificación en"
+" dos pasos. Entra en la app para completarlos y después vuelve."
+
+#. module: pms_fastapi
+#: model:ir.model,name:pms_fastapi.model_pms_fastapi_access_challenge
+msgid "Pending required access steps"
+msgstr "Pasos de acceso obligatorios pendientes"
+
+#. module: pms_fastapi
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_access_challenge__weak_password
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_mfa_challenge__weak_password
+msgid "Weak Password"
+msgstr "Contraseña poco segura"

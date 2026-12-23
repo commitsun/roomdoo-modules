@@ -19,6 +19,9 @@ class PmsFastapiMfaChallenge(models.Model):
     token = fields.Char(required=True, index=True)
     expire = fields.Datetime(required=True)
     attempts = fields.Integer(default=0)
+    # The password presented at login broke the policy the account requires:
+    # once the code is in, the login goes on to replace it.
+    weak_password = fields.Boolean()
 
     _sql_constraints = [
         ("unique_token", "unique(token)", "The token must be unique!"),

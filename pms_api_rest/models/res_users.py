@@ -1,7 +1,8 @@
 import logging
 from datetime import timedelta
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 from odoo.tools import str2bool
 
 from odoo.addons.base.models.res_users import INDEX_SIZE, KEY_CRYPT_CONTEXT
@@ -12,6 +13,17 @@ ONE_TIME_KEY_MAX_AGE = 2 * 60
 
 # While this parameter is off, a refused user is only logged and still let in.
 API_ACCESS_ENFORCE_PARAM = "pms_api_rest.api_access_enforce"
+
+# The steps a login may owe before it gets a session, in the order they are
+# asked for: a new password first, so that the second factor is set up by
+# whoever chose it.
+ACCESS_STEP_PASSWORD = "password"
+ACCESS_STEP_TWO_FACTOR = "two-factor"
+ACCESS_STEP_FIELDS = (
+    "pms_api_renew_password",
+    "pms_api_strong_password",
+    "pms_api_require_two_factor",
+)
 
 
 class ResUsers(models.Model):
@@ -53,6 +65,31 @@ class ResUsers(models.Model):
     external_public_token = fields.Char(
         help="External Public Token",
     )
+    # What the next login through the app requires before letting the user in.
+    # None of them is set on anybody by default: marking is a decision taken
+    # account by account. Never on the account of an API client, which has
+    # nobody in front of it to take the steps.
+    pms_api_renew_password = fields.Boolean(
+        string="Renew password at next login",
+        copy=False,
+        groups="base.group_system",
+        help="The next login through the PMS app asks for a new password before "
+        "letting the user in. It is cleared once the password is renewed.",
+    )
+    pms_api_strong_password = fields.Boolean(
+        string="Require a strong password",
+        copy=False,
+        groups="base.group_system",
+        help="A password that does not follow the password policy has to be "
+        "replaced at the next login through the PMS app.",
+    )
+    pms_api_require_two_factor = fields.Boolean(
+        string="Require two-factor authentication",
+        copy=False,
+        groups="base.group_system",
+        help="Logins through the PMS app ask to set up two-factor "
+        "authentication before letting the user in, for as long as it is off.",
+    )
 
     def _pms_api_access_allowed(self):
         """Whether this user is meant to use the PMS APIs at all.
@@ -89,6 +126,96 @@ class ResUsers(models.Model):
             user.id,
         )
         return not enforce
+
+    def _pms_api_password_is_weak(self, password):
+        """Whether the password just presented has to be replaced.
+
+        Only for the accounts required a strong password, and only at login:
+        it is the one moment the server sees the password in clear.
+        """
+        self.ensure_one()
+        if not password or not self.sudo().pms_api_strong_password:
+            return False
+        return bool(
+            self.env["pms.api.password.policy"]._unmet_rules(
+                self, password, include_current=False
+            )
+        )
+
+    def _pms_api_pending_access_steps(self, weak_password=False):
+        """The steps this user still owes before getting a session, in order."""
+        self.ensure_one()
+        user = self.sudo()
+        steps = []
+        if user.pms_api_renew_password or weak_password:
+            steps.append(ACCESS_STEP_PASSWORD)
+        if user.pms_api_require_two_factor and not user._mfa_type():
+            steps.append(ACCESS_STEP_TWO_FACTOR)
+        return steps
+
+    def _pms_api_steps_cannot_be_taken(self):
+        """Whether nobody will ever take the required steps on this account.
+
+        An API client has nobody in front of it. A person let in from host
+        (``roomdoo_host_sso``) never logs in here with a password while the
+        access lasts. A portal user that host took over and then gave back
+        logs in with its own password again, although it is still told as
+        created by host: what that module says about the access in course
+        wins over the raw field.
+        """
+        self.ensure_one()
+        user = self.sudo()
+        if user.pms_api_client:
+            return True
+        if hasattr(user, "_host_sso_in_access"):
+            return bool(user._host_sso_in_access())
+        return bool("host_sso_user" in user._fields and user.host_sso_user)
+
+    def _pms_api_steps_can_be_required(self):
+        """The users of this set that may be required steps at their next login.
+
+        None who can never take them, nor whoever is marking, who would lose
+        the session in use.
+        """
+        return self.filtered(
+            lambda user: user.id != self.env.uid
+            and not user._pms_api_steps_cannot_be_taken()
+        )
+
+    @api.constrains(*ACCESS_STEP_FIELDS, "pms_api_client")
+    def _check_pms_api_access_steps(self):
+        # The bulk actions leave these accounts out, but the form does not:
+        # a marked account that can never take the steps is only locked out,
+        # with errors that do not say why.
+        for user in self.sudo():
+            if (
+                any(user[field] for field in ACCESS_STEP_FIELDS)
+                and user._pms_api_steps_cannot_be_taken()
+            ):
+                raise ValidationError(
+                    _(
+                        "%(user)s cannot be required steps at the next login: "
+                        "nobody can take them on an API client or on a user "
+                        "let in from host.",
+                        user=user.display_name,
+                    )
+                )
+
+    @api.model
+    def _get_invalidation_fields(self):
+        # check() keeps every user id and password it let in, per worker, until
+        # the caches are cleared: without this, a password that XML-RPC or
+        # JSON-RPC took before the marking would still be taken after it.
+        return super()._get_invalidation_fields() | set(ACCESS_STEP_FIELDS)
+
+    def _rpc_api_keys_only(self):
+        # A password alone must not open what the required steps guard: while
+        # they are pending, the logins that cannot ask for them take API keys
+        # only, as they do for an account with a second factor.
+        self.ensure_one()
+        return (
+            bool(self._pms_api_pending_access_steps()) or super()._rpc_api_keys_only()
+        )
 
     def _get_default_avail_rule_fields(self):
         """Fields the calendar lets a user edit, by default.

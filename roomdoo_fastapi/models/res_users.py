@@ -4,6 +4,8 @@ from datetime import timedelta
 from odoo import api, fields, models
 from odoo.exceptions import AccessDenied
 
+from odoo.addons.pms_api_rest.models.res_users import ACCESS_STEP_FIELDS
+
 # Seconds a refresh token stays usable once it has been exchanged.
 REFRESH_TOKEN_REUSE_INTERVAL = 60
 
@@ -31,7 +33,13 @@ class ResUsers(models.Model):
         res = super().write(vals)
         # A session of the front renews itself without asking for the password
         # again, so a new password or an archived account must end them all.
-        if "password" in vals or ("active" in vals and not vals["active"]):
+        # So must a new requirement for the next login, or it would wait for a
+        # login that somebody using the app every day never goes through.
+        if (
+            "password" in vals
+            or ("active" in vals and not vals["active"])
+            or any(vals.get(field) for field in ACCESS_STEP_FIELDS)
+        ):
             self.sudo().fastapi_refresh_token_ids.unlink()
         return res
 

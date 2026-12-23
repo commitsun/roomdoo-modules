@@ -374,11 +374,14 @@ ul.auto-toc {
 <p><strong>Table of contents</strong></p>
 <div class="contents local topic" id="contents">
 <ul class="simple">
-<li><a class="reference internal" href="#configuration" id="toc-entry-1">Configuration</a></li>
-<li><a class="reference internal" href="#bug-tracker" id="toc-entry-2">Bug Tracker</a></li>
-<li><a class="reference internal" href="#credits" id="toc-entry-3">Credits</a><ul>
-<li><a class="reference internal" href="#authors" id="toc-entry-4">Authors</a></li>
-<li><a class="reference internal" href="#maintainers" id="toc-entry-5">Maintainers</a></li>
+<li><a class="reference internal" href="#configuration" id="toc-entry-1">Configuration</a><ul>
+<li><a class="reference internal" href="#required-steps-at-the-next-login" id="toc-entry-2">Required steps at the next login</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bug-tracker" id="toc-entry-3">Bug Tracker</a></li>
+<li><a class="reference internal" href="#credits" id="toc-entry-4">Credits</a><ul>
+<li><a class="reference internal" href="#authors" id="toc-entry-5">Authors</a></li>
+<li><a class="reference internal" href="#maintainers" id="toc-entry-6">Maintainers</a></li>
 </ul>
 </li>
 </ul>
@@ -428,9 +431,54 @@ list for this API: restart when a change does not show, and after removing an
 origin that must stop working at once. Even then, browsers may reuse a
 preflight answer they already have, for up to 24 hours on the legacy API and 10
 minutes on this one.</p>
+<div class="section" id="required-steps-at-the-next-login">
+<h2><a class="toc-backref" href="#toc-entry-2">Required steps at the next login</a></h2>
+<p>In the user form (Preferences tab, group <em>Required at the next login in the
+app</em>) or from the list of users (Action menu), an administrator can require:</p>
+<ul class="simple">
+<li><strong>Renew password at next login</strong>: the next login through the app asks for a
+new password. It is cleared once done.</li>
+<li><strong>Require a strong password</strong>: a password that breaks the password policy
+has to be replaced at the next login. It is only judged at the login of the
+app and at <tt class="docutils literal">/api/login</tt>, the only places that see the password in clear:
+the back office and XML-RPC or JSON-RPC still take a weak one. The policy is
+public at <tt class="docutils literal">GET <span class="pre">/password-policy</span></tt>: <tt class="docutils literal">pms_api_rest.password_min_length</tt>
+characters (12 by default, never fewer than
+<tt class="docutils literal">auth_password_policy.minlength</tt>), upper and lower case letters, a number
+and a symbol, without the login in it, and different from the current
+password.</li>
+<li><strong>Require two-factor authentication</strong>: logins ask to set it up for as long
+as it is off.</li>
+</ul>
+<p>Requiring a new password or two-factor authentication ends the sessions of
+the account, in the app and in the back office, at their next request.
+Requiring a strong password only ends those of the app, once their access
+cookie expires, as it cannot tell a weak password before the next login. Until
+the steps are taken, the account gets no session: the login of the app answers
+<tt class="docutils literal">401</tt> naming the next step, <tt class="docutils literal">/api/login</tt> refuses the account whatever the
+credential, XML-RPC and JSON-RPC take API keys only, and a login in the back
+office sends the user to the app. A new password or second factor, or
+archiving the account, closes the logins still taking their steps. A step
+asked for when it is no longer pending, because a requirement changed while
+the user was taking the steps, makes the login start over.</p>
+<p>Only mark people who log in to the app with a password. The account of an API
+client (<em>PMS API Client</em>), with nobody in front of it to take the steps, and a
+user let in from host, who never logs in with a password while the access
+lasts, cannot be marked: saving the mark is refused. The actions of the list
+of users also leave out whoever runs the action. From the user form, an
+administrator can still mark their own account: requiring a new password or
+two-factor authentication there ends their session of the back office at the
+next click. Do not mark anybody in a database without <tt class="docutils literal">pms_fastapi</tt>: the
+steps are taken at its login.</p>
+<p>Whoever knows the password can take the steps first. Do not mark an account
+whose password may have been stolen: reset it by email instead. For now,
+neither the reset by email nor the change of password in the app clear <em>Renew
+password at next login</em> or follow the password policy: a marked user has to
+take the steps by logging in to the app.</p>
+</div>
 </div>
 <div class="section" id="bug-tracker">
-<h1><a class="toc-backref" href="#toc-entry-2">Bug Tracker</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-3">Bug Tracker</a></h1>
 <p>Bugs are tracked on <a class="reference external" href="https://github.com/commitsun/roomdoo-modules/issues">GitHub Issues</a>.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us to smash it by providing a detailed and welcomed
@@ -438,15 +486,15 @@ If you spotted it first, help us to smash it by providing a detailed and welcome
 <p>Do not contact contributors directly about support or help with technical issues.</p>
 </div>
 <div class="section" id="credits">
-<h1><a class="toc-backref" href="#toc-entry-3">Credits</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-4">Credits</a></h1>
 <div class="section" id="authors">
-<h2><a class="toc-backref" href="#toc-entry-4">Authors</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-5">Authors</a></h2>
 <ul class="simple">
 <li>Commit [Sun]</li>
 </ul>
 </div>
 <div class="section" id="maintainers">
-<h2><a class="toc-backref" href="#toc-entry-5">Maintainers</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-6">Maintainers</a></h2>
 <p>This module is part of the <a class="reference external" href="https://github.com/commitsun/roomdoo-modules/tree/16.0/pms_fastapi">commitsun/roomdoo-modules</a> project on GitHub.</p>
 <p>You are welcome to contribute.</p>
 </div>

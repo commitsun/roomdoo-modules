@@ -1807,3 +1807,79 @@ msgstr ""
 #, python-format
 msgid "wrong user/pass"
 msgstr ""
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+#, python-format
+msgid "New password required"
+msgstr ""
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+#, python-format
+msgid "Choose a new password to go on."
+msgstr ""
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+#, python-format
+msgid "Two-factor authentication required"
+msgstr ""
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+#, python-format
+msgid "Set up an authentication app to go on."
+msgstr ""
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+#, python-format
+msgid "Password too weak"
+msgstr ""
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+#, python-format
+msgid "The password does not follow the password policy."
+msgstr ""
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+#, python-format
+msgid "Password reused"
+msgstr ""
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+#, python-format
+msgid "The new password has to be different from the current one."
+msgstr ""
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/controllers/required_steps.py:0
+#, python-format
+msgid ""
+"This account has pending steps: a new password or two-factor authentication."
+" Log in to the app to complete them, then come back."
+msgstr ""
+
+#. module: pms_fastapi
+#: model:ir.model,name:pms_fastapi.model_pms_fastapi_access_challenge
+msgid "Pending required access steps"
+msgstr ""
+
+#. module: pms_fastapi
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_access_challenge__weak_password
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_mfa_challenge__weak_password
+msgid "Weak Password"
+msgstr ""

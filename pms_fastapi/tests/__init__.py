@@ -36,3 +36,6 @@ from . import test_contact_user_email
 from . import test_api_access_hotel_users
 from . import test_services
 from . import test_cors_origins
+from . import test_login_required_steps
+from . import test_login_required_steps_lifecycle
+from . import test_required_steps_page
