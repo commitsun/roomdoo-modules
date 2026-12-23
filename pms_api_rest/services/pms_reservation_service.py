@@ -20,6 +20,8 @@ from odoo.addons.portal.controllers.portal import CustomerPortal
 from ..models.pms_api_listing_limits import PARAM_MAX_UNPAGED_RESERVATIONS
 from ..pms_api_rest_utils import (
     pms_api_check_access,
+    pms_api_check_property,
+    pms_api_property_domain,
     precheckin_share_url,
     url_image_pms_api_rest,
 )
@@ -894,7 +896,12 @@ class PmsReservationService(Component):
         domain = list()
         res_reservations = []
         if pms_search_param.pmsPropertyId:
+            pms_api_check_property(self.env.user, pms_search_param.pmsPropertyId)
             domain.append(("pms_property_id", "=", pms_search_param.pmsPropertyId))
+        else:
+            # pmsPropertyId may come as null: then the reservations of the
+            # user's properties, not those of every property in the database.
+            domain = pms_api_property_domain(self.env.user)
         if pms_search_param.toAssign:
             domain.append(("to_assign", "=", True))
             domain.append(("checkin", ">=", fields.Date.today()))

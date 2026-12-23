@@ -11,7 +11,12 @@ from odoo.addons.base_rest import restapi
 from odoo.addons.base_rest_datamodel.restapi import Datamodel
 from odoo.addons.component.core import Component
 
-from ..pms_api_rest_utils import pms_api_check_access
+from ..pms_api_rest_utils import (
+    pms_api_check_access,
+    pms_api_check_access_each,
+    pms_api_check_property,
+    pms_api_property_domain,
+)
 
 # Reported as the invoice date while the reservation invoice lock blocks a
 # draft, so the legacy front-end does not offer the validation button.
@@ -56,6 +61,9 @@ class PmsInvoiceService(Component):
                 ("origin_agency_id", "=", pms_invoice_search_param.originAgencyId),
             )
         if pms_invoice_search_param.pmsPropertyId:
+            pms_api_check_property(
+                self.env.user, pms_invoice_search_param.pmsPropertyId
+            )
             domain_fields.append(
                 ("pms_property_id", "=", pms_invoice_search_param.pmsPropertyId)
             )
@@ -96,6 +104,9 @@ class PmsInvoiceService(Component):
             domain = expression.AND([domain_fields, domain_filter[0]])
         else:
             domain = domain_fields
+        if not pms_invoice_search_param.pmsPropertyId:
+            # Without a property, the invoices of the user's properties only.
+            domain = expression.AND([domain, pms_api_property_domain(self.env.user)])
         PmsInvoiceResults = self.env.datamodels["pms.invoice.results"]
         PmsInvoiceInfo = self.env.datamodels["pms.invoice.info"]
         PmsInvoiceLineInfo = self.env.datamodels["pms.invoice.line.info"]
@@ -543,7 +554,9 @@ class PmsInvoiceService(Component):
         invoices = (
             self.env["account.move"].sudo().browse(account_send_search_param.invoiceIds)
         )
-        pms_api_check_access(user=self.env.user, records=invoices)
+        # The ids come from the caller: each invoice has to be of the user's
+        # properties, not just one of them.
+        pms_api_check_access_each(user=self.env.user, records=invoices)
         template = self.env.ref(
             "account.email_template_edi_invoice", raise_if_not_found=False
         ).sudo()

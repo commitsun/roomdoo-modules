@@ -34,3 +34,4 @@ from . import test_listing_contact_mask
 from . import test_listing_exempt_addresses
 from . import test_listing_limits
 from . import test_contact_reveal
+from . import test_api_property_scope

@@ -6,12 +6,16 @@ import werkzeug.exceptions
 from odoo import _
 from odoo.exceptions import MissingError, UserError, ValidationError
 from odoo.osv import expression
+from odoo.tools.sql import escape_psql
 
 from odoo.addons.base_rest import restapi
 from odoo.addons.base_rest_datamodel.restapi import Datamodel
 from odoo.addons.component.core import Component
 
 from ..pms_api_rest_utils import pms_api_check_access
+
+# Shortest tax or document number looked up as part of a longer one.
+VAT_SEARCH_MIN_LENGTH = 5
 
 _ref_vat = {
     "al": "J91402501L",
@@ -621,6 +625,9 @@ class PmsPartnerService(Component):
         auth="jwt_api_pms",
     )
     def get_partner_by_vat_number(self, vat_number):
+        PmsPartnerService = self.env.datamodels["pms.partner.info"]
+        if not self._is_vat_search_term(vat_number):
+            return PmsPartnerService()
         partner = (
             self.env["res.partner"]
             .sudo()
@@ -629,7 +636,6 @@ class PmsPartnerService(Component):
                 limit=1,
             )
         )
-        PmsPartnerService = self.env.datamodels["pms.partner.info"]
         if not partner:
             return PmsPartnerService()
         info = PmsPartnerService(
@@ -739,6 +745,10 @@ class PmsPartnerService(Component):
             .sudo()
             .search([("id", "=", document_type)])
         )
+        if "*" in document_number:
+            # A hint shown by a listing ("***678") is not a document number:
+            # looking up what is left of it would bring up somebody else.
+            return []
         # Clean Document number
         document_number = re.sub(r"[^a-zA-Z0-9]", "", document_number).upper()
         partner = (
@@ -746,7 +756,7 @@ class PmsPartnerService(Component):
             .sudo()
             ._get_partner_by_document(document_number, doc_type)
         )
-        if not partner:
+        if not partner and self._is_vat_search_term(document_number):
             partner = (
                 self.env["res.partner"]
                 .sudo()
@@ -1025,12 +1035,28 @@ class PmsPartnerService(Component):
 
     def _get_vat_number_domain(self, number):
         """Return the domain of the contacts whose tax or document number
-        matches ``number``."""
+        matches ``number``.
+
+        The number is matched as typed: ``%`` and ``_`` are not wildcards."""
+        number = escape_psql(number)
         return expression.OR(
             [
                 [(field_name, "ilike", number)]
                 for field_name in self.env["res.partner"]._get_api_vat_search_fields()
             ]
+        )
+
+    @staticmethod
+    def _is_vat_search_term(number):
+        """Whether ``number`` may be looked up as part of a tax number.
+
+        A hint shown by a listing ("***678") is not a number, and a very short
+        term would match an arbitrary contact: both are answered as not found.
+        """
+        return (
+            bool(number)
+            and "*" not in number
+            and len(re.sub(r"[^a-zA-Z0-9]", "", number)) >= VAT_SEARCH_MIN_LENGTH
         )
 
     def _get_partner_fiscal_document_vals(self, pms_partner_info):
