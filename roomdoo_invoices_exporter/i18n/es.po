@@ -576,6 +576,13 @@ msgstr "La compañía"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
+#: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
+#, python-format
+msgid "This report can only be printed for invoices."
+msgstr "Este informe solo se puede imprimir para facturas."
+
+#. module: roomdoo_invoices_exporter
+#. odoo-python
 #: code:addons/roomdoo_invoices_exporter/wizard/invoices_export_wizard.py:0
 #, python-format
 msgid "Tipo"
