@@ -1,6 +1,7 @@
 import base64
 import os
 from datetime import timedelta
+from unittest.mock import patch
 
 from odoo import fields
 from odoo.tests import tagged
@@ -97,7 +98,7 @@ class TestPrecheckinShare(TestPms):
                 "partner_id": cls.partner.id,
                 "adults": 1,
                 "sale_channel_origin_id": cls.sale_channel.id,
-                "reservation_line_ids": [(0, False, {"date": fields.date.today()})],
+                "reservation_line_ids": [(0, False, {"date": fields.Date.today()})],
             }
         )
         cls.folio_token = cls.folio.access_token
@@ -162,16 +163,25 @@ class TestPrecheckinShare(TestPms):
     def test_hotel_image_wins_over_the_instance_one(self):
         """A picture of their own hotel beats a group logo."""
         self._set_instance_image()
-        hotel_image = self.env["ir.attachment"].create(
-            {
-                "name": "hotel_image",
-                "datas": self._fixture_image(),
-                "res_model": self.pms_property1._name,
-                "res_id": self.pms_property1.id,
-                "res_field": self.share._get_property_image_field(),
-            }
-        )
-        html = self._folio_html()
+        # The picture of the hotel lives in a field of pms_api_rest, which this
+        # module does not depend on, so the helper is pointed at the check-in
+        # image of pms itself.
+        with patch.object(
+            type(self.share), "_get_property_image_field", return_value="logo"
+        ):
+            self.pms_property1.logo = self._fixture_image()
+            hotel_image = (
+                self.env["ir.attachment"]
+                .sudo()
+                .search(
+                    [
+                        ("res_model", "=", self.pms_property1._name),
+                        ("res_id", "=", self.pms_property1.id),
+                        ("res_field", "=", "logo"),
+                    ]
+                )
+            )
+            html = self._folio_html()
         self.assertIn(f'content="{BASE_URL}/web/image/{hotel_image.id}?', html)
         self.assertNotIn(FALLBACK_IMAGE, html)
 

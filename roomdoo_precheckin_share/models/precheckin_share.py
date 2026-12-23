@@ -1,6 +1,6 @@
 from urllib.parse import quote
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError, MissingError
 from odoo.http import request
 from odoo.tools import consteq
@@ -463,27 +463,29 @@ class PrecheckinShare(models.AbstractModel):
         guest reading a dead link still sees who it came from.
 
         Call it on a recordset carrying the wanted language in the context:
-        ``_()`` resolves the language from ``self.env.lang``.
+        ``self.env._()`` resolves the language from ``self.env.lang``.
         """
         return {
             SHARE_STATE_OK: {
                 # The same words as TITLE_SUFFIX, spelled out again because
-                # _() needs a literal to be extracted. Leaving the constant
+                # self.env._() needs a literal to be extracted. Leaving the constant
                 # here instead would ship the one card a guest almost always
                 # sees in English while a cancelled one localised.
-                "suffix": _("Check-in online"),
-                "description": _("Complete your online check-in before you arrive."),
+                "suffix": self.env._("Check-in online"),
+                "description": self.env._(
+                    "Complete your online check-in before you arrive."
+                ),
             },
             SHARE_STATE_CANCELLED: {
-                "suffix": _("Booking cancelled"),
-                "description": _(
+                "suffix": self.env._("Booking cancelled"),
+                "description": self.env._(
                     "This booking was cancelled, so its online check-in is no "
                     "longer available."
                 ),
             },
             SHARE_STATE_PAST: {
-                "suffix": _("Stay completed"),
-                "description": _(
+                "suffix": self.env._("Stay completed"),
+                "description": self.env._(
                     "This stay has already ended, so its online check-in is no "
                     "longer available."
                 ),
@@ -493,7 +495,7 @@ class PrecheckinShare(models.AbstractModel):
     @api.model
     def _get_share_link_label(self):
         """Label of the visible link, for browsers that do not bounce."""
-        return _("Continue to your online check-in")
+        return self.env._("Continue to your online check-in")
 
     @api.model
     def _get_share_card(self, record, state, url_lang=None, lang=None):
