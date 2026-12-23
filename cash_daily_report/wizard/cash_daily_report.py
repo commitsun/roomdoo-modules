@@ -224,7 +224,9 @@ class CashDailyReportWizard(models.TransientModel):
             worksheet.write(k_payment + offset, 0, v_payment.create_uid.login)
             worksheet.write(k_payment + offset, 1, v_payment.ref or "")
             # As text: the workbook turns numeric-looking strings into numbers (000980 -> 980)
-            worksheet.write_string(k_payment + offset, 2, v_payment.payment_reference or "")
+            worksheet.write_string(
+                k_payment + offset, 2, v_payment.payment_reference or ""
+            )
             worksheet.write(k_payment + offset, 3, where)
             worksheet.write(k_payment + offset, 4, v_payment.date, xls_cell_format_date)
             worksheet.write(k_payment + offset, 5, v_payment.journal_id.name)
