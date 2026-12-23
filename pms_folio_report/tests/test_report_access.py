@@ -139,6 +139,8 @@ class TestFolioReportAccess(TestPms):
             self._render_xlsx(user, self.other_folio)
 
     def test_xlsx_superuser_prints_any_folio(self):
+        # The folio API renders the reports as the superuser, after its own
+        # access checks
         folios = self.own_folio | self.other_folio
         content, report_format = self.env["ir.actions.report"]._render(
             XLSX_REPORT, folios.ids
@@ -158,8 +160,8 @@ class TestFolioReportAccess(TestPms):
             report_model.create_xlsx_report(self.hotel_user.partner_id.ids, None)
 
     def test_xlsx_every_company_of_the_user_counts(self):
-        # The API renders in the company of its endpoint, which may not be
-        # the company of the folios of a user working at several companies.
+        # The company selected in the request may not be the company of the
+        # folios of a user working at several companies.
         company2 = self.env["res.company"].create({"name": "Company 2"})
         pms_property3 = self.env["pms.property"].create(
             {
@@ -203,6 +205,8 @@ class TestFolioReportAccess(TestPms):
         self.libreoffice.assert_not_called()
 
     def test_pdf_superuser_prints_any_folio(self):
+        # The folio API renders the reports as the superuser, after its own
+        # access checks
         folios = self.own_folio | self.other_folio
         self.assertEqual(
             self.env["ir.actions.report"]._render(PDF_REPORT, folios.ids),

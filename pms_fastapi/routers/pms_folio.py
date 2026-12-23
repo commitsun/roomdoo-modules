@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, Query
 from fastapi.responses import JSONResponse, Response
 
-from odoo import _, api, models
+from odoo import SUPERUSER_ID, _, api, models
 from odoo.exceptions import AccessDenied, AccessError, MissingError, UserError
 from odoo.osv import expression
 
@@ -731,8 +731,15 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
 
     def _render_folio_xlsx(self, folios):
         report_name = self._get_folio_xlsx_report_name()
+        # The API has already checked the folios against the user's properties,
+        # and its users need not have the Odoo access rights on folios that the
+        # report checks for any other caller. As the superuser, since `.sudo()`
+        # would not last: `report_xlsx._render_xlsx` forces `.sudo(False)` on
+        # the report model.
         content, _report_type = (
-            self.env["ir.actions.report"].sudo()._render(report_name, folios.ids)
+            self.env["ir.actions.report"]
+            .with_user(SUPERUSER_ID)
+            ._render(report_name, folios.ids)
         )
         return Response(
             content=content,
@@ -746,8 +753,12 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
 
     def _render_folio_pdf(self, folios):
         report_name = self._get_folio_pdf_report_name()
+        # As the superuser, as the Excel report: the PDF report also checks the
+        # folios as the user, after `.sudo(False)`.
         content, _report_type = (
-            self.env["ir.actions.report"].sudo()._render(report_name, folios.ids)
+            self.env["ir.actions.report"]
+            .with_user(SUPERUSER_ID)
+            ._render(report_name, folios.ids)
         )
         return Response(
             content=content,

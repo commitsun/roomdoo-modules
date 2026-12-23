@@ -512,8 +512,7 @@ class PmsFolioReportXlsx(models.AbstractModel):
         if folios.env.su:
             return
         # Every company of the user counts, as in Odoo when no company is
-        # selected: the API runs in the company of its endpoint, and the
-        # companies sent in the request context must not matter.
+        # selected: the companies sent in the request context must not matter.
         folios = folios.with_context(
             allowed_company_ids=folios.env.user.company_ids.ids
         )
