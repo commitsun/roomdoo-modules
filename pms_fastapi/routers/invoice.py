@@ -6,7 +6,7 @@ from fastapi import Depends, Query
 from fastapi.responses import JSONResponse, Response
 
 from odoo import SUPERUSER_ID, Command, _, api, fields, models, tools
-from odoo.exceptions import MissingError, UserError
+from odoo.exceptions import AccessDenied, AccessError, MissingError, UserError
 from odoo.osv import expression
 from odoo.tools.misc import format_date, get_lang
 
@@ -650,6 +650,7 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                     payload, sale_lines
                 )
                 pms_property = self._edit_resolve_property(sale_lines)
+                self._edit_check_invoice_property(invoice, pms_property)
                 partner = self._edit_resolve_partner(payload, pms_property)
                 self._edit_check_quantities(
                     payload, sale_lines, current_invoice=invoice
@@ -729,6 +730,17 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 _("Some folio lines could not be found."),
                 missingFolioLineIds=sorted(missing),
             )
+        # As on creation: the lines are written into the invoice as
+        # superuser, so each one must be of the user's properties.
+        try:
+            PmsBaseModel.pms_api_check_access_all(self.env.user, sale_lines)
+        except (AccessError, AccessDenied):
+            self._raise_problem(
+                403,
+                "/errors/access-denied",
+                _("Access denied"),
+                _("You are not allowed to access some of the requested sale lines."),
+            )
         invalid_kind = sale_lines.filtered(lambda r: r.display_type or r.is_downpayment)
         if invalid_kind:
             self._raise_problem(
@@ -798,6 +810,21 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 propertyIds=properties.ids,
             )
         return properties
+
+    def _edit_check_invoice_property(self, invoice, pms_property):
+        """Lines of another property cannot be pulled into the invoice."""
+        if (
+            invoice.pms_property_id
+            and pms_property
+            and pms_property != invoice.pms_property_id
+        ):
+            self._raise_problem(
+                422,
+                "/errors/multiple-properties",
+                _("Folio lines from multiple properties"),
+                _("All folio lines must belong to the same property."),
+                propertyIds=(invoice.pms_property_id | pms_property).ids,
+            )
 
     def _edit_resolve_partner(self, payload, pms_property):
         if payload.partner is None:

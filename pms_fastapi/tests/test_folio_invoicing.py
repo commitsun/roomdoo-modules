@@ -1077,3 +1077,80 @@ class TestFolioInvoicing(CommonTestPmsApi):
             response.status_code, status.HTTP_422_UNPROCESSABLE_ENTITY, response.text
         )
         self.assertEqual(response.json()["type"], "/errors/taxes-price-excluded")
+
+    # ------------------------------------------------------------------
+    # PUT /invoices/{id} — lines of another property
+    # ------------------------------------------------------------------
+    def _other_property_line(self):
+        """A pending room line of a folio of another property."""
+        other_property = self.env["pms.property"].create(
+            {
+                "name": "Property 2",
+                "company_id": self.test_company.id,
+                "default_pricelist_id": self.test_pricelist.id,
+            }
+        )
+        room_type = self.env["pms.room.type"].create(
+            {
+                "pms_property_ids": [other_property.id],
+                "name": "Double Other",
+                "default_code": "DBL_Other",
+                "class_id": self.room_type_class.id,
+            }
+        )
+        room_type.product_id.taxes_id = [Command.set(self.sale_tax.ids)]
+        self.env["pms.room"].create(
+            {
+                "pms_property_id": other_property.id,
+                "name": "201",
+                "room_type_id": room_type.id,
+                "capacity": 2,
+            }
+        )
+        folio = self.env["pms.folio"].create(
+            {
+                "pms_property_id": other_property.id,
+                "partner_name": self.guest.name,
+                "partner_id": self.guest.id,
+            }
+        )
+        self.env["pms.reservation"].create(
+            {
+                "folio_id": folio.id,
+                "room_type_id": room_type.id,
+                "partner_id": self.guest.id,
+                "adults": 1,
+                "sale_channel_origin_id": self.sale_channel.id,
+                "reservation_line_ids": [
+                    (0, False, {"date": fields.date.today()}),
+                ],
+            }
+        )
+        folio.action_confirm()
+        folio.reservation_ids.reservation_line_ids.write({"price": 100.0})
+        return other_property, self._room_line(folio)
+
+    def test_edit_invoice_cannot_pull_lines_of_another_property(self):
+        folio = self._confirmed_folio()
+        other_property, other_line = self._other_property_line()
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            invoice_id, _line = self._create_draft_invoice(test_client, folio)
+            response = test_client.put(
+                f"/invoices/{invoice_id}", json=self._edit_payload(other_line)
+            )
+            self.assertEqual(
+                response.status_code, status.HTTP_403_FORBIDDEN, response.text
+            )
+            self.assertEqual(response.json()["type"], "/errors/access-denied")
+            # Not even when the user works at both properties: the invoice is
+            # of one of them.
+            self.test_user.pms_property_ids = [Command.link(other_property.id)]
+            response = test_client.put(
+                f"/invoices/{invoice_id}", json=self._edit_payload(other_line)
+            )
+        self.assertEqual(
+            response.status_code, status.HTTP_422_UNPROCESSABLE_ENTITY, response.text
+        )
+        self.assertEqual(response.json()["type"], "/errors/multiple-properties")
+        self.assertFalse(other_line.invoice_lines)

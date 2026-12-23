@@ -2,8 +2,10 @@ from datetime import date
 from unittest.mock import patch
 
 from fastapi import status
+from fastapi.responses import Response
 
 from odoo import Command
+from odoo.exceptions import AccessDenied
 from odoo.tests import tagged
 
 from odoo.addons.pms_fastapi.tests.common import CommonTestPmsApiPayment
@@ -349,3 +351,141 @@ class TestPaymentsLedgerEndpoints(CommonTestPmsApiPayment):
             )
         self.assertEqual(items[payment.id]["availableRefundAmount"], 100.0)
         self.assertEqual(items[refund.id]["availableRefundAmount"], 0.0)
+
+    # ---------------------------------------------------------------
+    # Property scope of the listing and the report: the test user only
+    # works at test_property; the other property is of the same company.
+    # ---------------------------------------------------------------
+    def _other_property(self):
+        other_property = self.env["pms.property"].create(
+            {
+                "name": "Property 2",
+                "company_id": self.test_company.id,
+                "default_pricelist_id": self.test_pricelist.id,
+            }
+        )
+        other_journal = self.env["account.journal"].create(
+            {
+                "name": "Bank other property",
+                "type": "bank",
+                "code": "BNKOP",
+                "company_id": self.test_company.id,
+                "pms_property_ids": [Command.set(other_property.ids)],
+            }
+        )
+        return other_property, other_journal
+
+    def _shared_journal_payments(self):
+        """A payment of each property on a journal both properties use."""
+        other_property, _other_journal = self._other_property()
+        shared = self.env["account.journal"].create(
+            {
+                "name": "Bank shared",
+                "type": "bank",
+                "code": "BNKSH",
+                "company_id": self.test_company.id,
+                "pms_property_ids": [
+                    Command.set((self.test_property | other_property).ids)
+                ],
+            }
+        )
+        payments = []
+        for pms_property in (self.test_property, other_property):
+            payment = self._create_payment(journal=shared, post=False)
+            payment.pms_property_id = pms_property
+            payment.action_post()
+            payments.append(payment)
+        return payments
+
+    def _patch_payments_pdf(self):
+        helper_class = type(self.env["pms_api_payment.payment_router.helper"])
+        return patch.object(
+            helper_class,
+            "_render_payments_pdf",
+            return_value=Response(content=b"%PDF-1.4 fake"),
+        )
+
+    def test_report_ids_of_another_property_are_refused(self):
+        own = self._create_payment()
+        _other_property, other_journal = self._other_property()
+        foreign = self._create_payment(journal=other_journal)
+        with self._patch_payments_pdf() as render:
+            with self._create_test_client() as test_client:
+                self._login(test_client)
+                with self.assertRaises(AccessDenied):
+                    test_client.post(
+                        f"/payments/report?format=pdf&ids={own.id}&ids={foreign.id}"
+                    )
+                render.assert_not_called()
+                response = test_client.post(f"/payments/report?format=pdf&ids={own.id}")
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        self.assertEqual(render.call_args[0][0], own)
+
+    def test_report_of_another_property_is_refused(self):
+        other_property, other_journal = self._other_property()
+        self._create_payment(journal=other_journal)
+        with self._patch_payments_pdf() as render:
+            with self._create_test_client() as test_client:
+                self._login(test_client)
+                for property_id in (other_property.id, 999999999):
+                    with self.subTest(property_id=property_id):
+                        with self.assertRaises(AccessDenied):
+                            test_client.post(
+                                "/payments/report?format=pdf"
+                                f"&pmsPropertyId={property_id}"
+                            )
+        render.assert_not_called()
+
+    def test_list_of_another_property_is_refused_even_empty(self):
+        other_property, other_journal = self._other_property()
+        self._create_payment(journal=other_journal)
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            for property_id in (other_property.id, 999999999):
+                with self.subTest(property_id=property_id):
+                    with self.assertRaises(AccessDenied):
+                        test_client.get(
+                            f"/payments?pmsPropertyId={property_id}&page=100"
+                        )
+
+    def test_shared_journal_lists_and_reports_the_user_payments_only(self):
+        own, foreign = self._shared_journal_payments()
+        with self._patch_payments_pdf() as render:
+            with self._create_test_client() as test_client:
+                self._login(test_client)
+                items = self._items_by_id(
+                    test_client.get(f"/payments?pmsPropertyId={self.test_property.id}")
+                )
+                response = test_client.post(
+                    f"/payments/report?format=pdf&pmsPropertyId={self.test_property.id}"
+                )
+        self.assertIn(own.id, items)
+        self.assertNotIn(foreign.id, items)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        self.assertIn(own, render.call_args[0][0])
+        self.assertNotIn(foreign, render.call_args[0][0])
+
+    def test_report_leaves_out_payments_of_another_company(self):
+        other_company = self.env["res.company"].create({"name": "Company 2"})
+        self.test_company.chart_template_id.try_loading(
+            company=other_company, install_demo=False
+        )
+        other_bank = self.env["account.journal"].create(
+            {
+                "name": "Bank other company",
+                "type": "bank",
+                "code": "BNKOC",
+                "company_id": other_company.id,
+            }
+        )
+        own = self._create_payment()
+        foreign = self._create_payment(journal=other_bank)
+        self.assertFalse(foreign.pms_property_id)
+        with self._patch_payments_pdf() as render:
+            with self._create_test_client() as test_client:
+                self._login(test_client)
+                response = test_client.post(
+                    f"/payments/report?format=pdf&ids={own.id}&ids={foreign.id}"
+                )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        self.assertEqual(render.call_args[0][0], own)
