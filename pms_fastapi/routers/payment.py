@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse, Response
 
 from odoo import SUPERUSER_ID, _, models
 from odoo.exceptions import AccessDenied, AccessError
+from odoo.osv import expression
 
 from odoo.addons.account.models.account_payment import AccountPayment
 from odoo.addons.extendable_fastapi.schemas import PagedCollection
@@ -198,9 +199,26 @@ class PmsApiPaymentRouterHelper(models.AbstractModel):
             self.env, self._get_domain_adapter()
         )
 
+    def _get_user_scope_domain(self):
+        """Payments the user may list or export, whatever is requested.
+
+        A journal can be shared by several properties, and the reports are
+        rendered as superuser: the user's companies, and the user's properties
+        or no property.
+        """
+        user = self.env.user
+        return [
+            ("company_id", "in", user.company_ids.ids),
+            "|",
+            ("pms_property_id", "=", False),
+            ("pms_property_id", "in", user.pms_property_ids.ids),
+        ]
+
     def _search(self, paging, params, order) -> tuple[int, AccountPayment]:
         return self.model_adapter.search_with_count(
-            params.to_odoo_domain(self.env),
+            expression.AND(
+                [params.to_odoo_domain(self.env), self._get_user_scope_domain()]
+            ),
             limit=paging.limit,
             offset=paging.offset,
             order=order,
@@ -329,11 +347,17 @@ class PmsApiPaymentRouterHelper(models.AbstractModel):
                 None,
             )
         if ids:
+            # Every requested payment must belong to the user's properties:
+            # one allowed payment must not let the others through.
+            PmsBaseModel.pms_api_check_access_all(
+                self.env.user, self.env["account.payment"].sudo().browse(ids).exists()
+            )
             domain = [("id", "in", ids)]
             context = None
         else:
             domain = filters.to_odoo_domain(self.env)
             context = filters.to_odoo_context(self.env)
+        domain = expression.AND([domain, self._get_user_scope_domain()])
         count = (
             self.model_adapter.count(domain)
             if context is None

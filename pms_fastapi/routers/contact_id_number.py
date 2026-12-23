@@ -12,6 +12,10 @@ from odoo.addons.pms_fastapi.schemas.contact_id_number import (
     ContactIdNumberUpdate,
 )
 
+# Characters that a LIKE pattern takes for wildcards or escapes: no document
+# number holds them.
+LIKE_SPECIAL_CHARACTERS = ("%", "_", "\\")
+
 
 @pms_api_router.get(
     "/contacts/duplicate/id-numbers",
@@ -31,7 +35,10 @@ async def get_duplicate_id_numbers(
     Get duplicate contact by identification number. Should be called before
     creating or updating a contact id number.
     """
-    duplicate_partner = (
+    helper = env["pms_api_contact.contact_id_number_router.helper"].new()
+    if not helper._is_whole_number(number):
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+    duplicate_partner = helper._within_user_companies(
         env["res.partner.id_number"]
         .sudo()
         .get_duplicate(
@@ -41,7 +48,7 @@ async def get_duplicate_id_numbers(
         )
     )
     if duplicate_partner:
-        return ContactId.from_res_partner(duplicate_partner)
+        return ContactId.from_res_partner(duplicate_partner[:1])
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -64,9 +71,13 @@ async def get_duplicate_fiscal_number(
     creating or updating a contact fiscal number.
     """
     helper = env["pms_api_contact.contact_id_number_router.helper"].new()
-    duplicate_partner = helper.get_duplicate_fiscal_number(number, type, country)
+    if not helper._is_whole_number(number):
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+    duplicate_partner = helper._within_user_companies(
+        helper.get_duplicate_fiscal_number(number, type, country)
+    )
     if duplicate_partner:
-        return ContactId.from_res_partner(duplicate_partner)
+        return ContactId.from_res_partner(duplicate_partner[:1])
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -128,6 +139,7 @@ async def create_contact_id_number(
     idNumberData: ContactIdNumberInsert,
 ) -> ContactIdNumberSummary:
     helper = env["pms_api_contact.contact_id_number_router.helper"].new()
+    helper._get_partner_or_404(contact_id)
     new_id_number = helper.create_id_number(contact_id, idNumberData)
     return ContactIdNumberSummary.from_res_partner_id_number(new_id_number)
 
@@ -192,8 +204,29 @@ class PmsApiContactIdNumberRouterHelper(models.AbstractModel):
     _name = "pms_api_contact.contact_id_number_router.helper"
     _description = "Pms api contact  id number Service Helper"
 
+    @staticmethod
+    def _is_whole_number(number: str) -> bool:
+        """Whether ``number`` can only match itself: the duplicate checks
+        compare with LIKE operators, where a wildcard would bring up the
+        holders of other numbers."""
+        return bool(number) and not any(
+            character in number for character in LIKE_SPECIAL_CHARACTERS
+        )
+
+    def _within_user_companies(self, partners):
+        """The given contacts that the user may reach, with the rule of
+        /contacts/{id}: those without a company, shared by the whole
+        instance, and those of the user's companies."""
+        if not partners:
+            return self.env["res.partner"]
+        return partners.filtered_domain(
+            self.env["pms_api_contact.contact_router.helper"]._get_multicompany_rule()
+        )
+
     def _get_partner_or_404(self, contact_id: int):
-        partner = self.env["res.partner"].sudo().search([("id", "=", contact_id)])
+        partner = self._within_user_companies(
+            self.env["res.partner"].sudo().search([("id", "=", contact_id)])
+        )
         if not partner:
             raise HTTPException(
                 status_code=404,
@@ -202,6 +235,7 @@ class PmsApiContactIdNumberRouterHelper(models.AbstractModel):
         return partner
 
     def _get_id_number_for_contact(self, contact_id: int, id_number_id: int):
+        self._get_partner_or_404(contact_id)
         id_number = self.env["res.partner.id_number"].sudo().browse(id_number_id)
         if id_number.partner_id.id != contact_id:
             raise HTTPException(

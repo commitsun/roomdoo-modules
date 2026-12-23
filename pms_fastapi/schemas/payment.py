@@ -307,8 +307,10 @@ class PaymentSearch(BaseSearch):
 
     def _property_journal_ids(self, env: api.Environment) -> list:
         if self.pmsPropertyId:
+            # By id, so that a property that does not exist gets the same
+            # answer as one of somebody else.
+            PmsBaseModel.pms_api_check_property_access(env.user, self.pmsPropertyId)
             properties = env["pms.property"].sudo().browse(self.pmsPropertyId)
-            PmsBaseModel.pms_api_check_access(env.user, properties)
         else:
             properties = env.user.pms_property_id or env.user.pms_property_ids
         journals = env["account.journal"]

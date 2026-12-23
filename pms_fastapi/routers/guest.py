@@ -14,6 +14,7 @@ from odoo.addons.pms_fastapi.dependencies import (
     create_order_dependency,
 )
 from odoo.addons.pms_fastapi.models.fastapi_endpoint import pms_api_router
+from odoo.addons.pms_fastapi.schemas.base import PmsBaseModel
 from odoo.addons.pms_fastapi.schemas.guest import (
     GUEST_ORDER_MAPPING,
     GuestOrderField,
@@ -54,5 +55,30 @@ class PmsApiGuestRouterHelper(models.AbstractModel):
         res = super()._get_domain_adapter()
         if res is None:
             res = []
-        res = expression.AND([res, [("pms_checkin_partner_ids", "!=", False)]])
+        # Guests are data of the properties they stayed at: whatever the
+        # filters, only those who stayed at a property of the user are listed.
+        res = expression.AND(
+            [
+                res,
+                [("pms_checkin_partner_ids", "!=", False)],
+                [
+                    (
+                        "pms_checkin_partner_ids.pms_property_id",
+                        "in",
+                        self.env.user.pms_property_ids.ids,
+                    )
+                ],
+            ]
+        )
         return res
+
+    def _search(self, paging, params, order):
+        PmsBaseModel.pms_api_check_property_access(self.env.user, params.pmsPropertyId)
+        return super()._search(paging, params, order)
+
+    def count(self, params=None):
+        if params:
+            PmsBaseModel.pms_api_check_property_access(
+                self.env.user, params.pmsPropertyId
+            )
+        return super().count(params)

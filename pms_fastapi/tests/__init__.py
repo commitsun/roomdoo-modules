@@ -39,3 +39,4 @@ from . import test_cors_origins
 from . import test_contact_listing_mask
 from . import test_contact_masked_writes
 from . import test_contact_reveal_details
+from . import test_contact_company_scope
