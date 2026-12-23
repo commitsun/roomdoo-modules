@@ -892,6 +892,11 @@ class PmsReservationService(Component):
         if pms_search_param.toAssign:
             domain.append(("to_assign", "=", True))
             domain.append(("checkin", ">=", fields.Date.today()))
+            # The same reservations as the to-assign counter of the
+            # notifications: no cancelled reservations and no out of
+            # service blocks, which nobody has to assign.
+            domain.append(("state", "in", ("draft", "confirm", "arrival_delayed")))
+            domain.append(("reservation_type", "!=", "out"))
         if pms_search_param.ids:
             domain.append(("id", "in", pms_search_param.ids))
         if pms_search_param.createDateFrom and pms_search_param.createDateTo:
