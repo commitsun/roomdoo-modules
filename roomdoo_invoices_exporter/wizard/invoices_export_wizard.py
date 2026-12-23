@@ -24,7 +24,7 @@ from itertools import cycle
 
 import xlsxwriter
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
@@ -32,6 +32,7 @@ _logger = logging.getLogger(__name__)
 
 class RoomdooInvoicesExporter(models.TransientModel):
     _name = "roomdoo.invoices.exporter"
+    _description = "Invoices exporter"
 
     date_start = fields.Date("Start Date")
     date_end = fields.Date("End Date")
@@ -64,7 +65,7 @@ class RoomdooInvoicesExporter(models.TransientModel):
             and any(x.company_id != self.company_id for x in self.property_ids)
         ):
             raise UserError(
-                _(
+                self.env._(
                     """
                     Alguno de los hoteles seleccionados no es de esta compañía,
                     elimina o modifica los hoteles para seleccionar esta
@@ -101,22 +102,22 @@ class RoomdooInvoicesExporter(models.TransientModel):
 
         worksheet = workbook.add_worksheet("Simples-1")
 
-        worksheet.write("A1", _("Diario"), xls_cell_format_header)
-        worksheet.write("B1", _("Estado"), xls_cell_format_header)
-        worksheet.write("C1", _("Num Factura"), xls_cell_format_header)
-        worksheet.write("D1", _("Cliente/Prov."), xls_cell_format_header)
-        worksheet.write("E1", _("Origen"), xls_cell_format_header)
-        worksheet.write("F1", _("Fecha de Factura"), xls_cell_format_header)
-        worksheet.write("G1", _("NIF"), xls_cell_format_header)
-        worksheet.write("H1", _("Base Imponible"), xls_cell_format_header)
-        worksheet.write("I1", _("Impuestos"), xls_cell_format_header)
-        worksheet.write("J1", _("Total"), xls_cell_format_header)
-        worksheet.write("K1", _("Pendiente"), xls_cell_format_header)
-        worksheet.write("L1", _("Tipo"), xls_cell_format_header)
-        worksheet.write("M1", _("Pagos"), xls_cell_format_header)
-        worksheet.write("N1", _("Importe"), xls_cell_format_header)
-        worksheet.write("O1", _("Fecha"), xls_cell_format_header)
-        worksheet.write("P1", _("Referencia"), xls_cell_format_header)
+        worksheet.write("A1", self.env._("Diario"), xls_cell_format_header)
+        worksheet.write("B1", self.env._("Estado"), xls_cell_format_header)
+        worksheet.write("C1", self.env._("Num Factura"), xls_cell_format_header)
+        worksheet.write("D1", self.env._("Cliente/Prov."), xls_cell_format_header)
+        worksheet.write("E1", self.env._("Origen"), xls_cell_format_header)
+        worksheet.write("F1", self.env._("Fecha de Factura"), xls_cell_format_header)
+        worksheet.write("G1", self.env._("NIF"), xls_cell_format_header)
+        worksheet.write("H1", self.env._("Base Imponible"), xls_cell_format_header)
+        worksheet.write("I1", self.env._("Impuestos"), xls_cell_format_header)
+        worksheet.write("J1", self.env._("Total"), xls_cell_format_header)
+        worksheet.write("K1", self.env._("Pendiente"), xls_cell_format_header)
+        worksheet.write("L1", self.env._("Tipo"), xls_cell_format_header)
+        worksheet.write("M1", self.env._("Pagos"), xls_cell_format_header)
+        worksheet.write("N1", self.env._("Importe"), xls_cell_format_header)
+        worksheet.write("O1", self.env._("Fecha"), xls_cell_format_header)
+        worksheet.write("P1", self.env._("Referencia"), xls_cell_format_header)
 
         worksheet.set_column("A:A", 25)
         worksheet.set_column("B:B", 10)
@@ -299,7 +300,7 @@ class RoomdooInvoicesExporter(models.TransientModel):
         if any(towrite):
             self.write(towrite)
         return {
-            "name": _("Invoices export"),
+            "name": self.env._("Invoices export"),
             "res_id": self.id,
             "res_model": "roomdoo.invoices.exporter",
             "type": "ir.actions.act_window",

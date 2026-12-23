@@ -4,22 +4,21 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0+e\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-25 19:32+0000\n"
-"PO-Revision-Date: 2026-03-25 19:32+0000\n"
+"POT-Creation-Date: 2026-12-23 10:22+0000\n"
+"PO-Revision-Date: 2026-12-23 10:22+0000\n"
 "Last-Translator: \n"
-"Language-Team: Spanish\n"
+"Language-Team: \n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/wizard/invoices_export_wizard.py:0
-#, python-format
 msgid ""
 "\n"
 "                    Alguno de los hoteles seleccionados no es de esta compañía,\n"
@@ -36,63 +35,54 @@ msgstr ""
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Amount Due"
 msgstr "Pendiente de cobro"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/wizard/invoices_export_wizard.py:0
-#, python-format
 msgid "Base Imponible"
 msgstr "Base imponible"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "COLLECTIONS"
 msgstr "COBROS"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "COLLECTIONS BY PAYMENT METHOD"
 msgstr "COBROS POR MÉTODO DE PAGO"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "CONTROL"
 msgstr "CONTROL"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Cancelled invoices"
 msgstr "Facturas canceladas"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Cannot export invoices from multiple companies in a single file."
 msgstr "No se pueden exportar facturas de varias empresas en un solo archivo."
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "City"
 msgstr "Ciudad"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/wizard/invoices_export_wizard.py:0
-#, python-format
 msgid "Cliente/Prov."
 msgstr "Cliente/Prov."
 
@@ -109,7 +99,6 @@ msgstr "Compañía"
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Country"
 msgstr "País"
 
@@ -126,41 +115,40 @@ msgstr "Creado en"
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Credit notes"
 msgstr "Facturas rectificativas"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Currency"
 msgstr "Moneda"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Customer"
 msgstr "Cliente"
 
 #. module: roomdoo_invoices_exporter
+#: model_terms:ir.ui.view,arch_db:roomdoo_invoices_exporter.view_roomdoo_invoices_exporter
+msgid "Dates"
+msgstr "Fechas"
+
+#. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/wizard/invoices_export_wizard.py:0
-#, python-format
 msgid "Diario"
 msgstr "Diario"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Difference (should be 0)"
 msgstr "Diferencia (debería ser 0)"
 
 #. module: roomdoo_invoices_exporter
+#: model:ir.model.fields,field_description:roomdoo_invoices_exporter.field_report_roomdoo_invoices_exporter_invoice_payment_report__display_name
 #: model:ir.model.fields,field_description:roomdoo_invoices_exporter.field_roomdoo_invoices_exporter__display_name
 msgid "Display Name"
 msgstr "Nombre mostrado"
@@ -168,7 +156,6 @@ msgstr "Nombre mostrado"
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Due Date"
 msgstr "Fecha vencimiento"
 
@@ -180,7 +167,6 @@ msgstr "Fecha fin"
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/wizard/invoices_export_wizard.py:0
-#, python-format
 msgid "Estado"
 msgstr "Estado"
 
@@ -203,30 +189,20 @@ msgstr "¿Exportar facturas?"
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/wizard/invoices_export_wizard.py:0
-#, python-format
 msgid "Fecha"
 msgstr "Fecha"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/wizard/invoices_export_wizard.py:0
-#, python-format
 msgid "Fecha de Factura"
 msgstr "Fecha de factura"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Fiscal Address"
 msgstr "Dirección fiscal"
-
-#. module: roomdoo_invoices_exporter
-#. odoo-python
-#: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
-msgid "Gateway"
-msgstr "Pasarela"
 
 #. module: roomdoo_invoices_exporter
 #: model_terms:ir.ui.view,arch_db:roomdoo_invoices_exporter.view_roomdoo_invoices_exporter
@@ -234,6 +210,7 @@ msgid "Generar XLS"
 msgstr "Generar XLS"
 
 #. module: roomdoo_invoices_exporter
+#: model:ir.model.fields,field_description:roomdoo_invoices_exporter.field_report_roomdoo_invoices_exporter_invoice_payment_report__id
 #: model:ir.model.fields,field_description:roomdoo_invoices_exporter.field_roomdoo_invoices_exporter__id
 msgid "ID"
 msgstr "ID"
@@ -241,35 +218,30 @@ msgstr "ID"
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "INVOICING"
 msgstr "FACTURACIÓN"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/wizard/invoices_export_wizard.py:0
-#, python-format
 msgid "Importe"
 msgstr "Importe"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/wizard/invoices_export_wizard.py:0
-#, python-format
 msgid "Impuestos"
 msgstr "Impuestos"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "In Payment"
 msgstr "En proceso de pago"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Internal Reference"
 msgstr "Referencia interna"
 
@@ -281,37 +253,30 @@ msgstr "Informe XLSX de facturas y pagos"
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Invoice Date"
 msgstr "Fecha factura"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Invoice Number"
 msgstr "Nº factura"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Invoice State"
 msgstr "Estado factura"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Invoice Total"
 msgstr "Total factura"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Invoices"
 msgstr "Facturas"
 
@@ -328,14 +293,17 @@ msgstr "Exportar facturas"
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/wizard/invoices_export_wizard.py:0
-#, python-format
 msgid "Invoices export"
 msgstr "Exportar facturas"
 
 #. module: roomdoo_invoices_exporter
+#: model:ir.model,name:roomdoo_invoices_exporter.model_roomdoo_invoices_exporter
+msgid "Invoices exporter"
+msgstr "Exportador de facturas"
+
+#. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Journal"
 msgstr "Diario"
 
@@ -350,11 +318,6 @@ msgid "Journals to include in the report"
 msgstr "Diarios a incluir en el informe"
 
 #. module: roomdoo_invoices_exporter
-#: model:ir.model.fields,field_description:roomdoo_invoices_exporter.field_roomdoo_invoices_exporter____last_update
-msgid "Last Modified on"
-msgstr "Última modificación en"
-
-#. module: roomdoo_invoices_exporter
 #: model:ir.model.fields,field_description:roomdoo_invoices_exporter.field_roomdoo_invoices_exporter__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
@@ -366,79 +329,55 @@ msgstr "Última actualización en"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
-#: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
-msgid "Manual"
-msgstr "Manual"
-
-#. module: roomdoo_invoices_exporter
-#. odoo-python
 #: code:addons/roomdoo_invoices_exporter/wizard/invoices_export_wizard.py:0
-#, python-format
 msgid "NIF"
 msgstr "NIF"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "No invoices selected for export."
 msgstr "No se han seleccionado facturas para exportar."
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Not Paid"
 msgstr "No pagada"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Notes"
 msgstr "Observaciones"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/wizard/invoices_export_wizard.py:0
-#, python-format
 msgid "Num Factura"
 msgstr "Nº Factura"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/wizard/invoices_export_wizard.py:0
-#, python-format
 msgid "Origen"
 msgstr "Origen"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
-msgid "Origin"
-msgstr "Origen"
-
-#. module: roomdoo_invoices_exporter
-#. odoo-python
-#: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Other"
 msgstr "Otros"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Overdue"
 msgstr "Atrasada"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Overdue Amount"
 msgstr "Importe atrasado"
 
@@ -446,7 +385,6 @@ msgstr "Importe atrasado"
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/wizard/invoices_export_wizard.py:0
 #: model_terms:ir.ui.view,arch_db:roomdoo_invoices_exporter.view_roomdoo_invoices_exporter
-#, python-format
 msgid "Pagos"
 msgstr "Pagos"
 
@@ -458,71 +396,60 @@ msgstr "Pagos de facturas"
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Paid"
 msgstr "Pagada"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Partial"
 msgstr "Parcial"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Payment Amount"
 msgstr "Importe pago"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Payment Date"
 msgstr "Fecha pago"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Payment Journal"
 msgstr "Diario de pago"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Payment Method"
 msgstr "Método de pago"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Payment Reference"
 msgstr "Referencia pago"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Payment Status"
 msgstr "Estado de pago"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Payments"
 msgstr "Pagos"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/wizard/invoices_export_wizard.py:0
-#, python-format
 msgid "Pendiente"
 msgstr "Pendiente"
 
@@ -534,14 +461,12 @@ msgstr "Establecimientos"
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/wizard/invoices_export_wizard.py:0
-#, python-format
 msgid "Referencia"
 msgstr "Referencia"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Reversed"
 msgstr "Revertida"
 
@@ -558,14 +483,12 @@ msgstr "Fecha inicio"
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Summary"
 msgstr "Resumen"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Taxes"
 msgstr "Impuestos"
 
@@ -577,101 +500,84 @@ msgstr "La compañía"
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/wizard/invoices_export_wizard.py:0
-#, python-format
 msgid "Tipo"
 msgstr "Tipo"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/wizard/invoices_export_wizard.py:0
-#, python-format
 msgid "Total"
 msgstr "Total"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Total Collected"
 msgstr "Total cobrado"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Total Paid"
 msgstr "Total cobrado"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Total collected"
 msgstr "Total cobrado"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Total invoiced"
 msgstr "Total facturado"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Total invoices"
 msgstr "Total facturas"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Total overdue"
 msgstr "Total importe atrasado"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Total pending"
 msgstr "Total pendiente de cobro"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Total taxes"
 msgstr "Total impuestos"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Total untaxed amount"
 msgstr "Total base imponible"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Untaxed Amount"
 msgstr "Base imponible"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "User"
 msgstr "Usuario"
 
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "VAT"
 msgstr "NIF / CIF"
 
@@ -688,7 +594,6 @@ msgstr "Nombre fichero XLS diarios"
 #. module: roomdoo_invoices_exporter
 #. odoo-python
 #: code:addons/roomdoo_invoices_exporter/report/invoice_payment_xlsx.py:0
-#, python-format
 msgid "Zip Code"
 msgstr "Código postal"
 
@@ -696,8 +601,3 @@ msgstr "Código postal"
 #: model_terms:ir.ui.view,arch_db:roomdoo_invoices_exporter.view_roomdoo_invoices_exporter
 msgid "or"
 msgstr "o"
-
-#. module: roomdoo_invoices_exporter
-#: model:ir.model,name:roomdoo_invoices_exporter.model_roomdoo_invoices_exporter
-msgid "roomdoo.invoices.exporter"
-msgstr "roomdoo.invoices.exporter"

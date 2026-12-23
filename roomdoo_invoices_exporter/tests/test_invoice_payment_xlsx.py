@@ -22,8 +22,8 @@ except ImportError:
 @tagged("post_install", "-at_install")
 class TestInvoicePaymentXlsx(AccountTestInvoicingCommon):
     @classmethod
-    def setUpClass(cls, chart_template_ref=None):
-        super().setUpClass(chart_template_ref=chart_template_ref)
+    def setUpClass(cls):
+        super().setUpClass()
 
         cls.partner_a.write(
             {
@@ -201,7 +201,7 @@ class TestInvoicePaymentXlsx(AccountTestInvoicingCommon):
         """Exporting invoices from different companies must fail."""
         invoice_company_2 = (
             self.env["account.move"]
-            .with_company(self.company_data_2["company"])
+            .with_company(self.setup_other_company()["company"])
             .create(
                 {
                     "move_type": "out_invoice",

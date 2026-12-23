@@ -3,7 +3,7 @@
 
 from collections import defaultdict
 
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import UserError
 from odoo.tools import html2plaintext
 
@@ -63,11 +63,13 @@ class InvoicePaymentXlsx(models.AbstractModel):
     def generate_xlsx_report(self, workbook, data, invoices):
         invoices = invoices.sudo().filtered(lambda m: m.move_type != "entry")
         if not invoices:
-            raise UserError(_("No invoices selected for export."))
+            raise UserError(self.env._("No invoices selected for export."))
         companies = invoices.mapped("company_id")
         if len(companies) > 1:
             raise UserError(
-                _("Cannot export invoices from multiple companies in a single file.")
+                self.env._(
+                    "Cannot export invoices from multiple companies in a single file."
+                )
             )
 
         today = fields.Date.context_today(self)
@@ -162,7 +164,7 @@ class InvoicePaymentXlsx(models.AbstractModel):
 
     def _get_payment_status_label(self, invoice, today):
         if invoice.payment_state == "paid":
-            return _("Paid")
+            return self.env._("Paid")
         lines = self._get_maturity_lines(invoice)
         is_overdue = any(
             line.date_maturity
@@ -171,12 +173,12 @@ class InvoicePaymentXlsx(models.AbstractModel):
             for line in lines
         )
         if is_overdue:
-            return _("Overdue")
+            return self.env._("Overdue")
         mapping = {
-            "partial": _("Partial"),
-            "in_payment": _("In Payment"),
-            "not_paid": _("Not Paid"),
-            "reversed": _("Reversed"),
+            "partial": self.env._("Partial"),
+            "in_payment": self.env._("In Payment"),
+            "not_paid": self.env._("Not Paid"),
+            "reversed": self.env._("Reversed"),
         }
         return mapping.get(
             invoice.payment_state,
@@ -205,27 +207,27 @@ class InvoicePaymentXlsx(models.AbstractModel):
 
     def _get_invoice_columns(self):
         return [
-            (_("Invoice Number"), 20, "text"),
-            (_("Invoice State"), 15, "text"),
-            (_("Invoice Date"), 15, "date"),
-            (_("Due Date"), 15, "date"),
-            (_("Customer"), 35, "text"),
-            (_("VAT"), 15, "text"),
-            (_("Fiscal Address"), 35, "text"),
-            (_("Zip Code"), 12, "text"),
-            (_("City"), 15, "text"),
-            (_("Country"), 15, "text"),
-            (_("Journal"), 20, "text"),
-            (_("Untaxed Amount"), 15, "money"),
-            (_("Taxes"), 15, "money"),
-            (_("Invoice Total"), 15, "money"),
-            (_("Total Paid"), 15, "money"),
-            (_("Amount Due"), 15, "money"),
-            (_("Overdue Amount"), 15, "money"),
-            (_("Payment Status"), 15, "text"),
-            (_("Currency"), 10, "text"),
-            (_("Internal Reference"), 20, "text"),
-            (_("Notes"), 30, "text"),
+            (self.env._("Invoice Number"), 20, "text"),
+            (self.env._("Invoice State"), 15, "text"),
+            (self.env._("Invoice Date"), 15, "date"),
+            (self.env._("Due Date"), 15, "date"),
+            (self.env._("Customer"), 35, "text"),
+            (self.env._("VAT"), 15, "text"),
+            (self.env._("Fiscal Address"), 35, "text"),
+            (self.env._("Zip Code"), 12, "text"),
+            (self.env._("City"), 15, "text"),
+            (self.env._("Country"), 15, "text"),
+            (self.env._("Journal"), 20, "text"),
+            (self.env._("Untaxed Amount"), 15, "money"),
+            (self.env._("Taxes"), 15, "money"),
+            (self.env._("Invoice Total"), 15, "money"),
+            (self.env._("Total Paid"), 15, "money"),
+            (self.env._("Amount Due"), 15, "money"),
+            (self.env._("Overdue Amount"), 15, "money"),
+            (self.env._("Payment Status"), 15, "text"),
+            (self.env._("Currency"), 10, "text"),
+            (self.env._("Internal Reference"), 20, "text"),
+            (self.env._("Notes"), 30, "text"),
         ]
 
     def _get_invoice_row(self, inv, today):
@@ -279,7 +281,7 @@ class InvoicePaymentXlsx(models.AbstractModel):
         ]
 
     def _write_invoices_sheet(self, workbook, invoices, fmt, today):
-        sheet = workbook.add_worksheet(_("Invoices"))
+        sheet = workbook.add_worksheet(self.env._("Invoices"))
         columns = self._get_invoice_columns()
 
         for col_idx, (label, width, _fmt_key) in enumerate(columns):
@@ -421,8 +423,8 @@ class InvoicePaymentXlsx(models.AbstractModel):
             ref = ""
             if payment_rec:
                 ref = (
-                    f"{payment_rec.name} ({payment_rec.ref})"
-                    if payment_rec.ref
+                    f"{payment_rec.name} ({payment_rec.memo})"
+                    if payment_rec.memo
                     else payment_rec.name or ""
                 )
                 if payment_rec.payment_reference:
@@ -460,17 +462,17 @@ class InvoicePaymentXlsx(models.AbstractModel):
 
     def _get_payment_columns(self):
         return [
-            (_("Invoice Number"), 20, "text"),
-            (_("Invoice Date"), 15, "date"),
-            (_("Customer"), 35, "text"),
-            (_("Payment Date"), 15, "date"),
-            (_("Payment Method"), 20, "text"),
-            (_("Payment Amount"), 15, "money"),
-            (_("Currency"), 10, "text"),
-            (_("Payment Reference"), 20, "text"),
-            (_("Payment Journal"), 20, "text"),
-            (_("User"), 20, "text"),
-            (_("Notes"), 30, "text"),
+            (self.env._("Invoice Number"), 20, "text"),
+            (self.env._("Invoice Date"), 15, "date"),
+            (self.env._("Customer"), 35, "text"),
+            (self.env._("Payment Date"), 15, "date"),
+            (self.env._("Payment Method"), 20, "text"),
+            (self.env._("Payment Amount"), 15, "money"),
+            (self.env._("Currency"), 10, "text"),
+            (self.env._("Payment Reference"), 20, "text"),
+            (self.env._("Payment Journal"), 20, "text"),
+            (self.env._("User"), 20, "text"),
+            (self.env._("Notes"), 30, "text"),
         ]
 
     _PAYMENT_KEYS = [
@@ -488,7 +490,7 @@ class InvoicePaymentXlsx(models.AbstractModel):
     ]
 
     def _write_payments_sheet(self, workbook, payment_data, fmt):
-        sheet = workbook.add_worksheet(_("Payments"))
+        sheet = workbook.add_worksheet(self.env._("Payments"))
         columns = self._get_payment_columns()
 
         for col_idx, (label, width, _fmt_key) in enumerate(columns):
@@ -510,21 +512,25 @@ class InvoicePaymentXlsx(models.AbstractModel):
     # ------------------------------------------------------------------
 
     def _write_summary_sheet(self, workbook, invoice_totals, payment_data, fmt):
-        sheet = workbook.add_worksheet(_("Summary"))
+        sheet = workbook.add_worksheet(self.env._("Summary"))
         sheet.set_column(0, 0, 35)
         sheet.set_column(1, 1, 20)
         row = 0
 
         # — Invoicing —
-        sheet.write(row, 0, _("INVOICING"), fmt["section"])
+        sheet.write(row, 0, self.env._("INVOICING"), fmt["section"])
         row += 1
         for label, value, is_int in [
-            (_("Total invoices"), invoice_totals["count"], True),
-            (_("Total untaxed amount"), invoice_totals["total_untaxed"], False),
-            (_("Total taxes"), invoice_totals["total_tax"], False),
-            (_("Total invoiced"), invoice_totals["total_amount"], False),
-            (_("Cancelled invoices"), invoice_totals["count_cancelled"], True),
-            (_("Credit notes"), invoice_totals["count_rectified"], True),
+            (self.env._("Total invoices"), invoice_totals["count"], True),
+            (
+                self.env._("Total untaxed amount"),
+                invoice_totals["total_untaxed"],
+                False,
+            ),
+            (self.env._("Total taxes"), invoice_totals["total_tax"], False),
+            (self.env._("Total invoiced"), invoice_totals["total_amount"], False),
+            (self.env._("Cancelled invoices"), invoice_totals["count_cancelled"], True),
+            (self.env._("Credit notes"), invoice_totals["count_rectified"], True),
         ]:
             sheet.write(row, 0, label, fmt["label"])
             sheet.write(row, 1, value, fmt["int_value"] if is_int else fmt["value"])
@@ -532,12 +538,12 @@ class InvoicePaymentXlsx(models.AbstractModel):
         row += 1
 
         # — Collections —
-        sheet.write(row, 0, _("COLLECTIONS"), fmt["section"])
+        sheet.write(row, 0, self.env._("COLLECTIONS"), fmt["section"])
         row += 1
         for label, value in [
-            (_("Total collected"), invoice_totals["total_paid"]),
-            (_("Total pending"), invoice_totals["total_residual"]),
-            (_("Total overdue"), invoice_totals["total_overdue"]),
+            (self.env._("Total collected"), invoice_totals["total_paid"]),
+            (self.env._("Total pending"), invoice_totals["total_residual"]),
+            (self.env._("Total overdue"), invoice_totals["total_overdue"]),
         ]:
             sheet.write(row, 0, label, fmt["label"])
             sheet.write(row, 1, value, fmt["value"])
@@ -545,15 +551,15 @@ class InvoicePaymentXlsx(models.AbstractModel):
         row += 1
 
         # — Collections by payment method —
-        sheet.write(row, 0, _("COLLECTIONS BY PAYMENT METHOD"), fmt["section"])
+        sheet.write(row, 0, self.env._("COLLECTIONS BY PAYMENT METHOD"), fmt["section"])
         row += 1
-        sheet.write(row, 0, _("Payment Method"), fmt["label"])
-        sheet.write(row, 1, _("Total Collected"), fmt["label"])
+        sheet.write(row, 0, self.env._("Payment Method"), fmt["label"])
+        sheet.write(row, 1, self.env._("Total Collected"), fmt["label"])
         row += 1
 
         method_totals = defaultdict(float)
         for pmt in payment_data:
-            method = pmt.get("journal_name") or _("Other")
+            method = pmt.get("journal_name") or self.env._("Other")
             method_totals[method] += pmt.get("amount", 0.0)
 
         for method, total in sorted(method_totals.items()):
@@ -563,7 +569,7 @@ class InvoicePaymentXlsx(models.AbstractModel):
         row += 1
 
         # — Control —
-        sheet.write(row, 0, _("CONTROL"), fmt["section"])
+        sheet.write(row, 0, self.env._("CONTROL"), fmt["section"])
         row += 1
         total_inv = invoice_totals["total_amount"]
         total_paid = invoice_totals["total_paid"]
@@ -571,15 +577,15 @@ class InvoicePaymentXlsx(models.AbstractModel):
         diff = total_inv - total_paid - total_pend
 
         for label, value in [
-            (_("Total invoiced"), total_inv),
-            (_("Total collected"), total_paid),
-            (_("Total pending"), total_pend),
+            (self.env._("Total invoiced"), total_inv),
+            (self.env._("Total collected"), total_paid),
+            (self.env._("Total pending"), total_pend),
         ]:
             sheet.write(row, 0, label, fmt["label"])
             sheet.write(row, 1, value, fmt["value"])
             row += 1
 
-        sheet.write(row, 0, _("Difference (should be 0)"), fmt["label"])
+        sheet.write(row, 0, self.env._("Difference (should be 0)"), fmt["label"])
         diff_fmt = workbook.add_format(
             {
                 "num_format": fmt["_money_num_format"],
