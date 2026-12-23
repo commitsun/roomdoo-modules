@@ -1,4 +1,5 @@
 import base64
+import logging
 import os
 import re
 import tempfile
@@ -25,6 +26,8 @@ from ..pms_api_rest_utils import (
     precheckin_share_url,
     url_image_pms_api_rest,
 )
+
+_logger = logging.getLogger(__name__)
 
 
 def is_adult(birthdate):
@@ -1065,10 +1068,22 @@ class PmsReservationService(Component):
         auth="jwt_api_pms",
     )
     def get_reservations_for_partners_as_host(self, pms_partner_search_param):
+        # Without a contact the search would match every guest still without
+        # one, at every property.
+        if not pms_partner_search_param.id:
+            return []
         checkins = (
             self.env["pms.checkin.partner"]
             .sudo()
-            .search([("partner_id", "=", pms_partner_search_param.id)])
+            .search(
+                [
+                    ("partner_id", "=", pms_partner_search_param.id),
+                    # A contact is shared by the whole instance, its stays are
+                    # not: only those at the user's properties, as the
+                    # reservations of the contact as customer.
+                    ("pms_property_id", "in", self.env.user.pms_property_ids.ids),
+                ]
+            )
         )
         pms_api_check_access(user=self.env.user, records=checkins)
         PmsReservationShortInfo = self.env.datamodels["pms.reservation.short.info"]
@@ -2110,6 +2125,27 @@ class PmsReservationService(Component):
             )
         return partners
 
+    def _precheckin_document_partners(self, pms_checkin_partner_info):
+        """Contacts holding the document a public pre-check-in sends, matched
+        as the lookup by document of these pages does: letters and digits
+        only, so no wildcard reaches the search, and case aside."""
+        number = re.sub(
+            r"[^a-zA-Z0-9]", "", pms_checkin_partner_info.documentNumber or ""
+        ).upper()
+        if not number or not pms_checkin_partner_info.documentType:
+            return self.env["res.partner"]
+        return (
+            self.env["res.partner.id_number"]
+            .sudo()
+            .search(
+                [
+                    ("name", "=ilike", number),
+                    ("category_id", "=", pms_checkin_partner_info.documentType),
+                ]
+            )
+            .partner_id.filtered("active")
+        )
+
     @restapi.method(
         [
             (
@@ -2167,6 +2203,21 @@ class PmsReservationService(Component):
                 lambda user: not user.share
             ):
                 raise werkzeug.exceptions.Forbidden()
+            # The page links a guest to an existing contact only as the lookup
+            # by document hands it out: the contact has to hold the document
+            # sent with it. Any other id is left out, and the guest is linked
+            # by its document, as when no id comes.
+            if partner_record != checkin_partner_record.partner_id and (
+                partner_record
+                not in self._precheckin_document_partners(pms_checkin_partner_info)
+            ):
+                _logger.warning(
+                    "Public pre-check-in of reservation %s: contact %s left out, "
+                    "it does not hold the document sent",
+                    reservation_record.id,
+                    partner_record.id,
+                )
+                partner_record = False
 
         # partner
         if partner_record:

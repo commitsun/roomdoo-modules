@@ -5,6 +5,8 @@
 Only the user itself, or an access rights manager, sets a new one: through the
 contacts of the API, through a check-in, and never through the public
 pre-check-in pages, which also stay within the reservation their token opens.
+Those pages link a guest to an existing contact only when the contact holds the
+document sent with it, as their lookup by document hands it out.
 """
 
 import datetime
@@ -233,3 +235,102 @@ class TestUserContactEmail(TestPms, HttpCase):
         self.assertEqual(response.status_code, 403, response.text)
         self.customer.partner_id.invalidate_recordset()
         self.assertEqual(self.customer.partner_id.email, "customer@example.org")
+
+    # Public pre-check-in pages: linking a guest to an existing contact
+
+    def _regular_guest(self):
+        """A contact without a user that holds a document, as the lookup by
+        document of the public pages hands it out."""
+        category = self.env["res.partner.id_category"].create(
+            {"name": "Test document", "code": "TDOC"}
+        )
+        contact = self.env["res.partner"].create(
+            {"firstname": "Regular", "lastname": "Guest", "mobile": "+34600000001"}
+        )
+        self.env["res.partner.id_number"].create(
+            {"name": "12345678Z", "category_id": category.id, "partner_id": contact.id}
+        )
+        return contact, category
+
+    def test_a_public_page_does_not_link_a_guest_to_a_contact_by_id_alone(self):
+        contact, _category = self._regular_guest()
+        guest = self.reservation.checkin_partner_ids[:1]
+        with self.assertLogs(
+            "odoo.addons.pms_api_rest.services.pms_reservation_service", "WARNING"
+        ):
+            response = self._precheckin(
+                self.reservation,
+                guest,
+                {
+                    "partnerId": contact.id,
+                    "firstname": "Mallory",
+                    "mobile": "+34699999999",
+                },
+            )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        self.env.invalidate_all()
+        self.assertNotEqual(guest.partner_id, contact)
+        self.assertEqual(guest.firstname, "Mallory")
+        self.assertEqual(contact.firstname, "Regular")
+        self.assertEqual(contact.mobile, "+34600000001")
+
+    def test_a_public_page_links_the_contact_of_the_document_sent(self):
+        contact, category = self._regular_guest()
+        guest = self.reservation.checkin_partner_ids[:1]
+        with self.assertNoLogs(
+            "odoo.addons.pms_api_rest.services.pms_reservation_service", "WARNING"
+        ):
+            response = self._precheckin(
+                self.reservation,
+                guest,
+                {
+                    "partnerId": contact.id,
+                    "documentType": category.id,
+                    # Typed as the guest likes: cleaned as the lookup does.
+                    "documentNumber": "1234-5678 z",
+                },
+            )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        self.env.invalidate_all()
+        self.assertEqual(guest.partner_id, contact)
+
+    def test_a_public_page_keeps_the_contact_already_linked(self):
+        contact, _category = self._regular_guest()
+        guest = self.reservation.checkin_partner_ids[:1]
+        guest.partner_id = contact
+        with self.assertNoLogs(
+            "odoo.addons.pms_api_rest.services.pms_reservation_service", "WARNING"
+        ):
+            response = self._precheckin(
+                self.reservation, guest, {"partnerId": contact.id, "firstname": "Reg"}
+            )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        self.env.invalidate_all()
+        self.assertEqual(guest.partner_id, contact)
+        self.assertEqual(contact.firstname, "Reg")
+
+    def test_a_public_page_does_not_link_with_a_document_of_another_type(self):
+        contact, _category = self._regular_guest()
+        other_category = self.env["res.partner.id_category"].create(
+            {"name": "Other document", "code": "ODOC"}
+        )
+        guest = self.reservation.checkin_partner_ids[:1]
+        with self.assertLogs(
+            "odoo.addons.pms_api_rest.services.pms_reservation_service", "WARNING"
+        ):
+            response = self._precheckin(
+                self.reservation,
+                guest,
+                {
+                    "partnerId": contact.id,
+                    "documentType": other_category.id,
+                    "documentNumber": "12345678Z",
+                },
+            )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        self.env.invalidate_all()
+        self.assertNotEqual(guest.partner_id, contact)
