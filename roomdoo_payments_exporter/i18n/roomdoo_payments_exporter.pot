@@ -1,0 +1,180 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* roomdoo_payments_exporter
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 10:51+0000\n"
+"PO-Revision-Date: 2026-12-23 10:51+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: roomdoo_payments_exporter
+#. odoo-python
+#: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
+#: model_terms:ir.ui.view,arch_db:roomdoo_payments_exporter.report_payments
+msgid "Amount"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#. odoo-python
+#: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
+msgid "Concept"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#. odoo-python
+#: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
+#: model_terms:ir.ui.view,arch_db:roomdoo_payments_exporter.report_payments
+msgid "Contact"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#. odoo-python
+#: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
+msgid "Currency"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#. odoo-python
+#: code:addons/roomdoo_payments_exporter/report/payment_report.py:0
+msgid "Customer payment"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#. odoo-python
+#: code:addons/roomdoo_payments_exporter/report/payment_report.py:0
+msgid "Customer refund"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#. odoo-python
+#: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
+#: model_terms:ir.ui.view,arch_db:roomdoo_payments_exporter.report_payments
+msgid "Date"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#: model:ir.model.fields,field_description:roomdoo_payments_exporter.field_report_roomdoo_payments_exporter_mixin__display_name
+#: model:ir.model.fields,field_description:roomdoo_payments_exporter.field_report_roomdoo_payments_exporter_payment_report__display_name
+#: model:ir.model.fields,field_description:roomdoo_payments_exporter.field_report_roomdoo_payments_exporter_report_payments__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#. odoo-python
+#: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
+#: model_terms:ir.ui.view,arch_db:roomdoo_payments_exporter.report_payments
+msgid "Folio"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#: model:ir.model.fields,field_description:roomdoo_payments_exporter.field_report_roomdoo_payments_exporter_mixin__id
+#: model:ir.model.fields,field_description:roomdoo_payments_exporter.field_report_roomdoo_payments_exporter_payment_report__id
+#: model:ir.model.fields,field_description:roomdoo_payments_exporter.field_report_roomdoo_payments_exporter_report_payments__id
+msgid "ID"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#. odoo-python
+#: code:addons/roomdoo_payments_exporter/report/payment_report.py:0
+msgid "Internal transfer"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#. odoo-python
+#: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
+msgid "Journal"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#. odoo-python
+#: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
+#: model_terms:ir.ui.view,arch_db:roomdoo_payments_exporter.report_payments
+msgid "Number"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#. odoo-python
+#: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
+#: model_terms:ir.ui.view,arch_db:roomdoo_payments_exporter.report_payments
+msgid "Payment Method"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#. odoo-python
+#: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
+msgid "Payment Reference"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#. odoo-python
+#: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
+msgid "Payments"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#: model:ir.actions.report,name:roomdoo_payments_exporter.action_report_payments_xlsx
+msgid "Payments (Excel)"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#: model:ir.actions.report,name:roomdoo_payments_exporter.action_report_payments_pdf
+msgid "Payments (PDF)"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#: model:ir.model,name:roomdoo_payments_exporter.model_report_roomdoo_payments_exporter_report_payments
+msgid "Payments PDF Report"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#: model:ir.model,name:roomdoo_payments_exporter.model_report_roomdoo_payments_exporter_payment_report
+msgid "Payments XLSX Report"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#: model_terms:ir.ui.view,arch_db:roomdoo_payments_exporter.report_payments
+msgid "Payments report"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#: model:ir.model,name:roomdoo_payments_exporter.model_report_roomdoo_payments_exporter_mixin
+msgid "Payments report data builder"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#: model_terms:ir.ui.view,arch_db:roomdoo_payments_exporter.report_payments
+msgid "Reference"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#. odoo-python
+#: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
+msgid "Registered By"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#. odoo-python
+#: code:addons/roomdoo_payments_exporter/report/payment_report.py:0
+msgid "Supplier payment"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#. odoo-python
+#: code:addons/roomdoo_payments_exporter/report/payment_report.py:0
+msgid "Supplier refund"
+msgstr ""
+
+#. module: roomdoo_payments_exporter
+#. odoo-python
+#: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
+#: model_terms:ir.ui.view,arch_db:roomdoo_payments_exporter.report_payments
+msgid "Type"
+msgstr ""
