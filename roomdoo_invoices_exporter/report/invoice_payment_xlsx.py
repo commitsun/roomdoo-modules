@@ -4,7 +4,7 @@
 from collections import defaultdict
 
 from odoo import _, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tools import html2plaintext
 
 STRFTIME_TO_EXCEL = {
@@ -57,10 +57,34 @@ class InvoicePaymentXlsx(models.AbstractModel):
         return f"{number_part} {symbol_token}"
 
     # ------------------------------------------------------------------
+    # Access
+    # ------------------------------------------------------------------
+
+    def _check_invoice_access(self, invoices):
+        """Refuse the invoices that the user asking for the report cannot read.
+
+        The report reads the invoices with sudo and their ids come from the
+        request, so without this check any logged-in user, portal users
+        included, could export the invoices and payments of any property.
+        """
+        if invoices._name != "account.move":
+            raise AccessError(_("This report can only be printed for invoices."))
+        if invoices.env.su:
+            return
+        # Every company of the user counts, as in Odoo when no company is
+        # selected: the companies sent in the request context must not matter.
+        invoices = invoices.with_context(
+            allowed_company_ids=invoices.env.user.company_ids.ids
+        )
+        invoices.check_access_rights("read")
+        invoices.check_access_rule("read")
+
+    # ------------------------------------------------------------------
     # Entry point
     # ------------------------------------------------------------------
 
     def generate_xlsx_report(self, workbook, data, invoices):
+        self._check_invoice_access(invoices)
         invoices = invoices.sudo().filtered(lambda m: m.move_type != "entry")
         if not invoices:
             raise UserError(_("No invoices selected for export."))

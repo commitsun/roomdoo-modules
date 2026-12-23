@@ -2,6 +2,7 @@ import math
 from datetime import date
 
 from odoo import _, models
+from odoo.exceptions import AccessError
 
 COLOR_TITLE = "#1F3864"
 COLOR_FOLIO_HEADER = "#BFBFBF"
@@ -496,10 +497,34 @@ class PmsFolioReportXlsx(models.AbstractModel):
                 row += 1
 
     # ------------------------------------------------------------------
+    # Access
+    # ------------------------------------------------------------------
+
+    def _check_folio_access(self, folios):
+        """Refuse the folios that the user asking for the report cannot read.
+
+        The report reads the folios with sudo and their ids come from the
+        request, so without this check any logged-in user, portal users
+        included, could print the folios of any property.
+        """
+        if folios._name != "pms.folio":
+            raise AccessError(_("This report can only be printed for folios."))
+        if folios.env.su:
+            return
+        # Every company of the user counts, as in Odoo when no company is
+        # selected: the companies sent in the request context must not matter.
+        folios = folios.with_context(
+            allowed_company_ids=folios.env.user.company_ids.ids
+        )
+        folios.check_access_rights("read")
+        folios.check_access_rule("read")
+
+    # ------------------------------------------------------------------
     # Entry point
     # ------------------------------------------------------------------
 
     def generate_xlsx_report(self, workbook, data, folios):
+        self._check_folio_access(folios)
         folios = folios.sudo()
         fmt = self._add_formats(workbook)
         self._sheet_summary(workbook, fmt, folios)
