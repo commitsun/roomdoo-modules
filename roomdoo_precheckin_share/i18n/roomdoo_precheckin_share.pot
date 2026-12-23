@@ -1,0 +1,75 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* roomdoo_precheckin_share
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 12:39+0000\n"
+"PO-Revision-Date: 2026-12-23 12:39+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: roomdoo_precheckin_share
+#. odoo-python
+#: code:addons/roomdoo_precheckin_share/models/precheckin_share.py:0
+msgid "Booking cancelled"
+msgstr ""
+
+#. module: roomdoo_precheckin_share
+#. odoo-python
+#: code:addons/roomdoo_precheckin_share/models/precheckin_share.py:0
+msgid "Check-in online"
+msgstr ""
+
+#. module: roomdoo_precheckin_share
+#. odoo-python
+#: code:addons/roomdoo_precheckin_share/models/precheckin_share.py:0
+msgid "Complete your online check-in before you arrive."
+msgstr ""
+
+#. module: roomdoo_precheckin_share
+#. odoo-python
+#: code:addons/roomdoo_precheckin_share/models/precheckin_share.py:0
+msgid "Continue to your online check-in"
+msgstr ""
+
+#. module: roomdoo_precheckin_share
+#: model:ir.model.fields,field_description:roomdoo_precheckin_share.field_roomdoo_precheckin_share__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: roomdoo_precheckin_share
+#: model:ir.model.fields,field_description:roomdoo_precheckin_share.field_roomdoo_precheckin_share__id
+msgid "ID"
+msgstr ""
+
+#. module: roomdoo_precheckin_share
+#: model:ir.model,name:roomdoo_precheckin_share.model_roomdoo_precheckin_share
+msgid "Pre-check-in Share Document"
+msgstr ""
+
+#. module: roomdoo_precheckin_share
+#. odoo-python
+#: code:addons/roomdoo_precheckin_share/models/precheckin_share.py:0
+msgid "Stay completed"
+msgstr ""
+
+#. module: roomdoo_precheckin_share
+#. odoo-python
+#: code:addons/roomdoo_precheckin_share/models/precheckin_share.py:0
+msgid ""
+"This booking was cancelled, so its online check-in is no longer available."
+msgstr ""
+
+#. module: roomdoo_precheckin_share
+#. odoo-python
+#: code:addons/roomdoo_precheckin_share/models/precheckin_share.py:0
+msgid ""
+"This stay has already ended, so its online check-in is no longer available."
+msgstr ""
