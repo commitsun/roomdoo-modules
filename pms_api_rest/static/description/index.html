@@ -457,6 +457,23 @@ count that would wait more than two seconds for a lock, or that the database
 fails, is given up: the details are shown in full, nothing is counted and the
 log gets one line,
 <tt class="docutils literal">contact reveal quota not counted: <span class="pre">user=&lt;id&gt;</span> <span class="pre">contact=&lt;model&gt;,&lt;id&gt;</span> <span class="pre">error=&lt;error&gt;</span></tt>.</p>
+<p>Back office RPC of portal users. The <tt class="docutils literal">/web/dataset/*</tt> routes (<tt class="docutils literal">call_kw</tt>,
+<tt class="docutils literal">call</tt>, <tt class="docutils literal">call_button</tt>, <tt class="docutils literal">search_read</tt>, <tt class="docutils literal">load</tt> and <tt class="docutils literal">resequence</tt>) call
+any method of any model for any logged in user. A portal user may only make
+there the calls of the portal pages of Odoo (group checks, API keys and
+two-factor authentication in <tt class="docutils literal">/my/security</tt>, saved payment methods). Any
+other call of a portal user gets one line in the log,
+<tt class="docutils literal">Portal RPC &lt;refused|would be refused&gt;: <span class="pre">uid=&lt;id&gt;</span> <span class="pre">model='&lt;model&gt;'</span> <span class="pre">method='&lt;method&gt;'</span> <span class="pre">ip=&lt;address&gt;</span></tt>.
+Internal users are never affected:</p>
+<ul class="simple">
+<li><tt class="docutils literal">pms_api_rest.portal_rpc_mode</tt> (default <tt class="docutils literal">log</tt>): <tt class="docutils literal">off</tt> checks nothing;
+<tt class="docutils literal">log</tt> logs the call and serves it; <tt class="docutils literal">enforce</tt> logs it and refuses it
+(<tt class="docutils literal">Access Denied</tt>). Any other value works as <tt class="docutils literal">log</tt>.</li>
+<li><tt class="docutils literal">pms_api_rest.portal_rpc_allow</tt> (default empty): more calls to let
+through, as <tt class="docutils literal">model/method</tt> pairs separated by commas, for a portal page
+that the log shows is missing.</li>
+</ul>
+<p>Both are read on every call: changing them needs no restart.</p>
 </div>
 <div class="section" id="bug-tracker">
 <h1><a class="toc-backref" href="#toc-entry-2">Bug Tracker</a></h1>
