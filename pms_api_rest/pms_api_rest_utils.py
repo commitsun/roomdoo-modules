@@ -98,3 +98,42 @@ def pms_api_check_access(user, records=False):
                 )
     # Other access check
     # ...
+
+
+def pms_api_check_access_each(user, records=False):
+    """Check every record on its own.
+
+    ``pms_api_check_access`` lets a whole set through as soon as one of its
+    records belongs to a property of the user. That is enough for a page the
+    server searched within one property, but not for ids chosen by the caller:
+    one record of an allowed property would carry along records of any other.
+    """
+    for record in records or []:
+        pms_api_check_access(user=user, records=record)
+
+
+def pms_api_check_property(user, property_id):
+    """Refuse a property the user does not work at.
+
+    Call it before anything is searched or counted with that property: a count
+    tells something even when the page that comes with it is empty.
+    """
+    if property_id:
+        pms_api_check_access(
+            user=user,
+            records=user.env["pms.property"].sudo().browse(property_id).exists(),
+        )
+
+
+def pms_api_property_domain(user, field_name="pms_property_id"):
+    """Domain on the properties the user works at.
+
+    For searches asked without a property, which would otherwise run over the
+    properties of everyone. Records without a property stay in, as
+    ``pms_api_check_access`` lets them through.
+    """
+    return [
+        "|",
+        (field_name, "in", user.pms_property_ids.ids),
+        (field_name, "=", False),
+    ]
