@@ -183,7 +183,7 @@ class RoomdooInvoicesExporter(models.TransientModel):
             if (
                 vat_partner
                 and country_code
-                and not inv.partner_id.aeat_identification_type
+                and vat_partner == inv.partner_id.vat
                 and vat_partner[:2] == country_code
             ):
                 vat_partner = vat_partner[2:]
