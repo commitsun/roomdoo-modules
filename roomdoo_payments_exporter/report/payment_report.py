@@ -1,15 +1,14 @@
 # Copyright 2026 Roomdoo - Commit[Sun]
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-from odoo import _, api, models
+from odoo import api, models
 
 
 class PaymentReportMixin(models.AbstractModel):
     """Row/label builders shared by the PDF and XLSX renderers.
 
-    These live on a model (not a module-level function) so the `_()` calls
-    resolve the language from `self.env` — a bare function frame has no `self`
-    and would always return the source string untranslated.
+    These live on a model (not a module-level function) so the labels are
+    translated with `self.env._()`, in the language of `self.env`.
     """
 
     _name = "report.roomdoo_payments_exporter.mixin"
@@ -22,15 +21,19 @@ class PaymentReportMixin(models.AbstractModel):
         `pms_api_transaction_type` computed field, so the report module stays
         decoupled from the API layer.
         """
-        if payment.is_internal_transfer:
-            return _("Internal transfer")
+        if payment.paired_internal_transfer_payment_id:
+            return self.env._("Internal transfer")
         labels = {
-            ("inbound", "customer"): _("Customer payment"),
-            ("outbound", "customer"): _("Customer refund"),
-            ("outbound", "supplier"): _("Supplier payment"),
-            ("inbound", "supplier"): _("Supplier refund"),
+            "inbound": {
+                "customer": self.env._("Customer payment"),
+                "supplier": self.env._("Supplier refund"),
+            },
+            "outbound": {
+                "customer": self.env._("Customer refund"),
+                "supplier": self.env._("Supplier payment"),
+            },
         }
-        return labels.get((payment.payment_type, payment.partner_type), "")
+        return labels.get(payment.payment_type, {}).get(payment.partner_type, "")
 
     def _payment_report_rows(self, payments):
         """Flatten payments into the rows shown by the PDF / XLSX report.
@@ -45,7 +48,8 @@ class PaymentReportMixin(models.AbstractModel):
             # report shows no contact for them, replicating the listing.
             partner = (
                 payment.partner_id
-                if payment.partner_id and not payment.is_internal_transfer
+                if payment.partner_id
+                and not payment.paired_internal_transfer_payment_id
                 else False
             )
             rows.append(
@@ -57,7 +61,7 @@ class PaymentReportMixin(models.AbstractModel):
                     "payment_method": payment.payment_method_line_id.name or "",
                     "journal_name": payment.journal_id.name or "",
                     "folio_name": ", ".join(payment.folio_ids.mapped("name")),
-                    "ref": payment.ref or "",
+                    "ref": payment.memo or "",
                     "payment_reference": payment.payment_reference or "",
                     "created_by": payment.create_uid.name or "",
                     "amount": abs(payment.amount),

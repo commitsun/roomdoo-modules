@@ -1,7 +1,7 @@
 # Copyright 2026 Roomdoo - Commit[Sun]
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-from odoo import _, models
+from odoo import models
 
 STRFTIME_TO_EXCEL = {
     "%d": "DD",
@@ -31,18 +31,18 @@ class PaymentXlsx(models.AbstractModel):
     def _get_columns(self):
         # (label, width, row-key, format-key)
         return [
-            (_("Number"), 20, "name", "text"),
-            (_("Date"), 15, "date", "date"),
-            (_("Type"), 20, "type_label", "text"),
-            (_("Contact"), 35, "partner_name", "text"),
-            (_("Payment Method"), 20, "payment_method", "text"),
-            (_("Journal"), 20, "journal_name", "text"),
-            (_("Folio"), 20, "folio_name", "text"),
-            (_("Concept"), 20, "ref", "text"),
-            (_("Payment Reference"), 20, "payment_reference", "text"),
-            (_("Registered By"), 20, "created_by", "text"),
-            (_("Amount"), 15, "amount", "money"),
-            (_("Currency"), 10, "currency_name", "text"),
+            (self.env._("Number"), 20, "name", "text"),
+            (self.env._("Date"), 15, "date", "date"),
+            (self.env._("Type"), 20, "type_label", "text"),
+            (self.env._("Contact"), 35, "partner_name", "text"),
+            (self.env._("Payment Method"), 20, "payment_method", "text"),
+            (self.env._("Journal"), 20, "journal_name", "text"),
+            (self.env._("Folio"), 20, "folio_name", "text"),
+            (self.env._("Concept"), 20, "ref", "text"),
+            (self.env._("Payment Reference"), 20, "payment_reference", "text"),
+            (self.env._("Registered By"), 20, "created_by", "text"),
+            (self.env._("Amount"), 15, "amount", "money"),
+            (self.env._("Currency"), 10, "currency_name", "text"),
         ]
 
     def _get_formats(self, workbook):
@@ -86,7 +86,7 @@ class PaymentXlsx(models.AbstractModel):
         fmt = self._get_formats(workbook)
         columns = self._get_columns()
 
-        sheet = workbook.add_worksheet(_("Payments"))
+        sheet = workbook.add_worksheet(self.env._("Payments"))
         for col_idx, (label, width, _key, _fmt_key) in enumerate(columns):
             sheet.write(0, col_idx, label, fmt["header"])
             sheet.set_column(col_idx, col_idx, width)

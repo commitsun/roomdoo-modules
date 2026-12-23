@@ -3,7 +3,7 @@
 
 {
     "name": "Payments Report Exporter",
-    "version": "16.0.1.0.0",
+    "version": "19.0.1.0.0",
     "author": "Commitsun",
     "website": "https://www.roomdoo.com",
     "category": "Accounting",

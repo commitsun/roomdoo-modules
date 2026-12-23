@@ -4,28 +4,28 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0+e\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 10:51+0000\n"
+"PO-Revision-Date: 2026-12-23 10:51+0000\n"
 "Last-Translator: \n"
-"Language-Team: Spanish\n"
+"Language-Team: \n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
+"Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. module: roomdoo_payments_exporter
 #. odoo-python
 #: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
 #: model_terms:ir.ui.view,arch_db:roomdoo_payments_exporter.report_payments
-#, python-format
 msgid "Amount"
 msgstr "Importe"
 
 #. module: roomdoo_payments_exporter
 #. odoo-python
 #: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
-#, python-format
 msgid "Concept"
 msgstr "Concepto"
 
@@ -33,28 +33,24 @@ msgstr "Concepto"
 #. odoo-python
 #: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
 #: model_terms:ir.ui.view,arch_db:roomdoo_payments_exporter.report_payments
-#, python-format
 msgid "Contact"
 msgstr "Contacto"
 
 #. module: roomdoo_payments_exporter
 #. odoo-python
 #: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
-#, python-format
 msgid "Currency"
 msgstr "Moneda"
 
 #. module: roomdoo_payments_exporter
 #. odoo-python
 #: code:addons/roomdoo_payments_exporter/report/payment_report.py:0
-#, python-format
 msgid "Customer payment"
 msgstr "Cobro de cliente"
 
 #. module: roomdoo_payments_exporter
 #. odoo-python
 #: code:addons/roomdoo_payments_exporter/report/payment_report.py:0
-#, python-format
 msgid "Customer refund"
 msgstr "Devolución a cliente"
 
@@ -62,29 +58,39 @@ msgstr "Devolución a cliente"
 #. odoo-python
 #: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
 #: model_terms:ir.ui.view,arch_db:roomdoo_payments_exporter.report_payments
-#, python-format
 msgid "Date"
 msgstr "Fecha"
+
+#. module: roomdoo_payments_exporter
+#: model:ir.model.fields,field_description:roomdoo_payments_exporter.field_report_roomdoo_payments_exporter_mixin__display_name
+#: model:ir.model.fields,field_description:roomdoo_payments_exporter.field_report_roomdoo_payments_exporter_payment_report__display_name
+#: model:ir.model.fields,field_description:roomdoo_payments_exporter.field_report_roomdoo_payments_exporter_report_payments__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
 
 #. module: roomdoo_payments_exporter
 #. odoo-python
 #: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
 #: model_terms:ir.ui.view,arch_db:roomdoo_payments_exporter.report_payments
-#, python-format
 msgid "Folio"
 msgstr "Folio"
 
 #. module: roomdoo_payments_exporter
+#: model:ir.model.fields,field_description:roomdoo_payments_exporter.field_report_roomdoo_payments_exporter_mixin__id
+#: model:ir.model.fields,field_description:roomdoo_payments_exporter.field_report_roomdoo_payments_exporter_payment_report__id
+#: model:ir.model.fields,field_description:roomdoo_payments_exporter.field_report_roomdoo_payments_exporter_report_payments__id
+msgid "ID"
+msgstr "ID"
+
+#. module: roomdoo_payments_exporter
 #. odoo-python
 #: code:addons/roomdoo_payments_exporter/report/payment_report.py:0
-#, python-format
 msgid "Internal transfer"
 msgstr "Transferencia interna"
 
 #. module: roomdoo_payments_exporter
 #. odoo-python
 #: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
-#, python-format
 msgid "Journal"
 msgstr "Diario"
 
@@ -92,7 +98,6 @@ msgstr "Diario"
 #. odoo-python
 #: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
 #: model_terms:ir.ui.view,arch_db:roomdoo_payments_exporter.report_payments
-#, python-format
 msgid "Number"
 msgstr "Número"
 
@@ -100,21 +105,18 @@ msgstr "Número"
 #. odoo-python
 #: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
 #: model_terms:ir.ui.view,arch_db:roomdoo_payments_exporter.report_payments
-#, python-format
 msgid "Payment Method"
 msgstr "Forma de pago"
 
 #. module: roomdoo_payments_exporter
 #. odoo-python
 #: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
-#, python-format
 msgid "Payment Reference"
 msgstr "Referencia"
 
 #. module: roomdoo_payments_exporter
 #. odoo-python
 #: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
-#, python-format
 msgid "Payments"
 msgstr "Pagos"
 
@@ -144,31 +146,30 @@ msgid "Payments report"
 msgstr "Informe de pagos"
 
 #. module: roomdoo_payments_exporter
-#. odoo-python
-#: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
+#: model:ir.model,name:roomdoo_payments_exporter.model_report_roomdoo_payments_exporter_mixin
+msgid "Payments report data builder"
+msgstr "Generador de datos del informe de pagos"
+
+#. module: roomdoo_payments_exporter
 #: model_terms:ir.ui.view,arch_db:roomdoo_payments_exporter.report_payments
-#, python-format
 msgid "Reference"
 msgstr "Referencia"
 
 #. module: roomdoo_payments_exporter
 #. odoo-python
 #: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
-#, python-format
 msgid "Registered By"
 msgstr "Registrado por"
 
 #. module: roomdoo_payments_exporter
 #. odoo-python
 #: code:addons/roomdoo_payments_exporter/report/payment_report.py:0
-#, python-format
 msgid "Supplier payment"
 msgstr "Pago a proveedor"
 
 #. module: roomdoo_payments_exporter
 #. odoo-python
 #: code:addons/roomdoo_payments_exporter/report/payment_report.py:0
-#, python-format
 msgid "Supplier refund"
 msgstr "Devolución de proveedor"
 
@@ -176,6 +177,5 @@ msgstr "Devolución de proveedor"
 #. odoo-python
 #: code:addons/roomdoo_payments_exporter/report/payment_xlsx.py:0
 #: model_terms:ir.ui.view,arch_db:roomdoo_payments_exporter.report_payments
-#, python-format
 msgid "Type"
 msgstr "Tipo"
