@@ -4,7 +4,7 @@ from datetime import date, datetime, timedelta
 import werkzeug.exceptions
 
 from odoo import _
-from odoo.exceptions import MissingError, UserError, ValidationError
+from odoo.exceptions import AccessDenied, MissingError, UserError, ValidationError
 from odoo.osv import expression
 from odoo.tools.sql import escape_psql
 
@@ -14,8 +14,13 @@ from odoo.addons.component.core import Component
 
 from ..pms_api_rest_utils import pms_api_check_access
 
-# Shortest tax or document number looked up as part of a longer one.
+# Shortest tax or document number that is looked up.
 VAT_SEARCH_MIN_LENGTH = 5
+# Letters of the country prefix that a stored tax number may carry in front
+# of the number typed (``ESA12345674`` for ``A12345674``).
+VAT_PREFIX_LENGTH = 2
+# Contacts read to pick the one whose number is the typed one as a whole.
+VAT_LOOKUP_CANDIDATES = 20
 
 _ref_vat = {
     "al": "J91402501L",
@@ -400,6 +405,7 @@ class PmsPartnerService(Component):
     def write_partner(self, partner_id, partner_info):
         partner = self.env["res.partner"].sudo().browse(partner_id).exists()
         pms_api_check_access(user=self.env.user, records=partner)
+        self._check_contact_company(partner)
 
         anonymous_partner = self.env.ref(
             "pms.various_pms_partner", raise_if_not_found=False
@@ -628,14 +634,7 @@ class PmsPartnerService(Component):
         PmsPartnerService = self.env.datamodels["pms.partner.info"]
         if not self._is_vat_search_term(vat_number):
             return PmsPartnerService()
-        partner = (
-            self.env["res.partner"]
-            .sudo()
-            .search(
-                self._get_vat_number_domain(vat_number),
-                limit=1,
-            )
-        )
+        partner = self._search_partner_by_vat_number(vat_number)
         if not partner:
             return PmsPartnerService()
         info = PmsPartnerService(
@@ -755,16 +754,10 @@ class PmsPartnerService(Component):
             self.env["pms.checkin.partner"]
             .sudo()
             ._get_partner_by_document(document_number, doc_type)
+            .filtered_domain(self._get_contact_company_domain())
         )
         if not partner and self._is_vat_search_term(document_number):
-            partner = (
-                self.env["res.partner"]
-                .sudo()
-                .search(
-                    self._get_vat_number_domain(document_number),
-                    limit=1,
-                )
-            )
+            partner = self._search_partner_by_vat_number(document_number)
         pms_api_check_access(user=self.env.user, records=partner)
         partners = []
         if partner:
@@ -866,7 +859,12 @@ class PmsPartnerService(Component):
         auth="jwt_api_pms",
     )
     def deactivate_partner(self, partner_id):
-        self.env["res.partner"].sudo().browse(partner_id).active = False
+        partner = self.env["res.partner"].sudo().browse(partner_id)
+        if not partner.exists():
+            raise MissingError(_("Partner not found"))
+        pms_api_check_access(user=self.env.user, records=partner)
+        self._check_contact_company(partner)
+        partner.active = False
 
     @restapi.method(
         [
@@ -884,6 +882,7 @@ class PmsPartnerService(Component):
         if not partner.exists():
             raise MissingError(_("Partner not found"))
         pms_api_check_access(user=self.env.user, records=partner)
+        self._check_contact_company(partner)
         partner.active = True
 
     @restapi.method(
@@ -1033,22 +1032,87 @@ class PmsPartnerService(Component):
                 vals.update({k: v})
         return vals
 
-    def _get_vat_number_domain(self, number):
-        """Return the domain of the contacts whose tax or document number
-        matches ``number``.
-
-        The number is matched as typed: ``%`` and ``_`` are not wildcards."""
-        number = escape_psql(number)
+    def _get_contact_company_domain(self):
+        """Contacts the user may reach: those without a company, which are
+        shared by the whole instance, and those of the user's companies, as the
+        contact list (``get_partners``) already does."""
         return expression.OR(
             [
-                [(field_name, "ilike", number)]
-                for field_name in self.env["res.partner"]._get_api_vat_search_fields()
+                [("company_id", "=", False)],
+                [("company_id", "in", self.env.user.company_ids.ids)],
             ]
         )
 
+    def _check_contact_company(self, partners):
+        """Refuse a contact of a company the user does not belong to.
+
+        The contacts are read in sudo by id, so the company rule of the contact
+        list has to be applied here too."""
+        if partners - partners.filtered_domain(self._get_contact_company_domain()):
+            raise AccessDenied()
+
+    def _get_vat_number_domain(self, number):
+        """Return the domain of the contacts whose tax or document number is
+        ``number``, alone or behind a country prefix.
+
+        ``%`` and ``_`` in ``number`` are not wildcards. Those of the prefix
+        are, so the domain also brings numbers behind two characters that are
+        not letters: ``_search_partner_by_vat_number`` leaves them out."""
+        number = escape_psql(number)
+        patterns = (number, "_" * VAT_PREFIX_LENGTH + number)
+        return expression.OR(
+            [
+                [(field_name, "=ilike", pattern)]
+                for field_name in self.env["res.partner"]._get_api_vat_search_fields()
+                for pattern in patterns
+            ]
+        )
+
+    def _search_partner_by_vat_number(self, number):
+        """First contact within the user's companies whose tax or document
+        number is ``number`` as a whole: as typed, or behind a country prefix,
+        so ``A12345674`` finds ``ESA12345674`` but ``345678Z`` does not find
+        ``12345678Z``. Part of a number finds nobody: the lookup answers with
+        the whole contact."""
+        term = re.sub(r"[^a-zA-Z0-9]", "", number).upper()
+        Partner = self.env["res.partner"].sudo()
+        # The number as typed too, for a number stored with its separators.
+        searched = dict.fromkeys((term, number.strip().upper()))
+        candidates = Partner.search(
+            expression.AND(
+                [
+                    expression.OR(
+                        [self._get_vat_number_domain(value) for value in searched]
+                    ),
+                    self._get_contact_company_domain(),
+                ]
+            ),
+            limit=VAT_LOOKUP_CANDIDATES,
+        )
+        field_names = Partner._get_api_vat_search_fields()
+        numbers = {
+            partner: [
+                re.sub(r"[^A-Z0-9]", "", (partner[field_name] or "").upper())
+                for field_name in field_names
+            ]
+            for partner in candidates
+        }
+        # The number as typed wins over the same number behind a prefix.
+        for partner, values in numbers.items():
+            if term in values:
+                return partner
+        for partner, values in numbers.items():
+            if any(
+                value[:VAT_PREFIX_LENGTH].isalpha()
+                and value[VAT_PREFIX_LENGTH:] == term
+                for value in values
+            ):
+                return partner
+        return Partner
+
     @staticmethod
     def _is_vat_search_term(number):
-        """Whether ``number`` may be looked up as part of a tax number.
+        """Whether ``number`` may be looked up as a tax number.
 
         A hint shown by a listing ("***678") is not a number, and a very short
         term would match an arbitrary contact: both are answered as not found.
