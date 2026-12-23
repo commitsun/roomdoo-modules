@@ -13,7 +13,11 @@ from odoo.addons.base_rest import restapi
 from odoo.addons.base_rest_datamodel.restapi import Datamodel
 from odoo.addons.component.core import Component
 
-from ..pms_api_rest_utils import pms_api_check_access
+from ..pms_api_rest_utils import (
+    pms_api_check_access,
+    pms_api_check_property,
+    pms_api_property_domain,
+)
 
 _logger = logging.getLogger(__name__)
 
@@ -42,11 +46,25 @@ class PmsTransactionService(Component):
         limits.check_page_size(pms_transactions_search_param.limit)
         order_by_param = False
         result_transactions = []
+        # The payments of the user's companies and properties only (or without
+        # a property), whatever journal or property is asked: a journal can be
+        # shared by several properties, and pmsPropertyId may come as 0.
         domain_fields = [
             ("state", "=", "posted"),
-        ]
-
+            ("company_id", "in", self.env.user.company_ids.ids),
+        ] + pms_api_property_domain(self.env.user)
+        # Checked before anything is searched or counted with them.
+        pms_api_check_property(
+            self.env.user, pms_transactions_search_param.pmsPropertyId
+        )
         if pms_transactions_search_param.transactionMethodId:
+            pms_api_check_access(
+                user=self.env.user,
+                records=self.env["account.journal"]
+                .sudo()
+                .browse(pms_transactions_search_param.transactionMethodId)
+                .exists(),
+            )
             domain_fields.append(
                 ("journal_id", "=", pms_transactions_search_param.transactionMethodId),
             )
@@ -327,6 +345,15 @@ class PmsTransactionService(Component):
             "is_internal_transfer": is_internal_transfer,
         }
         if is_internal_transfer:
+            destination_journal = (
+                self.env["account.journal"]
+                .sudo()
+                .browse(pms_transaction_info.destinationJournalId)
+            )
+            if not destination_journal.exists():
+                raise MissingError(_("Journal not found"))
+            # The money cannot be sent to a journal of another property.
+            pms_api_check_access(user=self.env.user, records=destination_journal)
             vals["destination_journal_id"] = pms_transaction_info.destinationJournalId
             vals["partner_bank_id"] = (
                 self.env["account.journal"]
@@ -472,6 +499,7 @@ class PmsTransactionService(Component):
         auth="jwt_api_pms",
     )
     def get_cash_register(self, cash_register_search_param):
+        self._check_cash_journal(cash_register_search_param.journalId)
         statement = self._get_last_cash_session(
             journal_id=cash_register_search_param.journalId,
         )
@@ -520,6 +548,9 @@ class PmsTransactionService(Component):
     )
     def cash_register(self, cash_register_action):
         PmsCashRegisterResult = self.env.datamodels["pms.cash.register.result"]
+        # Both come from the caller and a session is created with them.
+        pms_api_check_property(self.env.user, cash_register_action.pmsPropertyId)
+        self._check_cash_journal(cash_register_action.journalId)
         if cash_register_action.action == "open":
             dict_result = self._action_open_cash_session(
                 pms_property_id=cash_register_action.pmsPropertyId,
@@ -541,6 +572,13 @@ class PmsTransactionService(Component):
         return PmsCashRegisterResult(
             result=dict_result["result"],
             diff=dict_result["diff"],
+        )
+
+    def _check_cash_journal(self, journal_id):
+        """Refuse a cash journal that only other properties use."""
+        pms_api_check_access(
+            user=self.env.user,
+            records=self.env["account.journal"].sudo().browse(journal_id).exists(),
         )
 
     def _action_open_cash_session(self, pms_property_id, amount, journal_id, force):

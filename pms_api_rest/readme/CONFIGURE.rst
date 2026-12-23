@@ -73,3 +73,21 @@ count that would wait more than two seconds for a lock, or that the database
 fails, is given up: the details are shown in full, nothing is counted and the
 log gets one line,
 ``contact reveal quota not counted: user=<id> contact=<model>,<id> error=<error>``.
+
+Back office RPC of portal users. The ``/web/dataset/*`` routes (``call_kw``,
+``call``, ``call_button``, ``search_read``, ``load`` and ``resequence``) call
+any method of any model for any logged in user. A portal user may only make
+there the calls of the portal pages of Odoo (group checks, API keys and
+two-factor authentication in ``/my/security``, saved payment methods). Any
+other call of a portal user gets one line in the log,
+``Portal RPC <refused|would be refused>: uid=<id> model='<model>' method='<method>' ip=<address>``.
+Internal users are never affected:
+
+* ``pms_api_rest.portal_rpc_mode`` (default ``log``): ``off`` checks nothing;
+  ``log`` logs the call and serves it; ``enforce`` logs it and refuses it
+  (``Access Denied``). Any other value works as ``log``.
+* ``pms_api_rest.portal_rpc_allow`` (default empty): more calls to let
+  through, as ``model/method`` pairs separated by commas, for a portal page
+  that the log shows is missing.
+
+Both are read on every call: changing them needs no restart.

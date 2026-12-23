@@ -4,7 +4,7 @@ from datetime import datetime
 import werkzeug.exceptions
 
 from odoo import SUPERUSER_ID, _, fields
-from odoo.exceptions import MissingError, UserError
+from odoo.exceptions import AccessDenied, MissingError, UserError
 from odoo.osv import expression
 
 from odoo.addons.base_rest import restapi
@@ -682,7 +682,31 @@ class PmsInvoiceService(Component):
                     )
                 )
             )
-            pms_api_check_access(user=self.env.user, records=folios)
+            # The sale line ids come from the caller: every folio they lead
+            # to has to be of the user's properties, not just one of them,
+            # and of the property of the invoice.
+            new_line_folios = (
+                self.env["folio.sale.line"]
+                .sudo()
+                .browse([line.saleLineId for line in newInvoiceLinesInfo])
+                .exists()
+                .folio_id
+            )
+            # A line of the invoice that no folio line backs (added by hand,
+            # or whose folio line is gone) comes back without a sale line,
+            # which puts an empty id among the folios. It leads to no folio
+            # and no property, so it is not checked.
+            checked_folios = (folios | new_line_folios).filtered("id")
+            pms_api_check_access_each(user=self.env.user, records=checked_folios)
+            other_property_folios = checked_folios.filtered(
+                lambda folio: invoice.pms_property_id
+                and folio.pms_property_id != invoice.pms_property_id
+            )
+            if other_property_folios:
+                raise AccessDenied(
+                    _("You are not allowed to access this properties. %s")
+                    % other_property_folios.mapped("pms_property_id.name")
+                )
             lines_to_invoice = {
                 newInvoiceLinesInfo[i].saleLineId: newInvoiceLinesInfo[i].quantity
                 for i in range(0, len(newInvoiceLinesInfo))

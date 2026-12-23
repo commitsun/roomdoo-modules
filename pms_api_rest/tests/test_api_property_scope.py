@@ -150,6 +150,43 @@ class TestApiPropertyScope(TestPms):
         )
         self.assertEqual([r.id for r in found], self.own.ids)
 
+    # GET /api/reservations/partner-as-host
+
+    def _stays_as_host(self, **values):
+        return self._service("reservations").get_reservations_for_partners_as_host(
+            self.env.datamodels["pms.partner.search.param"](**values)
+        )
+
+    def _host(self, *reservations):
+        host = self.env["res.partner"].create({"name": "Scope host"})
+        for reservation in reservations:
+            reservation.checkin_partner_ids[:1].partner_id = host
+        return host
+
+    def test_stays_as_host_are_those_at_the_user_properties(self):
+        host = self._host(self.own, self.foreign)
+        found = self._stays_as_host(id=host.id)
+        self.assertEqual([r.id for r in found], self.own.ids)
+
+    def test_stays_as_host_only_at_another_property_are_an_empty_list(self):
+        host = self._host(self.foreign)
+        self.assertEqual(self._stays_as_host(id=host.id), [])
+
+    def test_stays_as_host_are_not_listed_without_a_contact(self):
+        # Both properties have guests still without a contact.
+        for reservation in (self.own, self.foreign):
+            self.assertFalse(reservation.checkin_partner_ids[:1].partner_id)
+        self.assertEqual(self._stays_as_host(), [])
+        self.assertEqual(self._stays_as_host(id=None), [])
+
+    def test_reservations_as_customer_are_still_those_of_the_user(self):
+        found = self._service("reservations").get_reservations_for_partner_as_customer(
+            self.env.datamodels["pms.partner.search.param"](id=self.own.partner_id.id)
+        )
+        # Both reservations have the same customer; the one of the user is left.
+        self.assertEqual(self.own.partner_id, self.foreign.partner_id)
+        self.assertEqual(len(found), 1)
+
     # Tax and document number lookups
 
     def test_a_full_tax_number_is_still_found(self):
