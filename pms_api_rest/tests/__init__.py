@@ -33,3 +33,4 @@ from . import test_product_search_board_services
 from . import test_listing_contact_mask
 from . import test_listing_exempt_addresses
 from . import test_listing_limits
+from . import test_listing_to_assign_bound
