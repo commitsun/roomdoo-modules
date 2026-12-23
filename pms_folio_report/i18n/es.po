@@ -308,6 +308,13 @@ msgstr "Resumen"
 #. module: pms_folio_report
 #. odoo-python
 #: code:addons/pms_folio_report/report/pms_folio_report_xlsx.py:0
+#, python-format
+msgid "This report can only be printed for folios."
+msgstr "Este informe solo se puede imprimir para folios."
+
+#. module: pms_folio_report
+#. odoo-python
+#: code:addons/pms_folio_report/report/pms_folio_report_xlsx.py:0
 #: code:addons/pms_folio_report/report/pms_folio_report_xlsx.py:0
 #, python-format
 msgid "Total"

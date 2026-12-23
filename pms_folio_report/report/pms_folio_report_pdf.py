@@ -39,9 +39,14 @@ class IrActionsReport(models.Model):
     @api.model
     def _render_xlsx_pdf(self, report_ref, docids, data):
         report_sudo = self._get_report(report_ref)
-        folios = self.env[report_sudo.model].browse(docids)
-
         xlsx_model = self.env["report.pms_folio_report.folio_report_xlsx"]
+        # This runs with sudo, as the report is fetched with sudo: check the
+        # folios as the user asking for them before reading them with sudo,
+        # as the Excel report does.
+        folios = self.env[report_sudo.model].sudo(False).browse(docids)
+        xlsx_model._check_folio_access(folios)
+        folios = folios.sudo()
+
         buf = io.BytesIO()
         workbook = xlsxwriter.Workbook(buf, {"in_memory": True})
         fmt = xlsx_model._add_formats(workbook)
