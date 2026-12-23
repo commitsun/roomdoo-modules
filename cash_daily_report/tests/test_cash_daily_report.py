@@ -118,6 +118,16 @@ class TestCashDailyReport(TransactionCase):
             ],
         )
 
+    def test_default_hotel(self):
+        self.env.user.write(
+            {
+                "pms_property_ids": [Command.link(self.property.id)],
+                "pms_property_id": self.property.id,
+            }
+        )
+        wizard = self.env["cash.daily.report.wizard"].create({})
+        self.assertEqual(wizard.pms_property_id, self.property)
+
     def test_total(self):
         rows = self._export()
         (total,) = [r for r in rows if r[4] == "TOTAL"]
