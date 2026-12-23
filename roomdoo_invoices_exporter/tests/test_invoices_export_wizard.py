@@ -72,3 +72,7 @@ class TestInvoicesExportWizard(TransactionCase):
     def test_vat_without_country_prefix(self):
         rows = self._export(property_ids=[Command.set(self.property.ids)])
         self.assertEqual(rows[self.invoice.name][6], "A12345674")
+
+    def test_no_hotel_chosen_exports_every_hotel(self):
+        rows = self._export()
+        self.assertIn(self.invoice.name, rows)

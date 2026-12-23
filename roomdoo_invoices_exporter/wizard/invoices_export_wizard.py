@@ -141,13 +141,10 @@ class RoomdooInvoicesExporter(models.TransientModel):
             ("date", ">=", self.date_start),
             ("date", "<=", self.date_end),
             ("company_id", "=", self.company_id.id),
-            (
-                "pms_property_id",
-                "in",
-                self.property_ids.ids if self.property_ids else [],
-            ),
             ("move_type", "!=", "entry"),
         ]
+        if self.property_ids:
+            domain.append(("pms_property_id", "in", self.property_ids.ids))
         if self.journal_ids:
             domain.append(("journal_id", "in", self.journal_ids.ids))
 
