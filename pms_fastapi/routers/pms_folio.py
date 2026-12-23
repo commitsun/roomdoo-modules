@@ -297,7 +297,18 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
                 detail=_("sale line not found"),
             ) from err
 
+    def _check_property_filter(self, params):
+        """Refuse a property filter that is not one of the user's properties.
+
+        Runs before anything is searched or counted, so that neither a count
+        nor an empty page reveals data of another property.
+        """
+        pms_property_id = getattr(params, "pmsProperty", None)
+        if isinstance(pms_property_id, int):
+            PmsBaseModel.pms_api_check_property_access(self.env.user, pms_property_id)
+
     def _search(self, paging, params, order) -> tuple[int, PmsFolio]:
+        self._check_property_filter(params)
         return self.model_adapter.search_with_count(
             params.to_odoo_domain(self.env),
             limit=paging.limit,
@@ -308,6 +319,7 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
 
     def count(self, params=None) -> tuple[int, int]:
         if params:
+            self._check_property_filter(params)
             domain = params.to_odoo_domain(self.env)
             context = params.to_odoo_context(self.env)
         else:
@@ -695,10 +707,21 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
                 media_type="application/problem+json",
             )
         if ids:
+            # Every requested folio must belong to the user's properties: one
+            # allowed folio must not let the others through.
+            PmsBaseModel.pms_api_check_access_all(
+                self.env.user, self.env["pms.folio"].sudo().browse(ids).exists()
+            )
             domain = [("id", "in", ids)]
             count = self.model_adapter.count(domain)
         else:
-            domain = filters.to_odoo_domain(self.env)
+            self._check_property_filter(filters)
+            domain = expression.AND(
+                [
+                    filters.to_odoo_domain(self.env),
+                    [("pms_property_id", "in", self.env.user.pms_property_ids.ids)],
+                ]
+            )
             context = filters.to_odoo_context(self.env)
             count = self.model_adapter.count(domain, context=context)
         if count > FOLIO_REPORT_MAX_RECORDS:

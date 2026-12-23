@@ -128,6 +128,47 @@ class PmsBaseModel(StrictExtendableBaseModel):
                         % properties_not_allowed.mapped("pms_property_ids.name")
                     )
 
+    @staticmethod
+    def pms_api_check_property_access(user, pms_property_ids):
+        """Raise AccessDenied unless every given property is one of the user's.
+
+        Meant for a property sent by the client (e.g. a ``pmsPropertyId``
+        filter), checked before anything is searched or counted with it, so
+        that the answer for another property never depends on its data.
+        """
+        if not pms_property_ids:
+            return
+        if isinstance(pms_property_ids, int):
+            pms_property_ids = [pms_property_ids]
+        not_allowed = set(pms_property_ids) - set(user.pms_property_ids.ids)
+        if not_allowed:
+            raise AccessDenied(
+                _("You are not allowed to access these properties. %s")
+                % sorted(not_allowed)
+            )
+
+    @staticmethod
+    def pms_api_check_access_all(user, records):
+        """Strict variant of pms_api_check_access for records with a property.
+
+        pms_api_check_access lets a set through as soon as ANY of its
+        properties is allowed. Here EVERY record that has a pms_property_id
+        must belong to one of the user's properties. Records without
+        pms_property_id are let through, as pms_api_check_access does.
+        """
+        if not records:
+            return
+        user_property_ids = set(user.pms_property_ids.ids)
+        records_not_allowed = records.filtered(
+            lambda record: record.pms_property_id
+            and record.pms_property_id.id not in user_property_ids
+        )
+        if records_not_allowed:
+            raise AccessDenied(
+                _("You are not allowed to access this properties. %s")
+                % records_not_allowed.mapped("pms_property_id.name")
+            )
+
     @classmethod
     def _get_odoo_read_fields(cls, odoo_object) -> list[str]:
         odoo_available_fields = set(odoo_object._fields.keys())
