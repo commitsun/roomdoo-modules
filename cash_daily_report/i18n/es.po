@@ -1,0 +1,177 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* cash_daily_report
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 11:08+0000\n"
+"PO-Revision-Date: 2026-12-23 11:08+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: cash_daily_report
+#. odoo-python
+#: code:addons/cash_daily_report/wizard/cash_daily_report.py:0
+msgid "Cantidad"
+msgstr "Cantidad"
+
+#. module: cash_daily_report
+#. odoo-python
+#: code:addons/cash_daily_report/wizard/cash_daily_report.py:0
+#: model_terms:ir.ui.view,arch_db:cash_daily_report.view_cash_daily_report_wizard
+msgid "Cash Daily Report"
+msgstr "Informe de caja diaria"
+
+#. module: cash_daily_report
+#: model:ir.actions.act_window,name:cash_daily_report.action_open_cash_daily_report_wizard
+#: model:ir.ui.menu,name:cash_daily_report.cash_daily_report_wizard
+msgid "Cash Daily Report Wizard"
+msgstr "Asistente del informe de caja diaria"
+
+#. module: cash_daily_report
+#: model:ir.model,name:cash_daily_report.model_cash_daily_report_wizard
+msgid "Cash daily report"
+msgstr "Informe de caja diaria"
+
+#. module: cash_daily_report
+#. odoo-python
+#: code:addons/cash_daily_report/wizard/cash_daily_report.py:0
+msgid "Cliente/Prov."
+msgstr "Cliente/Prov."
+
+#. module: cash_daily_report
+#: model_terms:ir.ui.view,arch_db:cash_daily_report.view_cash_daily_report_wizard
+msgid "Close"
+msgstr "Cerrar"
+
+#. module: cash_daily_report
+#. odoo-python
+#: code:addons/cash_daily_report/wizard/cash_daily_report.py:0
+msgid "Concepto"
+msgstr "Concepto"
+
+#. module: cash_daily_report
+#: model:ir.model.fields,field_description:cash_daily_report.field_cash_daily_report_wizard__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: cash_daily_report
+#: model:ir.model.fields,field_description:cash_daily_report.field_cash_daily_report_wizard__create_date
+msgid "Created on"
+msgstr "Creado en"
+
+#. module: cash_daily_report
+#. odoo-python
+#: code:addons/cash_daily_report/wizard/cash_daily_report.py:0
+msgid "Date"
+msgstr "Fecha"
+
+#. module: cash_daily_report
+#. odoo-python
+#: code:addons/cash_daily_report/wizard/cash_daily_report.py:0
+msgid "Diario"
+msgstr "Diario"
+
+#. module: cash_daily_report
+#: model:ir.model.fields,field_description:cash_daily_report.field_cash_daily_report_wizard__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: cash_daily_report
+#: model:ir.model.fields,field_description:cash_daily_report.field_cash_daily_report_wizard__date_end
+msgid "End Date"
+msgstr "Fecha fin"
+
+#. module: cash_daily_report
+#. odoo-python
+#: code:addons/cash_daily_report/wizard/cash_daily_report.py:0
+msgid "Fecha"
+msgstr "Fecha"
+
+#. module: cash_daily_report
+#: model_terms:ir.ui.view,arch_db:cash_daily_report.view_cash_daily_report_wizard
+msgid "Generate XLS"
+msgstr "Generar XLS"
+
+#. module: cash_daily_report
+#: model:ir.model.fields,field_description:cash_daily_report.field_cash_daily_report_wizard__id
+msgid "ID"
+msgstr "ID"
+
+#. module: cash_daily_report
+#. odoo-python
+#: code:addons/cash_daily_report/wizard/cash_daily_report.py:0
+msgid "Informe de caja diaria"
+msgstr "Informe de caja diaria"
+
+#. module: cash_daily_report
+#: model:ir.model.fields,field_description:cash_daily_report.field_cash_daily_report_wizard__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: cash_daily_report
+#: model:ir.model.fields,field_description:cash_daily_report.field_cash_daily_report_wizard__write_date
+msgid "Last Updated on"
+msgstr "Última actualización en"
+
+#. module: cash_daily_report
+#. odoo-python
+#: code:addons/cash_daily_report/wizard/cash_daily_report.py:0
+msgid "Por dia"
+msgstr "Por día"
+
+#. module: cash_daily_report
+#: model:ir.model.fields,field_description:cash_daily_report.field_cash_daily_report_wizard__pms_property_id
+msgid "Property"
+msgstr "Hotel"
+
+#. module: cash_daily_report
+#. odoo-python
+#: code:addons/cash_daily_report/wizard/cash_daily_report.py:0
+msgid "Referencia"
+msgstr "Referencia"
+
+#. module: cash_daily_report
+#: model:ir.model.fields,field_description:cash_daily_report.field_cash_daily_report_wizard__date_start
+msgid "Start Date"
+msgstr "Fecha inicio"
+
+#. module: cash_daily_report
+#. odoo-python
+#: code:addons/cash_daily_report/wizard/cash_daily_report.py:0
+msgid "TOTAL"
+msgstr "TOTAL"
+
+#. module: cash_daily_report
+#. odoo-python
+#: code:addons/cash_daily_report/wizard/cash_daily_report.py:0
+msgid "Tipo"
+msgstr "Tipo"
+
+#. module: cash_daily_report
+#. odoo-python
+#: code:addons/cash_daily_report/wizard/cash_daily_report.py:0
+msgid "Usuario"
+msgstr "Usuario"
+
+#. module: cash_daily_report
+#: model:ir.model.fields,field_description:cash_daily_report.field_cash_daily_report_wizard__xls_binary
+msgid "Xls Binary"
+msgstr "Archivo XLS"
+
+#. module: cash_daily_report
+#: model:ir.model.fields,field_description:cash_daily_report.field_cash_daily_report_wizard__xls_filename
+msgid "Xls Filename"
+msgstr "Nombre del archivo XLS"
+
+#. module: cash_daily_report
+#: model_terms:ir.ui.view,arch_db:cash_daily_report.view_cash_daily_report_wizard
+msgid "or"
+msgstr "o"
