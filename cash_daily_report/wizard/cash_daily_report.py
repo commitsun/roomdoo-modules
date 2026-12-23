@@ -21,16 +21,16 @@ import base64
 import datetime
 from io import BytesIO
 
-import pytz
 import xlsxwriter
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.tools import DEFAULT_SERVER_DATE_FORMAT
 
 
 class CashDailyReportWizard(models.TransientModel):
     FILENAME = "cash_daily_report.xls"
     _name = "cash.daily.report.wizard"
+    _description = "Cash daily report"
 
     @api.model
     def _get_default_date_start(self):
@@ -77,16 +77,16 @@ class CashDailyReportWizard(models.TransientModel):
         xls_cell_format_money = workbook.add_format({"num_format": "#,##0.00"})
         xls_cell_format_header = workbook.add_format({"bg_color": "#CCCCCC"})
 
-        worksheet = workbook.add_worksheet(_("Cash Daily Report"))
+        worksheet = workbook.add_worksheet(self.env._("Cash Daily Report"))
 
-        worksheet.write("A1", _("Usuario"), xls_cell_format_header)
-        worksheet.write("B1", _("Concepto"), xls_cell_format_header)
-        worksheet.write("C1", _("Referencia"), xls_cell_format_header)
-        worksheet.write("D1", _("Cliente/Prov."), xls_cell_format_header)
-        worksheet.write("E1", _("Fecha"), xls_cell_format_header)
-        worksheet.write("F1", _("Diario"), xls_cell_format_header)
-        worksheet.write("G1", _("Cantidad"), xls_cell_format_header)
-        worksheet.write("H1", _("Tipo"), xls_cell_format_header)
+        worksheet.write("A1", self.env._("Usuario"), xls_cell_format_header)
+        worksheet.write("B1", self.env._("Concepto"), xls_cell_format_header)
+        worksheet.write("C1", self.env._("Referencia"), xls_cell_format_header)
+        worksheet.write("D1", self.env._("Cliente/Prov."), xls_cell_format_header)
+        worksheet.write("E1", self.env._("Fecha"), xls_cell_format_header)
+        worksheet.write("F1", self.env._("Diario"), xls_cell_format_header)
+        worksheet.write("G1", self.env._("Cantidad"), xls_cell_format_header)
+        worksheet.write("H1", self.env._("Tipo"), xls_cell_format_header)
         # worksheet.write('G1', _('Tipo'), xls_cell_format_header)
 
         worksheet.set_column("A:A", 15)
@@ -101,10 +101,10 @@ class CashDailyReportWizard(models.TransientModel):
         account_payments_obj = self.env["account.payment"]
         account_payments = account_payments_obj.search(
             [
-                ("pms_property_id", "=", self.pms_property_id.id),
+                ("move_id.pms_property_id", "=", self.pms_property_id.id),
                 ("date", ">=", self.date_start),
                 ("date", "<=", self.date_end),
-                ("state", "=", "posted"),
+                ("state", "in", ("in_process", "paid")),
                 ("payment_method_line_id.allowed_on_pms", "=", True),
             ]
         )
@@ -222,8 +222,9 @@ class CashDailyReportWizard(models.TransientModel):
                         total_dates[v_payment.date][ingresos] += amount
 
             worksheet.write(k_payment + offset, 0, v_payment.create_uid.login)
-            worksheet.write(k_payment + offset, 1, v_payment.ref or "")
-            # As text: the workbook turns numeric-looking strings into numbers (000980 -> 980)
+            worksheet.write(k_payment + offset, 1, v_payment.memo or "")
+            # As text: the workbook turns numeric-looking strings into numbers
+            # (000980 -> 980)
             worksheet.write_string(
                 k_payment + offset, 2, v_payment.payment_reference or ""
             )
@@ -231,7 +232,7 @@ class CashDailyReportWizard(models.TransientModel):
             worksheet.write(k_payment + offset, 4, v_payment.date, xls_cell_format_date)
             worksheet.write(k_payment + offset, 5, v_payment.journal_id.name)
             worksheet.write(k_payment + offset, 6, amount, xls_cell_format_money)
-            if v_payment.is_internal_transfer:
+            if v_payment.paired_internal_transfer_payment_id:
                 tipo_operacion = "Interna"
             elif v_payment.partner_type == "customer":
                 tipo_operacion = "Cliente"
@@ -244,15 +245,9 @@ class CashDailyReportWizard(models.TransientModel):
         line = offset
 
         worksheet.write(line + 1, 1, "Fecha/Hora:", cell_format)
-        timezone = pytz.timezone(self._context.get("tz") or self.env.user.tz or "UTC")
-        event_date = datetime.datetime.now()
-        event_date = pytz.UTC.localize(event_date)
-
-        event_date = event_date.astimezone(timezone)
-        event_date = event_date.strftime("%d/%m/%Y %H:%M:%S")
+        event_date = datetime.datetime.now(self.env.tz).strftime("%d/%m/%Y %H:%M:%S")
 
         worksheet.write(line + 2, 1, event_date, cell_format)
-        # CJACT - ignored journal restaurant Toro
         journal_cash_ids = self.env["account.journal"].search(
             [
                 ("pms_property_ids", "in", self.pms_property_id.id),
@@ -311,7 +306,7 @@ class CashDailyReportWizard(models.TransientModel):
 
         # # TOTALS
         line += 1
-        worksheet.write(line, 4, _("TOTAL"), xls_cell_format_header)
+        worksheet.write(line, 4, self.env._("TOTAL"), xls_cell_format_header)
         worksheet.write(
             line,
             6,
@@ -320,7 +315,7 @@ class CashDailyReportWizard(models.TransientModel):
         )
         for journal in result_journals:
             line += 1
-            worksheet.write(line, 4, _(journal))
+            worksheet.write(line, 4, self.env._(journal))
             worksheet.write(line, 6, result_journals[journal], xls_cell_format_money)
 
         # line += 1
@@ -331,8 +326,8 @@ class CashDailyReportWizard(models.TransientModel):
         # worksheet.set_landscape()
         # if not user.has_group('hotel.group_hotel_manager'):
         #     worksheet.protect()
-        worksheet_day = workbook.add_worksheet(_("Por dia"))
-        worksheet_day.write("A2", _("Date"), xls_cell_format_header)
+        worksheet_day = workbook.add_worksheet(self.env._("Por dia"))
+        worksheet_day.write("A2", self.env._("Date"), xls_cell_format_header)
         # worksheet_day.write('B2', _('Validar'), xls_cell_format_header)
         # columns_balance = {4: 'E:E', 7: 'H:H', 10: 'K:K',
         #                    13: 'N:N', 16: 'Q:Q', 19: 'T:T'}
@@ -374,14 +369,14 @@ class CashDailyReportWizard(models.TransientModel):
         now_user = fields.Datetime.context_timestamp(self, now_utc)
         tnow = now_user.strftime("%Y-%m-%d_%H:%M:%S")
         return {
-            "xls_filename": "cash_daily_report_%s.xlsx" % tnow,
+            "xls_filename": f"cash_daily_report_{tnow}.xlsx",
             "xls_binary": base64.encodebytes(file_data.read()),
         }
 
     def export(self):
         self.write(self._export(self.pms_property_id.id))
         return {
-            "name": _("Informe de caja diaria"),
+            "name": self.env._("Informe de caja diaria"),
             "res_id": self.id,
             "res_model": "cash.daily.report.wizard",
             "type": "ir.actions.act_window",
