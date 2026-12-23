@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-
     <menuitem
         id="roomdoo_exporter"
         name="Invoices Exporter"
@@ -9,5 +8,4 @@
         action="action_open_roomdoo_exporter_invoices"
         sequence="10"
     />
-
 </odoo>

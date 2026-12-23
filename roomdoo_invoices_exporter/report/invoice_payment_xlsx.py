@@ -67,7 +67,7 @@ class InvoicePaymentXlsx(models.AbstractModel):
         companies = invoices.mapped("company_id")
         if len(companies) > 1:
             raise UserError(
-                _("Cannot export invoices from multiple companies " "in a single file.")
+                _("Cannot export invoices from multiple companies in a single file.")
             )
 
         today = fields.Date.context_today(self)
