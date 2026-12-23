@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 from fastapi import status
+from fastapi.responses import Response
 
 from odoo import Command
 from odoo.tests import tagged
@@ -51,12 +52,12 @@ class TestInvoicesEndpoints(CommonTestPmsApi):
         )
         cls.partner = cls.env["res.partner"].create({"name": "Test Invoice Partner"})
 
-    def _create_invoice(self, move_type="out_invoice", amount=100.0):
+    def _create_invoice(self, move_type="out_invoice", amount=100.0, pms_property=None):
         invoice = self.env["account.move"].create(
             {
                 "move_type": move_type,
                 "partner_id": self.partner.id,
-                "pms_property_id": self.test_property.id,
+                "pms_property_id": (pms_property or self.test_property).id,
                 "journal_id": self.journal_sale.id,
                 "invoice_line_ids": [
                     Command.create(
@@ -470,3 +471,145 @@ class TestInvoicesEndpoints(CommonTestPmsApi):
             self.assertEqual(payments_by_type["payment"]["amount"], 200.0)
             self.assertEqual(payments_by_type["refund"]["amount"], 100.0)
             self.assertEqual(payments_by_type["refund"]["ref"], refund.name)
+
+    # ---------------------------------------------------------------
+    # Property scope of reports and listing: the test user only has
+    # access to test_property; the other property is of the same company.
+    # ---------------------------------------------------------------
+    def _create_other_property_invoice(self):
+        other_property = self.env["pms.property"].create(
+            {
+                "name": "Property 2",
+                "company_id": self.test_company.id,
+                "default_pricelist_id": self.test_pricelist.id,
+            }
+        )
+        return other_property, self._create_invoice(pms_property=other_property)
+
+    def _patch_invoices_pdf(self):
+        return patch(
+            "odoo.addons.base.models.ir_actions_report.IrActionsReport"
+            "._render_qweb_pdf",
+            return_value=(b"%PDF-1.4 fake", "pdf"),
+        )
+
+    def _patch_accounting_report(self):
+        helper_class = type(self.env["pms_api_invoice.invoice_router.helper"])
+        return patch.object(
+            helper_class,
+            "_render_invoice_xlsx",
+            return_value=Response(content=b"xlsx"),
+        )
+
+    def test_invoices_report_ids_of_another_property_are_refused(self):
+        invoice = self._create_invoice()
+        _other_property, other_invoice = self._create_other_property_invoice()
+        with self._patch_invoices_pdf() as render:
+            with self._create_test_client(raise_server_exceptions=False) as test_client:
+                self._login(test_client)
+                response = test_client.post(
+                    f"/invoices/report?ids={invoice.id}&ids={other_invoice.id}"
+                )
+                self.assertEqual(
+                    response.status_code, status.HTTP_403_FORBIDDEN, response.text
+                )
+                self.assertEqual(response.json(), {"detail": "AccessError"})
+                render.assert_not_called()
+                response = test_client.post(f"/invoices/report?ids={invoice.id}")
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        self.assertEqual(response.headers["content-type"], "application/pdf")
+
+    def test_invoices_report_filters_of_another_property_are_refused(self):
+        self._create_invoice()
+        other_property, _other_invoice = self._create_other_property_invoice()
+        with self._patch_invoices_pdf() as render:
+            with self._create_test_client(raise_server_exceptions=False) as test_client:
+                self._login(test_client)
+                response = test_client.post(
+                    f"/invoices/report?pmsPropertyId={other_property.id}"
+                )
+                self.assertEqual(
+                    response.status_code, status.HTTP_403_FORBIDDEN, response.text
+                )
+                render.assert_not_called()
+                response = test_client.post(
+                    f"/invoices/report?pmsPropertyId={self.test_property.id}"
+                )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+
+    def test_accounting_report_ids_of_another_property_are_refused(self):
+        invoice = self._create_invoice()
+        _other_property, other_invoice = self._create_other_property_invoice()
+        with self._patch_accounting_report() as render:
+            with self._create_test_client(raise_server_exceptions=False) as test_client:
+                self._login(test_client)
+                response = test_client.post(
+                    f"/invoices/accounting-report?format=xlsx&ids={invoice.id}"
+                    f"&ids={other_invoice.id}"
+                )
+                self.assertEqual(
+                    response.status_code, status.HTTP_403_FORBIDDEN, response.text
+                )
+                render.assert_not_called()
+                response = test_client.post(
+                    f"/invoices/accounting-report?format=xlsx&ids={invoice.id}"
+                )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        self.assertEqual(render.call_args[0][0], invoice)
+
+    def test_accounting_report_filters_of_another_property_are_refused(self):
+        invoice = self._create_invoice()
+        other_property, other_invoice = self._create_other_property_invoice()
+        with self._patch_accounting_report() as render:
+            with self._create_test_client(raise_server_exceptions=False) as test_client:
+                self._login(test_client)
+                response = test_client.post(
+                    "/invoices/accounting-report?format=xlsx"
+                    f"&pmsPropertyId={other_property.id}"
+                )
+                self.assertEqual(
+                    response.status_code, status.HTTP_403_FORBIDDEN, response.text
+                )
+                render.assert_not_called()
+                response = test_client.post(
+                    "/invoices/accounting-report?format=xlsx"
+                    f"&pmsPropertyId={self.test_property.id}"
+                )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        exported = render.call_args[0][0]
+        self.assertIn(invoice, exported)
+        self.assertNotIn(other_invoice, exported)
+
+    def test_accounting_report_scope_is_the_user_properties_and_companies(self):
+        helper = (
+            self.env["pms_api_invoice.invoice_router.helper"]
+            .with_user(self.test_user)
+            .new()
+        )
+        self.assertEqual(
+            helper._get_accounting_report_scope_domain(),
+            [
+                ("company_id", "in", self.test_user.company_ids.ids),
+                "|",
+                ("pms_property_id", "=", False),
+                ("pms_property_id", "in", [self.test_property.id]),
+            ],
+        )
+
+    def test_invoice_list_of_another_property_is_refused_on_empty_page(self):
+        self._create_invoice()
+        other_property, _other_invoice = self._create_other_property_invoice()
+        with self._create_test_client(raise_server_exceptions=False) as test_client:
+            self._login(test_client)
+            response = test_client.get(
+                f"/invoices?pmsPropertyId={other_property.id}&page=1000"
+            )
+            self.assertEqual(
+                response.status_code, status.HTTP_403_FORBIDDEN, response.text
+            )
+            response = test_client.get(
+                f"/invoices?pmsPropertyId={self.test_property.id}&page=1000"
+            )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        self.assertGreaterEqual(response.json()["count"], 1)
+        self.assertEqual(response.json()["items"], [])

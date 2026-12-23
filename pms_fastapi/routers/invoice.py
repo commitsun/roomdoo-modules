@@ -25,6 +25,7 @@ from odoo.addons.pms_fastapi.models.fastapi_endpoint import pms_api_router
 from odoo.addons.pms_fastapi.models.folio_sale_line import (
     FOLIO_INVOICE_LINE_DESCRIPTIONS_CTX,
 )
+from odoo.addons.pms_fastapi.schemas.base import PmsBaseModel
 from odoo.addons.pms_fastapi.schemas.email_template import EmailCreate, EmailTemplate
 from odoo.addons.pms_fastapi.schemas.invoice import (
     INVOICE_ORDER_MAPPING,
@@ -496,7 +497,18 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
     def get(self, record_id) -> AccountMove:
         return self.model_adapter.get(record_id)
 
+    def _check_property_filter(self, params):
+        """Refuse a property filter that is not one of the user's properties.
+
+        Runs before anything is searched or counted, so that neither a count
+        nor an empty page reveals data of another property.
+        """
+        pms_property_id = getattr(params, "pmsProperty", None)
+        if isinstance(pms_property_id, int):
+            PmsBaseModel.pms_api_check_property_access(self.env.user, pms_property_id)
+
     def _search(self, paging, params, order) -> tuple[int, AccountMove]:
+        self._check_property_filter(params)
         return self.model_adapter.search_with_count(
             params.to_odoo_domain(self.env),
             limit=paging.limit,
@@ -507,6 +519,7 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
 
     def count(self, params=None) -> int:
         if params:
+            self._check_property_filter(params)
             domain = params.to_odoo_domain(self.env)
         else:
             domain = []
@@ -1164,7 +1177,7 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
         return any(v is not None for v in filters.__dict__.values())
 
     def _resolve_report_invoices(
-        self, filters, ids, max_records=INVOICE_REPORT_MAX_RECORDS
+        self, filters, ids, max_records=INVOICE_REPORT_MAX_RECORDS, scope_domain=None
     ):
         if ids and self._has_report_filters(filters):
             return JSONResponse(
@@ -1181,11 +1194,19 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 media_type="application/problem+json",
             ), None
         if ids:
+            # Every requested invoice must belong to the user's properties:
+            # one allowed invoice must not let the others through.
+            PmsBaseModel.pms_api_check_access_all(
+                self.env.user, self.env["account.move"].sudo().browse(ids).exists()
+            )
             domain = [("id", "in", ids)]
             context = None
         else:
+            self._check_property_filter(filters)
             domain = filters.to_odoo_domain(self.env)
             context = filters.to_odoo_context(self.env)
+        if scope_domain:
+            domain = expression.AND([domain, scope_domain])
         count = (
             self.model_adapter.count(domain)
             if context is None
@@ -1215,8 +1236,24 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
         )
         return None, invoices
 
+    def _get_accounting_report_scope_domain(self):
+        """Invoices the accounting report may export, whatever is requested.
+
+        The report is rendered as superuser, so the scope is enforced here:
+        the user's companies, and the user's properties or no property.
+        """
+        user = self.env.user
+        return [
+            ("company_id", "in", user.company_ids.ids),
+            "|",
+            ("pms_property_id", "=", False),
+            ("pms_property_id", "in", user.pms_property_ids.ids),
+        ]
+
     def _generate_report(self, report_format, filters, ids):
-        error, invoices = self._resolve_report_invoices(filters, ids)
+        error, invoices = self._resolve_report_invoices(
+            filters, ids, scope_domain=self._get_accounting_report_scope_domain()
+        )
         if error is not None:
             return error
         if report_format == ReportFormatEnum.xlsx:
