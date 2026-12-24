@@ -9,7 +9,7 @@ class RssPost(models.Model):
     _description = "Post item"
 
     post_id = fields.Char(
-        string="ID",
+        string="Post ID",
         help="Post ID",
         required=True,
     )

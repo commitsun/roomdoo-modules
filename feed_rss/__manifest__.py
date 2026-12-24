@@ -3,12 +3,12 @@
 
 {
     "name": "Feed RSS",
-    "version": "16.0.1.0.0",
+    "version": "19.0.1.0.0",
     "author": "Commit [Sun], Odoo Community Association (OCA)",
     "license": "AGPL-3",
     "application": True,
     "category": "Pms",
-    "website": "https://github.com/OCA/social",
+    "website": "https://www.roomdoo.com",
     "installable": True,
     "external_dependencies": {"python": ["feedparser"]},
     "depends": ["base", "mail"],

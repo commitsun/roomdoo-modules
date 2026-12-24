@@ -8,7 +8,6 @@
         <field name="code">model.import_rss_feed()</field>
         <field name="interval_number">1</field>
         <field name="interval_type">days</field>
-        <field name="numbercall">-1</field>
         <field
             name="nextcall"
             eval="(DateTime.now() + relativedelta(hours=5)).replace(minute=0, second=0)"

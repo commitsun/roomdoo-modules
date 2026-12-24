@@ -5,7 +5,7 @@ from datetime import datetime
 
 import feedparser
 
-from odoo import _, fields, models
+from odoo import fields, models
 
 
 class RssSource(models.Model):
@@ -13,10 +13,6 @@ class RssSource(models.Model):
     _description = "Rss source"
     _inherit = ["mail.thread", "mail.activity.mixin"]
 
-    id = fields.Char(
-        help="Source ID",
-        required=True,
-    )
     title = fields.Char(
         help="Source title",
         required=True,
@@ -72,11 +68,11 @@ class RssSource(models.Model):
                 elif not rss_post:
                     self.env["rss.post"].create(rss_post_vals)
                 self.message_post(
-                    _(body="RSS feed imported successfully %s" % rss_post_vals["title"])
+                    self.env._(body="RSS feed imported successfully %s" % rss_post_vals["title"])
                 )
             except Exception as e:
                 self.message_post(
-                    body=_("Error importing RSS feed %(title)s: %(error)s")
+                    body=self.env._("Error importing RSS feed %(title)s: %(error)s")
                     % {
                         "title": rss_post_vals["title"],
                         "error": e,
@@ -88,7 +84,7 @@ class RssSource(models.Model):
 
         result = {
             "name": self.title,
-            "view_mode": "tree,form",
+            "view_mode": "list,form",
             "res_model": "rss.post",
             "type": "ir.actions.act_window",
             "domain": [("rss_source_id", "=", self.id)],
