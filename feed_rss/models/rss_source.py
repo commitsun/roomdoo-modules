@@ -67,8 +67,12 @@ class RssSource(models.Model):
                     rss_post.write(rss_post_vals)
                 elif not rss_post:
                     self.env["rss.post"].create(rss_post_vals)
+                else:
+                    continue
                 self.message_post(
-                    self.env._(body="RSS feed imported successfully %s" % rss_post_vals["title"])
+                    body=self.env._(
+                        "RSS feed imported successfully %s", rss_post_vals["title"]
+                    )
                 )
             except Exception as e:
                 self.message_post(

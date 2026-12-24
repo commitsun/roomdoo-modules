@@ -86,3 +86,19 @@ class TestRssSource(BaseCommon):
         post.title = "Edited by hand"
         self._import(self.source, {self.source.source_url: rss(FIRST)})
         self.assertEqual(post.title, "Edited by hand")
+
+    def test_the_chatter_logs_each_new_or_changed_post(self):
+        def bodies():
+            return self.source.message_ids.mapped("body")
+
+        self._import(self.source, {self.source.source_url: rss(FIRST, SECOND)})
+        self.assertEqual(len(bodies()), 2)
+        self.assertTrue(
+            all("RSS feed imported successfully" in body for body in bodies())
+        )
+        self._import(self.source, {self.source.source_url: rss(FIRST, SECOND)})
+        self.assertEqual(len(bodies()), 2)
+        changed = dict(SECOND, description="The second one, corrected")
+        self._import(self.source, {self.source.source_url: rss(FIRST, changed)})
+        self.assertEqual(len(bodies()), 3)
+        self.assertIn("Second news", bodies()[0])
