@@ -1,0 +1,54 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* auth_jwt_login
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 12:18+0000\n"
+"PO-Revision-Date: 2026-12-24 12:18+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: auth_jwt_login
+#: model:ir.model.fields,field_description:auth_jwt_login.field_auth_jwt_validator__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: auth_jwt_login
+#: model:ir.model.fields,field_description:auth_jwt_login.field_auth_jwt_validator__id
+msgid "ID"
+msgstr "ID"
+
+#. module: auth_jwt_login
+#. odoo-python
+#: code:addons/auth_jwt_login/models/auth_jwt_validator.py:0
+msgid "Invalid credentials"
+msgstr "Credenciales no válidas"
+
+#. module: auth_jwt_login
+#: model:ir.model,name:auth_jwt_login.model_auth_jwt_validator
+msgid "JWT Validator Configuration"
+msgstr "Configuración del validador JWT"
+
+#. module: auth_jwt_login
+#: model:ir.model.fields.selection,name:auth_jwt_login.selection__auth_jwt_validator__user_id_strategy__login
+msgid "Login"
+msgstr "Login"
+
+#. module: auth_jwt_login
+#: model:ir.model.fields,field_description:auth_jwt_login.field_auth_jwt_validator__user_id_strategy
+msgid "User Id Strategy"
+msgstr "Estrategia de ID de usuario"
+
+#. module: auth_jwt_login
+#. odoo-python
+#: code:addons/auth_jwt_login/models/auth_jwt_validator.py:0
+msgid "Username not found in token."
+msgstr "No se ha encontrado el usuario en el token."
