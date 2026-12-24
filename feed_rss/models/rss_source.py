@@ -40,7 +40,7 @@ class RssSource(models.Model):
         feed = feedparser.parse(self.source_url)
         for entry in feed.entries:
             published_date = None
-            if entry.published_parsed:
+            if entry.get("published_parsed"):
                 published_date = datetime(*entry.published_parsed[:6])
             post_content = (
                 f"{entry.get('title', '')}"

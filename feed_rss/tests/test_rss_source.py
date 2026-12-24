@@ -135,3 +135,10 @@ class TestRssSource(BaseCommon):
         self._import(self.source, {self.source.source_url: rss(FIRST, changed)})
         self.assertEqual(len(bodies()), 3)
         self.assertIn("Second news", bodies()[0])
+
+    def test_an_entry_without_date_does_not_stop_the_import(self):
+        undated = {key: value for key, value in FIRST.items() if key != "pubDate"}
+        self._import(self.source, {self.source.source_url: rss(undated, SECOND)})
+        posts = self.Post.search([], order="title")
+        self.assertEqual(posts.mapped("title"), ["First news", "Second news"])
+        self.assertFalse(posts[0].publish_date)
