@@ -1,5 +1,4 @@
-from odoo.exceptions import ValidationError
-
+from odoo.addons.auth_jwt.exceptions import UnauthorizedInvalidToken
 from odoo.addons.base.tests.common import BaseCommon
 
 
@@ -27,16 +26,16 @@ class TestAuthJwtValidatorLogin(BaseCommon):
         self.assertEqual(uid, self.token_holder.id)
 
     def test_unknown_username_is_rejected(self):
-        with self.assertRaises(ValidationError):
+        with self.assertRaises(UnauthorizedInvalidToken):
             self.validator._get_uid({"username": "nobody@example.org"})
 
     def test_archived_user_is_rejected(self):
         self.token_holder.action_archive()
-        with self.assertRaises(ValidationError):
+        with self.assertRaises(UnauthorizedInvalidToken):
             self.validator._get_uid({"username": "token.holder@example.org"})
 
     def test_payload_without_username_is_rejected(self):
-        with self.assertRaises(ValidationError):
+        with self.assertRaises(UnauthorizedInvalidToken):
             self.validator._get_uid({"sub": "token.holder@example.org"})
 
     def test_other_strategies_keep_their_behaviour(self):

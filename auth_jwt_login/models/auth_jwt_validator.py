@@ -1,5 +1,6 @@
 from odoo import fields, models
-from odoo.exceptions import ValidationError
+
+from odoo.addons.auth_jwt.exceptions import UnauthorizedInvalidToken
 
 
 class AuthJwtValidator(models.Model):
@@ -17,9 +18,9 @@ class AuthJwtValidator(models.Model):
                     [("login", "=", payload["username"])]
                 )
                 if not user:
-                    raise ValidationError(self.env._("Invalid credentials"))
+                    raise UnauthorizedInvalidToken()
                 return user.id
             else:
-                raise ValidationError(self.env._("Username not found in token."))
+                raise UnauthorizedInvalidToken()
         else:
             return super()._get_uid(payload)

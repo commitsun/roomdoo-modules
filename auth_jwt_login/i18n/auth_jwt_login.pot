@@ -26,12 +26,6 @@ msgid "ID"
 msgstr ""
 
 #. module: auth_jwt_login
-#. odoo-python
-#: code:addons/auth_jwt_login/models/auth_jwt_validator.py:0
-msgid "Invalid credentials"
-msgstr ""
-
-#. module: auth_jwt_login
 #: model:ir.model,name:auth_jwt_login.model_auth_jwt_validator
 msgid "JWT Validator Configuration"
 msgstr ""
@@ -44,10 +38,4 @@ msgstr ""
 #. module: auth_jwt_login
 #: model:ir.model.fields,field_description:auth_jwt_login.field_auth_jwt_validator__user_id_strategy
 msgid "User Id Strategy"
-msgstr ""
-
-#. module: auth_jwt_login
-#. odoo-python
-#: code:addons/auth_jwt_login/models/auth_jwt_validator.py:0
-msgid "Username not found in token."
 msgstr ""
