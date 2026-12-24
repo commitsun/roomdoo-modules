@@ -30,6 +30,12 @@ class RssSource(models.Model):
     )
 
     def import_rss_feed(self):
+        """Import the posts of these sources or, when called on none, as the
+        daily cron does, those of every source."""
+        for source in self or self.search([]):
+            source._import_rss_feed()
+
+    def _import_rss_feed(self):
         self.ensure_one()
         feed = feedparser.parse(self.source_url)
         for entry in feed.entries:

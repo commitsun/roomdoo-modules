@@ -87,6 +87,26 @@ class TestRssSource(BaseCommon):
         self._import(self.source, {self.source.source_url: rss(FIRST)})
         self.assertEqual(post.title, "Edited by hand")
 
+    def test_the_cron_imports_every_source(self):
+        other = self.env["rss.source"].create(
+            {"title": "Other", "source_url": "https://example.org/other.xml"}
+        )
+        feeds = {self.source.source_url: rss(FIRST), other.source_url: rss(SECOND)}
+        cron = self.env.ref("feed_rss.ir_cron_import_rss_feed")
+        with patch.object(feedparser, "parse", lambda url: PARSE(feeds[url])):
+            cron.ir_actions_server_id.run()
+        self.assertEqual(
+            sorted(self.Post.search([]).mapped("title")), ["First news", "Second news"]
+        )
+
+    def test_a_source_imports_only_its_own_feed(self):
+        other = self.env["rss.source"].create(
+            {"title": "Other", "source_url": "https://example.org/other.xml"}
+        )
+        feeds = {self.source.source_url: rss(FIRST), other.source_url: rss(SECOND)}
+        self._import(self.source, feeds)
+        self.assertEqual(self.Post.search([]).mapped("title"), ["First news"])
+
     def test_the_chatter_logs_each_new_or_changed_post(self):
         def bodies():
             return self.source.message_ids.mapped("body")
