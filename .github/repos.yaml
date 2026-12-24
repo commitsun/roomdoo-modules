@@ -1,8 +1,8 @@
 # Not aggregated yet; needed from pms_api_rest on:
-# - without a 19.0 version: auth_jwt_login (server-auth), feed_rss (social)
-#   and base_rest_datamodel (rest-framework);
-# - open migration PRs whose merge conflicts in requirements.txt: auth_jwt
-#   (OCA/server-auth#844) and fastapi_auth_jwt (OCA/rest-framework#694).
+# - without a 19.0 version: feed_rss (social) and base_rest_datamodel
+#   (rest-framework);
+# - open migration PR whose merge conflicts in requirements.txt:
+#   fastapi_auth_jwt (OCA/rest-framework#694).
 
 ./deps/pms:
   depth: 1
@@ -20,6 +20,23 @@
     - oca 19.0
     - oca refs/pull/691/head # [19.0][MIG] extendable_fastapi
   target: oca 19.0
+
+./deps/server-auth:
+  depth: 100
+  remotes:
+    oca: https://github.com/OCA/server-auth.git
+  merges:
+    - oca 19.0
+  target: oca 19.0
+  shell_command_after:
+    # OCA/server-auth#844 ([19.0][MIG] auth_jwt) conflicts with 19.0 only in
+    # requirements.txt; keep the one of 19.0.
+    - >-
+      git fetch oca refs/pull/844/head &&
+      { git merge --no-edit FETCH_HEAD ||
+      { test "$(git diff --name-only --diff-filter=U)" = "requirements.txt" &&
+      git checkout --ours requirements.txt && git add requirements.txt &&
+      git commit --no-edit; }; }
 
 ./deps/web-api:
   depth: 1
