@@ -64,12 +64,16 @@ class RssSource(models.Model):
                     None,
                 ),
                 "hash_md5": content_hash,
+                "rss_source_id": self.id,
             }
             try:
                 rss_post = self.env["rss.post"].search(
                     [("post_id", "=", rss_post_vals["post_id"])]
                 )
-                if rss_post and rss_post.hash_md5 != rss_post_vals["hash_md5"]:
+                if rss_post and (
+                    rss_post.hash_md5 != rss_post_vals["hash_md5"]
+                    or rss_post.rss_source_id != self
+                ):
                     rss_post.write(rss_post_vals)
                 elif not rss_post:
                     self.env["rss.post"].create(rss_post_vals)

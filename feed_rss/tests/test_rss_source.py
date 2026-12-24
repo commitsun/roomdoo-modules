@@ -107,6 +107,19 @@ class TestRssSource(BaseCommon):
         self._import(self.source, feeds)
         self.assertEqual(self.Post.search([]).mapped("title"), ["First news"])
 
+    def test_posts_are_listed_under_their_source(self):
+        self._import(self.source, {self.source.source_url: rss(FIRST, SECOND)})
+        domain = self.source.open_rss_posts()["domain"]
+        self.assertEqual(self.Post.search_count(domain), 2)
+
+    def test_a_post_imported_without_its_source_gets_it(self):
+        self._import(self.source, {self.source.source_url: rss(FIRST)})
+        post = self.Post.search([])
+        post.rss_source_id = False
+        self._import(self.source, {self.source.source_url: rss(FIRST)})
+        self.assertEqual(self.Post.search([]), post)
+        self.assertEqual(post.rss_source_id, self.source)
+
     def test_the_chatter_logs_each_new_or_changed_post(self):
         def bodies():
             return self.source.message_ids.mapped("body")
