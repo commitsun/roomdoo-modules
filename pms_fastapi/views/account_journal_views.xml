@@ -9,13 +9,13 @@
             </field>
             <field name="pms_property_ids" position="attributes">
                 <attribute
-          name="attrs"
-        >{'invisible': [('allowed_on_pms', '=', False)]}</attribute>
+                    name="attrs"
+                >{'invisible': [('allowed_on_pms', '=', False)]}</attribute>
             </field>
             <field name="room_filter_ids" position="attributes">
                 <attribute
-          name="attrs"
-        >{'invisible': [('allowed_on_pms', '=', False)]}</attribute>
+                    name="attrs"
+                >{'invisible': [('allowed_on_pms', '=', False)]}</attribute>
             </field>
         </field>
     </record>

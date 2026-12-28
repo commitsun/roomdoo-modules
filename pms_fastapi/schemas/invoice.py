@@ -244,10 +244,10 @@ class InvoicePayment(PmsBaseModel):
         if payment_id:
             payment = env["account.payment"].browse(payment_id)
             if payment.payment_method_line_id:
-                data[
-                    "paymentMethod"
-                ] = PaymentMethodSummary.from_account_payment_method_line(
-                    payment.payment_method_line_id
+                data["paymentMethod"] = (
+                    PaymentMethodSummary.from_account_payment_method_line(
+                        payment.payment_method_line_id
+                    )
                 )
 
         return cls(**data)
@@ -321,10 +321,10 @@ class ReconcilablePayment(PmsBaseModel):
         if payment.journal_id:
             data["journal"] = JournalSummary.from_account_journal(payment.journal_id)
         if payment.payment_method_line_id:
-            data[
-                "paymentMethod"
-            ] = PaymentMethodSummary.from_account_payment_method_line(
-                payment.payment_method_line_id
+            data["paymentMethod"] = (
+                PaymentMethodSummary.from_account_payment_method_line(
+                    payment.payment_method_line_id
+                )
             )
         return cls(**data)
 

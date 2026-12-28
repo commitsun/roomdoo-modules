@@ -309,70 +309,67 @@ class FolioSearch(BaseSearch):
         creationDate: Annotated[
             date | None,
             Query(
-                description="Search for folios whose creation date is " "this value.",
+                description="Search for folios whose creation date is this value.",
             ),
         ] = None,
         paymentState: Annotated[
             folioPaymentStateEnum | None,
             Query(
-                description="Search for folios whose payment state is " "this value.",
+                description="Search for folios whose payment state is this value.",
             ),
         ] = None,
         room: Annotated[
             SearchText,
             Query(
-                description="Search for folios whose room is " "this value.",
+                description="Search for folios whose room is this value.",
             ),
         ] = None,
         nights: Annotated[
             int | None,
             Query(
-                description="Search for folios whose nights is " "this value.",
+                description="Search for folios whose nights is this value.",
             ),
         ] = None,
         checkin: Annotated[
             date | None,
             Query(
-                description="Search for folios whose checkin date is " "this value.",
+                description="Search for folios whose checkin date is this value.",
             ),
         ] = None,
         checkout: Annotated[
             date | None,
             Query(
-                description="Search for folios whose checkout date is " "this value.",
+                description="Search for folios whose checkout date is this value.",
             ),
         ] = None,
         saleChannel: Annotated[
             SearchText,
             Query(
-                description="Search for folios whose sale channel is " "this value.",
+                description="Search for folios whose sale channel is this value.",
             ),
         ] = None,
         agency: Annotated[
             SearchText,
             Query(
-                description="Search for folios whose agency is " "this value.",
+                description="Search for folios whose agency is this value.",
             ),
         ] = None,
         reservationState: Annotated[
             reservationStateEnum | None,
             Query(
-                description="Search for folios whose reservation state is "
-                "this value.",
+                description="Search for folios whose reservation state is this value.",
             ),
         ] = None,
         stayPeriodStart: Annotated[
             date | None,
             Query(
-                description="Search for folios whose stay period starts on "
-                "this value.",
+                description="Search for folios whose stay period starts on this value.",
             ),
         ] = None,
         stayPeriodEnd: Annotated[
             date | None,
             Query(
-                description="Search for folios whose stay period ends on "
-                "this value.",
+                description="Search for folios whose stay period ends on this value.",
             ),
         ] = None,
         origin: Annotated[
@@ -391,15 +388,13 @@ class FolioSearch(BaseSearch):
         totalAmountLt: Annotated[
             float | None,
             Query(
-                description="Filter folios whose total amount is less than "
-                "this value.",
+                description="Filter folios whose total amount is less than this value.",
             ),
         ] = None,
         totalAmountEq: Annotated[
             float | None,
             Query(
-                description="Filter folios whose total amount is equal to "
-                "this value.",
+                description="Filter folios whose total amount is equal to this value.",
             ),
         ] = None,
         checkinFrom: Annotated[

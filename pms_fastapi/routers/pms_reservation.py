@@ -48,7 +48,7 @@ async def onboarding(
         404: {"description": "Reservation not found."},
         409: {
             "description": (
-                "Reservation is in a state that does not allow reverting " "arrival."
+                "Reservation is in a state that does not allow reverting arrival."
             ),
         },
     },
@@ -175,7 +175,7 @@ class PmsApiReservationRouterHelper(models.AbstractModel):
                     "title": _("Reservation state does not allow reverting arrival"),
                     "status": 409,
                     "detail": _(
-                        "Reservation %s cannot revert " "arrival in its current state."
+                        "Reservation %s cannot revert arrival in its current state."
                     )
                     % reservation_id,
                     "instance": f"/reservations/{reservation_id}/onboarding",
@@ -198,7 +198,7 @@ class PmsApiReservationRouterHelper(models.AbstractModel):
                 content={
                     "type": "/errors/reservation-state-invalid",
                     "title": _(
-                        "Reservation state does not allow " "confirming departures"
+                        "Reservation state does not allow confirming departures"
                     ),
                     "status": 409,
                     "detail": _(

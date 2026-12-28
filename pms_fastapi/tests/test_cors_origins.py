@@ -6,6 +6,7 @@ own host may call this API from a browser once their origins are listed in
 origin, so each request is answered with its own, and any origin left out is
 refused as before.
 """
+
 from fastapi import status
 
 from odoo.tests import HttpCase, tagged

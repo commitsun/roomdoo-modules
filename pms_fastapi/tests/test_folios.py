@@ -248,7 +248,7 @@ class TestFoliosEndpoints(CommonTestPmsApi):
             self._login(test_client)
             folio_ids = self._get_folio_ids(
                 test_client,
-                f"&checkinFrom={target}&checkinTo={target}" f"&preCheckinState=pending",
+                f"&checkinFrom={target}&checkinTo={target}&preCheckinState=pending",
             )
             self.assertIn(folio.id, folio_ids)
 
@@ -270,7 +270,7 @@ class TestFoliosEndpoints(CommonTestPmsApi):
             self._login(test_client)
             folio_ids = self._get_folio_ids(
                 test_client,
-                f"&checkinFrom={target}&checkinTo={target}" f"&preCheckinState=pending",
+                f"&checkinFrom={target}&checkinTo={target}&preCheckinState=pending",
             )
             self.assertNotIn(folio.id, folio_ids)
 

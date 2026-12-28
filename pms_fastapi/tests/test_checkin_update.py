@@ -192,12 +192,13 @@ class TestCheckinUpdateEndpoint(CommonTestCheckin):
 
     def test_state_is_recomputed_and_the_guest_is_never_boarded(self):
         self.assertEqual(self.guest.state, "dummy")
-        with mock.patch.object(
-            PmsCheckinPartner, "action_on_board"
-        ) as on_board, mock.patch.object(
-            PmsCheckinPartner,
-            "_checkin_mandatory_fields",
-            return_value=MANDATORY_FIELDS,
+        with (
+            mock.patch.object(PmsCheckinPartner, "action_on_board") as on_board,
+            mock.patch.object(
+                PmsCheckinPartner,
+                "_checkin_mandatory_fields",
+                return_value=MANDATORY_FIELDS,
+            ),
         ):
             response = self._patch({"firstname": "Ann"})
             self.assertEqual(

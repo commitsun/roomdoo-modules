@@ -1,5 +1,6 @@
 """A portal user without a PMS role cannot get a session here, and the one it
 already had stops working, while the refusal is enforced."""
+
 from fastapi import status
 
 from odoo.addons.auth_jwt.exceptions import UnauthorizedInvalidToken

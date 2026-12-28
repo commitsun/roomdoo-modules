@@ -39,7 +39,7 @@ def create_order_dependency(
 - Multiple fields: `{example_desc}`
 
 **Available fields:**
-{chr(10).join(f'- `{field}`' for field in available_fields)}
+{chr(10).join(f"- `{field}`" for field in available_fields)}
 
 **Examples:**
 - `{available_fields[0]}` - Sort by {available_fields[0]} ascending
@@ -49,7 +49,7 @@ def create_order_dependency(
     """
 
     def order_dependency(
-        orderBy: Annotated[list[str], Query(description=description)] = default_fields
+        orderBy: Annotated[list[str], Query(description=description)] = default_fields,
     ) -> str:
         valid_fields = set(f.value for f in field_enum)
         result = []

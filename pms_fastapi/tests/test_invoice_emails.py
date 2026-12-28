@@ -261,8 +261,11 @@ class TestInvoiceEmailsEndpoints(CommonTestPmsApi):
     def test_send_email_rejected_keeps_failed_mail(self):
         """A rejection by the mail server returns 502 and keeps the failed mail."""
         invoice = self._create_invoice()
-        with patch(_RENDER_QWEB_PDF, return_value=(b"%PDF-1.4 fake", "pdf")), patch(
-            _SEND_EMAIL, side_effect=MailDeliveryException("Mail Delivery Failed")
+        with (
+            patch(_RENDER_QWEB_PDF, return_value=(b"%PDF-1.4 fake", "pdf")),
+            patch(
+                _SEND_EMAIL, side_effect=MailDeliveryException("Mail Delivery Failed")
+            ),
         ):
             response = self._post_email(invoice)
         self.assertEqual(
@@ -275,8 +278,9 @@ class TestInvoiceEmailsEndpoints(CommonTestPmsApi):
         """An unreachable mail server returns 502 and the mail is not left for
         the mail queue to send later."""
         invoice = self._create_invoice()
-        with patch(_RENDER_QWEB_PDF, return_value=(b"%PDF-1.4 fake", "pdf")), patch(
-            _CONNECT, side_effect=ConnectionRefusedError("refused")
+        with (
+            patch(_RENDER_QWEB_PDF, return_value=(b"%PDF-1.4 fake", "pdf")),
+            patch(_CONNECT, side_effect=ConnectionRefusedError("refused")),
         ):
             response = self._post_email(invoice)
         self.assertEqual(
@@ -288,8 +292,9 @@ class TestInvoiceEmailsEndpoints(CommonTestPmsApi):
         """A send that raises nothing but is not accepted by the mail server
         still returns 502."""
         invoice = self._create_invoice()
-        with patch(_RENDER_QWEB_PDF, return_value=(b"%PDF-1.4 fake", "pdf")), patch(
-            _SEND_EMAIL, return_value=None
+        with (
+            patch(_RENDER_QWEB_PDF, return_value=(b"%PDF-1.4 fake", "pdf")),
+            patch(_SEND_EMAIL, return_value=None),
         ):
             response = self._post_email(invoice)
         self.assertEqual(
@@ -302,7 +307,9 @@ class TestInvoiceEmailsEndpoints(CommonTestPmsApi):
         """An error that is not a delivery failure propagates instead of being
         answered as a 502."""
         invoice = self._create_invoice()
-        with patch(_RENDER_QWEB_PDF, return_value=(b"%PDF-1.4 fake", "pdf")), patch(
-            _SEND_EMAIL, side_effect=ValueError("bug")
-        ), self.assertRaises(ValueError):
+        with (
+            patch(_RENDER_QWEB_PDF, return_value=(b"%PDF-1.4 fake", "pdf")),
+            patch(_SEND_EMAIL, side_effect=ValueError("bug")),
+            self.assertRaises(ValueError),
+        ):
             self._post_email(invoice)

@@ -25,10 +25,10 @@ class SupplierPaymentDetail(PaymentBase):
         if payment.partner_id:
             data["partner"] = ContactId.from_res_partner(payment.partner_id)
         if payment.payment_method_line_id:
-            data[
-                "paymentMethod"
-            ] = PaymentMethodSummary.from_account_payment_method_line(
-                payment.payment_method_line_id
+            data["paymentMethod"] = (
+                PaymentMethodSummary.from_account_payment_method_line(
+                    payment.payment_method_line_id
+                )
             )
         if payment.reconciled_bill_ids:
             data["bills"] = [

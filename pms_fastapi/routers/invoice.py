@@ -174,8 +174,7 @@ async def edit_invoice(
     responses={
         200: {
             "description": (
-                "Validated invoice cancelled; returns the credit note that "
-                "reverses it."
+                "Validated invoice cancelled; returns the credit note that reverses it."
             )
         },
         204: {"description": "Draft invoice deleted."},
@@ -343,8 +342,7 @@ async def get_invoice_email_template(
         404: {"description": "Invoice not found"},
         422: {
             "description": (
-                "No recipients, invalid email, unknown contact or contact "
-                "without email"
+                "No recipients, invalid email, unknown contact or contact without email"
             )
         },
         502: {"description": "Outgoing mail server rejected the message"},
@@ -1041,7 +1039,7 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                     "type": "/errors/missing-fiscal-id",
                     "title": _("Missing fiscal identification number"),
                     "detail": _(
-                        "The contact has no fiscal identification number" " configured."
+                        "The contact has no fiscal identification number configured."
                     ),
                 }
             ]
@@ -1264,10 +1262,7 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                             409,
                             "/errors/payment-not-applicable",
                             _("Payment not applicable"),
-                            _(
-                                "Payment does not belong to any folio of this "
-                                "invoice."
-                            ),
+                            _("Payment does not belong to any folio of this invoice."),
                         )
                 elif (
                     payment.partner_id.commercial_partner_id

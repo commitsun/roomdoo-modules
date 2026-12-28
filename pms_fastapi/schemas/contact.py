@@ -420,7 +420,7 @@ class ContactSearch(BaseSearch):
         phone: Annotated[
             SearchText,
             Query(
-                description="Search for contacts whose phones contains " "this value.",
+                description="Search for contacts whose phones contains this value.",
             ),
         ] = None,
         email: Annotated[

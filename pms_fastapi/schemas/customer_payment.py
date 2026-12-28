@@ -73,10 +73,10 @@ class CustomerPaymentDetail(PaymentBase):
         if payment.folio_ids:
             data["folio"] = FolioId.from_pms_folio(payment.folio_ids[:1])
         if payment.payment_method_line_id:
-            data[
-                "paymentMethod"
-            ] = PaymentMethodSummary.from_account_payment_method_line(
-                payment.payment_method_line_id
+            data["paymentMethod"] = (
+                PaymentMethodSummary.from_account_payment_method_line(
+                    payment.payment_method_line_id
+                )
             )
         if payment.reconciled_invoice_ids:
             data["invoices"] = [

@@ -28,17 +28,17 @@ class InternalTransferDetail(PaymentBase):
         """Build from the origin (outbound) leg of the transfer."""
         data = cls._base_data(payment)
         if payment.payment_method_line_id:
-            data[
-                "originPaymentMethod"
-            ] = PaymentMethodSummary.from_account_payment_method_line(
-                payment.payment_method_line_id
+            data["originPaymentMethod"] = (
+                PaymentMethodSummary.from_account_payment_method_line(
+                    payment.payment_method_line_id
+                )
             )
         counterpart = payment.paired_internal_transfer_payment_id
         if counterpart.payment_method_line_id:
-            data[
-                "destinationPaymentMethod"
-            ] = PaymentMethodSummary.from_account_payment_method_line(
-                counterpart.payment_method_line_id
+            data["destinationPaymentMethod"] = (
+                PaymentMethodSummary.from_account_payment_method_line(
+                    counterpart.payment_method_line_id
+                )
             )
         return cls(**data)
 
