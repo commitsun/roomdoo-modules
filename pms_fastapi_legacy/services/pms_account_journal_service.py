@@ -1,29 +1,38 @@
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from typing import Annotated
 
+from fastapi import Depends
+
+from odoo import api, models
+
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
+
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import pms_api_check_access
+from ..router import legacy_route
+from ..schemas.pms_account_journal import (
+    PmsAccountJournalInfo,
+    PmsAccountJournalSearchParam,
+)
+
+SERVICE = "pms.account.journal.service"
 
 
-class PmsAccountJournalService(Component):
-    _inherit = "base.rest.service"
+@legacy_route("GET", ["/account-journals/"], response_model=list[PmsAccountJournalInfo])
+async def get_method_payments(
+    env: AuthenticatedEnv,
+    account_journal_search_param: Annotated[
+        PmsAccountJournalSearchParam,
+        Depends(legacy_input(PmsAccountJournalSearchParam)),
+    ],
+):
+    return env[SERVICE].get_method_payments(account_journal_search_param)
+
+
+class PmsAccountJournalService(models.AbstractModel):
     _name = "pms.account.journal.service"
-    _usage = "account-journals"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: account-journals"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.account.journal.search.param"),
-        output_param=Datamodel("pms.account.journal.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_method_payments(self, account_journal_search_param):
         pms_property = (
             self.env["pms.property"]
@@ -34,7 +43,6 @@ class PmsAccountJournalService(Component):
             user=self.env.user,
             records=pms_property,
         )
-        PmsAccountJournalInfo = self.env.datamodels["pms.account.journal.info"]
         result_account_journals = []
         if pms_property:
             method_lines = pms_property._get_payment_methods(

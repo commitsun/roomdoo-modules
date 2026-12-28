@@ -4,13 +4,14 @@ import datetime
 
 from odoo.tests import tagged
 
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
 from odoo.addons.pms.tests.common import TestPms
+
+from ..schemas.pms_folio import PmsFolioSearchParam
+from .common import LegacySchemasMixin
 
 
 @tagged("post_install", "-at_install")
-class TestFolioListReservationPrice(TestPms):
+class TestFolioListReservationPrice(LegacySchemasMixin, TestPms):
     """The folio list and the folio detail draw each reservation with the same
     card, so both must send the same priceTotal: room plus services."""
 
@@ -63,14 +64,10 @@ class TestFolioListReservationPrice(TestPms):
         )
 
     def _service(self):
-        collection = _PseudoCollection("pms.services", self.env)
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
-        return work.component(usage="folios")
+        return self.env["pms.folio.service"]
 
     def _list_prices(self):
-        param = self.env.datamodels["pms.folio.search.param"](
+        param = PmsFolioSearchParam(
             pmsPropertyId=self.pms_property1.id,
             ids=[self.with_services.folio_id.id],
         )

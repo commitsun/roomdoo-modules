@@ -1,32 +1,42 @@
-from odoo import _
+from typing import Annotated
+
+from fastapi import Depends
+
+from odoo import _, api, models
 from odoo.exceptions import MissingError
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import pms_api_check_access
+from ..router import legacy_route
+from ..schemas.pms_amenity_type import PmsAmenityTypeInfo, PmsAmenityTypeSearchParam
+
+SERVICE = "pms.amenity.type.service"
 
 
-class PmsAmenityTypeService(Component):
-    _inherit = "base.rest.service"
+@legacy_route("GET", ["/amenity-types/"], response_model=list[PmsAmenityTypeInfo])
+async def get_amenity_types(
+    env: AuthenticatedEnv,
+    amenity_types_search_param: Annotated[
+        PmsAmenityTypeSearchParam, Depends(legacy_input(PmsAmenityTypeSearchParam))
+    ],
+):
+    return env[SERVICE].get_amenity_types(amenity_types_search_param)
+
+
+@legacy_route(
+    "GET", ["/amenity-types/{amenity_type_id:int}"], response_model=PmsAmenityTypeInfo
+)
+async def get_amenity_type(env: AuthenticatedEnv, amenity_type_id: int):
+    return env[SERVICE].get_amenity_type(amenity_type_id)
+
+
+class PmsAmenityTypeService(models.AbstractModel):
     _name = "pms.amenity.type.service"
-    _usage = "amenity-types"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: amenity-types"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.amenity.type.search.param"),
-        output_param=Datamodel("pms.amenity.type.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_amenity_types(self, amenity_types_search_param):
         domain = []
         if amenity_types_search_param.name:
@@ -45,7 +55,6 @@ class PmsAmenityTypeService(Component):
             )
 
         result_amenity_types = []
-        PmsAmenityTypeInfo = self.env.datamodels["pms.amenity.type.info"]
         amenity_types = self.env["pms.amenity.type"].sudo().search(domain)
         pms_api_check_access(user=self.env.user, records=amenity_types)
         for amenity_type in amenity_types:
@@ -57,24 +66,12 @@ class PmsAmenityTypeService(Component):
             )
         return result_amenity_types
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:amenity_type_id>",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.amenity.type.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_amenity_type(self, amenity_type_id):
         amenity_type = self.env["pms.amenity.type"].sudo().browse(amenity_type_id)
         if not amenity_type.exists():
             raise MissingError(_("Amenity Type not found"))
         pms_api_check_access(user=self.env.user, records=amenity_type)
-        PmsAmenityTypeInfo = self.env.datamodels["pms.amenity.type.info"]
         return PmsAmenityTypeInfo(
             id=amenity_type.id,
             name=amenity_type.name,

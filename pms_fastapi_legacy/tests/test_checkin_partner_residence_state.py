@@ -6,14 +6,15 @@ from unittest.mock import patch
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
 from odoo.addons.pms.tests.common import TestPms
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
+from ..schemas.pms_checkin_partner import PmsCheckinPartnerInfo
+from .common import LegacySchemasMixin
+
 
 @tagged("post_install", "-at_install")
-class TestCheckinPartnerResidenceState(TestPms):
+class TestCheckinPartnerResidenceState(LegacySchemasMixin, TestPms):
     """A foreign zip that also exists in Spain makes the app suggest a Spanish
     state for a guest living abroad, often in a field the app does not show."""
 
@@ -57,14 +58,10 @@ class TestCheckinPartnerResidenceState(TestPms):
         cls.guest = cls.reservation.checkin_partner_ids
 
     def _service(self):
-        collection = _PseudoCollection("pms.services", self.env)
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
-        return work.component(usage="reservations")
+        return self.env["pms.reservation.service"]
 
     def _save(self, country, state):
-        info = self.env.datamodels["pms.checkin.partner.info"](
+        info = PmsCheckinPartnerInfo(
             firstname="Jean",
             lastname="Martin",
             countryId=country.id,
@@ -92,7 +89,7 @@ class TestCheckinPartnerResidenceState(TestPms):
         """The online check-in sends no state when it is empty, so a stored one
         must not survive a change to a country it does not belong to."""
         self.guest.write({"country_id": self.spain.id, "state_id": self.ourense.id})
-        info = self.env.datamodels["pms.checkin.partner.info"](countryId=self.france.id)
+        info = PmsCheckinPartnerInfo(countryId=self.france.id)
         # The token check needs an http request; access is not under test here
         with patch.object(CustomerPortal, "_document_check_access"):
             self._service().patch_checkin_partner(

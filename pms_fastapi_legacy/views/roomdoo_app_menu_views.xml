@@ -4,14 +4,14 @@
         <field name="name">roomdoo.app.menu.tree</field>
         <field name="model">roomdoo.app.menu</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="sequence" widget="handle" />
                 <field name="name" />
                 <field name="base_url" />
                 <field name="property_ids" widget="many2many_tags" />
                 <field name="support_url" />
                 <field name="report_url" />
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -44,10 +44,10 @@
                     <notebook>
                         <page string="URL Parameters" name="parameters">
                             <field name="param_ids">
-                                <tree editable="bottom">
+                                <list editable="bottom">
                                     <field name="name" />
                                     <field name="value" />
-                                </tree>
+                                </list>
                             </field>
                         </page>
                         <page string="Help" name="help_info">
@@ -109,13 +109,11 @@
                     name="inactive"
                     domain="[('active', '=', False)]"
                 />
-                <group expand="0" string="Group By">
-                    <filter
-                        string="Support URL"
-                        name="group_by_support_url"
-                        context="{'group_by': 'support_url'}"
-                    />
-                </group>
+                <filter
+                    string="Support URL"
+                    name="group_by_support_url"
+                    context="{'group_by': 'support_url'}"
+                />
             </search>
         </field>
     </record>
@@ -123,7 +121,7 @@
     <record id="action_roomdoo_app_menu" model="ir.actions.act_window">
         <field name="name">App Menu Items</field>
         <field name="res_model">roomdoo.app.menu</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_roomdoo_app_menu_search" />
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">

@@ -11,10 +11,12 @@ working.
 import base64
 import json
 import os
+from datetime import timedelta
 
+from odoo import fields
 from odoo.tests import HttpCase, tagged
 
-from odoo.addons.pms_api_rest.models.res_users import ONE_TIME_KEY_MAX_AGE
+from odoo.addons.pms_fastapi_legacy.models.res_users import ONE_TIME_KEY_MAX_AGE
 
 
 @tagged("post_install", "-at_install")
@@ -33,7 +35,11 @@ class TestPortalTokenSecondFactor(HttpCase):
         return (
             self.env["one.time.res.users.apikeys"]
             .with_user(self.link_user)
-            ._generate("ots", "test")
+            ._generate(
+                "ots",
+                "test",
+                fields.Datetime.now() + timedelta(seconds=ONE_TIME_KEY_MAX_AGE),
+            )
         )
 
     def _follow(self, token):

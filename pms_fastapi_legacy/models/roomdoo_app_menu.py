@@ -1,8 +1,11 @@
+from datetime import timedelta
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.safe_eval import safe_eval
+
+from .res_users import ONE_TIME_KEY_MAX_AGE
 
 
 class RoomdooAppMenu(models.Model):
@@ -192,11 +195,13 @@ class RoomdooUrlParam(models.Model):
                 "frontend_domain": roomdoo_app_url,
             }
             if self.value == "ots_token":
-                if self._context.get("test_evaluate"):
+                if self.env.context.get("test_evaluate"):
                     ctx["ots_token"] = "dummy"
                 else:
                     ctx["ots_token"] = self.env["one.time.res.users.apikeys"]._generate(
-                        "ots", "roomdoo_links"
+                        "ots",
+                        "roomdoo_links",
+                        fields.Datetime.now() + timedelta(seconds=ONE_TIME_KEY_MAX_AGE),
                     )
             return safe_eval(self.value, ctx)
         except Exception as e:

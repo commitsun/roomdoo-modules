@@ -1,29 +1,26 @@
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo import api, models
+
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
+
+from ..router import legacy_route
+from ..schemas.res_lang import PmsResLangInfo
+
+SERVICE = "res.lang.service"
 
 
-class ReslANGService(Component):
-    _inherit = "base.rest.service"
+@legacy_route("GET", ["/languages/"], response_model=list[PmsResLangInfo])
+async def get_partners(env: AuthenticatedEnv):
+    return env[SERVICE].get_partners()
+
+
+class ReslANGService(models.AbstractModel):
     _name = "res.lang.service"
-    _usage = "languages"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: languages"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("res.lang.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_partners(self):
         result_langs = []
-        ResLangInfo = self.env.datamodels["res.lang.info"]
+        ResLangInfo = PmsResLangInfo
         languages = self.env["res.lang"].sudo().get_installed()
         for lang in languages:
             result_langs.append(

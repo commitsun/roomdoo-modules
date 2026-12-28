@@ -1,29 +1,37 @@
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from typing import Annotated
 
+from fastapi import Depends
+
+from odoo import api, models
+
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
+
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import pms_api_check_access, url_image_pms_api_rest
+from ..router import legacy_route
+from ..schemas.pms_room_type_class import (
+    PmsRoomTypeClassInfo,
+    PmsRoomTypeClassSearchParam,
+)
+
+SERVICE = "pms.room.type.class.service"
 
 
-class PmsRoomTypeClassService(Component):
-    _inherit = "base.rest.service"
+@legacy_route("GET", ["/room-type-classes/"], response_model=list[PmsRoomTypeClassInfo])
+async def get_room_type_class(
+    env: AuthenticatedEnv,
+    room_type_class_search_param: Annotated[
+        PmsRoomTypeClassSearchParam, Depends(legacy_input(PmsRoomTypeClassSearchParam))
+    ],
+):
+    return env[SERVICE].get_room_type_class(room_type_class_search_param)
+
+
+class PmsRoomTypeClassService(models.AbstractModel):
     _name = "pms.room.type.class.service"
-    _usage = "room-type-classes"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: room-type-classes"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.room.type.class.search.param"),
-        output_param=Datamodel("pms.room.type.class.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_room_type_class(self, room_type_class_search_param):
         if room_type_class_search_param.pmsPropertyIds:
             room_type_classes = (
@@ -49,7 +57,6 @@ class PmsRoomTypeClassService(Component):
             )
         pms_api_check_access(user=self.env.user, records=room_type_classes)
         result_room_type_class = []
-        PmsRoomTypeClassInfo = self.env.datamodels["pms.room.type.class.info"]
         for room in room_type_classes:
             result_room_type_class.append(
                 PmsRoomTypeClassInfo(

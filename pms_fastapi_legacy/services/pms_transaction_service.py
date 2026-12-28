@@ -1,47 +1,126 @@
 import logging
 from datetime import datetime
+from typing import Annotated
 
 import pytz
 import werkzeug.exceptions
+from fastapi import Depends
 
-from odoo import _, fields
+from odoo import _, api, fields, models
 from odoo.exceptions import MissingError, UserError, ValidationError
-from odoo.osv import expression
+from odoo.fields import Domain
 from odoo.tools import get_lang
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import pms_api_check_access
+from ..router import legacy_route
+from ..schemas.pms_cash_register import (
+    PmsCashRegisterAction,
+    PmsCashRegisterInfo,
+    PmsCashRegisterResult,
+    PmsCashRegisterSearchParam,
+)
+from ..schemas.pms_report import PmsReportSearchParam, PmsTransactionReportOutput
+from ..schemas.pms_transaction import (
+    PmsTransactionInfo,
+    PmsTransactionSearchParam,
+    PmsTransactionsResults,
+)
+
+SERVICE = "pms.transaction.service"
+
+
+@legacy_route("GET", ["/transactions/"], response_model=PmsTransactionsResults)
+async def get_transactions(
+    env: AuthenticatedEnv,
+    pms_transactions_search_param: Annotated[
+        PmsTransactionSearchParam, Depends(legacy_input(PmsTransactionSearchParam))
+    ],
+):
+    return env[SERVICE].get_transactions(pms_transactions_search_param)
+
+
+@legacy_route(
+    "GET", ["/transactions/{transaction_id:int}"], response_model=PmsTransactionInfo
+)
+async def get_transaction(env: AuthenticatedEnv, transaction_id: int):
+    return env[SERVICE].get_transaction(transaction_id)
+
+
+@legacy_route("POST", ["/transactions/"])
+async def create_transaction(
+    env: AuthenticatedEnv,
+    pms_transaction_info: Annotated[
+        PmsTransactionInfo, Depends(legacy_input(PmsTransactionInfo))
+    ],
+):
+    return env[SERVICE].create_transaction(pms_transaction_info)
+
+
+@legacy_route("PATCH", ["/transactions/p/{transaction_id:int}"])
+async def update_transaction(
+    env: AuthenticatedEnv,
+    transaction_id: int,
+    pms_transaction_info: Annotated[
+        PmsTransactionInfo, Depends(legacy_input(PmsTransactionInfo))
+    ],
+):
+    return env[SERVICE].update_transaction(transaction_id, pms_transaction_info)
+
+
+@legacy_route(
+    "GET", ["/transactions/cash-register"], response_model=PmsCashRegisterInfo
+)
+async def get_cash_register(
+    env: AuthenticatedEnv,
+    cash_register_search_param: Annotated[
+        PmsCashRegisterSearchParam, Depends(legacy_input(PmsCashRegisterSearchParam))
+    ],
+):
+    return env[SERVICE].get_cash_register(cash_register_search_param)
+
+
+@legacy_route(
+    "POST", ["/transactions/cash-register"], response_model=PmsCashRegisterResult
+)
+async def cash_register(
+    env: AuthenticatedEnv,
+    cash_register_action: Annotated[
+        PmsCashRegisterAction, Depends(legacy_input(PmsCashRegisterAction))
+    ],
+):
+    return env[SERVICE].cash_register(cash_register_action)
+
+
+@legacy_route(
+    "GET",
+    ["/transactions/transactions-report"],
+    response_model=PmsTransactionReportOutput,
+)
+async def transactions_report(
+    env: AuthenticatedEnv,
+    pms_transaction_report_search_param: Annotated[
+        PmsReportSearchParam, Depends(legacy_input(PmsReportSearchParam))
+    ],
+):
+    return env[SERVICE].transactions_report(pms_transaction_report_search_param)
+
 
 _logger = logging.getLogger(__name__)
 
 
-class PmsTransactionService(Component):
-    _inherit = "base.rest.service"
+class PmsTransactionService(models.AbstractModel):
     _name = "pms.transaction.service"
-    _usage = "transactions"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: transactions"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.transaction.search.param", is_list=False),
-        output_param=Datamodel("pms.transaction.results", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_transactions(self, pms_transactions_search_param):
         order_by_param = False
         result_transactions = []
         domain_fields = [
-            ("state", "=", "posted"),
+            ("state", "in", ("in_process", "paid")),
         ]
 
         if pms_transactions_search_param.transactionMethodId:
@@ -69,11 +148,11 @@ class PmsTransactionService(Component):
             for search in pms_transactions_search_param.filter.split(" "):
                 subdomains = [
                     [("name", "ilike", search)],
-                    [("ref", "ilike", search)],
+                    [("memo", "ilike", search)],
                     [("payment_reference", "ilike", search)],
                     [("partner_id.display_name", "ilike", search)],
                 ]
-                domain_filter.append(expression.OR(subdomains))
+                domain_filter.append(Domain.OR(subdomains))
 
         if (
             pms_transactions_search_param.dateStart
@@ -104,39 +183,23 @@ class PmsTransactionService(Component):
                 )
 
             if type_domain:
-                type_domain = expression.OR(type_domain)
+                type_domain = Domain.OR(type_domain)
                 domain_fields.extend(type_domain)
         if domain_filter:
-            domain = expression.AND([domain_fields, domain_filter[0]])
+            domain = Domain.AND([domain_fields, domain_filter[0]])
         else:
             domain = domain_fields
-        PmsTransactionResults = self.env.datamodels["pms.transaction.results"]
-        PmsTransactiontInfo = self.env.datamodels["pms.transaction.info"]
+        PmsTransactionResults = PmsTransactionsResults
+        PmsTransactiontInfo = PmsTransactionInfo
         total_transactions = self.env["account.payment"].sudo().search_count(domain)
-        group_transactions = (
+        group_transactions = dict(
             self.env["account.payment"]
             .sudo()
-            .read_group(domain=domain, fields=["amount:sum"], groupby=["payment_type"])
+            ._read_group(domain, groupby=["payment_type"], aggregates=["amount:sum"])
         )
-        amount_result = 0
-        if group_transactions:
-            total_inbound = next(
-                (
-                    item["amount"]
-                    for item in group_transactions
-                    if item["payment_type"] == "inbound"
-                ),
-                0,
-            )
-            total_outbound = next(
-                (
-                    item["amount"]
-                    for item in group_transactions
-                    if item["payment_type"] == "outbound"
-                ),
-                0,
-            )
-            amount_result = total_inbound - total_outbound
+        amount_result = group_transactions.get("inbound", 0) - group_transactions.get(
+            "outbound", 0
+        )
         if pms_transactions_search_param.orderBy:
             order_by_param = self._get_mapped_order_by_field(
                 pms_transactions_search_param.orderBy
@@ -154,7 +217,7 @@ class PmsTransactionService(Component):
         pms_api_check_access(user=self.env.user, records=transactions)
         for transaction in transactions:
             destination_journal_id = False
-            if transaction.is_internal_transfer:
+            if transaction.paired_internal_transfer_payment_id:
                 if (
                     transaction.payment_type == "inbound"
                     and transaction.pms_api_counterpart_payment_id.id
@@ -192,7 +255,7 @@ class PmsTransactionService(Component):
                     name=transaction.name if transaction.name else None,
                     amount=round(
                         transaction.amount_company_currency_signed
-                        if transaction.is_internal_transfer
+                        if transaction.paired_internal_transfer_payment_id
                         else transaction.amount,
                         2,
                     ),
@@ -209,7 +272,7 @@ class PmsTransactionService(Component):
                     partnerName=transaction.partner_id.name
                     if transaction.partner_id
                     else None,
-                    reference=transaction.ref if transaction.ref else None,
+                    reference=transaction.memo if transaction.memo else None,
                     paymentReference=transaction.payment_reference or "",
                     createUid=transaction.create_uid
                     if transaction.create_uid
@@ -227,26 +290,15 @@ class PmsTransactionService(Component):
             totalTransactions=total_transactions,
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:transaction_id>",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.transaction.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_transaction(self, transaction_id):
-        PmsTransactiontInfo = self.env.datamodels["pms.transaction.info"]
+        PmsTransactiontInfo = PmsTransactionInfo
         transaction = self.env["account.payment"].sudo().browse(transaction_id)
         if not transaction.exists():
             raise MissingError(_("Transaction not found"))
         pms_api_check_access(user=self.env.user, records=transaction)
         destination_journal_id = False
-        if transaction.is_internal_transfer:
+        if transaction.paired_internal_transfer_payment_id:
             destination_journal_id = (
                 transaction.pms_api_counterpart_payment_id.journal_id.id
             )
@@ -267,7 +319,7 @@ class PmsTransactionService(Component):
             date=datetime.combine(transaction.date, datetime.min.time()).isoformat(),
             partnerId=transaction.partner_id.id if transaction.partner_id else None,
             partnerName=transaction.partner_id.name if transaction.partner_id else None,
-            reference=transaction.ref if transaction.ref else None,
+            reference=transaction.memo if transaction.memo else None,
             paymentReference=transaction.payment_reference or "",
             createUid=transaction.create_uid.id if transaction.create_uid else None,
             transactionType=transaction.pms_api_transaction_type or None,
@@ -277,18 +329,7 @@ class PmsTransactionService(Component):
             else None,
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.transaction.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def create_transaction(self, pms_transaction_info):
         pay_date = fields.Date.from_string(pms_transaction_info.date)
         payment_type, partner_type = self._get_mapper_transaction_type(
@@ -313,21 +354,13 @@ class PmsTransactionService(Component):
             "journal_id": pms_transaction_info.journalId,
             "date": pay_date,
             "partner_id": partner_id,
-            "ref": pms_transaction_info.reference,
+            "memo": pms_transaction_info.reference,
             "state": "draft",
             "payment_type": payment_type,
             "partner_type": partner_type,
-            "is_internal_transfer": is_internal_transfer,
         }
-        if is_internal_transfer:
-            vals["destination_journal_id"] = pms_transaction_info.destinationJournalId
-            vals["partner_bank_id"] = (
-                self.env["account.journal"]
-                .sudo()
-                .browse(pms_transaction_info.destinationJournalId)
-                .bank_account_id.id
-            )
-        pay = self.env["account.payment"].sudo().create(vals)
+        if not is_internal_transfer:
+            pay = self.env["account.payment"].sudo().create(vals)
         if journal.type == "cash":
             # REVIEW: Temporaly, if not cash session open,
             # create a new one automatically
@@ -343,8 +376,9 @@ class PmsTransactionService(Component):
                     journal_id=journal.id,
                     force=False,
                 )
-        pay.action_post()
-        if is_internal_transfer:
+        if not is_internal_transfer:
+            pay.action_post()
+        else:
             destination_journal = (
                 self.env["account.journal"]
                 .sudo()
@@ -365,20 +399,22 @@ class PmsTransactionService(Component):
                         journal_id=pms_transaction_info.destinationJournalId,
                         force=False,
                     )
+            # A transfer is a pair of payments: the one leaving this journal,
+            # which is the one answered, and the one entering the destination.
+            pay = (
+                self.env["account.payment"]
+                .sudo()
+                ._pms_create_internal_transfer(
+                    journal.outbound_payment_method_line_ids[:1],
+                    destination_journal.inbound_payment_method_line_ids[:1],
+                    pms_transaction_info.amount,
+                    pay_date,
+                    pms_transaction_info.reference,
+                )
+            )
         return pay.id
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/p/<int:transaction_id>",
-                ],
-                "PATCH",
-            )
-        ],
-        input_param=Datamodel("pms.transaction.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     # flake8: noqa: C901
     def update_transaction(self, transaction_id, pms_transaction_info):
         transaction = self.env["account.payment"].sudo().browse(transaction_id)
@@ -414,9 +450,9 @@ class PmsTransactionService(Component):
             vals["partner_id"] = pms_transaction_info.partnerId
         if (
             pms_transaction_info.reference is not None
-            and pms_transaction_info.reference != transaction.ref
+            and pms_transaction_info.reference != transaction.memo
         ):
-            vals["ref"] = pms_transaction_info.reference
+            vals["memo"] = pms_transaction_info.reference
         if pms_transaction_info.date and pms_transaction_info.date != transaction.date:
             vals["date"] = fields.Date.from_string(pms_transaction_info.date)
         if (
@@ -441,7 +477,6 @@ class PmsTransactionService(Component):
                             "before the last cash session"
                         )
                     )
-            transaction.action_draft()
             transaction.action_cancel()
             vals["journal_id"] = new_journal.id
             transaction = transaction.copy()
@@ -451,24 +486,12 @@ class PmsTransactionService(Component):
             transaction.action_post()
         return transaction.id
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/cash-register",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.cash.register.search.param", is_list=False),
-        output_param=Datamodel("pms.cash.register.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_cash_register(self, cash_register_search_param):
         statement = self._get_last_cash_session(
             journal_id=cash_register_search_param.journalId,
         )
-        CashRegister = self.env.datamodels["pms.cash.register.info"]
+        CashRegister = PmsCashRegisterInfo
         if not statement:
             return CashRegister(
                 state="close",
@@ -498,21 +521,8 @@ class PmsTransactionService(Component):
             else None,
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/cash-register",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.cash.register.action", is_list=False),
-        output_param=Datamodel("pms.cash.register.result", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def cash_register(self, cash_register_action):
-        PmsCashRegisterResult = self.env.datamodels["pms.cash.register.result"]
         if cash_register_action.action == "open":
             dict_result = self._action_open_cash_session(
                 pms_property_id=cash_register_action.pmsPropertyId,
@@ -607,8 +617,8 @@ class PmsTransactionService(Component):
             .search(
                 [
                     ("journal_id", "=", journal_id),
-                    ("pms_property_id", "=", pms_property_id),
-                    ("state", "=", "posted"),
+                    ("move_id.pms_property_id", "=", pms_property_id),
+                    ("state", "in", ("in_process", "paid")),
                     ("create_date", ">=", statement.create_date),
                 ]
             )
@@ -675,19 +685,7 @@ class PmsTransactionService(Component):
                 "diff": diff,
             }
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/transactions-report",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.report.search.param", is_list=False),
-        output_param=Datamodel("pms.report", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def transactions_report(self, pms_transaction_report_search_param):
         pms_property_id = pms_transaction_report_search_param.pmsPropertyId
         pms_property = self.env["pms.property"].sudo().browse(pms_property_id)
@@ -713,7 +711,7 @@ class PmsTransactionService(Component):
         result = report_wizard._export(pms_property_id)
         file_name = result["xls_filename"]
         base64EncodedStr = result["xls_binary"]
-        PmsResponse = self.env.datamodels["pms.report"]
+        PmsResponse = PmsTransactionReportOutput
         return PmsResponse(fileName=file_name, binary=base64EncodedStr)
 
     def _get_mapper_transaction_type(self, transaction_type):
@@ -741,12 +739,12 @@ class PmsTransactionService(Component):
                 if record.payment_type == "inbound"
                 else -record.amount,
                 "payment_ref": " · ".join(
-                    filter(None, [record.ref, record.payment_reference])
+                    filter(None, [record.memo, record.payment_reference])
                 )
                 if record.payment_reference
-                else record.ref,
+                else record.memo,
                 "partner_id": record.partner_id.id,
-                "pms_property_id": record.pms_property_id.id,
+                "pms_property_id": record.move_id.pms_property_id.id,
                 "statement_id": statement.id,
             }
             statement_line = self.env["account.bank.statement.line"].sudo().create(vals)
@@ -852,7 +850,7 @@ class PmsTransactionService(Component):
         elif field == "date":
             result = "date"
         elif field == "reference":
-            result = "ref"
+            result = "memo"
         elif field == "amount":
             result = "amount"
         else:
@@ -908,6 +906,7 @@ class PmsTransactionService(Component):
 
             self.env["account.bank.statement.line"].sudo().create(st_line_vals)
 
+    @api.private
     def get_balance_start(self, statement):
         # If not lines, the balance start is the balance start of the previous statement
         # Odoo dont compute bañance_start in statement if not lines

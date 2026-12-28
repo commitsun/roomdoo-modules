@@ -34,6 +34,7 @@ class TestBilledDayPrice(TestPms):
                     "product_id": product.id,
                     "compute_price": "fixed",
                     "fixed_price": price,
+                    "pms_property_ids": [(6, 0, [cls.pms_property1.id])],
                 }
             )
         cls.day = date.today() + timedelta(days=10)

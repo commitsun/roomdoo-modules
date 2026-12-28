@@ -10,13 +10,17 @@ import datetime
 
 from odoo.tests import tagged
 
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
 from odoo.addons.pms.tests.common import TestPms
+
+from ..schemas.pms_dashboard import (
+    PmsDashboardRangeDatesSearchParam,
+    PmsDashboardSearchParam,
+)
+from .common import LegacySchemasMixin
 
 
 @tagged("post_install", "-at_install")
-class TestDashboardArchivedRooms(TestPms):
+class TestDashboardArchivedRooms(LegacySchemasMixin, TestPms):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -40,8 +44,8 @@ class TestDashboardArchivedRooms(TestPms):
             [
                 {
                     "pms_property_id": cls.pms_property1.id,
-                    "name": "Room %s" % number,
-                    "short_name": "D%s" % number,
+                    "name": f"Room {number}",
+                    "short_name": f"D{number}",
                     "room_type_id": room_type.id,
                     "capacity": 2,
                 }
@@ -64,27 +68,23 @@ class TestDashboardArchivedRooms(TestPms):
             }
         )
 
-    def _service(self, usage):
-        collection = _PseudoCollection("pms.services", self.env)
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
-        return work.component(usage=usage)
+    def _service(self, service):
+        return self.env[service]
 
     def test_state_rooms_ignore_archived_rooms(self):
-        param = self.env.datamodels["pms.dashboard.range.dates.search.param"](
+        param = PmsDashboardRangeDatesSearchParam(
             dateFrom=self.date.isoformat(),
             dateTo=self.date.isoformat(),
             pmsPropertyId=self.pms_property1.id,
         )
-        (state,) = self._service("dashboard").get_state_rooms(param)
+        (state,) = self._service("pms.dashboard.service").get_state_rooms(param)
         self.assertEqual(state.numOccupiedRooms, 1)
         self.assertEqual(state.numFreeRooms, 1)
 
     def test_occupancy_ignores_archived_rooms(self):
-        param = self.env.datamodels["pms.dashboard.search.param"](
+        param = PmsDashboardSearchParam(
             date=self.date.isoformat(),
             pmsPropertyId=self.pms_property1.id,
         )
-        occupancy = self._service("dashboard").get_occupancy(param)
+        occupancy = self._service("pms.dashboard.service").get_occupancy(param)
         self.assertEqual(occupancy.value, 50)

@@ -1,11 +1,8 @@
-def post_init_hook(cr, registry):
-    from odoo import SUPERUSER_ID, api
+import urllib.parse
 
-    env = api.Environment(cr, SUPERUSER_ID, {})
+
+def post_init_hook(env):
     base_url = env["ir.config_parameter"].sudo().get_param("web.base.url")
-
-    import urllib.parse
-
     netloc = urllib.parse.urlparse(base_url).netloc
     first_subdomain = netloc.split(".")[0] if netloc else ""
 

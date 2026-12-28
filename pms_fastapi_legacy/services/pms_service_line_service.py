@@ -1,39 +1,54 @@
 from datetime import datetime
+from typing import Annotated
 
-from odoo import _
+from fastapi import Depends
+
+from odoo import _, api, models
 from odoo.exceptions import MissingError
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import pms_api_check_access
+from ..router import legacy_route
+from ..schemas.pms_service_line import PmsServiceLineInfo
+
+SERVICE = "pms.service.line.service"
 
 
-class PmsServiceLineService(Component):
-    _inherit = "base.rest.service"
+@legacy_route(
+    "GET", ["/service-lines/{service_line_id:int}"], response_model=PmsServiceLineInfo
+)
+async def get_service_line(env: AuthenticatedEnv, service_line_id: int):
+    return env[SERVICE].get_service_line(service_line_id)
+
+
+@legacy_route("PATCH", ["/service-lines/p/{service_line_id:int}"])
+async def update_service_line(
+    env: AuthenticatedEnv,
+    service_line_id: int,
+    pms_service_line_info_data: Annotated[
+        PmsServiceLineInfo, Depends(legacy_input(PmsServiceLineInfo))
+    ],
+):
+    return env[SERVICE].update_service_line(service_line_id, pms_service_line_info_data)
+
+
+@legacy_route("DELETE", ["/service-lines/{service_line_id:int}"])
+async def delete_service_line(env: AuthenticatedEnv, service_line_id: int):
+    return env[SERVICE].delete_service_line(service_line_id)
+
+
+class PmsServiceLineService(models.AbstractModel):
     _name = "pms.service.line.service"
-    _usage = "service-lines"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: service-lines"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:service_line_id>",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.service.line.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_service_line(self, service_line_id):
         service_line = self.env["pms.service.line"].sudo().browse(service_line_id)
         if not service_line.exists():
             raise MissingError(_("Service line not found"))
         pms_api_check_access(user=self.env.user, records=service_line)
-        PmsServiceLineInfo = self.env.datamodels["pms.service.line.info"]
 
         return PmsServiceLineInfo(
             id=service_line.id,
@@ -43,18 +58,7 @@ class PmsServiceLineService(Component):
             quantity=service_line.day_qty,
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/p/<int:service_line_id>",
-                ],
-                "PATCH",
-            )
-        ],
-        input_param=Datamodel("pms.service.line.info"),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def update_service_line(self, service_line_id, pms_service_line_info_data):
         service_line = self.env["pms.service.line"].sudo().browse(service_line_id)
         if not service_line.exists():
@@ -76,17 +80,7 @@ class PmsServiceLineService(Component):
         else:
             raise MissingError(_("Service line not found"))
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:service_line_id>",
-                ],
-                "DELETE",
-            )
-        ],
-        auth="jwt_api_pms",
-    )
+    @api.private
     def delete_service_line(self, service_line_id):
         # esto tb podría ser con un browse
         service_line = self.env["pms.service.line"].sudo().browse(service_line_id)

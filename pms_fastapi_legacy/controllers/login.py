@@ -35,8 +35,8 @@ class LoginPortalToken(http.Controller):
         if not user._pms_api_check_access():
             return request.redirect("/")
 
-        request.session.pre_login = login
-        request.session.pre_uid = user.id
+        request.session["pre_login"] = login
+        request.session["pre_uid"] = user.id
         request.session.finalize(request.env)
         request.update_env(user=request.session.uid)
         request.update_context(**request.session.context)

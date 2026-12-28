@@ -123,6 +123,6 @@ ORDER BY date asc
     <function
         model="sql.export"
         name="button_validate_sql_expression"
-        eval="([ref('pms_api_rest.sql_export_services')])"
+        eval="([ref('pms_fastapi_legacy.sql_export_services')])"
     />
 </odoo>

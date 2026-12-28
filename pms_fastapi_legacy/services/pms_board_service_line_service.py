@@ -1,24 +1,53 @@
-from odoo import _
+from typing import Annotated
+
+from fastapi import Depends
+
+from odoo import _, api, models
 from odoo.exceptions import MissingError
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import pms_api_check_access
+from ..router import legacy_route
+from ..schemas.pms_board_service_line import (
+    PmsBoardServiceLineInfo,
+    PmsBoardServiceLineSearchParam,
+)
+
+SERVICE = "pms.board.service.line.service"
 
 
-class PmsBoardServiceService(Component):
-    _inherit = "base.rest.service"
+@legacy_route(
+    "GET", ["/board-service-lines/"], response_model=list[PmsBoardServiceLineInfo]
+)
+async def get_board_service_lines(
+    env: AuthenticatedEnv,
+    board_service_lines_search_param: Annotated[
+        PmsBoardServiceLineSearchParam,
+        Depends(legacy_input(PmsBoardServiceLineSearchParam)),
+    ],
+):
+    return env[SERVICE].get_board_service_lines(board_service_lines_search_param)
+
+
+@legacy_route(
+    "GET",
+    ["/board-service-lines/{board_service_line_id:int}"],
+    response_model=PmsBoardServiceLineInfo,
+)
+async def get_board_service_line(env: AuthenticatedEnv, board_service_line_id: int):
+    return env[SERVICE].get_board_service_line(board_service_line_id)
+
+
+class PmsBoardServiceService(models.AbstractModel):
     _name = "pms.board.service.line.service"
-    _usage = "board-service-lines"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: board-service-lines"
 
     # The lines of a board service are its variants: one for each kind of
     # guest, or a single one for every guest
 
     def _board_service_line_info(self, product):
-        PmsBoardServiceLineInfo = self.env.datamodels["pms.board.service.line.info"]
         return PmsBoardServiceLineInfo(
             id=product.id,
             name=product.product_tmpl_id.name,
@@ -27,19 +56,7 @@ class PmsBoardServiceService(Component):
             amount=round(product.lst_price, 2),
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.board.service.line.search.param"),
-        output_param=Datamodel("pms.board.service.line.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_board_service_lines(self, board_service_lines_search_param):
         room_only = self.env["product.template"]._room_only_board_service()
         domain = [
@@ -58,18 +75,7 @@ class PmsBoardServiceService(Component):
         pms_api_check_access(user=self.env.user, records=products.product_tmpl_id)
         return [self._board_service_line_info(product) for product in products]
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:board_service_line_id>",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.board.service.line.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_board_service_line(self, board_service_line_id):
         product = (
             self.env["product.product"]

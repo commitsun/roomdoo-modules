@@ -1,36 +1,42 @@
 import re
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo import api, models
+
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 
 from ..pms_api_rest_utils import pms_api_check_access, url_image_pms_api_rest
+from ..router import legacy_route
+from ..schemas.pms_property import PmsPropertyCurrency, PmsPropertyInfo, RoomdooAppMenu
+from ..schemas.res_users import PmsResUsersInfo
+
+SERVICE = "pms.property.service"
 
 
-class PmsPropertyService(Component):
-    _inherit = "base.rest.service"
+@legacy_route("GET", ["/properties/"], response_model=list[PmsPropertyInfo])
+async def get_properties(env: AuthenticatedEnv):
+    return env[SERVICE].get_properties()
+
+
+@legacy_route("GET", ["/properties/{property_id:int}"], response_model=PmsPropertyInfo)
+async def get_property(env: AuthenticatedEnv, property_id: int):
+    return env[SERVICE].get_property(property_id)
+
+
+@legacy_route(
+    "GET", ["/properties/{property_id:int}/users"], response_model=list[PmsResUsersInfo]
+)
+async def get_users(env: AuthenticatedEnv, property_id: int):
+    return env[SERVICE].get_users(property_id)
+
+
+class PmsPropertyService(models.AbstractModel):
     _name = "pms.property.service"
-    _usage = "properties"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: properties"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.property.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_properties(self):
         domain = [("user_ids", "in", [self.env.user.id])]
         result_properties = []
-        PmsPropertyInfo = self.env.datamodels["pms.property.info"]
-        RoomdooAppMenu = self.env.datamodels["roomdoo.app.menu"]
-        PmsPropertyCurrency = self.env.datamodels["pms.property.currency"]
         properties = self.env["pms.property"].sudo().search(domain)
         pms_api_check_access(user=self.env.user, records=properties)
         for prop in properties:
@@ -110,27 +116,13 @@ class PmsPropertyService(Component):
             )
         return result_properties
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:property_id>",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.property.info"),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_property(self, property_id):
         pms_property = (
             self.env["pms.property"].sudo().search([("id", "=", property_id)])
         )
         pms_api_check_access(user=self.env.user, records=pms_property)
         res = []
-        PmsPropertyInfo = self.env.datamodels["pms.property.info"]
-        RoomdooAppMenu = self.env.datamodels["roomdoo.app.menu"]
-        PmsPropertyCurrency = self.env.datamodels["pms.property.currency"]
         if not pms_property:
             pass
         else:
@@ -202,21 +194,10 @@ class PmsPropertyService(Component):
 
         return res
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:property_id>/users",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("res.users.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_users(self, pms_property_id):
         result_users = []
-        ResUsersInfo = self.env.datamodels["res.users.info"]
+        ResUsersInfo = PmsResUsersInfo
         users = (
             self.env["res.users"]
             .sudo()

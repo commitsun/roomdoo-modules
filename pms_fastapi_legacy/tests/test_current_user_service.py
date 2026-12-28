@@ -12,17 +12,17 @@ from unittest.mock import patch
 
 from odoo.tests import tagged
 
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
 from odoo.addons.pms.tests.common import TestPms
 
+from .common import LegacySchemasMixin
+
 IMAGE_URL_BUILDER = (
-    "odoo.addons.pms_api_rest.services.pms_user_service.url_image_pms_api_rest"
+    "odoo.addons.pms_fastapi_legacy.services.pms_user_service.url_image_pms_api_rest"
 )
 
 
 @tagged("post_install", "-at_install")
-class TestCurrentUserService(TestPms):
+class TestCurrentUserService(LegacySchemasMixin, TestPms):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -39,15 +39,11 @@ class TestCurrentUserService(TestPms):
         )
 
     def _current_user(self, user):
-        collection = _PseudoCollection("pms.services", self.env(user=user))
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
         # The image URL is built from the live HTTP request, which a unit test
         # has no way to provide. It is shared with the login and out of scope
         # here.
         with patch(IMAGE_URL_BUILDER, return_value=""):
-            return work.component(usage="users").get_current_user()
+            return self.env(user=user)["pms.user.service"].get_current_user()
 
     def test_answers_for_the_authenticated_user(self):
         result = self._current_user(self.api_user)

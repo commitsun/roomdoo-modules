@@ -1,36 +1,221 @@
 from datetime import datetime
+from typing import Annotated
 
+from fastapi import Depends
 from pytz import UTC, timezone
 
-from odoo import _, fields
+from odoo import _, api, fields, models
 from odoo.exceptions import MissingError
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import pms_api_check_access
+from ..router import legacy_route
+from ..schemas.pms_dashboard import (
+    PmsDashboardDailyBilling,
+    PmsDashboardNumericResponse,
+    PmsDashboardPendingReservations,
+    PmsDashboardRangeDatesSearchParam,
+    PmsDashboardReservationsBySaleChannel,
+    PmsDashboardSearchParam,
+    PmsDashboardStateRooms,
+)
+from ..schemas.pms_folio import PmsFolioSearchParam, PmsFolioShortInfo
+
+SERVICE = "pms.dashboard.service"
 
 
-class PmsDashboardServices(Component):
-    _inherit = "base.rest.service"
+@legacy_route(
+    "GET",
+    ["/dashboard/pending-reservations"],
+    response_model=list[PmsDashboardPendingReservations],
+)
+async def get_pending_reservations(
+    env: AuthenticatedEnv,
+    pms_dashboard_search_param: Annotated[
+        PmsDashboardRangeDatesSearchParam,
+        Depends(legacy_input(PmsDashboardRangeDatesSearchParam)),
+    ],
+):
+    return env[SERVICE].get_pending_reservations(pms_dashboard_search_param)
+
+
+@legacy_route(
+    "GET", ["/dashboard/occupancy"], response_model=PmsDashboardNumericResponse
+)
+async def get_occupancy(
+    env: AuthenticatedEnv,
+    pms_dashboard_search_param: Annotated[
+        PmsDashboardSearchParam, Depends(legacy_input(PmsDashboardSearchParam))
+    ],
+):
+    return env[SERVICE].get_occupancy(pms_dashboard_search_param)
+
+
+@legacy_route(
+    "GET", ["/dashboard/state-rooms"], response_model=list[PmsDashboardStateRooms]
+)
+async def get_state_rooms(
+    env: AuthenticatedEnv,
+    pms_dashboard_search_param: Annotated[
+        PmsDashboardRangeDatesSearchParam,
+        Depends(legacy_input(PmsDashboardRangeDatesSearchParam)),
+    ],
+):
+    return env[SERVICE].get_state_rooms(pms_dashboard_search_param)
+
+
+@legacy_route(
+    "GET",
+    ["/dashboard/reservations-by-sale-channel"],
+    response_model=list[PmsDashboardStateRooms],
+)
+async def get_reservations_by_sale_channel(
+    env: AuthenticatedEnv,
+    pms_dashboard_search_param: Annotated[
+        PmsDashboardRangeDatesSearchParam,
+        Depends(legacy_input(PmsDashboardRangeDatesSearchParam)),
+    ],
+):
+    return env[SERVICE].get_reservations_by_sale_channel(pms_dashboard_search_param)
+
+
+@legacy_route("GET", ["/dashboard/billing"], response_model=PmsDashboardNumericResponse)
+async def get_billing(
+    env: AuthenticatedEnv,
+    pms_dashboard_search_param: Annotated[
+        PmsDashboardSearchParam, Depends(legacy_input(PmsDashboardSearchParam))
+    ],
+):
+    return env[SERVICE].get_billing(pms_dashboard_search_param)
+
+
+@legacy_route("GET", ["/dashboard/adr"], response_model=PmsDashboardNumericResponse)
+async def get_adr(
+    env: AuthenticatedEnv,
+    pms_dashboard_search_param: Annotated[
+        PmsDashboardRangeDatesSearchParam,
+        Depends(legacy_input(PmsDashboardRangeDatesSearchParam)),
+    ],
+):
+    return env[SERVICE].get_adr(pms_dashboard_search_param)
+
+
+@legacy_route("GET", ["/dashboard/revpar"], response_model=PmsDashboardNumericResponse)
+async def get_revpar(
+    env: AuthenticatedEnv,
+    pms_dashboard_search_param: Annotated[
+        PmsDashboardRangeDatesSearchParam,
+        Depends(legacy_input(PmsDashboardRangeDatesSearchParam)),
+    ],
+):
+    return env[SERVICE].get_revpar(pms_dashboard_search_param)
+
+
+@legacy_route(
+    "GET", ["/dashboard/new-folios"], response_model=PmsDashboardNumericResponse
+)
+async def get_number_of_new_folios(
+    env: AuthenticatedEnv,
+    pms_dashboard_search_param: Annotated[
+        PmsDashboardSearchParam, Depends(legacy_input(PmsDashboardSearchParam))
+    ],
+):
+    return env[SERVICE].get_number_of_new_folios(pms_dashboard_search_param)
+
+
+@legacy_route(
+    "GET", ["/dashboard/overnights"], response_model=PmsDashboardNumericResponse
+)
+async def get_overnights(
+    env: AuthenticatedEnv,
+    pms_dashboard_search_param: Annotated[
+        PmsDashboardSearchParam, Depends(legacy_input(PmsDashboardSearchParam))
+    ],
+):
+    return env[SERVICE].get_overnights(pms_dashboard_search_param)
+
+
+@legacy_route(
+    "GET",
+    ["/dashboard/cancelled-overnights"],
+    response_model=PmsDashboardNumericResponse,
+)
+async def get_cancelled_overnights(
+    env: AuthenticatedEnv,
+    pms_dashboard_search_param: Annotated[
+        PmsDashboardSearchParam, Depends(legacy_input(PmsDashboardSearchParam))
+    ],
+):
+    return env[SERVICE].get_cancelled_overnights(pms_dashboard_search_param)
+
+
+@legacy_route(
+    "GET", ["/dashboard/overbookings"], response_model=PmsDashboardNumericResponse
+)
+async def get_overbookings(
+    env: AuthenticatedEnv,
+    pms_dashboard_search_param: Annotated[
+        PmsDashboardSearchParam, Depends(legacy_input(PmsDashboardSearchParam))
+    ],
+):
+    return env[SERVICE].get_overbookings(pms_dashboard_search_param)
+
+
+@legacy_route(
+    "GET", ["/dashboard/occupied-rooms"], response_model=list[PmsDashboardStateRooms]
+)
+async def get_occupied_rooms(
+    env: AuthenticatedEnv,
+    pms_dashboard_search_param: Annotated[
+        PmsDashboardRangeDatesSearchParam,
+        Depends(legacy_input(PmsDashboardRangeDatesSearchParam)),
+    ],
+):
+    return env[SERVICE].get_occupied_rooms(pms_dashboard_search_param)
+
+
+@legacy_route(
+    "GET", ["/dashboard/daily-billings"], response_model=list[PmsDashboardStateRooms]
+)
+async def get_daily_billings(
+    env: AuthenticatedEnv,
+    pms_dashboard_search_param: Annotated[
+        PmsDashboardRangeDatesSearchParam,
+        Depends(legacy_input(PmsDashboardRangeDatesSearchParam)),
+    ],
+):
+    return env[SERVICE].get_daily_billings(pms_dashboard_search_param)
+
+
+@legacy_route(
+    "GET", ["/dashboard/last-received-folios"], response_model=list[PmsFolioShortInfo]
+)
+async def get_last_received_folios(
+    env: AuthenticatedEnv,
+    pms_folio_search_param: Annotated[
+        PmsFolioSearchParam, Depends(legacy_input(PmsFolioSearchParam))
+    ],
+):
+    return env[SERVICE].get_last_received_folios(pms_folio_search_param)
+
+
+@legacy_route("GET", ["/dashboard/num-last-received-folios"])
+async def get_num_last_received_folios(
+    env: AuthenticatedEnv,
+    pms_folio_search_param: Annotated[
+        PmsFolioSearchParam, Depends(legacy_input(PmsFolioSearchParam))
+    ],
+):
+    return env[SERVICE].get_num_last_received_folios(pms_folio_search_param)
+
+
+class PmsDashboardServices(models.AbstractModel):
     _name = "pms.dashboard.service"
-    _usage = "dashboard"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: dashboard"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/pending-reservations",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.dashboard.range.dates.search.param"),
-        output_param=Datamodel("pms.dashboard.pending.reservations", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_pending_reservations(self, pms_dashboard_search_param):
         pms_api_check_access(
             user=self.env.user,
@@ -41,12 +226,14 @@ class PmsDashboardServices(Component):
         dateFrom = fields.Date.from_string(pms_dashboard_search_param.dateFrom)
         dateTo = fields.Date.from_string(pms_dashboard_search_param.dateTo)
 
-        # If you modify this SQL you must modify the get_folios service in pms_folio_service.py
+        # If you modify this SQL you must modify the get_folios service
+        # in pms_folio_service.py
         self.env.cr.execute(
             """
             SELECT
             d.date,
-            SUM(CASE WHEN r.checkin = d.date AND r.state IN ('confirm', 'arrival_delayed')
+            SUM(CASE WHEN r.checkin = d.date
+            AND r.state IN ('confirm', 'arrival_delayed')
             THEN 1 ELSE 0
             END) AS reservations_pending_arrival,
             SUM(CASE WHEN r.checkin = d.date AND r.state = 'onboard' THEN 1 ELSE 0
@@ -75,9 +262,7 @@ class PmsDashboardServices(Component):
 
         result = self.env.cr.dictfetchall()
         pending_reservations = []
-        DashboardPendingReservations = self.env.datamodels[
-            "pms.dashboard.pending.reservations"
-        ]
+        DashboardPendingReservations = PmsDashboardPendingReservations
 
         for item in result:
             pending_reservations.append(
@@ -101,19 +286,7 @@ class PmsDashboardServices(Component):
             )
         return pending_reservations
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/occupancy",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.dashboard.search.param"),
-        output_param=Datamodel("pms.dashboard.numeric.response"),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_occupancy(self, pms_dashboard_search_param):
         pms_api_check_access(
             user=self.env.user,
@@ -152,25 +325,13 @@ class PmsDashboardServices(Component):
         )
 
         result = self.env.cr.dictfetchall()
-        DashboardNumericResponse = self.env.datamodels["pms.dashboard.numeric.response"]
+        DashboardNumericResponse = PmsDashboardNumericResponse
 
         return DashboardNumericResponse(
             value=result[0]["occupancy"] if result[0]["occupancy"] else 0,
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/state-rooms",
-                ],
-                "GET",
-            )
-        ],
-        auth="jwt_api_pms",
-        input_param=Datamodel("pms.dashboard.range.dates.search.param"),
-        output_param=Datamodel("pms.dashboard.state.rooms", is_list=True),
-    )
+    @api.private
     def get_state_rooms(self, pms_dashboard_search_param):
         pms_api_check_access(
             user=self.env.user,
@@ -214,7 +375,8 @@ class PmsDashboardServices(Component):
                                  WHERE pms_property_id = %s
                                  AND active
                 ) total_rooms ON true
-                GROUP BY d.date, num_occupied_rooms, num_out_of_service_rooms, num_total_rooms
+                GROUP BY d.date, num_occupied_rooms,
+                num_out_of_service_rooms, num_total_rooms
                 ORDER BY d.date
                     """,
             (
@@ -228,7 +390,7 @@ class PmsDashboardServices(Component):
 
         result = self.env.cr.dictfetchall()
         state_rooms_result = []
-        DashboardStateRooms = self.env.datamodels["pms.dashboard.state.rooms"]
+        DashboardStateRooms = PmsDashboardStateRooms
         for item in result:
             state_rooms_result.append(
                 DashboardStateRooms(
@@ -246,19 +408,7 @@ class PmsDashboardServices(Component):
             )
         return state_rooms_result
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/reservations-by-sale-channel",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.dashboard.range.dates.search.param"),
-        output_param=Datamodel("pms.dashboard.state.rooms", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_reservations_by_sale_channel(self, pms_dashboard_search_param):
         pms_api_check_access(
             user=self.env.user,
@@ -307,9 +457,7 @@ class PmsDashboardServices(Component):
 
         result = self.env.cr.dictfetchall()
         state_rooms_result = []
-        DashboardReservationsBySaleChannel = self.env.datamodels[
-            "pms.dashboard.reservations.by.sale.channel"
-        ]
+        DashboardReservationsBySaleChannel = PmsDashboardReservationsBySaleChannel
         for item in result:
             state_rooms_result.append(
                 DashboardReservationsBySaleChannel(
@@ -325,19 +473,7 @@ class PmsDashboardServices(Component):
             )
         return state_rooms_result
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/billing",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.dashboard.search.param"),
-        output_param=Datamodel("pms.dashboard.numeric.response"),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_billing(self, pms_dashboard_search_param):
         pms_api_check_access(
             user=self.env.user,
@@ -350,7 +486,8 @@ class PmsDashboardServices(Component):
         self.env.cr.execute(
             """
             SELECT SUM(l.price_day_total) billing
-            FROM pms_reservation_line l INNER JOIN pms_reservation r ON l.reservation_id = r.id
+            FROM pms_reservation_line l
+            INNER JOIN pms_reservation r ON l.reservation_id = r.id
             WHERE l.date = %s
             AND l.occupies_availability = true
             AND l.state != 'cancel'
@@ -364,24 +501,12 @@ class PmsDashboardServices(Component):
         )
 
         result = self.env.cr.dictfetchall()
-        DashboardNumericResponse = self.env.datamodels["pms.dashboard.numeric.response"]
+        DashboardNumericResponse = PmsDashboardNumericResponse
         return DashboardNumericResponse(
             value=result[0]["billing"] if result[0]["billing"] else 0,
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/adr",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.dashboard.range.dates.search.param"),
-        output_param=Datamodel("pms.dashboard.numeric.response"),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_adr(self, pms_dashboard_search_param):
         pms_api_check_access(
             user=self.env.user,
@@ -402,25 +527,13 @@ class PmsDashboardServices(Component):
 
         adr = pms_property._get_adr(date_from, date_to)
 
-        DashboardNumericResponse = self.env.datamodels["pms.dashboard.numeric.response"]
+        DashboardNumericResponse = PmsDashboardNumericResponse
 
         return DashboardNumericResponse(
             value=adr,
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/revpar",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.dashboard.range.dates.search.param"),
-        output_param=Datamodel("pms.dashboard.numeric.response"),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_revpar(self, pms_dashboard_search_param):
         pms_property = (
             self.env["pms.property"]
@@ -436,25 +549,13 @@ class PmsDashboardServices(Component):
 
         revpar = pms_property._get_revpar(date_from, date_to)
 
-        DashboardNumericResponse = self.env.datamodels["pms.dashboard.numeric.response"]
+        DashboardNumericResponse = PmsDashboardNumericResponse
 
         return DashboardNumericResponse(
             value=revpar,
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/new-folios",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.dashboard.search.param"),
-        output_param=Datamodel("pms.dashboard.numeric.response"),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_number_of_new_folios(self, pms_dashboard_search_param):
         pms_api_check_access(
             user=self.env.user,
@@ -480,25 +581,13 @@ class PmsDashboardServices(Component):
         )
 
         result = self.env.cr.dictfetchall()
-        DashboardNumericResponse = self.env.datamodels["pms.dashboard.numeric.response"]
+        DashboardNumericResponse = PmsDashboardNumericResponse
 
         return DashboardNumericResponse(
             value=result[0]["new_folios"] if result[0]["new_folios"] else 0,
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/overnights",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.dashboard.search.param"),
-        output_param=Datamodel("pms.dashboard.numeric.response"),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_overnights(self, pms_dashboard_search_param):
         pms_api_check_access(
             user=self.env.user,
@@ -527,25 +616,13 @@ class PmsDashboardServices(Component):
         )
 
         result = self.env.cr.dictfetchall()
-        DashboardNumericResponse = self.env.datamodels["pms.dashboard.numeric.response"]
+        DashboardNumericResponse = PmsDashboardNumericResponse
 
         return DashboardNumericResponse(
             value=result[0]["overnights"] if result[0]["overnights"] else 0,
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/cancelled-overnights",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.dashboard.search.param"),
-        output_param=Datamodel("pms.dashboard.numeric.response"),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_cancelled_overnights(self, pms_dashboard_search_param):
         pms_api_check_access(
             user=self.env.user,
@@ -574,7 +651,7 @@ class PmsDashboardServices(Component):
         )
 
         result = self.env.cr.dictfetchall()
-        DashboardNumericResponse = self.env.datamodels["pms.dashboard.numeric.response"]
+        DashboardNumericResponse = PmsDashboardNumericResponse
 
         return DashboardNumericResponse(
             value=result[0]["cancelled_overnights"]
@@ -582,19 +659,7 @@ class PmsDashboardServices(Component):
             else 0,
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/overbookings",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.dashboard.search.param"),
-        output_param=Datamodel("pms.dashboard.numeric.response"),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_overbookings(self, pms_dashboard_search_param):
         pms_api_check_access(
             user=self.env.user,
@@ -619,25 +684,13 @@ class PmsDashboardServices(Component):
         )
 
         result = self.env.cr.dictfetchall()
-        DashboardNumericResponse = self.env.datamodels["pms.dashboard.numeric.response"]
+        DashboardNumericResponse = PmsDashboardNumericResponse
 
         return DashboardNumericResponse(
             value=result[0]["overbookings"] if result[0]["overbookings"] else 0,
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/occupied-rooms",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.dashboard.range.dates.search.param"),
-        output_param=Datamodel("pms.dashboard.state.rooms", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_occupied_rooms(self, pms_dashboard_search_param):
         pms_api_check_access(
             user=self.env.user,
@@ -675,7 +728,7 @@ class PmsDashboardServices(Component):
 
         result = self.env.cr.dictfetchall()
         occupied_rooms_result = []
-        DashboardStateRooms = self.env.datamodels["pms.dashboard.state.rooms"]
+        DashboardStateRooms = PmsDashboardStateRooms
         for item in result:
             occupied_rooms_result.append(
                 DashboardStateRooms(
@@ -689,19 +742,7 @@ class PmsDashboardServices(Component):
             )
         return occupied_rooms_result
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/daily-billings",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.dashboard.range.dates.search.param"),
-        output_param=Datamodel("pms.dashboard.state.rooms", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_daily_billings(self, pms_dashboard_search_param):
         pms_api_check_access(
             user=self.env.user,
@@ -739,7 +780,7 @@ class PmsDashboardServices(Component):
 
         result = self.env.cr.dictfetchall()
         result_daily_billings = []
-        DashboardStateRooms = self.env.datamodels["pms.dashboard.daily.billing"]
+        DashboardStateRooms = PmsDashboardDailyBilling
         for item in result:
             result_daily_billings.append(
                 DashboardStateRooms(
@@ -751,22 +792,9 @@ class PmsDashboardServices(Component):
             )
         return result_daily_billings
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/last-received-folios",
-                ],
-                "GET",
-            ),
-        ],
-        input_param=Datamodel("pms.folio.search.param", is_list=False),
-        output_param=Datamodel("pms.folio.short.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_last_received_folios(self, pms_folio_search_param):
         result_folios = []
-        PmsFolioShortInfo = self.env.datamodels["pms.folio.short.info"]
         folios = (
             self.env["pms.folio"]
             .sudo()
@@ -821,18 +849,7 @@ class PmsDashboardServices(Component):
             )
         return result_folios
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/num-last-received-folios",
-                ],
-                "GET",
-            ),
-        ],
-        input_param=Datamodel("pms.folio.search.param", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_num_last_received_folios(self, pms_folio_search_param):
         pms_api_check_access(
             user=self.env.user,

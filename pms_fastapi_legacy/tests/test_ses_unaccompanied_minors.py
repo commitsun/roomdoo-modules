@@ -12,13 +12,14 @@ import datetime
 
 from odoo.tests import tagged
 
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
 from odoo.addons.pms.tests.common import TestPms
+
+from ..schemas.pms_checkin_partner import PmsCheckinPartnerInfo
+from .common import LegacySchemasMixin
 
 
 @tagged("post_install", "-at_install")
-class TestUnaccompaniedMinorsWithoutLocalization(TestPms):
+class TestUnaccompaniedMinorsWithoutLocalization(LegacySchemasMixin, TestPms):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -56,11 +57,7 @@ class TestUnaccompaniedMinorsWithoutLocalization(TestPms):
             self.skipTest("The Spanish guest registration is installed")
 
     def _service(self):
-        collection = _PseudoCollection("pms.services", self.env)
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
-        return work.component(usage="reservations")
+        return self.env["pms.reservation.service"]
 
     def test_minors_data_is_ignored_and_reported_empty(self):
         reservation = self.env["pms.reservation"].create(
@@ -79,7 +76,7 @@ class TestUnaccompaniedMinorsWithoutLocalization(TestPms):
         self._service().write_reservation_checkin_partner(
             reservation.id,
             minor.id,
-            self.env.datamodels["pms.checkin.partner.info"](
+            PmsCheckinPartnerInfo(
                 firstname="Lone",
                 lastname="Minor",
                 unaccompaniedMinors=True,

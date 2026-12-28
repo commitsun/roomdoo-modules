@@ -1,34 +1,63 @@
 from datetime import datetime
+from typing import Annotated
 
-from odoo import _
+from fastapi import Depends
+
+from odoo import _, api, models
 from odoo.exceptions import MissingError
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import pms_api_check_access
+from ..router import legacy_route
+from ..schemas.pms_room import PmsRoomInfo, PmsRoomSearchParam
+
+SERVICE = "pms.room.service"
 
 
-class PmsRoomService(Component):
-    _inherit = "base.rest.service"
+@legacy_route("GET", ["/rooms/"], response_model=list[PmsRoomInfo])
+async def get_rooms(
+    env: AuthenticatedEnv,
+    room_search_param: Annotated[
+        PmsRoomSearchParam, Depends(legacy_input(PmsRoomSearchParam))
+    ],
+):
+    return env[SERVICE].get_rooms(room_search_param)
+
+
+@legacy_route("GET", ["/rooms/{room_id:int}"], response_model=PmsRoomInfo)
+async def get_room(env: AuthenticatedEnv, room_id: int):
+    return env[SERVICE].get_room(room_id)
+
+
+@legacy_route("PATCH", ["/rooms/p/{room_id:int}"])
+async def update_room(
+    env: AuthenticatedEnv,
+    room_id: int,
+    pms_room_info_data: Annotated[PmsRoomInfo, Depends(legacy_input(PmsRoomInfo))],
+):
+    return env[SERVICE].update_room(room_id, pms_room_info_data)
+
+
+@legacy_route("DELETE", ["/rooms/{room_id:int}"])
+async def delete_room(env: AuthenticatedEnv, room_id: int):
+    return env[SERVICE].delete_room(room_id)
+
+
+@legacy_route("POST", ["/rooms/"])
+async def create_room(
+    env: AuthenticatedEnv,
+    pms_room_info_param: Annotated[PmsRoomInfo, Depends(legacy_input(PmsRoomInfo))],
+):
+    return env[SERVICE].create_room(pms_room_info_param)
+
+
+class PmsRoomService(models.AbstractModel):
     _name = "pms.room.service"
-    _usage = "rooms"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: rooms"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.room.search.param"),
-        output_param=Datamodel("pms.room.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_rooms(self, room_search_param):
         domain = []
         if room_search_param.name:
@@ -74,7 +103,6 @@ class PmsRoomService(Component):
                 )
             domain.append(("id", "in", pms_property.free_room_ids.ids))
         result_rooms = []
-        PmsRoomInfo = self.env.datamodels["pms.room.info"]
         rooms = self.env["pms.room"].sudo().search(domain).sorted("sequence")
         pms_api_check_access(user=self.env.user, records=rooms)
         for room in rooms:
@@ -111,24 +139,12 @@ class PmsRoomService(Component):
             )
         return result_rooms
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:room_id>",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.room.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_room(self, room_id):
         room = self.env["pms.room"].sudo().browse(room_id)
         if not room.exists():
             raise MissingError(_("Room not found"))
         pms_api_check_access(user=self.env.user, records=room)
-        PmsRoomInfo = self.env.datamodels["pms.room.info"]
         return PmsRoomInfo(
             id=room.id,
             name=room.name,
@@ -140,18 +156,7 @@ class PmsRoomService(Component):
             cleaningStatus=room.cleaning_status,
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/p/<int:room_id>",
-                ],
-                "PATCH",
-            )
-        ],
-        input_param=Datamodel("pms.room.info"),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def update_room(self, room_id, pms_room_info_data):
         room = self.env["pms.room"].sudo().browse(room_id)
         if not room.exists():
@@ -168,17 +173,7 @@ class PmsRoomService(Component):
         if room_vals:
             room.write(room_vals)
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:room_id>",
-                ],
-                "DELETE",
-            )
-        ],
-        auth="jwt_api_pms",
-    )
+    @api.private
     def delete_room(self, room_id):
         room = self.env["pms.room"].sudo().browse(room_id)
         if not room.exists():
@@ -186,18 +181,7 @@ class PmsRoomService(Component):
         pms_api_check_access(user=self.env.user, records=room)
         room.active = False
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.room.info"),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def create_room(self, pms_room_info_param):
         pms_property = (
             self.env["pms.property"].sudo().browse(pms_room_info_param.pmsPropertyId)

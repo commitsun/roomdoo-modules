@@ -26,13 +26,17 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
 from odoo.addons.pms.tests.common import TestPms
+
+from ..schemas.pms_folio import PmsFolioInfo
+from ..schemas.pms_reservation import PmsReservationInfo
+from .common import LegacySchemasMixin
 
 
 @tagged("post_install", "-at_install")
-class TestFolioInvoicedErrorCode(TestPms, AccountTestInvoicingCommon):
+class TestFolioInvoicedErrorCode(
+    LegacySchemasMixin, TestPms, AccountTestInvoicingCommon
+):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -54,6 +58,12 @@ class TestFolioInvoicedErrorCode(TestPms, AccountTestInvoicingCommon):
                 "company_id": cls.env.ref("base.main_company").id,
                 "default_pricelist_id": cls.pricelist1.id,
                 "journal_simplified_invoice_id": cls.simplified_journal.id,
+            }
+        )
+        cls.env.user.write(
+            {
+                "company_ids": [(4, cls.property.company_id.id)],
+                "pms_property_ids": [(4, cls.property.id)],
             }
         )
         cls.room_type = cls.env["pms.room.type"].create(
@@ -102,11 +112,7 @@ class TestFolioInvoicedErrorCode(TestPms, AccountTestInvoicingCommon):
         return reservation.folio_id
 
     def _folio_service(self):
-        collection = _PseudoCollection("pms.services", self.env)
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
-        return work.component(usage="folios")
+        return self.env["pms.folio.service"]
 
     # ---- helper ------------------------------------------------------------
 
@@ -114,13 +120,12 @@ class TestFolioInvoicedErrorCode(TestPms, AccountTestInvoicingCommon):
         folio = self._make_folio()
         self.assertFalse(self._folio_service()._folio_has_locked_invoiced_lines(folio))
 
-    def test_helper_false_when_invoice_is_only_draft(self):
+    def test_helper_true_when_invoice_is_only_draft(self):
         folio = self._make_folio()
         folio._create_invoices()
-        # A draft move alone does not lock the folio: qty_invoiced is only
-        # incremented when the move is posted.
+        # A draft invoice already counts in the invoiced quantity of the lines.
         self.assertEqual(folio.move_ids.state, "draft")
-        self.assertFalse(self._folio_service()._folio_has_locked_invoiced_lines(folio))
+        self.assertTrue(self._folio_service()._folio_has_locked_invoiced_lines(folio))
 
     def test_helper_true_when_invoice_is_posted(self):
         folio = self._make_folio()
@@ -146,14 +151,14 @@ class TestFolioInvoicedErrorCode(TestPms, AccountTestInvoicingCommon):
 
     def _build_put_payload(self, folio):
         reservation = folio.reservation_ids[0]
-        ReservationInfo = self.env.datamodels["pms.reservation.info"]
-        reservation_info = ReservationInfo(partial=True)
+        ReservationInfo = PmsReservationInfo
+        reservation_info = ReservationInfo()
         reservation_info.id = reservation.id
         reservation_info.checkin = reservation.checkin.strftime("%Y-%m-%d")
         reservation_info.checkout = reservation.checkout.strftime("%Y-%m-%d")
 
-        FolioInfo = self.env.datamodels["pms.folio.info"]
-        folio_info = FolioInfo(partial=True)
+        FolioInfo = PmsFolioInfo
+        folio_info = FolioInfo()
         folio_info.state = "cancel"
         folio_info.pmsPropertyId = self.property.id
         folio_info.reservations = [reservation_info]

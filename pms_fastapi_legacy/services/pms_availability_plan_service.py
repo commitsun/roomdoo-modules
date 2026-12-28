@@ -1,14 +1,83 @@
 from datetime import datetime, timedelta
+from typing import Annotated
 
-from odoo import _
+from fastapi import Depends
+
+from odoo import _, api, models
 from odoo.exceptions import MissingError, ValidationError
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
 from odoo.addons.pms.models.date_ranges import collapse_dates
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import pms_api_check_access
+from ..router import legacy_route
+from ..schemas.pms_availability_plan import PmsAvailabilityPlanInfo
+from ..schemas.pms_availability_plan_rule import (
+    PmsAvailabilityPlanRuleInfo,
+    PmsAvailabilityPlanRuleSearchParam,
+    PmsAvailabilityPlanRulesInfo,
+)
+from ..schemas.pms_search_param import PmsSearchParam
+
+SERVICE = "pms.availability.plan.service"
+
+
+@legacy_route(
+    "GET", ["/availability-plans/"], response_model=list[PmsAvailabilityPlanInfo]
+)
+async def get_availability_plans(
+    env: AuthenticatedEnv,
+    pms_search_param: Annotated[PmsSearchParam, Depends(legacy_input(PmsSearchParam))],
+):
+    return env[SERVICE].get_availability_plans(pms_search_param)
+
+
+@legacy_route(
+    "GET",
+    ["/availability-plans/{availability_plan:int}/availability-plan-rules"],
+    response_model=list[PmsAvailabilityPlanRuleInfo],
+)
+async def get_availability_plan_rules(
+    env: AuthenticatedEnv,
+    availability_plan: int,
+    availability_plan_rule_search_param: Annotated[
+        PmsAvailabilityPlanRuleSearchParam,
+        Depends(legacy_input(PmsAvailabilityPlanRuleSearchParam)),
+    ],
+):
+    return env[SERVICE].get_availability_plan_rules(
+        availability_plan, availability_plan_rule_search_param
+    )
+
+
+@legacy_route(
+    "PATCH",
+    ["/availability-plans/p/{availability_plan_id:int}/availability-plan-rules"],
+)
+async def create_availability_plan_rule(
+    env: AuthenticatedEnv,
+    availability_plan_id: int,
+    pms_avail_plan_rules_info: Annotated[
+        PmsAvailabilityPlanRulesInfo,
+        Depends(legacy_input(PmsAvailabilityPlanRulesInfo)),
+    ],
+):
+    return env[SERVICE].create_availability_plan_rule(
+        availability_plan_id, pms_avail_plan_rules_info
+    )
+
+
+@legacy_route("POST", ["/availability-plans/batch-changes"])
+async def update_availability_plan_rules(
+    env: AuthenticatedEnv,
+    pms_avail_plan_rules_info: Annotated[
+        PmsAvailabilityPlanRulesInfo,
+        Depends(legacy_input(PmsAvailabilityPlanRulesInfo)),
+    ],
+):
+    return env[SERVICE].update_availability_plan_rules(pms_avail_plan_rules_info)
+
 
 # What a night says when no rule covers it: nothing is restricted. Ordered,
 # because the value tuples that group the nights into ranges are built from it.
@@ -23,25 +92,11 @@ RESTRICTION_DEFAULTS = {
 }
 
 
-class PmsAvailabilityPlanService(Component):
-    _inherit = "base.rest.service"
+class PmsAvailabilityPlanService(models.AbstractModel):
     _name = "pms.availability.plan.service"
-    _usage = "availability-plans"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: availability-plans"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.search.param", is_list=False),
-        output_param=Datamodel("pms.availability.plan.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_availability_plans(self, pms_search_param, **args):
         availability_plans_all_properties = (
             self.env["pms.availability.plan"]
@@ -71,7 +126,7 @@ class PmsAvailabilityPlanService(Component):
             ("id", "in", availabilities_total),
         ]
 
-        PmsAvialabilityPlanInfo = self.env.datamodels["pms.availability.plan.info"]
+        PmsAvialabilityPlanInfo = PmsAvailabilityPlanInfo
         result_availabilities = []
         availability_plans = self.env["pms.availability.plan"].sudo().search(domain)
         pms_api_check_access(user=self.env.user, records=availability_plans)
@@ -85,19 +140,7 @@ class PmsAvailabilityPlanService(Component):
             )
         return result_availabilities
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:availability_plan>/availability-plan-rules",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.availability.plan.rule.search.param", is_list=False),
-        output_param=Datamodel("pms.availability.plan.rule.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_availability_plan_rules(
         self, availability_plan_id, availability_plan_rule_search_param
     ):
@@ -166,9 +209,6 @@ class PmsAvailabilityPlanService(Component):
         )
 
         result = []
-        PmsAvailabilityPlanRuleInfo = self.env.datamodels[
-            "pms.availability.plan.rule.info"
-        ]
 
         for date in target_dates:
             for room_type_id in room_type_ids:
@@ -372,18 +412,7 @@ class PmsAvailabilityPlanService(Component):
                         }
                     )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/p/<int:availability_plan_id>/availability-plan-rules",
-                ],
-                "PATCH",
-            )
-        ],
-        input_param=Datamodel("pms.availability.plan.rules.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def create_availability_plan_rule(
         self, availability_plan_id, pms_avail_plan_rules_info
     ):
@@ -406,17 +435,6 @@ class PmsAvailabilityPlanService(Component):
         else:
             self._create_or_update_avail_plan_rules(pms_avail_plan_rules_info)
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/batch-changes",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.availability.plan.rules.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def update_availability_plan_rules(self, pms_avail_plan_rules_info):
         self._create_or_update_avail_plan_rules(pms_avail_plan_rules_info)

@@ -1,32 +1,53 @@
-from odoo import _
+from typing import Annotated
+
+from fastapi import Depends
+
+from odoo import _, api, models
 from odoo.exceptions import MissingError
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import pms_api_check_access
+from ..router import legacy_route
+from ..schemas.pms_product import PmProductInfo, PmsProductSearchParam
+
+SERVICE = "pms.product.service"
 
 
-class PmsProductService(Component):
-    _inherit = "base.rest.service"
+@legacy_route("GET", ["/products/"], response_model=list[PmProductInfo])
+async def get_products(
+    env: AuthenticatedEnv,
+    product_search_param: Annotated[
+        PmsProductSearchParam, Depends(legacy_input(PmsProductSearchParam))
+    ],
+):
+    return env[SERVICE].get_products(product_search_param)
+
+
+@legacy_route("GET", ["/products/{product_id:int}"], response_model=PmProductInfo)
+async def get_product(
+    env: AuthenticatedEnv,
+    product_id: int,
+    product_search_param: Annotated[
+        PmsProductSearchParam, Depends(legacy_input(PmsProductSearchParam))
+    ],
+):
+    return env[SERVICE].get_product(product_id, product_search_param)
+
+
+@legacy_route(
+    "GET", ["/products/restricted/{product_id:int}"], response_model=PmProductInfo
+)
+async def get_product_restricted(env: AuthenticatedEnv, product_id: int):
+    return env[SERVICE].get_product_restricted(product_id)
+
+
+class PmsProductService(models.AbstractModel):
     _name = "pms.product.service"
-    _usage = "products"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: products"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.product.search.param"),
-        output_param=Datamodel("pms.product.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_products(self, product_search_param):
         domain = [("sale_ok", "=", True), ("is_pms_available", "=", True)]
         if product_search_param.name:
@@ -44,7 +65,7 @@ class PmsProductService(Component):
                 ]
             )
         result_products = []
-        PmsProductInfo = self.env.datamodels["pms.product.info"]
+        PmsProductInfo = PmProductInfo
         products = self.env["product.product"].sudo().search(domain)
         pms_api_check_access(user=self.env.user, records=products)
         for product in products:
@@ -59,24 +80,12 @@ class PmsProductService(Component):
             )
         return result_products
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:product_id>",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.product.search.param"),
-        output_param=Datamodel("pms.product.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_product(self, product_id, product_search_param):
         product = self.env["product.product"].sudo().browse(product_id)
         if product.exists() and product.sale_ok:
             pms_api_check_access(user=self.env.user, records=product)
-            PmsProductInfo = self.env.datamodels["pms.product.info"]
+            PmsProductInfo = PmProductInfo
             return PmsProductInfo(
                 id=product.id,
                 name=product.name,
@@ -86,23 +95,12 @@ class PmsProductService(Component):
         else:
             raise MissingError(_("Product not found"))
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/restricted/<int:product_id>",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.product.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_product_restricted(self, product_id, product_search_param):
         product = self.env["product.product"].sudo().browse(product_id)
         if product.exists() and product.sale_ok:
             pms_api_check_access(user=self.env.user, records=product)
-            PmsProductInfo = self.env.datamodels["pms.product.info"]
+            PmsProductInfo = PmProductInfo
             return PmsProductInfo(
                 id=product.id,
                 name=product.name,

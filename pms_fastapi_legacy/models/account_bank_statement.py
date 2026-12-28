@@ -28,16 +28,11 @@ class AccountBankStatement(models.Model):
                 )
                 record.cash_turn = list(day_statements).index(record) + 1
 
-    def name_get(self):
-        result = []
+    @api.depends("cash_turn", "create_uid.name")
+    def _compute_display_name(self):
+        super()._compute_display_name()
         for record in self:
-            name = record.name
             if record.cash_turn:
-                name += (
-                    " [%s]" % str(record.cash_turn)
-                    + " ("
-                    + record.create_uid.name
-                    + ")"
+                record.display_name = (
+                    f"{record.name} [{record.cash_turn}] ({record.create_uid.name})"
                 )
-            result.append((record.id, name))
-        return result

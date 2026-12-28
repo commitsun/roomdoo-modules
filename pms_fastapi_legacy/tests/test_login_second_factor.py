@@ -13,17 +13,18 @@ import werkzeug.exceptions
 
 from odoo.tests import tagged
 
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
 from odoo.addons.pms.tests.common import TestPms
 
+from ..schemas.pms_user import PmsApiRestUserInput
+from .common import LegacySchemasMixin
+
 IMAGE_URL_BUILDER = (
-    "odoo.addons.pms_api_rest.services.pms_login_service.url_image_pms_api_rest"
+    "odoo.addons.pms_fastapi_legacy.services.pms_login_service.url_image_pms_api_rest"
 )
 
 
 @tagged("post_install", "-at_install")
-class TestLoginSecondFactor(TestPms):
+class TestLoginSecondFactor(LegacySchemasMixin, TestPms):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -40,15 +41,11 @@ class TestLoginSecondFactor(TestPms):
         )
 
     def _login(self):
-        collection = _PseudoCollection("pms.services", self.env)
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
-        credentials = self.env.datamodels["pms.api.rest.user.input"](
+        credentials = PmsApiRestUserInput(
             username="api.caller@example.org", password="supersecret"
         )
         with patch(IMAGE_URL_BUILDER, return_value=""):
-            return work.component(usage="login").login(credentials)
+            return self.env["pms.auth.service"].login(credentials)
 
     def test_an_account_without_a_second_factor_still_logs_in(self):
         self.assertTrue(self._login().token)

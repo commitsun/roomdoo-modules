@@ -1,29 +1,25 @@
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo import api, models
+
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
+
+from ..router import legacy_route
+from ..schemas.res_partner_category import ResPartnerCategoryInfo
+
+SERVICE = "res.partner.category.service"
 
 
-class PmsPartnerCategoriesService(Component):
-    _inherit = "base.rest.service"
+@legacy_route("GET", ["/categories/"], response_model=list[ResPartnerCategoryInfo])
+async def get_categories(env: AuthenticatedEnv):
+    return env[SERVICE].get_categories()
+
+
+class PmsPartnerCategoriesService(models.AbstractModel):
     _name = "res.partner.category.service"
-    _usage = "categories"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: categories"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("res.partner.category.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_categories(self):
         result_categories = []
-        ResPartnerCategoryInfo = self.env.datamodels["res.partner.category.info"]
         for category in (
             self.env["res.partner.category"]
             .sudo()

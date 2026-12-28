@@ -14,13 +14,16 @@ import datetime
 from odoo.tests import tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
 from odoo.addons.pms.tests.common import TestPms
+
+from ..schemas.pms_invoice import PmsInvoiceSearchParam
+from .common import LegacySchemasMixin
 
 
 @tagged("post_install", "-at_install")
-class TestInvoiceLockDisplayDate(TestPms, AccountTestInvoicingCommon):
+class TestInvoiceLockDisplayDate(
+    LegacySchemasMixin, TestPms, AccountTestInvoicingCommon
+):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -82,11 +85,7 @@ class TestInvoiceLockDisplayDate(TestPms, AccountTestInvoicingCommon):
         self.company.reservation_invoice_block_policy = "disabled"
 
     def _service(self):
-        collection = _PseudoCollection("pms.services", self.env)
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
-        return work.component(usage="invoices")
+        return self.env["pms.invoice.service"]
 
     def _draft_invoice_not_departed(self):
         """A draft invoice of a stay that has not checked out yet."""
@@ -120,7 +119,7 @@ class TestInvoiceLockDisplayDate(TestPms, AccountTestInvoicingCommon):
         """The endpoint must report a date the front-end reads as 'not yet'."""
         invoice = self._draft_invoice_not_departed()
         self.company.reservation_invoice_block_policy = "checkout"
-        search_param = self.env.datamodels["pms.invoice.search.param"](
+        search_param = PmsInvoiceSearchParam(
             pmsPropertyId=self.property.id,
         )
         results = self._service().get_invoices(search_param)

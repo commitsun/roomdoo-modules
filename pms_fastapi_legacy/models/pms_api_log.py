@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 
 
 class PmsApiLog(models.Model):
@@ -125,6 +125,7 @@ class PmsApiLog(models.Model):
             )
         return action
 
+    @api.private
     def clean_log_data(self, offset=60):
         """Clean log data older than the offset.
 

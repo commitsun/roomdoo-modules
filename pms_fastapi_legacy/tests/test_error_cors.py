@@ -8,6 +8,9 @@ indistinguishable from an unreachable server.
 """
 
 from odoo.tests import HttpCase, tagged
+from odoo.tools import mute_logger
+
+from odoo.addons.fastapi.pools import fastapi_app_pool
 
 ORIGIN = "https://client.example"
 
@@ -20,10 +23,14 @@ class TestErrorCors(HttpCase):
         # has a single one.
         self.authenticate(None, None)
         self.env["ir.config_parameter"].sudo().set_param("roomdoo_app_url", ORIGIN)
+        # The origins are read when the app is built, and apps are pooled.
+        fastapi_app_pool.invalidate(self.env)
+        self.addCleanup(fastapi_app_pool.invalidate, self.env)
 
     def _call(self, path):
         return self.url_open(path, headers={"Origin": ORIGIN})
 
+    @mute_logger("odoo.http")
     def test_an_error_says_who_may_read_it(self):
         response = self._call("/api/users/current")
 

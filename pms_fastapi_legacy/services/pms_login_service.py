@@ -1,38 +1,36 @@
 import time
+from typing import Annotated
 
+import jwt
 import werkzeug.exceptions
-from jose import jwt
+from fastapi import Depends
 
-from odoo import _
+from odoo import _, api, models
 from odoo.exceptions import AccessDenied
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo.addons.pms_fastapi.dependencies import PublicEnv
 
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import url_image_pms_api_rest
+from ..router import legacy_route
+from ..schemas.pms_user import PmsApiRestUserInput, PmsApiRestUserOutput
+
+SERVICE = "pms.auth.service"
 
 
-class PmsLoginService(Component):
-    _inherit = "base.rest.service"
+@legacy_route("POST", ["/login/"], response_model=PmsApiRestUserOutput)
+async def login(
+    env: PublicEnv,
+    user: Annotated[PmsApiRestUserInput, Depends(legacy_input(PmsApiRestUserInput))],
+):
+    return env[SERVICE].login(user)
+
+
+class PmsLoginService(models.AbstractModel):
     _name = "pms.auth.service"
-    _usage = "login"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: login"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.api.rest.user.input", is_list=False),
-        output_param=Datamodel("pms.api.rest.user.output", is_list=False),
-        auth="public",
-        cors="*",
-    )
+    @api.private
     def login(self, user):
         user_record = (
             self.env["res.users"].sudo().search([("login", "=", user.username)])
@@ -48,7 +46,12 @@ class PmsLoginService(Component):
             # the login that can. An API key stays valid, which is the
             # credential meant for callers with nobody in front of them.
             user_record.with_user(user_record)._check_credentials(
-                user.password, {"interactive": False}
+                {
+                    "type": "password",
+                    "login": user_record.login,
+                    "password": user.password,
+                },
+                {"interactive": False},
             )
         except AccessDenied as e:
             raise werkzeug.exceptions.Unauthorized(_("wrong user/pass")) from e
@@ -61,8 +64,6 @@ class PmsLoginService(Component):
             self.env["auth.jwt.validator"].sudo()._get_validator_by_name("api_pms")
         )
         assert len(validator) == 1
-
-        PmsApiRestUserOutput = self.env.datamodels["pms.api.rest.user.output"]
 
         token = jwt.encode(
             {

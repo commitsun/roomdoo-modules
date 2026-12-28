@@ -2,24 +2,256 @@ import base64
 import json
 import logging
 from datetime import datetime, timedelta
+from typing import Annotated
 
 import pytz
+from fastapi import Depends
 
-from odoo import _, fields
+from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, MissingError, UserError, ValidationError
-from odoo.osv import expression
+from odoo.fields import Domain
 from odoo.tools import get_lang
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv, PublicEnv
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import (
     pms_api_check_access,
+    pms_api_render_mail,
     precheckin_share_url,
     url_image_pms_api_rest,
 )
+from ..router import legacy_route
+from ..schemas.pms_checkin_partner import PmsCheckinPartnerInfo
+from ..schemas.pms_folio import (
+    PmsFolioInfo,
+    PmsFolioPaymentLinkInfo,
+    PmsFolioPaymentLinkSearchParam,
+    PmsFolioPublicInfo,
+    PmsFolioSearchParam,
+    PmsFolioShortInfo,
+)
+from ..schemas.pms_folio_sale_line import PmsFolioSaleInfo
+from ..schemas.pms_invoice import PmsAccountInvoiceInfo
+from ..schemas.pms_invoice_line import PmsInvoiceLineInfo
+from ..schemas.pms_mail import PmsMailInfo
+from ..schemas.pms_reservation import PmsReservationPublicInfo, PmsReservationShortInfo
+from ..schemas.pms_reservation_message import (
+    PmsFolioMessageInfo,
+    PmsMessageInfo,
+    PmsReservationMessageInfo,
+)
+from ..schemas.pms_search_param import PmsSearchParam
+from ..schemas.pms_service import PmsServiceInfo
+from ..schemas.pms_service_line import PmsServiceLineInfo
+from ..schemas.pms_transaction import PmsTransactionInfo
+
+SERVICE = "pms.folio.service"
+
+
+@legacy_route("GET", ["/folios/{folio_id:int}"], response_model=PmsFolioInfo)
+async def get_folio(env: AuthenticatedEnv, folio_id: int):
+    return env[SERVICE].get_folio(folio_id)
+
+
+@legacy_route(
+    "GET", ["/folios/{folio_id:int}/adults"], response_model=list[PmsCheckinPartnerInfo]
+)
+async def get_folio_adults(env: AuthenticatedEnv, folio_id: int):
+    return env[SERVICE].get_folio_adults(folio_id)
+
+
+@legacy_route("GET", ["/folios/"], response_model=list[PmsFolioShortInfo])
+async def get_folios(
+    env: AuthenticatedEnv,
+    folio_search_param: Annotated[
+        PmsFolioSearchParam, Depends(legacy_input(PmsFolioSearchParam))
+    ],
+):
+    return env[SERVICE].get_folios(folio_search_param)
+
+
+@legacy_route(
+    "GET",
+    ["/folios/{folio_id:int}/transactions"],
+    response_model=list[PmsTransactionInfo],
+)
+async def get_folio_transactions(
+    env: AuthenticatedEnv,
+    folio_id: int,
+    pms_search_param: Annotated[PmsSearchParam, Depends(legacy_input(PmsSearchParam))],
+):
+    return env[SERVICE].get_folio_transactions(folio_id, pms_search_param)
+
+
+@legacy_route("POST", ["/folios/{folio_id:int}/charge"])
+async def create_folio_charge(
+    env: AuthenticatedEnv,
+    folio_id: int,
+    pms_account_payment_info: Annotated[
+        PmsTransactionInfo, Depends(legacy_input(PmsTransactionInfo))
+    ],
+):
+    return env[SERVICE].create_folio_charge(folio_id, pms_account_payment_info)
+
+
+@legacy_route("POST", ["/folios/{folio_id:int}/refund"])
+async def create_folio_refund(
+    env: AuthenticatedEnv,
+    folio_id: int,
+    pms_account_payment_info: Annotated[
+        PmsTransactionInfo, Depends(legacy_input(PmsTransactionInfo))
+    ],
+):
+    return env[SERVICE].create_folio_refund(folio_id, pms_account_payment_info)
+
+
+@legacy_route(
+    "GET",
+    ["/folios/{folio_id:int}/reservations"],
+    response_model=list[PmsReservationShortInfo],
+)
+async def get_folio_reservations(env: AuthenticatedEnv, folio_id: int):
+    return env[SERVICE].get_folio_reservations(folio_id)
+
+
+@legacy_route("POST", ["/folios/{folio_id:int}/reservations"])
+async def create_folio_reservations(
+    env: AuthenticatedEnv,
+    folio_id: int,
+    folio_info: Annotated[PmsFolioInfo, Depends(legacy_input(PmsFolioInfo))],
+):
+    return env[SERVICE].create_folio_reservations(folio_id, folio_info)
+
+
+@legacy_route("POST", ["/folios/"])
+async def create_folio(
+    env: AuthenticatedEnv,
+    pms_folio_info: Annotated[PmsFolioInfo, Depends(legacy_input(PmsFolioInfo))],
+):
+    return env[SERVICE].create_folio(pms_folio_info)
+
+
+@legacy_route("PATCH", ["/folios/p/{folio_id:int}"])
+async def update_folio(
+    env: AuthenticatedEnv,
+    folio_id: int,
+    pms_folio_info: Annotated[PmsFolioInfo, Depends(legacy_input(PmsFolioInfo))],
+):
+    return env[SERVICE].update_folio(folio_id, pms_folio_info)
+
+
+@legacy_route(
+    "GET", ["/folios/{folio_id:int}/services"], response_model=list[PmsServiceInfo]
+)
+async def get_folio_services(env: AuthenticatedEnv, folio_id: int):
+    return env[SERVICE].get_folio_services(folio_id)
+
+
+@legacy_route("GET", ["/folios/{folio_id:int}/mail"], response_model=PmsMailInfo)
+async def get_folio_mail(
+    env: AuthenticatedEnv,
+    folio_id: int,
+    pms_mail_info: Annotated[PmsMailInfo, Depends(legacy_input(PmsMailInfo))],
+):
+    return env[SERVICE].get_folio_mail(folio_id, pms_mail_info)
+
+
+@legacy_route("POST", ["/folios/{folio_id:int}/send-mail"])
+async def send_folio_mail(
+    env: AuthenticatedEnv,
+    folio_id: int,
+    pms_mail_info: Annotated[PmsMailInfo, Depends(legacy_input(PmsMailInfo))],
+):
+    return env[SERVICE].send_folio_mail(folio_id, pms_mail_info)
+
+
+@legacy_route(
+    "GET", ["/folios/{folio_id:int}/sale-lines"], response_model=list[PmsFolioSaleInfo]
+)
+async def get_folio_sale_lines(env: AuthenticatedEnv, folio_id: int):
+    return env[SERVICE].get_folio_sale_lines(folio_id)
+
+
+@legacy_route(
+    "GET",
+    ["/folios/{folio_id:int}/invoices"],
+    response_model=list[PmsAccountInvoiceInfo],
+)
+async def get_folio_invoices(env: AuthenticatedEnv, folio_id: int):
+    return env[SERVICE].get_folio_invoices(folio_id)
+
+
+@legacy_route("POST", ["/folios/{folio_id:int}/invoices"])
+async def create_folio_invoices(
+    env: AuthenticatedEnv,
+    folio_id: int,
+    invoice_info: Annotated[
+        PmsAccountInvoiceInfo, Depends(legacy_input(PmsAccountInvoiceInfo))
+    ],
+):
+    return env[SERVICE].create_folio_invoices(folio_id, invoice_info)
+
+
+@legacy_route(
+    "GET",
+    ["/folios/{folio_id:int}/checkin-partners"],
+    response_model=list[PmsCheckinPartnerInfo],
+)
+async def get_folio_checkin_partners(env: AuthenticatedEnv, folio_id: int):
+    return env[SERVICE].get_folio_checkin_partners(folio_id)
+
+
+@legacy_route("GET", ["/folios/{folio_id:int}/messages"], response_model=PmsMessageInfo)
+async def get_folio_reservation_messages(env: AuthenticatedEnv, folio_id: int):
+    return env[SERVICE].get_folio_reservation_messages(folio_id)
+
+
+@legacy_route("PUT", ["/folios/external/{external_reference}"])
+async def update_put_external_folio(
+    env: AuthenticatedEnv,
+    external_reference: str,
+    pms_folio_info: Annotated[PmsFolioInfo, Depends(legacy_input(PmsFolioInfo))],
+):
+    return env[SERVICE].update_put_external_folio(external_reference, pms_folio_info)
+
+
+@legacy_route("PUT", ["/folios/{folio_id:int}"])
+async def update_put_folio(
+    env: AuthenticatedEnv,
+    folio_id: int,
+    pms_folio_info: Annotated[PmsFolioInfo, Depends(legacy_input(PmsFolioInfo))],
+):
+    return env[SERVICE].update_put_folio(folio_id, pms_folio_info)
+
+
+@legacy_route(
+    "GET",
+    ["/folios/{folio_id:int}/precheckin/{token}"],
+    response_model=PmsFolioPublicInfo,
+)
+async def get_folio_public_info(env: PublicEnv, folio_id: int, token: str):
+    return env[SERVICE].get_folio_public_info(folio_id, token)
+
+
+@legacy_route(
+    "GET",
+    ["/folios/{folio_id:int}/payment-link"],
+    response_model=PmsFolioPaymentLinkInfo,
+)
+async def get_folio_payment_link(
+    env: AuthenticatedEnv,
+    folio_id: int,
+    folio_payment_link_search_param: Annotated[
+        PmsFolioPaymentLinkSearchParam,
+        Depends(legacy_input(PmsFolioPaymentLinkSearchParam)),
+    ],
+):
+    return env[SERVICE].get_folio_payment_link(
+        folio_id, folio_payment_link_search_param
+    )
+
 
 _logger = logging.getLogger(__name__)
 
@@ -36,29 +268,16 @@ def is_adult(birthdate):
     return age >= 18
 
 
-class PmsFolioService(Component):
-    _inherit = "base.rest.service"
+class PmsFolioService(models.AbstractModel):
     _name = "pms.folio.service"
-    _usage = "folios"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: folios"
 
     def _get_pms_payment_method_line(self, journal):
         """Return the preferred inbound payment method line for PMS payments."""
         lines = journal.inbound_payment_method_line_ids
         return lines.filtered("allowed_on_pms")[:1] or lines[:1]
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:folio_id>",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.folio.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_folio(self, folio_id):
         folio = (
             self.env["pms.folio"]
@@ -79,7 +298,6 @@ class PmsFolioService(Component):
             create_date_local = pytz.UTC.localize(folio.create_date).astimezone(
                 property_tz
             )
-            PmsFolioInfo = self.env.datamodels["pms.folio.info"]
             return PmsFolioInfo(
                 id=folio.id,
                 name=folio.name,
@@ -118,18 +336,7 @@ class PmsFolioService(Component):
         else:
             raise MissingError(_("Folio not found"))
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:folio_id>/adults",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.checkin.partner.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_folio_adults(self, folio_id):
         folio_record = (
             self.env["pms.folio"]
@@ -147,7 +354,7 @@ class PmsFolioService(Component):
         for checkin_partner_record in folio_record.checkin_partner_ids:
             if is_adult(checkin_partner_record.birthdate_date):
                 result.append(
-                    self.env.datamodels["pms.checkin.partner.info"](
+                    PmsCheckinPartnerInfo(
                         id=checkin_partner_record.id,
                         name=checkin_partner_record.name or "",
                         firstname=checkin_partner_record.firstname or "",
@@ -157,19 +364,7 @@ class PmsFolioService(Component):
                 )
         return result
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.folio.search.param", is_list=False),
-        output_param=Datamodel("pms.folio.short.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_folios(self, folio_search_param):  # noqa: C901
         domain_fields = []
         result_folios = []
@@ -258,7 +453,7 @@ class PmsFolioService(Component):
             checkout_date = fields.Date.from_string(folio_search_param.checkoutDate)
             parts.append([("checkout", "=", checkout_date)])
 
-        # These are simple AND conditions -> no expression.AND needed
+        # These are simple AND conditions -> no Domain.AND needed
         if folio_search_param.pendingCheckin:
             parts.append(
                 [
@@ -305,7 +500,7 @@ class PmsFolioService(Component):
                     [("mobile", "ilike", target)],
                     [("external_reference", "ilike", target)],
                 ]
-                parts.append(expression.OR(subdomains))
+                parts.append(Domain.OR(subdomains))
 
         # filterByState (each case becomes ONE domain part)
         if folio_search_param.filterByState:
@@ -428,7 +623,7 @@ class PmsFolioService(Component):
         # ---------------------------------------------------------
         # Final domain: AND of base fields + all parts
         # ---------------------------------------------------------
-        domain = expression.AND([domain_fields] + parts) if parts else domain_fields
+        domain = Domain.AND([domain_fields] + parts) if parts else domain_fields
 
         # ---------------------------------------------------------
         # Query reservations -> folios
@@ -437,7 +632,6 @@ class PmsFolioService(Component):
             self.env["pms.reservation"].sudo().search(domain).mapped("folio_id").ids
         )
 
-        PmsFolioShortInfo = self.env.datamodels["pms.folio.short.info"]
         folios = (
             self.env["pms.folio"]
             .sudo()
@@ -540,19 +734,7 @@ class PmsFolioService(Component):
             )
         return result_folios
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:folio_id>/transactions",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.search.param"),
-        output_param=Datamodel("pms.transaction.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_folio_transactions(self, folio_id, pms_search_param):
         domain = list()
         domain.append(("id", "=", folio_id))
@@ -561,7 +743,6 @@ class PmsFolioService(Component):
         folio = self.env["pms.folio"].sudo().search(domain)
         pms_api_check_access(user=self.env.user, records=folio)
         transactions = []
-        PmsTransactionInfo = self.env.datamodels["pms.transaction.info"]
         if not folio:
             pass
         else:
@@ -570,7 +751,7 @@ class PmsFolioService(Component):
             # else:
             if folio.payment_ids:
                 for payment in folio.payment_ids.filtered(
-                    lambda p: p.state == "posted"
+                    lambda p: p.state in ("in_process", "paid")
                 ):
                     downpayment_invoice = next(
                         (
@@ -596,7 +777,7 @@ class PmsFolioService(Component):
                             partnerName=payment.partner_id.name
                             if payment.partner_id
                             else None,
-                            reference=payment.ref if payment.ref else None,
+                            reference=payment.memo if payment.memo else None,
                             paymentReference=payment.payment_reference or "",
                             isReconcilied=payment.is_matched,
                             downPaymentInvoiceId=downpayment_invoice.id
@@ -606,18 +787,7 @@ class PmsFolioService(Component):
                     )
         return transactions
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:folio_id>/charge",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.transaction.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def create_folio_charge(self, folio_id, pms_account_payment_info):
         folio = self.env["pms.folio"].sudo().browse(folio_id)
         pms_api_check_access(user=self.env.user, records=folio)
@@ -667,18 +837,7 @@ class PmsFolioService(Component):
         )
         return folio_transactions.ids
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:folio_id>/refund",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.transaction.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def create_folio_refund(self, folio_id, pms_account_payment_info):
         folio = self.env["pms.folio"].sudo().browse(folio_id)
         pms_api_check_access(user=self.env.user, records=folio)
@@ -717,25 +876,13 @@ class PmsFolioService(Component):
             ref=pms_account_payment_info.reference,
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:folio_id>/reservations",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.reservation.short.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_folio_reservations(self, folio_id):
         folio = self.env["pms.folio"].sudo().browse(folio_id)
         if not folio.exists():
             raise MissingError(_("Folio not found"))
         pms_api_check_access(user=self.env.user, records=folio)
         reservations = []
-        PmsReservationShortInfo = self.env.datamodels["pms.reservation.short.info"]
         if folio.reservation_ids:
             for reservation in sorted(
                 folio.reservation_ids, key=lambda r: r.folio_sequence
@@ -805,18 +952,7 @@ class PmsFolioService(Component):
                 )
         return reservations
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:folio_id>/reservations",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.folio.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def create_folio_reservations(self, folio_id, folio_info):
         folio_record = self.env["pms.folio"].sudo().search([("id", "=", folio_id)])
         if not folio_record:
@@ -845,18 +981,7 @@ class PmsFolioService(Component):
                 vals["pricelist_id"] = folio_info.pricelistId
             self.env["pms.reservation"].sudo().create(vals)
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.folio.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def create_folio(self, pms_folio_info):  # noqa: C901
         pms_property = (
             self.env["pms.property"].sudo().browse(pms_folio_info.pmsPropertyId)
@@ -1216,6 +1341,7 @@ class PmsFolioService(Component):
             else:
                 return 0
 
+    @api.private
     def compute_transactions(self, folio, transactions):
         for transaction in transactions:
             reference = folio.name + " - "
@@ -1247,11 +1373,11 @@ class PmsFolioService(Component):
                 .sudo()
                 .search(
                     [
-                        ("pms_property_id", "=", folio.pms_property_id.id),
+                        ("move_id.pms_property_id", "=", folio.pms_property_id.id),
                         ("payment_type", "=", transaction.transactionType),
                         ("folio_ids", "in", folio.id),
-                        ("ref", "ilike", reference),
-                        ("state", "=", "posted"),
+                        ("memo", "ilike", reference),
+                        ("state", "in", ("in_process", "paid")),
                         ("create_uid", "=", self.env.user.id),
                         ("journal_id", "=", journal.id),
                     ]
@@ -1293,18 +1419,7 @@ class PmsFolioService(Component):
                             ref=reference,
                         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/p/<int:folio_id>",
-                ],
-                "PATCH",
-            )
-        ],
-        input_param=Datamodel("pms.folio.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     # noqa: C901
     def update_folio(self, folio_id, pms_folio_info):
         folio_record = self.env["pms.folio"].sudo().search([("id", "=", folio_id)])
@@ -1330,28 +1445,15 @@ class PmsFolioService(Component):
     # FOLIO SERVICES---------------------------------------------------------
     # -----------------------------------------------------------------------
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:folio_id>/services",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.service.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_folio_services(self, folio_id):
         folio = self.env["pms.folio"].sudo().search([("id", "=", folio_id)])
         if not folio:
             raise MissingError(_("Folio not found"))
         pms_api_check_access(user=self.env.user, records=folio)
         result_services = []
-        PmsServiceInfo = self.env.datamodels["pms.service.info"]
         for reservation in folio.reservation_ids:
             for service in reservation.service_ids:
-                PmsServiceLineInfo = self.env.datamodels["pms.service.line.info"]
                 service_lines = []
                 for line in service.service_line_ids:
                     service_lines.append(
@@ -1383,19 +1485,7 @@ class PmsFolioService(Component):
                 )
         return result_services
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:folio_id>/mail",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.mail.info"),
-        output_param=Datamodel("pms.mail.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_folio_mail(self, folio_id, pms_mail_info):
         folio = self.env["pms.folio"].sudo().browse(folio_id)
         pms_api_check_access(user=self.env.user, records=folio)
@@ -1428,34 +1518,18 @@ class PmsFolioService(Component):
             }
         if not compose_vals:
             raise ValidationError(_("No mail template found for this mail type"))
-        values = (
-            self.env["mail.compose.message"]
-            .sudo()
-            .generate_email_for_composer(
-                template_id=compose_vals["template_id"],
-                res_ids=compose_vals["res_ids"],
-                fields=["subject", "body_html"],
-            )
+        values = pms_api_render_mail(
+            self.env["mail.template"].sudo().browse(compose_vals["template_id"]),
+            compose_vals["res_ids"],
+            ["subject", "body_html"],
         )
-        PmsMailInfo = self.env.datamodels["pms.mail.info"]
 
         return PmsMailInfo(
             bodyMail=values.get("body") or next(iter(values.values()))["body"],
             subject=values.get("subject") or next(iter(values.values()))["subject"],
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:folio_id>/send-mail",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.mail.info"),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def send_folio_mail(self, folio_id, pms_mail_info):
         folio = self.env["pms.folio"].sudo().browse(folio_id)
         pms_api_check_access(user=self.env.user, records=folio)
@@ -1492,18 +1566,7 @@ class PmsFolioService(Component):
             template.send_mail(res_id, force_send=True, email_values=email_values)
         return True
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:folio_id>/sale-lines",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.folio.sale.line.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_folio_sale_lines(self, folio_id):
         folio = self.env["pms.folio"].sudo().browse(folio_id)
         pms_api_check_access(user=self.env.user, records=folio)
@@ -1511,7 +1574,7 @@ class PmsFolioService(Component):
         if not folio:
             pass
         else:
-            PmsFolioSaleLineInfo = self.env.datamodels["pms.folio.sale.line.info"]
+            PmsFolioSaleLineInfo = PmsFolioSaleInfo
             if folio.sale_line_ids:
                 for sale_line in folio.sale_line_ids:
                     sale_lines.append(
@@ -1555,18 +1618,7 @@ class PmsFolioService(Component):
 
         return sale_lines
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:folio_id>/invoices",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.invoice.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_folio_invoices(self, folio_id):
         folio = self.env["pms.folio"].sudo().browse(folio_id)
         if not folio.exists():
@@ -1576,8 +1628,7 @@ class PmsFolioService(Component):
         if not folio:
             pass
         else:
-            PmsFolioInvoiceInfo = self.env.datamodels["pms.invoice.info"]
-            PmsInvoiceLineInfo = self.env.datamodels["pms.invoice.line.info"]
+            PmsFolioInvoiceInfo = PmsAccountInvoiceInfo
             if folio.move_ids:
                 for move in folio.move_ids:
                     move_lines = []
@@ -1679,18 +1730,7 @@ class PmsFolioService(Component):
                     )
         return invoices
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:folio_id>/invoices",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.invoice.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def create_folio_invoices(self, folio_id, invoice_info):
         # TODO: Missing payload data:
         # - date format is in invoice_info but dont save
@@ -1806,24 +1846,12 @@ class PmsFolioService(Component):
                 )
         return 0
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:folio_id>/checkin-partners",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.checkin.partner.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_folio_checkin_partners(self, folio_id):
         folio = self.env["pms.folio"].sudo().browse(folio_id)
         pms_api_check_access(user=self.env.user, records=folio)
         checkin_partners = []
         if folio:
-            PmsCheckinPartnerInfo = self.env.datamodels["pms.checkin.partner.info"]
             for checkin_partner in folio.checkin_partner_ids:
                 checkin_partners.append(
                     PmsCheckinPartnerInfo(
@@ -1892,18 +1920,7 @@ class PmsFolioService(Component):
                 )
         return checkin_partners
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:folio_id>/messages",
-                ],
-                "GET",
-            )
-        ],
-        auth="jwt_api_pms",
-        output_param=Datamodel("pms.message.info", is_list=False),
-    )
+    @api.private
     def get_folio_reservation_messages(self, folio_id):
         reservation_messages = []
         folio_messages = []
@@ -1913,9 +1930,6 @@ class PmsFolioService(Component):
             reservations = folio.reservation_ids
             user_tz = pytz.timezone(self.env.user.tz)
             for messages in reservations.message_ids:
-                PmsReservationMessageInfo = self.env.datamodels[
-                    "pms.reservation.message.info"
-                ]
                 for message in messages:
                     reservation_message_date = pytz.UTC.localize(message.date)
                     reservation_message_date = reservation_message_date.astimezone(
@@ -1946,7 +1960,6 @@ class PmsFolioService(Component):
                             ),
                         )
                     )
-            PmsFolioMessageInfo = self.env.datamodels["pms.folio.message.info"]
             for folio_message in folio.message_ids:
                 message_body = self.parse_message_body(folio_message)
                 if folio_message.message_type == "email":
@@ -1974,12 +1987,12 @@ class PmsFolioService(Component):
                         ),
                     )
                 )
-            PmsMessageInfo = self.env.datamodels["pms.message.info"]
             return PmsMessageInfo(
                 folioMessages=folio_messages,
                 reservationMessages=reservation_messages,
             )
 
+    @api.private
     def parse_message_body(self, message):
         message = message.sudo()
         message_body = ""
@@ -2021,6 +2034,7 @@ class PmsFolioService(Component):
                 )
         return message_body
 
+    @api.private
     def get_channel_origin_id(self, sale_channel_id, agency_id):
         """
         Returns the channel origin id for the given agency
@@ -2050,6 +2064,7 @@ class PmsFolioService(Component):
             return agency.sale_channel_id.id, agency.id
         return False, False
 
+    @api.private
     def get_language(self, lang_code):
         """
         Returns the language for the given language code
@@ -2059,6 +2074,7 @@ class PmsFolioService(Component):
             return lang_code
         return self.env["pms.folio"]._get_channel_lang(lang_code)
 
+    @api.private
     def get_board_service_id(
         self, pms_property_id, board_service_id=False, pricelist_id=False
     ):
@@ -2117,18 +2133,7 @@ class PmsFolioService(Component):
             )
         ) from error
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/external/<string:external_reference>",
-                ],
-                "PUT",
-            )
-        ],
-        input_param=Datamodel("pms.folio.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def update_put_external_folio(self, external_reference, pms_folio_info):
         external_app = self.env.user.pms_api_client
         log_payload = pms_folio_info
@@ -2212,18 +2217,7 @@ class PmsFolioService(Component):
             else:
                 return 0
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:folio_id>",
-                ],
-                "PUT",
-            )
-        ],
-        input_param=Datamodel("pms.folio.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def update_put_folio(self, folio_id, pms_folio_info):
         external_app = self.env.user.pms_api_client
         log_payload = pms_folio_info
@@ -2299,6 +2293,7 @@ class PmsFolioService(Component):
             else:
                 return 0
 
+    @api.private
     def update_folio_values(self, folio, pms_folio_info):  # noqa: C901
         external_app = self.env.user.pms_api_client
         folio_vals = {}
@@ -2411,6 +2406,7 @@ class PmsFolioService(Component):
         if pms_folio_info.transactions:
             self.compute_transactions(folio, pms_folio_info.transactions)
 
+    @api.private
     def normalize_payments_structure(self, pms_folio_info, folio):
         """
         This method use the OTA payment structure to normalize the structure
@@ -2440,8 +2436,9 @@ class PmsFolioService(Component):
                     if not ota_conf.pms_api_payment_journal_id:
                         raise ValidationError(
                             _(
-                                "No payment journal configured for this property for %s"
-                                % ota_conf.pms_property_id.name
+                                "No payment journal configured "
+                                "for this property for %s",
+                                ota_conf.pms_property_id.name,
                             )
                         )
                     transaction.journalId = ota_conf.pms_api_payment_journal_id.id
@@ -2488,7 +2485,7 @@ class PmsFolioService(Component):
                 )
             ):
                 journal = ota_conf.pms_api_payment_journal_id
-                pmsTransactionInfo = self.env.datamodels["pms.transaction.info"]
+                pmsTransactionInfo = PmsTransactionInfo
                 pms_folio_info.transactions = [
                     pmsTransactionInfo(
                         journalId=journal.id,
@@ -2500,6 +2497,7 @@ class PmsFolioService(Component):
                 ]
         return pms_folio_info.transactions
 
+    @api.private
     def wrapper_reservations(  # noqa: C901
         self, folio, info_reservations, folio_pricelist_id=None
     ):
@@ -2715,6 +2713,7 @@ class PmsFolioService(Component):
                 cmds.append((1, proposed_reservation.id, vals))
         return cmds
 
+    @api.private
     def wrapper_reservation_lines(
         self,
         reservation,
@@ -2770,6 +2769,7 @@ class PmsFolioService(Component):
                 )
         return cmds
 
+    @api.private
     def wrapper_reservation_services(self, info_services, services=False):
         cmds = []
         for info_service in info_services:
@@ -2806,6 +2806,7 @@ class PmsFolioService(Component):
                 )
         return cmds
 
+    @api.private
     def force_api_update_avail(
         self, pms_property_id, room_type_ids, date_from, date_to
     ):
@@ -2903,7 +2904,7 @@ class PmsFolioService(Component):
             # token when the reservation has none.
             reservation_access_token = self._get_reservation_access_token(reservation)
             reservations.append(
-                self.env.datamodels["pms.reservation.public.info"](
+                PmsReservationPublicInfo(
                     id=reservation.id,
                     roomTypeName=reservation.room_type_id.name,
                     checkinNamesCompleted=reservation_checkin_partner_names,
@@ -2960,16 +2961,7 @@ class PmsFolioService(Component):
         ]
 
     # PUBLIC ENDPOINTS
-    @restapi.method(
-        [
-            (
-                "/<int:folio_id>/precheckin/<string:token>",
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.folio.public.info", is_list=False),
-        auth="public",
-    )
+    @api.private
     def get_folio_public_info(self, folio_id, token):
         folio_record = self._get_folio_or_404(folio_id)
         # check if the folio is accessible with the provided token
@@ -3023,7 +3015,7 @@ class PmsFolioService(Component):
         folio_portal_link = self._get_folio_portal_link(folio_record)
         ine_category = folio_record.pms_property_id._get_api_ine_category()
 
-        return self.env.datamodels["pms.folio.public.info"](
+        return PmsFolioPublicInfo(
             pmsPropertyName=pms_property_name,
             pmsPropertyStreet=pms_property_street,
             pmsPropertyCity=pms_property_city,
@@ -3089,19 +3081,7 @@ class PmsFolioService(Component):
 
         return is_all_rooms_same_addr and not is_room_property_same_addr
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:folio_id>/payment-link",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.folio.payment.link.search.param", is_list=False),
-        output_param=Datamodel("pms.folio.payment.link.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_folio_payment_link(self, folio_id, folio_payment_link_search_param):
         folio = self.env["pms.folio"].sudo().browse(folio_id)
         if not folio.exists():
@@ -3110,14 +3090,13 @@ class PmsFolioService(Component):
         payment_link = self._generate_payment_link(
             folio, folio_payment_link_search_param.amount
         )
-        PmsFolioPaymentLinkInfo = self.env.datamodels["pms.folio.payment.link.info"]
         return PmsFolioPaymentLinkInfo(
             paymentLink=payment_link,
         )
 
+    @api.private
     def adjust_board_services_input(self, pms_folio_info):
         # service datamodel
-        PmsServiceInfo = self.env.datamodels["pms.service.info"]
 
         # add service to reservations which have boardServiceId and not services
         # with field isBoardService = True

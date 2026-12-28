@@ -1,35 +1,100 @@
 from collections import defaultdict
 from datetime import datetime, timedelta
+from typing import Annotated
 
-from odoo import _
+from fastapi import Depends
+
+from odoo import _, api, models
 from odoo.exceptions import MissingError, ValidationError
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import pms_api_check_access
+from ..router import legacy_route
+from ..schemas.pms_pricelist import PmsPricelistInfo, PmsPricelistSearch
+from ..schemas.pms_pricelist_item import (
+    PmsPricelistItemInfo,
+    PmsPricelistItemSearchParam,
+    PmsPricelistItemsInfo,
+)
+
+SERVICE = "pms.pricelist.service"
 
 
-class PmsPricelistService(Component):
-    _inherit = "base.rest.service"
-    _name = "pms.pricelist.service"
-    _usage = "pricelists"
-    _collection = "pms.services"
+@legacy_route("GET", ["/pricelists/"], response_model=list[PmsPricelistInfo])
+async def get_pricelists(
+    env: AuthenticatedEnv,
+    pms_search_param: Annotated[
+        PmsPricelistSearch, Depends(legacy_input(PmsPricelistSearch))
+    ],
+):
+    return env[SERVICE].get_pricelists(pms_search_param)
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.pricelist.search", is_list=False),
-        output_param=Datamodel("pms.pricelist.info", is_list=True),
-        auth="jwt_api_pms",
+
+@legacy_route(
+    "GET",
+    ["/pricelists/restricted/{pricelist_id:int}"],
+    response_model=PmsPricelistInfo,
+)
+async def get_pricelist_restricted(env: AuthenticatedEnv, pricelist_id: int):
+    return env[SERVICE].get_pricelist_restricted(pricelist_id)
+
+
+@legacy_route(
+    "GET",
+    ["/pricelists/{pricelist_id:int}/pricelist-items"],
+    response_model=list[PmsPricelistItemInfo],
+)
+async def get_pricelists_items(
+    env: AuthenticatedEnv,
+    pricelist_id: int,
+    pricelist_item_search_param: Annotated[
+        PmsPricelistItemSearchParam, Depends(legacy_input(PmsPricelistItemSearchParam))
+    ],
+):
+    return env[SERVICE].get_pricelists_items(pricelist_id, pricelist_item_search_param)
+
+
+@legacy_route("PATCH", ["/pricelists/{pricelist_id:int}/pricelist-items"])
+async def create_pricelist_item_old(
+    env: AuthenticatedEnv,
+    pricelist_id: int,
+    pms_pricelist_item_info: Annotated[
+        PmsPricelistItemsInfo, Depends(legacy_input(PmsPricelistItemsInfo))
+    ],
+):
+    return env[SERVICE].create_pricelist_item_old(pricelist_id, pms_pricelist_item_info)
+
+
+@legacy_route("PATCH", ["/pricelists/p/{pricelist_id:int}/pricelist-items"])
+async def create_pricelist_item_fix_patch(
+    env: AuthenticatedEnv,
+    pricelist_id: int,
+    pms_pricelist_item_info: Annotated[
+        PmsPricelistItemsInfo, Depends(legacy_input(PmsPricelistItemsInfo))
+    ],
+):
+    return env[SERVICE].create_pricelist_item_fix_patch(
+        pricelist_id, pms_pricelist_item_info
     )
+
+
+@legacy_route("POST", ["/pricelists/batch-changes"])
+async def update_availability_plan_rules(
+    env: AuthenticatedEnv,
+    pms_avail_plan_rules_info: Annotated[
+        PmsPricelistItemsInfo, Depends(legacy_input(PmsPricelistItemsInfo))
+    ],
+):
+    return env[SERVICE].update_availability_plan_rules(pms_avail_plan_rules_info)
+
+
+class PmsPricelistService(models.AbstractModel):
+    _name = "pms.pricelist.service"
+    _description = "Legacy PMS API service: pricelists"
+
+    @api.private
     def get_pricelists(self, pms_search_param, **args):
         domain = [
             ("is_pms_available", "=", True),
@@ -65,7 +130,6 @@ class PmsPricelistService(Component):
                 or pms_search_param.saleChannelId in p.pms_sale_channel_ids.ids
             )
         pms_api_check_access(user=self.env.user, records=pricelists)
-        PmsPricelistInfo = self.env.datamodels["pms.pricelist.info"]
         result_pricelists = []
         for pricelist in pricelists:
             result_pricelists.append(
@@ -84,22 +148,10 @@ class PmsPricelistService(Component):
             )
         return result_pricelists
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/restricted/<int:pricelist_id>",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.pricelist.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_pricelist_restricted(self, pricelist_id, **args):
         pricelist = self.env["product.pricelist"].sudo().browse(pricelist_id)
         if pricelist.exists():
-            PmsPricelistInfo = self.env.datamodels["pms.pricelist.info"]
             return PmsPricelistInfo(
                 id=pricelist.id,
                 name=pricelist.name,
@@ -115,19 +167,7 @@ class PmsPricelistService(Component):
         else:
             raise MissingError(_("Pricelist not found"))
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:pricelist_id>/pricelist-items",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.pricelist.item.search.param", is_list=False),
-        output_param=Datamodel("pms.pricelist.item.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_pricelists_items(self, pricelist_id, pricelist_item_search_param):
         pms_property = (
             self.env["pms.property"]
@@ -160,12 +200,11 @@ class PmsPricelistService(Component):
         pms_api_check_access(user=self.env.user, records=rooms)
         room_types = rooms.mapped("room_type_id")
         result = []
-        PmsPricelistItemInfo = self.env.datamodels["pms.pricelist.item.info"]
         for date in target_dates:
             products = [(product, 1, False) for product in room_types.product_id]
             date_prices = record_pricelist._compute_price_rule(
                 products=products,
-                qty=1,
+                quantity=1,
                 uom=False,
                 date=False,
                 consumption_date=date,
@@ -263,9 +302,10 @@ class PmsPricelistService(Component):
                 ppr.pms_property_id,
                 ppi.date_start_consumption
             FROM product_pricelist_item ppi
+            JOIN product_pricelist pl ON pl.id = ppi.pricelist_id
             JOIN product_pricelist_item_pms_property_rel ppr
                 ON ppr.product_pricelist_item_id = ppi.id
-            WHERE ppi.active = TRUE
+            WHERE pl.active = TRUE
               AND ppi.date_start_consumption IS NOT NULL
               AND ppi.date_start_consumption = ppi.date_end_consumption
               AND (
@@ -322,33 +362,11 @@ class PmsPricelistService(Component):
         if to_create:
             Item.create(to_create)
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:pricelist_id>/pricelist-items",
-                ],
-                "PATCH",
-            )
-        ],
-        input_param=Datamodel("pms.pricelist.items.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def create_pricelist_item_old(self, pricelist_id, pms_pricelist_item_info):
         self._create_or_update_pricelist_items(pms_pricelist_item_info)
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/p/<int:pricelist_id>/pricelist-items",
-                ],
-                "PATCH",
-            )
-        ],
-        input_param=Datamodel("pms.pricelist.items.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def create_pricelist_item_fix_patch(self, pricelist_id, pms_pricelist_item_info):
         pricelist_ids = list(
             {item.pricelistId for item in pms_pricelist_item_info.pricelistItems}
@@ -360,17 +378,6 @@ class PmsPricelistService(Component):
         else:
             self._create_or_update_pricelist_items(pms_pricelist_item_info)
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/batch-changes",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.pricelist.items.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def update_availability_plan_rules(self, pms_avail_plan_rules_info):
         self._create_or_update_pricelist_items(pms_avail_plan_rules_info)

@@ -22,8 +22,8 @@ def url_image_pms_api_rest(model, record_id, field):
         rt_image_attach.generate_access_token()
     result = (
         request.env["ir.config_parameter"].sudo().get_param("web.base.url")
-        + "/web/image/%s?access_token=%s"
-        % (rt_image_attach.id, rt_image_attach.access_token)
+        + f"/web/image/{rt_image_attach.id}"
+        f"?access_token={rt_image_attach.access_token}"
         if rt_image_attach
         else False
     )
@@ -50,9 +50,33 @@ def precheckin_share_url(env, kind, record_id, token, lang=None):
     )
 
 
+def pms_api_render_mail(template, res_ids, fields):
+    """The asked fields of the template rendered on the records, the body
+    under ``body``, as the mail composer of the previous version gave them:
+    an id gives the values of its record and a list of ids, the values of
+    each record by id."""
+    single = isinstance(res_ids, int)
+    ids = [res_ids] if single else res_ids
+    rendered = template._generate_template(ids, fields)
+    values = {}
+    for res_id in ids:
+        res_values = {
+            field: value
+            for field, value in rendered[res_id].items()
+            if field in fields and value
+        }
+        res_values["body"] = res_values.pop("body_html", "")
+        values[res_id] = res_values
+    return values[ids[0]] if single else values
+
+
 def pms_api_check_access(user, records=False):
     if not records or user.has_group("base.group_public"):
         return
+    # A payment is no longer a journal entry: its property is the one of the
+    # entry it posts.
+    if records._name == "account.payment":
+        records = records.move_id
     # Property access check
     if records._name == "pms.property":
         record_ids = records.ids

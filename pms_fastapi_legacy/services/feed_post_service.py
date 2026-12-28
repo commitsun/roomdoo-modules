@@ -1,31 +1,27 @@
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo import api, models
+
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 
 from ..pms_api_rest_utils import pms_api_check_access
+from ..router import legacy_route
+from ..schemas.feed_post import FeedPost
+
+SERVICE = "pms.feed.rss.service"
 
 
-class PmsFeedRss(Component):
-    _inherit = "base.rest.service"
+@legacy_route("GET", ["/feed-posts/"], response_model=list[FeedPost])
+async def get_feed_posts(env: AuthenticatedEnv):
+    return env[SERVICE].get_feed_posts()
+
+
+class PmsFeedRss(models.AbstractModel):
     _name = "pms.feed.rss.service"
-    _usage = "feed-posts"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: feed-posts"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("feed.post.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_feed_posts(self):
         result_rss = []
-        PmsFeedRss = self.env.datamodels["feed.post.info"]
+        PmsFeedRss = FeedPost
         posts = (
             self.env["rss.post"].sudo().search([], limit=5, order="publish_date desc")
         )

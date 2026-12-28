@@ -1,11 +1,126 @@
 from collections import defaultdict
 from datetime import datetime, timedelta
+from typing import Annotated
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from fastapi import Depends
 
+from odoo import api, models
+
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
+
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import pms_api_check_access
+from ..router import legacy_route
+from ..schemas.pms_calendar import (
+    PmsCalendarAlertsPerDay,
+    PmsCalendarDailyInvoicing,
+    PmsCalendarFreeDailyRoomsByType,
+    PmsCalendarHeaderInfo,
+    PmsCalendarHeaderSearchParam,
+    PmsCalendarPricesRulesRenderInfo,
+    PmsCalendarRenderInfo,
+    PmsCalendarSearchParam,
+    PmsCalendarSwapInfo,
+    PmsReservationUpdates,
+)
+
+SERVICE = "pms.private.service"
+
+
+@legacy_route("GET", ["/calendar/"], response_model=list[PmsCalendarRenderInfo])
+async def get_reservations_calendar(
+    env: AuthenticatedEnv,
+    calendar_search_param: Annotated[
+        PmsCalendarSearchParam, Depends(legacy_input(PmsCalendarSearchParam))
+    ],
+):
+    return env[SERVICE].get_reservations_calendar(calendar_search_param)
+
+
+@legacy_route(
+    "GET",
+    ["/calendar/calendar-prices-rules"],
+    response_model=list[PmsCalendarPricesRulesRenderInfo],
+)
+async def get_prices_rules_calendar(
+    env: AuthenticatedEnv,
+    calendar_search_param: Annotated[
+        PmsCalendarSearchParam, Depends(legacy_input(PmsCalendarSearchParam))
+    ],
+):
+    return env[SERVICE].get_prices_rules_calendar(calendar_search_param)
+
+
+@legacy_route(
+    "GET", ["/calendar/calendar-headers"], response_model=list[PmsCalendarHeaderInfo]
+)
+async def get_calendar_headers(
+    env: AuthenticatedEnv,
+    calendar_search_param: Annotated[
+        PmsCalendarHeaderSearchParam,
+        Depends(legacy_input(PmsCalendarHeaderSearchParam)),
+    ],
+):
+    return env[SERVICE].get_calendar_headers(calendar_search_param)
+
+
+@legacy_route("POST", ["/calendar/swap"])
+async def swap_reservation_slices(
+    env: AuthenticatedEnv,
+    swap_info: Annotated[
+        PmsCalendarSwapInfo, Depends(legacy_input(PmsCalendarSwapInfo))
+    ],
+):
+    return env[SERVICE].swap_reservation_slices(swap_info)
+
+
+@legacy_route(
+    "GET", ["/calendar/daily-invoicing"], response_model=list[PmsCalendarDailyInvoicing]
+)
+async def get_daily_invoincing(
+    env: AuthenticatedEnv,
+    pms_calendar_search_param: Annotated[
+        PmsCalendarSearchParam, Depends(legacy_input(PmsCalendarSearchParam))
+    ],
+):
+    return env[SERVICE].get_daily_invoincing(pms_calendar_search_param)
+
+
+@legacy_route(
+    "GET",
+    ["/calendar/free-rooms"],
+    response_model=list[PmsCalendarFreeDailyRoomsByType],
+)
+async def get_free_rooms(
+    env: AuthenticatedEnv,
+    pms_calendar_search_param: Annotated[
+        PmsCalendarSearchParam, Depends(legacy_input(PmsCalendarSearchParam))
+    ],
+):
+    return env[SERVICE].get_free_rooms(pms_calendar_search_param)
+
+
+@legacy_route(
+    "GET", ["/calendar/alerts-per-day"], response_model=list[PmsCalendarAlertsPerDay]
+)
+async def get_alerts_per_day(
+    env: AuthenticatedEnv,
+    pms_calendar_search_param: Annotated[
+        PmsCalendarSearchParam, Depends(legacy_input(PmsCalendarSearchParam))
+    ],
+):
+    return env[SERVICE].get_alerts_per_day(pms_calendar_search_param)
+
+
+@legacy_route("PATCH", ["/calendar/p/{reservation_id:int}"])
+async def update_reservation(
+    env: AuthenticatedEnv,
+    reservation_id: int,
+    reservation_lines_changes: Annotated[
+        PmsReservationUpdates, Depends(legacy_input(PmsReservationUpdates))
+    ],
+):
+    return env[SERVICE].update_reservation(reservation_id, reservation_lines_changes)
 
 
 def build_reservation_line_info(calendar_item, previous_item=False, next_item=False):
@@ -116,25 +231,11 @@ def build_restriction(item):
     return result
 
 
-class PmsCalendarService(Component):
-    _inherit = "base.rest.service"
+class PmsCalendarService(models.AbstractModel):
     _name = "pms.private.service"
-    _usage = "calendar"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: calendar"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.calendar.search.param"),
-        output_param=Datamodel("pms.calendar.render.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_reservations_calendar(self, calendar_search_param):
         pms_property = (
             self.env["pms.property"].sudo().browse(calendar_search_param.pmsPropertyId)
@@ -178,7 +279,7 @@ class PmsCalendarService(Component):
             "pending_checkin_data": "r.pending_checkin_data pending_checkin_data",
         }
         selected_fields_sql = list(selected_fields_mapper.values())
-        sql_select = "SELECT %s" % ", ".join(selected_fields_sql)
+        sql_select = f"SELECT {', '.join(selected_fields_sql)}"
         self.env.cr.execute(
             f"""
                 {sql_select}
@@ -241,7 +342,7 @@ class PmsCalendarService(Component):
             ),
         )
         result = self.env.cr.dictfetchall()
-        CalendarRenderInfo = self.env.datamodels["pms.calendar.render.info"]
+        CalendarRenderInfo = PmsCalendarRenderInfo
         last_room_id = False
         last_reservation_id = False
         index_date_last_reservation = False
@@ -311,19 +412,7 @@ class PmsCalendarService(Component):
                 last_reservation_id = False
         return response
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/calendar-prices-rules",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.calendar.search.param"),
-        output_param=Datamodel("pms.calendar.prices.rules.render.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_prices_rules_calendar(self, calendar_search_param):
         """Prices and availability rules of the room types of the property.
 
@@ -444,7 +533,9 @@ class PmsCalendarService(Component):
                     ON it.date_start_consumption = dr.date
                     AND it.date_end_consumption = dr.date
                     AND it.product_id = dr.product_id
-                    AND it.active = true
+                    AND EXISTS (SELECT 1
+                                FROM product_pricelist pl
+                                WHERE pl.id = it.pricelist_id AND pl.active)
                     AND it.pricelist_id = %s
                 AND EXISTS (SELECT 1
                             FROM product_pricelist_item_pms_property_rel relp
@@ -469,9 +560,7 @@ class PmsCalendarService(Component):
         self._apply_derived_room_type_prices(
             result, calendar_search_param.pricelistId, pms_property.id
         )
-        CalendarPricesRulesRenderInfo = self.env.datamodels[
-            "pms.calendar.prices.rules.render.info"
-        ]
+        CalendarPricesRulesRenderInfo = PmsCalendarPricesRulesRenderInfo
         last_room_type_id = False
         for _index, item in enumerate(result):
             date = {
@@ -530,13 +619,7 @@ class PmsCalendarService(Component):
         # As superuser, like the query: the access to the property is checked
         pricelist = self.env["product.pricelist"].sudo().browse(pricelist_id).exists()
         room_types = self.env["pms.room.type"].sudo()
-        # Nothing is derived while the pms module installed does not derive
-        # room type prices yet
-        if (
-            not rows
-            or not pricelist
-            or "price_base_room_type_id" not in room_types._fields
-        ):
+        if not rows or not pricelist:
             return
         room_types = room_types.browse(
             sorted({row["room_type_id"] for row in rows})
@@ -570,19 +653,7 @@ class PmsCalendarService(Component):
                 # such as a category or a global one, wins over the derivation
                 row["price_derived"] = not rule_id
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/calendar-headers",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.calendar.header.search.param"),
-        output_param=Datamodel("pms.calendar.header.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_calendar_headers(self, calendar_search_param):
         pms_property = (
             self.env["pms.property"].sudo().browse(calendar_search_param.pmsPropertyId)
@@ -656,7 +727,7 @@ class PmsCalendarService(Component):
         )
 
         result = self.env.cr.dictfetchall()
-        CalendarHeaderInfo = self.env.datamodels["pms.calendar.header.info"]
+        CalendarHeaderInfo = PmsCalendarHeaderInfo
 
         for item in result:
             response.append(
@@ -675,18 +746,7 @@ class PmsCalendarService(Component):
 
         return response
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/swap",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.calendar.swap.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def swap_reservation_slices(self, swap_info):
         reservation_lines_target = (
             self.env["pms.reservation.line"]
@@ -714,19 +774,7 @@ class PmsCalendarService(Component):
                 avoid_availability_check=True
             ).room_id = old_room_id
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/daily-invoicing",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.calendar.search.param", is_list=False),
-        output_param=Datamodel("pms.calendar.daily.invoicing", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_daily_invoincing(self, pms_calendar_search_param):
         pms_property_id = pms_calendar_search_param.pmsPropertyId
         pms_api_check_access(
@@ -778,7 +826,6 @@ class PmsCalendarService(Component):
         ]
 
         result = []
-        PmsCalendarDailyInvoicing = self.env.datamodels["pms.calendar.daily.invoicing"]
         for day in target_dates:
             night_production = next(
                 (
@@ -807,19 +854,7 @@ class PmsCalendarService(Component):
 
         return result
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/free-rooms",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.calendar.search.param", is_list=False),
-        output_param=Datamodel("pms.calendar.free.daily.rooms.by.type", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_free_rooms(self, pms_calendar_search_param):
         pms_property_id = pms_calendar_search_param.pmsPropertyId
         pms_api_check_access(
@@ -874,9 +909,6 @@ class PmsCalendarService(Component):
             }
             for room_type in room_types
         ]
-        PmsCalendarFreeDailyRoomsByType = self.env.datamodels[
-            "pms.calendar.free.daily.rooms.by.type"
-        ]
         result = []
         for day in target_dates:
             for total_room_type in total_rooms_by_room_type:
@@ -900,19 +932,7 @@ class PmsCalendarService(Component):
                 )
         return result
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/alerts-per-day",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.calendar.search.param", is_list=False),
-        output_param=Datamodel("pms.calendar.alerts.per.day", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_alerts_per_day(self, pms_calendar_search_param):
         pms_property_id = pms_calendar_search_param.pmsPropertyId
         pms_api_check_access(
@@ -940,7 +960,6 @@ class PmsCalendarService(Component):
             ),
         )
         result_sql = self.env.cr.fetchall()
-        PmsCalendarAlertsPerDay = self.env.datamodels["pms.calendar.alerts.per.day"]
         result = []
         for day in target_dates:
             overbooking_lines = next(
@@ -954,18 +973,7 @@ class PmsCalendarService(Component):
             )
         return result
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/p/<int:reservation_id>",
-                ],
-                "PATCH",
-            )
-        ],
-        input_param=Datamodel("pms.reservation.updates", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def update_reservation(self, reservation_id, reservation_lines_changes):
         if reservation_lines_changes.reservationLinesChanges:
             # TEMP: Disabled temporal date changes to avoid drag&drops errors

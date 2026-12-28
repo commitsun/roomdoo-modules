@@ -108,7 +108,9 @@ class PmsReservation(models.Model):
         res = super().action_reservation_checkout()
         for reservation in self:
             last_line = max(
-                reservation.reservation_line_ids, key=lambda l: l.date, default=False
+                reservation.reservation_line_ids,
+                key=lambda line: line.date,
+                default=False,
             )
             if last_line:
                 last_line.room_id.cleaning_status = "dirty"

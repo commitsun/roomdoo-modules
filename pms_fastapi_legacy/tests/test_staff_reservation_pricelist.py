@@ -14,13 +14,18 @@ import datetime
 
 from odoo.tests import tagged
 
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
 from odoo.addons.pms.tests.common import TestPms
+
+from ..schemas.pms_folio import PmsFolioInfo
+from ..schemas.pms_price import PmsPriceSearchParam
+from ..schemas.pms_reservation import PmsReservationInfo
+from ..schemas.pms_service import PmsServiceInfo
+from ..schemas.pms_service_line import PmsServiceLineInfo
+from .common import LegacySchemasMixin
 
 
 @tagged("post_install", "-at_install")
-class TestStaffReservationPricelist(TestPms):
+class TestStaffReservationPricelist(LegacySchemasMixin, TestPms):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -85,15 +90,11 @@ class TestStaffReservationPricelist(TestPms):
         cls.checkin = datetime.date.today() + datetime.timedelta(days=40)
         cls.checkout = cls.checkin + datetime.timedelta(days=2)
 
-    def _service(self, usage):
-        collection = _PseudoCollection("pms.services", self.env)
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
-        return work.component(usage=usage)
+    def _service(self, service):
+        return self.env[service]
 
     def _reservation_info(self, reservation_type):
-        return self.env.datamodels["pms.reservation.info"](
+        return PmsReservationInfo(
             roomTypeId=self.room_type.id,
             checkin=self.checkin.strftime("%Y-%m-%d"),
             checkout=self.checkout.strftime("%Y-%m-%d"),
@@ -115,16 +116,16 @@ class TestStaffReservationPricelist(TestPms):
         }
         if reservation_type == "out":
             values["closureReasonId"] = self.closure_reason.id
-        return self.env.datamodels["pms.folio.info"](**values)
+        return PmsFolioInfo(**values)
 
     def _create_folio(self, reservation_type, pricelist_id):
-        folio_id = self._service("folios").create_folio(
+        folio_id = self._service("pms.folio.service").create_folio(
             self._folio_info(reservation_type, pricelist_id)
         )
         return self.env["pms.folio"].browse(folio_id)
 
     def _price_param(self, pricelist_id, date_to=None):
-        return self.env.datamodels["pms.price.search.param"](
+        return PmsPriceSearchParam(
             dateFrom=self.checkin.strftime("%Y-%m-%d"),
             dateTo=(date_to or self.checkin).strftime("%Y-%m-%d"),
             pmsPropertyId=self.pms_property1.id,
@@ -161,7 +162,7 @@ class TestStaffReservationPricelist(TestPms):
         folio = self._create_folio("staff", self.other_pricelist.id)
         existing = folio.reservation_ids
         # ACT
-        self._service("folios").create_folio_reservations(
+        self._service("pms.folio.service").create_folio_reservations(
             folio.id, self._folio_info("staff", 0)
         )
         # ASSERT: only the added reservation (the union of all pricelists of
@@ -179,8 +180,8 @@ class TestStaffReservationPricelist(TestPms):
         # ARRANGE
         folio = self._create_folio("staff", self.other_pricelist.id)
         # ACT: a PATCH that resends the 0 of the booking engine
-        self._service("folios").update_folio(
-            folio.id, self.env.datamodels["pms.folio.info"](pricelistId=0)
+        self._service("pms.folio.service").update_folio(
+            folio.id, PmsFolioInfo(pricelistId=0)
         )
         # ASSERT
         self.assertEqual(folio.pricelist_id, self.other_pricelist)
@@ -190,10 +191,14 @@ class TestStaffReservationPricelist(TestPms):
         # ARRANGE: the case reported from the front (adding breakfast to an
         # invitation created without choosing a rate)
         reservation = self._create_folio("staff", 0).reservation_ids
-        price = self._service("prices").get_prices(self._price_param(None))[0].price
-        service_info = self.env.datamodels["pms.service.info"]
-        line_info = self.env.datamodels["pms.service.line.info"]
-        services = self._service("reservations")
+        price = (
+            self._service("pms.price.service")
+            .get_prices(self._price_param(None))[0]
+            .price
+        )
+        service_info = PmsServiceInfo
+        line_info = PmsServiceLineInfo
+        services = self._service("pms.reservation.service")
         # ACT: as the front sends it (lines with the price it was given)...
         with_lines = services.create_reservation_service(
             reservation.id,
@@ -228,7 +233,7 @@ class TestStaffReservationPricelist(TestPms):
         )
 
     def test_price_search_param_accepts_empty_pricelist(self):
-        param_model = self.env.datamodels["pms.price.search.param"]
+        param_model = PmsPriceSearchParam
         common = {
             "dateFrom": self.checkin.strftime("%Y-%m-%d"),
             "dateTo": self.checkin.strftime("%Y-%m-%d"),
@@ -237,15 +242,19 @@ class TestStaffReservationPricelist(TestPms):
         }
         # Query strings carry the literal text "null", or nothing at all
         self.assertIsNone(
-            param_model.load(dict(common, pricelistId="null")).pricelistId
+            param_model.model_validate(dict(common, pricelistId="null")).pricelistId
         )
-        self.assertIsNone(param_model.load(dict(common, pricelistId="")).pricelistId)
-        self.assertIsNone(param_model.load(common).pricelistId)
-        self.assertEqual(param_model.load(dict(common, pricelistId="5")).pricelistId, 5)
+        self.assertIsNone(
+            param_model.model_validate(dict(common, pricelistId="")).pricelistId
+        )
+        self.assertIsNone(param_model.model_validate(common).pricelistId)
+        self.assertEqual(
+            param_model.model_validate(dict(common, pricelistId="5")).pricelistId, 5
+        )
 
     def test_prices_without_pricelist_use_property_pricelist(self):
         # ACT
-        prices = self._service("prices").get_prices(
+        prices = self._service("pms.price.service").get_prices(
             self._price_param(None, date_to=self.checkout)
         )
         # ASSERT: one price per date, from the property pricelist rule (7),
@@ -255,7 +264,7 @@ class TestStaffReservationPricelist(TestPms):
     def test_prices_with_pricelist_use_it(self):
         # Guard (passes without the fix too): other_pricelist has no rule for
         # the service, so it prices it at its list price
-        prices = self._service("prices").get_prices(
+        prices = self._service("pms.price.service").get_prices(
             self._price_param(self.other_pricelist.id)
         )
         self.assertEqual([price.price for price in prices], [10.0])

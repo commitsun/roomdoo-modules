@@ -1,34 +1,48 @@
 from datetime import datetime, timedelta
+from typing import Annotated
 
-from odoo import _, fields
+from fastapi import Depends
+
+from odoo import _, api, fields, models
 from odoo.exceptions import MissingError
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import pms_api_check_access
+from ..router import legacy_route
+from ..schemas.pms_avail import PmsAvailInfo, PmsAvailInfoRoomType, PmsAvailSearchParam
+
+SERVICE = "pms.avail.service"
 
 
-class PmsAvailService(Component):
-    _inherit = "base.rest.service"
+@legacy_route("GET", ["/avails/"], response_model=list[PmsAvailInfo])
+async def get_avails(
+    env: AuthenticatedEnv,
+    avails_search_param: Annotated[
+        PmsAvailSearchParam, Depends(legacy_input(PmsAvailSearchParam))
+    ],
+):
+    return env[SERVICE].get_avails(avails_search_param)
+
+
+@legacy_route(
+    "GET", ["/avails/count-avail-rooms"], response_model=list[PmsAvailInfoRoomType]
+)
+async def get_count_avail_rooms(
+    env: AuthenticatedEnv,
+    avails_search_param: Annotated[
+        PmsAvailSearchParam, Depends(legacy_input(PmsAvailSearchParam))
+    ],
+):
+    return env[SERVICE].get_count_avail_rooms(avails_search_param)
+
+
+class PmsAvailService(models.AbstractModel):
     _name = "pms.avail.service"
-    _usage = "avails"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: avails"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.avail.search.param"),
-        output_param=Datamodel("pms.avail.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_avails(self, avails_search_param):
         if not (
             avails_search_param.availabilityFrom
@@ -42,7 +56,6 @@ class PmsAvailService(Component):
             self.env["pms.property"].sudo().browse(avails_search_param.pmsPropertyId)
         )
         pms_api_check_access(user=self.env.user, records=pms_property)
-        PmsAvailInfo = self.env.datamodels["pms.avail.info"]
         result_avails = []
         date_from = fields.Date.from_string(avails_search_param.availabilityFrom)
         date_to = fields.Date.from_string(avails_search_param.availabilityTo)
@@ -67,19 +80,7 @@ class PmsAvailService(Component):
             )
         return result_avails
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/count-avail-rooms",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.avail.search.param"),
-        output_param=Datamodel("pms.avail.info.room.type", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_count_avail_rooms(self, avails_search_param):
         domain = []
         room_type_dict = {}
@@ -127,7 +128,6 @@ class PmsAvailService(Component):
                 room_type_dict[room_type.id] = pms_property.availability
 
         result_rooms = []
-        PmsAvailInfoRoomType = self.env.datamodels["pms.avail.info.room.type"]
         for room_type_id, count in room_type_dict.items():
             result_rooms.append(
                 PmsAvailInfoRoomType(

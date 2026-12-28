@@ -1,17 +1,125 @@
 import re
 from datetime import date, datetime, timedelta
+from typing import Annotated
 
 import werkzeug.exceptions
+from fastapi import Depends
 
-from odoo import _
+from odoo import _, api, models
 from odoo.exceptions import MissingError, UserError, ValidationError
-from odoo.osv import expression
+from odoo.fields import Domain
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv, PublicEnv
 
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import pms_api_check_access
+from ..router import legacy_route
+from ..schemas.pms_checkin_partner import PmsCheckinPartnerInfo
+from ..schemas.pms_invoice import PmsAccountInvoiceInfo
+from ..schemas.pms_invoice_line import PmsInvoiceLineInfo
+from ..schemas.pms_partner import (
+    PmsPartnerInfo,
+    PmsPartnerResults,
+    PmsPartnerSearchParam,
+)
+from ..schemas.pms_transaction import PmsTransactionInfo
+
+SERVICE = "pms.partner.service"
+
+
+@legacy_route("GET", ["/partners/"], response_model=PmsPartnerResults)
+async def get_partners(
+    env: AuthenticatedEnv,
+    pms_partner_search_params: Annotated[
+        PmsPartnerSearchParam, Depends(legacy_input(PmsPartnerSearchParam))
+    ],
+):
+    return env[SERVICE].get_partners(pms_partner_search_params)
+
+
+@legacy_route("POST", ["/partners/"])
+async def create_partner(
+    env: AuthenticatedEnv,
+    partner_info: Annotated[PmsPartnerInfo, Depends(legacy_input(PmsPartnerInfo))],
+):
+    return env[SERVICE].create_partner(partner_info)
+
+
+@legacy_route("PATCH", ["/partners/p/{partner_id:int}"])
+async def write_partner(
+    env: AuthenticatedEnv,
+    partner_id: int,
+    partner_info: Annotated[PmsPartnerInfo, Depends(legacy_input(PmsPartnerInfo))],
+):
+    return env[SERVICE].write_partner(partner_id, partner_info)
+
+
+@legacy_route(
+    "GET",
+    ["/partners/{partner_id:int}/payments"],
+    response_model=list[PmsTransactionInfo],
+)
+async def get_partner_payments(env: AuthenticatedEnv, partner_id: int):
+    return env[SERVICE].get_partner_payments(partner_id)
+
+
+@legacy_route(
+    "GET",
+    ["/partners/{partner_id:int}/invoices"],
+    response_model=list[PmsAccountInvoiceInfo],
+)
+async def get_partner_invoices(env: AuthenticatedEnv, partner_id: int):
+    return env[SERVICE].get_partner_invoices(partner_id)
+
+
+@legacy_route(
+    "GET", ["/partners/vat_number/{vat_number}/"], response_model=PmsPartnerInfo
+)
+async def get_partner_by_vat_number(env: AuthenticatedEnv, vat_number: str):
+    return env[SERVICE].get_partner_by_vat_number(vat_number)
+
+
+@legacy_route(
+    "GET",
+    ["/partners/{documentType}/{documentNumber}"],
+    response_model=list[PmsPartnerInfo],
+)
+async def get_checkin_partner_by_partner_doc_number(
+    env: AuthenticatedEnv, documentType: str, documentNumber: str
+):
+    return env[SERVICE].get_checkin_partner_by_partner_doc_number(
+        documentType, documentNumber
+    )
+
+
+@legacy_route(
+    "GET",
+    [
+        "/partners/check-doc-number/{document_number}/{document_type_id:int}/{country_id:int}"
+    ],
+)
+async def check_document_number(
+    env: PublicEnv, document_number: str, document_type_id: int, country_id: int
+):
+    return env[SERVICE].check_document_number(
+        document_number, document_type_id, country_id
+    )
+
+
+@legacy_route("PATCH", ["/partners/p/{partner_id:int}/deactivate"])
+async def deactivate_partner(env: AuthenticatedEnv, partner_id: int):
+    return env[SERVICE].deactivate_partner(partner_id)
+
+
+@legacy_route("PATCH", ["/partners/p/{partner_id:int}/activate"])
+async def activate_partner(env: AuthenticatedEnv, partner_id: int):
+    return env[SERVICE].activate_partner(partner_id)
+
+
+@legacy_route("GET", ["/partners/{partner_id:int}"], response_model=PmsPartnerInfo)
+async def get_partner(env: AuthenticatedEnv, partner_id: int):
+    return env[SERVICE].get_partner(partner_id)
+
 
 _ref_vat = {
     "al": "J91402501L",
@@ -67,25 +175,11 @@ _ref_vat = {
 }
 
 
-class PmsPartnerService(Component):
-    _inherit = "base.rest.service"
+class PmsPartnerService(models.AbstractModel):
     _name = "pms.partner.service"
-    _usage = "partners"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: partners"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.partner.search.param", is_list=False),
-        output_param=Datamodel("pms.partner.results", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     # flake8: noqa: C901
     def get_partners(self, pms_partner_search_params):
         result_partners = []
@@ -194,18 +288,16 @@ class PmsPartnerService(Component):
             )
             if document_partner_ids:
                 subdomains.append([("id", "in", document_partner_ids)])
-            domain_partner_search_field = expression.OR(subdomains)
-            domain = expression.AND([domain, domain_partner_search_field])
+            domain_partner_search_field = Domain.OR(subdomains)
+            domain = Domain.AND([domain, domain_partner_search_field])
         allowed_company_ids = self.env.user.company_ids.ids
-        company_domain = expression.OR(
+        company_domain = Domain.OR(
             [
                 [("company_id", "=", False)],
                 [("company_id", "in", allowed_company_ids)],
             ]
         )
-        domain = expression.AND([[("type", "!=", "residence")], domain, company_domain])
-        PmsPartnerResults = self.env.datamodels["pms.partner.results"]
-        PmsPartnerInfo = self.env.datamodels["pms.partner.info"]
+        domain = Domain.AND([[("type", "!=", "residence")], domain, company_domain])
         total_partners = self.env["res.partner"].sudo().search_count(domain)
         partners = (
             self.env["res.partner"]
@@ -235,7 +327,6 @@ class PmsPartnerService(Component):
             document_type = False
             document_support_number = False
             document_country_id = False
-            document_expedition_date = False
             if partner.id_numbers:
                 doc_record = partner.id_numbers[0]
             if doc_record:
@@ -246,10 +337,6 @@ class PmsPartnerService(Component):
                 document_support_number = doc_record._get_api_support_number()
                 if doc_record.country_id:
                     document_country_id = doc_record.country_id.id
-                if doc_record.valid_from:
-                    document_expedition_date = datetime.combine(
-                        doc_record.valid_from, datetime.min.time()
-                    ).isoformat()
             result_partners.append(
                 PmsPartnerInfo(
                     id=partner.id,
@@ -305,9 +392,6 @@ class PmsPartnerService(Component):
                     if document_country_id
                     else None,
                     **partner._get_api_fiscal_document_values(),
-                    # documentExpeditionDate=document_expedition_date
-                    # if document_expedition_date
-                    # else None,
                     comment=partner.comment if partner.comment else None,
                     language=partner.lang if partner.lang else None,
                     userId=partner.user_id if partner.user_id else None,
@@ -361,35 +445,13 @@ class PmsPartnerService(Component):
         )
         return [r[0] for r in self.env.cr.fetchall()]
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.partner.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def create_partner(self, partner_info):
         vals = self.mapping_partner_values(partner_info)
         partner = self.env["res.partner"].sudo().create(vals)
         return partner.id
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/p/<int:partner_id>",
-                ],
-                "PATCH",
-            )
-        ],
-        input_param=Datamodel("pms.partner.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def write_partner(self, partner_id, partner_info):
         partner = self.env["res.partner"].sudo().browse(partner_id).exists()
         pms_api_check_access(user=self.env.user, records=partner)
@@ -425,18 +487,7 @@ class PmsPartnerService(Component):
         ):
             raise werkzeug.exceptions.Forbidden()
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:partner_id>/payments",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.transaction.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_partner_payments(self, partner_id):
         partnerPayments = (
             self.env["account.payment"]
@@ -444,16 +495,20 @@ class PmsPartnerService(Component):
             .search(
                 [
                     ("partner_id", "=", partner_id),
-                    ("pms_property_id", "in", self.env.user.pms_property_ids.ids),
+                    (
+                        "move_id.pms_property_id",
+                        "in",
+                        self.env.user.pms_property_ids.ids,
+                    ),
                 ]
             )
         )
         pms_api_check_access(user=self.env.user, records=partnerPayments)
-        PmsTransactiontInfo = self.env.datamodels["pms.transaction.info"]
+        PmsTransactiontInfo = PmsTransactionInfo
         payments = []
         for payment in partnerPayments:
             destination_journal_id = False
-            if payment.is_internal_transfer:
+            if payment.paired_internal_transfer_payment_id:
                 destination_journal_id = (
                     payment.pms_api_counterpart_payment_id.journal_id.id
                 )
@@ -472,7 +527,7 @@ class PmsPartnerService(Component):
                     folioId=payment.folio_ids[0].id if payment.folio_ids else None,
                     partnerId=payment.partner_id.id if payment.partner_id else None,
                     partnerName=payment.partner_id.name if payment.partner_id else None,
-                    reference=payment.ref if payment.ref else None,
+                    reference=payment.memo if payment.memo else None,
                     paymentReference=payment.payment_reference or "",
                     createUid=payment.create_uid.id if payment.create_uid else None,
                     transactionType=payment.pms_api_transaction_type or None,
@@ -484,18 +539,7 @@ class PmsPartnerService(Component):
             )
         return payments
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:partner_id>/invoices",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.invoice.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_partner_invoices(self, partner_id):
         partnerInvoices = (
             self.env["account.move"]
@@ -510,8 +554,7 @@ class PmsPartnerService(Component):
         )
         pms_api_check_access(user=self.env.user, records=partnerInvoices)
         invoices = []
-        PmsFolioInvoiceInfo = self.env.datamodels["pms.invoice.info"]
-        PmsInvoiceLineInfo = self.env.datamodels["pms.invoice.line.info"]
+        PmsFolioInvoiceInfo = PmsAccountInvoiceInfo
         if partnerInvoices:
             for move in partnerInvoices:
                 move_lines = []
@@ -603,18 +646,7 @@ class PmsPartnerService(Component):
 
         return invoices
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/vat_number/<string:vat_number>/",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.partner.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_partner_by_vat_number(self, vat_number):
         partner = (
             self.env["res.partner"]
@@ -624,7 +656,7 @@ class PmsPartnerService(Component):
                 limit=1,
             )
         )
-        PmsPartnerService = self.env.datamodels["pms.partner.info"]
+        PmsPartnerService = PmsPartnerInfo
         if not partner:
             return PmsPartnerService()
         return PmsPartnerService(
@@ -715,18 +747,7 @@ class PmsPartnerService(Component):
             tagIds=partner.category_id.ids if partner.category_id else [],
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<string:documentType>/<string:documentNumber>",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.partner.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_checkin_partner_by_partner_doc_number(self, document_type, document_number):
         doc_type = (
             self.env["res.partner.id_category"]
@@ -755,7 +776,6 @@ class PmsPartnerService(Component):
             doc_record = partner.id_numbers.filtered(
                 lambda doc: doc.category_id.id == doc_type.id
             )
-            PmsCheckinPartnerInfo = self.env.datamodels["pms.checkin.partner.info"]
             partners.append(
                 PmsCheckinPartnerInfo(
                     partnerId=partner.id or None,
@@ -790,18 +810,7 @@ class PmsPartnerService(Component):
             )
         return partners
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/check-doc-number/<string:document_number>/"
-                    "<int:document_type_id>/<int:country_id>",
-                ],
-                "GET",
-            )
-        ],
-        auth="public",
-    )
+    @api.private
     # REVIEW: create a new datamodel and service for documents?
     def check_document_number(self, document_number, document_type_id, country_id):
         error_mens = False
@@ -826,7 +835,7 @@ class PmsPartnerService(Component):
             error_mens = str(e)
         if document_type.code == "D":
             Partner = self.env["res.partner"]
-            error = not Partner.simple_vat_check(
+            error = not Partner._check_vat_number(
                 country_code=country.code,
                 vat_number=document_number,
             )
@@ -837,31 +846,11 @@ class PmsPartnerService(Component):
         if error_mens:
             raise ValidationError(error_mens)
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/p/<int:partner_id>/deactivate",
-                ],
-                "PATCH",
-            )
-        ],
-        auth="jwt_api_pms",
-    )
+    @api.private
     def deactivate_partner(self, partner_id):
         self.env["res.partner"].sudo().browse(partner_id).active = False
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/p/<int:partner_id>/activate",
-                ],
-                "PATCH",
-            )
-        ],
-        auth="jwt_api_pms",
-    )
+    @api.private
     def activate_partner(self, partner_id):
         partner = self.env["res.partner"].sudo().browse(partner_id)
         if not partner.exists():
@@ -869,20 +858,8 @@ class PmsPartnerService(Component):
         pms_api_check_access(user=self.env.user, records=partner)
         partner.active = True
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:partner_id>",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.partner.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_partner(self, partner_id):
-        PmsPartnerInfo = self.env.datamodels["pms.partner.info"]
         partner = self.env["res.partner"].sudo().browse(partner_id)
         if not partner:
             return PmsPartnerInfo()
@@ -964,6 +941,7 @@ class PmsPartnerService(Component):
                 else None,
             )
 
+    @api.private
     def mapping_partner_values(self, pms_partner_info):
         vals = dict()
         partner_fields = {
@@ -1017,7 +995,7 @@ class PmsPartnerService(Component):
     def _get_vat_number_domain(self, number):
         """Return the domain of the contacts whose tax or document number
         matches ``number``."""
-        return expression.OR(
+        return Domain.OR(
             [
                 [(field_name, "ilike", number)]
                 for field_name in self.env["res.partner"]._get_api_vat_search_fields()

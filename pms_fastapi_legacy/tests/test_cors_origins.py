@@ -19,6 +19,8 @@ from odoo import http
 from odoo.tests import HttpCase, TransactionCase, tagged
 from odoo.tools import mute_logger
 
+from odoo.addons.fastapi.pools import fastapi_app_pool
+
 APP = "https://app.example.com"
 OTHER = "https://other.example.com"
 UNLISTED = "https://unlisted.example.com"
@@ -53,7 +55,7 @@ def vary(headers):
 
 
 @contextmanager
-def fake_request(env, origin, routing_type="restapi"):
+def fake_request(env, origin, routing_type="fastapi"):
     """The bits of a request the CORS headers are built from."""
     request = SimpleNamespace(
         env=env,
@@ -120,22 +122,10 @@ class TestAllowedOrigins(TransactionCase):
             headers = dict(self.env["ir.http"]._pms_api_rest_cors_headers())
         self.assertEqual(headers["Access-Control-Allow-Origin"], OTHER)
 
-    def test_vary_keeps_what_the_answer_already_varied_on(self):
-        set_origins(self.env, APP, OTHER)
-        rule = SimpleNamespace(rule="/api/countries")
-        with fake_request(self.env, OTHER) as request:
-            headers = request.future_response.headers
-            headers.set("Vary", "Accept-Language")
-
-            self.env["ir.http"]._pms_api_rest_set_cors_headers(rule)
-
-        self.assertEqual(headers.get("Access-Control-Allow-Origin"), OTHER)
-        self.assertEqual(headers.get("Vary"), "Accept-Language, Origin")
-
     def test_an_error_keeps_its_own_vary(self):
         set_origins(self.env, APP, OTHER)
         response = http.Response(status=500, headers={"Vary": "Accept-Language"})
-        with fake_request(self.env, OTHER, routing_type="fastapi"):
+        with fake_request(self.env, OTHER):
             self.env["ir.http"]._pms_api_rest_authorise_error(response)
 
         self.assertEqual(response.headers.get("Access-Control-Allow-Origin"), OTHER)
@@ -164,7 +154,7 @@ class TestAllowedOrigins(TransactionCase):
         response = http.Response(status=500)
         broken = InFailedSqlTransaction("current transaction is aborted")
         with (
-            fake_request(self.env, OTHER, routing_type="fastapi"),
+            fake_request(self.env, OTHER),
             patch.object(
                 type(self.env["ir.http"]), "_pms_api_rest_allowed_origins"
             ) as allowed_origins,
@@ -179,12 +169,23 @@ class TestAllowedOrigins(TransactionCase):
 
 @tagged("post_install", "-at_install")
 class TestRestCorsOrigins(HttpCase):
+    """Preflights and successful answers get their headers from the CORS
+    handling of the app, and errors from Odoo, which answers them."""
+
     def setUp(self):
         super().setUp()
         # A request without a session only reaches a database when the server
         # has a single one.
         self.authenticate(None, None)
-        set_origins(self.env, APP, OTHER)
+        self._set_origins(APP, OTHER)
+        self.addCleanup(fastapi_app_pool.invalidate, self.env)
+
+    def _set_origins(self, app_url, extra_origins=None):
+        set_origins(self.env, app_url, extra_origins)
+        # The origins are read when the app is built, and apps are pooled: a
+        # parameter change reaches the pool through the registry signaling,
+        # which does not run in tests.
+        fastapi_app_pool.invalidate(self.env)
 
     def _preflight(self, origin):
         # What a client authenticating with a bearer token asks for.
@@ -220,7 +221,7 @@ class TestRestCorsOrigins(HttpCase):
     def test_a_preflight_from_an_extra_origin_is_answered_with_it(self):
         response = self._preflight(OTHER)
 
-        self.assertEqual(response.status_code, 204)
+        self.assertEqual(response.status_code, 200, response.text)
         self.assertAllows(response, OTHER)
         self.assertVariesOnOrigin(response)
         self.assertLetsTheRequestThrough(response)
@@ -228,25 +229,26 @@ class TestRestCorsOrigins(HttpCase):
     def test_a_preflight_from_the_app_is_answered_with_it(self):
         response = self._preflight(APP)
 
-        self.assertEqual(response.status_code, 204)
+        self.assertEqual(response.status_code, 200, response.text)
         self.assertAllows(response, APP)
         self.assertVariesOnOrigin(response)
 
-    @mute_logger("odoo.addons.base_rest.http")
-    def test_any_other_origin_keeps_getting_the_app(self):
-        for origin in (UNLISTED, "null"):
+    @mute_logger("odoo.http")
+    def test_any_other_origin_is_refused(self):
+        for origin in (UNLISTED, *NEAR_MISSES):
             with self.subTest(origin=origin):
                 preflight = self._preflight(origin)
+                answer = self._call("/api/countries", origin)
                 error = self._call("/api/users/current", origin)
 
-                self.assertEqual(preflight.status_code, 204)
+                self.assertEqual(preflight.status_code, 400)
+                self.assertEqual(answer.status_code, 200)
+                for response in (preflight, answer):
+                    self.assertNotIn("Access-Control-Allow-Origin", response.headers)
+                # An error names the app, which the browser refuses as well.
                 self.assertGreaterEqual(error.status_code, 400)
-                for response in (preflight, error):
-                    self.assertAllows(response, APP)
-                    self.assertVariesOnOrigin(response)
-        response = self._call("/api/countries", None)
-        self.assertAllows(response, APP)
-        self.assertVariesOnOrigin(response)
+                self.assertAllows(error, APP)
+                self.assertVariesOnOrigin(error)
 
     def test_an_answer_to_an_extra_origin_names_it(self):
         response = self._call("/api/countries", OTHER)
@@ -255,7 +257,7 @@ class TestRestCorsOrigins(HttpCase):
         self.assertAllows(response, OTHER)
         self.assertVariesOnOrigin(response)
 
-    @mute_logger("odoo.addons.base_rest.http")
+    @mute_logger("odoo.http")
     def test_an_error_for_an_extra_origin_names_it(self):
         response = self._call("/api/users/current", OTHER)
 
@@ -263,14 +265,14 @@ class TestRestCorsOrigins(HttpCase):
         self.assertAllows(response, OTHER)
         self.assertVariesOnOrigin(response)
 
-    @mute_logger("odoo.addons.base_rest.http")
-    def test_an_error_after_the_answer_got_its_headers_names_the_origin_once(self):
-        # A body that is not JSON is refused once the route has matched and
-        # the headers of the answer are written; the error answer must neither
-        # lose them nor repeat them. A repeated header would come back joined
-        # into a single value here, which the comparison would catch.
-        response = self.opener.get(
-            self.base_url() + "/api/countries",
+    @mute_logger("odoo.http")
+    def test_an_error_raised_inside_the_app_names_the_origin_once(self):
+        # A body that is not JSON is refused once the route has matched, inside
+        # the app; the error answer must neither lose the headers nor repeat
+        # them. A repeated header would come back joined into a single value
+        # here, which the comparison would catch.
+        response = self.opener.post(
+            self.base_url() + "/api/login",
             data="{",
             headers={"Origin": OTHER, "Content-Type": "application/json"},
             timeout=12,
@@ -281,24 +283,29 @@ class TestRestCorsOrigins(HttpCase):
         self.assertVariesOnOrigin(response)
 
     def test_without_extra_origins_only_the_app_is_answered(self):
-        set_origins(self.env, APP)
+        self._set_origins(APP)
 
-        self.assertAllows(self._preflight(OTHER), APP)
-        self.assertAllows(self._call("/api/countries", OTHER), APP)
+        self.assertNotIn("Access-Control-Allow-Origin", self._preflight(OTHER).headers)
+        self.assertNotIn(
+            "Access-Control-Allow-Origin",
+            self._call("/api/countries", OTHER).headers,
+        )
+        self.assertAllows(self._preflight(APP), APP)
 
-    @mute_logger("odoo.addons.base_rest.http")
+    @mute_logger("odoo.http")
     def test_without_an_app_url_extra_origins_change_nothing(self):
-        # Nothing is written then: Odoo's own "*" stays, without credentials,
-        # and an error names no origin, as before.
+        # Any origin is answered then, without credentials, and an error names
+        # no origin, as before. Only the errors leave the cache alone: the
+        # CORS handling of the app varies its answers on the origin anyway.
         for app_url in NO_APP_URLS:
             with self.subTest(app_url=app_url):
-                set_origins(self.env, app_url, OTHER)
+                self._set_origins(app_url, OTHER)
 
                 preflight = self._preflight(OTHER)
                 answer = self._call("/api/countries", OTHER)
                 error = self._call("/api/users/current", OTHER)
 
-                self.assertEqual(preflight.status_code, 204)
+                self.assertEqual(preflight.status_code, 200)
                 self.assertEqual(answer.status_code, 200)
                 self.assertGreaterEqual(error.status_code, 400)
                 for response in (preflight, answer):
@@ -310,4 +317,4 @@ class TestRestCorsOrigins(HttpCase):
                     self.assertNotIn(
                         "Access-Control-Allow-Credentials", response.headers
                     )
-                    self.assertNotIn("origin", vary(response.headers))
+                self.assertNotIn("origin", vary(error.headers))

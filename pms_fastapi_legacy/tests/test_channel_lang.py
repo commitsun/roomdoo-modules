@@ -10,12 +10,12 @@ modification (``create_folio_vals``).
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
+from ..schemas.pms_folio import PmsFolioInfo
+from .common import LegacySchemasMixin
 
 
 @tagged("post_install", "-at_install")
-class TestChannelLang(TransactionCase):
+class TestChannelLang(LegacySchemasMixin, TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -40,11 +40,7 @@ class TestChannelLang(TransactionCase):
 
     def _folio_service(self, user):
         env = self.env(user=user)
-        collection = _PseudoCollection("pms.services", env)
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
-        return work.component(usage="folios")
+        return env["pms.folio.service"]
 
     def test_without_parameter_iso_code_owner_wins(self):
         self.assertEqual(self.env["pms.folio"]._get_channel_lang("en"), "en_US")
@@ -79,11 +75,11 @@ class TestChannelLang(TransactionCase):
 
     def test_update_folio_language(self):
         self._set_param("en", "en_GB")
-        folio_info = self.env.datamodels["pms.folio.info"](language="en")
+        folio_info = PmsFolioInfo(language="en")
         folio_vals = self.env["pms.folio"].create_folio_vals(False, folio_info)
         self.assertEqual(folio_vals.get("lang"), "en_GB")
 
     def test_update_folio_language_code_is_kept(self):
-        folio_info = self.env.datamodels["pms.folio.info"](language="es_ES")
+        folio_info = PmsFolioInfo(language="es_ES")
         folio_vals = self.env["pms.folio"].create_folio_vals(False, folio_info)
         self.assertEqual(folio_vals.get("lang"), "es_ES")

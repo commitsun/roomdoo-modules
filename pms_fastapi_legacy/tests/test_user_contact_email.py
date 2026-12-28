@@ -15,13 +15,14 @@ from odoo import Command
 from odoo.tests import HttpCase, tagged
 from odoo.tools import mute_logger
 
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
 from odoo.addons.pms.tests.common import TestPms
+
+from ..schemas.pms_checkin_partner import PmsCheckinPartnerInfo
+from .common import LegacySchemasMixin
 
 
 @tagged("post_install", "-at_install")
-class TestUserContactEmail(TestPms, HttpCase):
+class TestUserContactEmail(LegacySchemasMixin, TestPms, HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -31,7 +32,7 @@ class TestUserContactEmail(TestPms, HttpCase):
                 "name": "Customer",
                 "login": "customer@example.org",
                 "email": "customer@example.org",
-                "groups_id": [Command.set([cls.env.ref("base.group_portal").id])],
+                "group_ids": [Command.set([cls.env.ref("base.group_portal").id])],
             }
         )
         staff = {
@@ -46,7 +47,7 @@ class TestUserContactEmail(TestPms, HttpCase):
                 name="Receptionist",
                 login="receptionist@example.org",
                 email="receptionist@example.org",
-                groups_id=[Command.set([cls.env.ref("base.group_user").id])],
+                group_ids=[Command.set([cls.env.ref("base.group_user").id])],
             )
         )
         cls.access_manager = users.create(
@@ -55,7 +56,7 @@ class TestUserContactEmail(TestPms, HttpCase):
                 name="Access Manager",
                 login="access.manager@example.org",
                 email="access.manager@example.org",
-                groups_id=[
+                group_ids=[
                     Command.set(
                         [
                             cls.env.ref("base.group_user").id,
@@ -106,20 +107,16 @@ class TestUserContactEmail(TestPms, HttpCase):
             )
         cls.reservation, cls.other_reservation = reservations
 
-    def _service(self, usage, caller):
-        collection = _PseudoCollection("pms.services", self.env(user=caller))
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
-        return work.component(usage=usage)
+    def _service(self, service, caller):
+        return self.env(user=caller)[service]
 
     def _checkin_info(self, **values):
-        return self.env.datamodels["pms.checkin.partner.info"](**values)
+        return PmsCheckinPartnerInfo(**values)
 
     # Contacts of the API
 
     def test_nobody_else_sets_a_new_email_on_a_users_contact(self):
-        partners = self._service("partners", self.receptionist)
+        partners = self._service("pms.partner.service", self.receptionist)
         for user in (self.customer, self.access_manager):
             with self.subTest(user=user.login):
                 with self.assertRaises(werkzeug.exceptions.Forbidden):
@@ -129,14 +126,14 @@ class TestUserContactEmail(TestPms, HttpCase):
 
     def test_the_rule_also_covers_archived_users(self):
         self.customer.active = False
-        partners = self._service("partners", self.receptionist)
+        partners = self._service("pms.partner.service", self.receptionist)
         with self.assertRaises(werkzeug.exceptions.Forbidden):
             partners._check_user_partner_email_change(
                 self.customer.partner_id, {"email": "taken@example.org"}
             )
 
     def test_contacts_without_user_and_unchanged_emails_are_free(self):
-        partners = self._service("partners", self.receptionist)
+        partners = self._service("pms.partner.service", self.receptionist)
         partners._check_user_partner_email_change(
             self.guest, {"email": "moved@example.org"}
         )
@@ -148,23 +145,27 @@ class TestUserContactEmail(TestPms, HttpCase):
         )
 
     def test_a_user_and_an_access_rights_manager_set_it(self):
-        self._service("partners", self.customer)._check_user_partner_email_change(
+        self._service(
+            "pms.partner.service", self.customer
+        )._check_user_partner_email_change(
             self.customer.partner_id, {"email": "moved@example.org"}
         )
-        self._service("partners", self.access_manager)._check_user_partner_email_change(
+        self._service(
+            "pms.partner.service", self.access_manager
+        )._check_user_partner_email_change(
             self.customer.partner_id, {"email": "moved@example.org"}
         )
 
     # Check-in with a session
 
     def test_a_check_in_does_not_link_a_guest_to_a_staff_contact(self):
-        reservations = self._service("reservations", self.receptionist)
+        reservations = self._service("pms.reservation.service", self.receptionist)
         info = self._checkin_info(partnerId=self.access_manager.partner_id.id)
         with self.assertRaises(werkzeug.exceptions.Forbidden):
             reservations._check_checkin_partner_user_contact(info, self.guest.id)
 
     def test_a_check_in_does_not_set_a_new_email_on_a_users_contact(self):
-        reservations = self._service("reservations", self.receptionist)
+        reservations = self._service("pms.reservation.service", self.receptionist)
         info = self._checkin_info(email="taken@example.org")
         with self.assertRaises(werkzeug.exceptions.Forbidden):
             reservations._check_checkin_partner_user_contact(
@@ -172,7 +173,7 @@ class TestUserContactEmail(TestPms, HttpCase):
             )
 
     def test_a_check_in_links_a_customer_and_edits_a_guest(self):
-        reservations = self._service("reservations", self.receptionist)
+        reservations = self._service("pms.reservation.service", self.receptionist)
         reservations._check_checkin_partner_user_contact(
             self._checkin_info(partnerId=self.customer.partner_id.id), self.guest.id
         )
@@ -182,7 +183,7 @@ class TestUserContactEmail(TestPms, HttpCase):
 
     def test_an_access_rights_manager_links_any_contact(self):
         self._service(
-            "reservations", self.access_manager
+            "pms.reservation.service", self.access_manager
         )._check_checkin_partner_user_contact(
             self._checkin_info(
                 partnerId=self.receptionist.partner_id.id, email="desk@example.org"
@@ -203,7 +204,7 @@ class TestUserContactEmail(TestPms, HttpCase):
             timeout=30,
         )
 
-    @mute_logger("odoo.addons.base_rest.http")
+    @mute_logger("odoo.http")
     def test_a_token_only_opens_the_guests_of_its_reservation(self):
         guest = self.other_reservation.checkin_partner_ids[:1]
         response = self._precheckin(self.reservation, guest, {"firstname": "Eve"})
@@ -211,7 +212,7 @@ class TestUserContactEmail(TestPms, HttpCase):
         self.assertEqual(response.status_code, 404, response.text)
         self.assertNotEqual(guest.firstname, "Eve")
 
-    @mute_logger("odoo.addons.base_rest.http")
+    @mute_logger("odoo.http")
     def test_a_public_page_does_not_link_a_guest_to_a_staff_contact(self):
         guest = self.reservation.checkin_partner_ids[:1]
         response = self._precheckin(
@@ -222,7 +223,7 @@ class TestUserContactEmail(TestPms, HttpCase):
         guest.invalidate_recordset()
         self.assertNotEqual(guest.partner_id, self.receptionist.partner_id)
 
-    @mute_logger("odoo.addons.base_rest.http")
+    @mute_logger("odoo.http")
     def test_a_public_page_does_not_set_a_new_email_on_a_users_contact(self):
         guest = self.reservation.checkin_partner_ids[:1]
         guest.partner_id = self.customer.partner_id

@@ -5,10 +5,7 @@
         <field name="inherit_id" ref="pms.pms_room_view_form" />
         <field name="arch" type="xml">
             <xpath expr="//sheet" position="after">
-                <div class="oe_chatter">
-                    <field name="message_follower_ids" />
-                    <field name="message_ids" />
-                </div>
+                <chatter />
             </xpath>
         </field>
     </record>

@@ -125,22 +125,11 @@ class PmsProperty(models.Model):
         default="rgba(117, 77, 77)",
     )
 
-    hotel_image_pms_api_rest = fields.Image(
-        string="Hotel image",
-        store=True,
-    )
-
     ota_property_settings_ids = fields.One2many(
         string="OTA Property Settings",
         help="OTA Property Settings",
         comodel_name="ota.property.settings",
         inverse_name="pms_property_id",
-    )
-
-    ocr_checkin_supplier = fields.Selection(
-        string="OCR Checkin Supplier",
-        help="Select ocr supplier for checkin documents",
-        selection=[],
     )
 
     @api.model

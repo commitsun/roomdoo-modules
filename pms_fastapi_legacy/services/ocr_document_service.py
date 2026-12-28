@@ -1,49 +1,60 @@
 from datetime import datetime
+from typing import Annotated
 
-from odoo import _
+from fastapi import Depends
+
+from odoo import _, api, models
 from odoo.exceptions import AccessError, MissingError
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv, PublicEnv
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import pms_api_check_access
+from ..router import legacy_route
+from ..schemas.pms_ocr import PmsOcrCheckinResult, PmsOcrInput
+
+SERVICE = "ocr.document.service"
 
 
-class PmsOcr(Component):
-    _inherit = "base.rest.service"
+@legacy_route("POST", ["/ocr-document/"], response_model=PmsOcrCheckinResult)
+async def process_ocr_document(
+    env: AuthenticatedEnv,
+    input_param: Annotated[PmsOcrInput, Depends(legacy_input(PmsOcrInput))],
+):
+    return env[SERVICE].process_ocr_document(input_param)
+
+
+@legacy_route(
+    "POST",
+    ["/ocr-document/{reservation_id:int}/precheckin-reservation/{token}"],
+    response_model=PmsOcrCheckinResult,
+)
+async def process_ocr_document_public(
+    env: PublicEnv,
+    reservation_id: int,
+    token: str,
+    input_param: Annotated[PmsOcrInput, Depends(legacy_input(PmsOcrInput))],
+):
+    return env[SERVICE].process_ocr_document_public(reservation_id, token, input_param)
+
+
+class PmsOcr(models.AbstractModel):
     _name = "ocr.document.service"
-    _usage = "ocr-document"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: ocr-document"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.ocr.input"),
-        output_param=Datamodel("pms.ocr.checkin.result", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def process_ocr_document(self, input_param):
         pms_property = self.env["pms.property"].sudo().browse(input_param.pmsPropertyId)
         pms_api_check_access(
             user=self.env.user,
             records=pms_property,
         )
-        ocr_find_method_name = (
-            "_%s_document_process" % pms_property.ocr_checkin_supplier
-        )
+        ocr_find_method_name = f"_{pms_property.ocr_checkin_supplier}_document_process"
         if hasattr(pms_property, ocr_find_method_name):
             checkin_data_dict = getattr(pms_property, ocr_find_method_name)(
                 input_param.imageBase64Front, input_param.imageBase64Back
             )
-        PmsOcrCheckinResult = self.env.datamodels["pms.ocr.checkin.result"]
 
         return PmsOcrCheckinResult(
             nationality=checkin_data_dict.get("nationality") or None,
@@ -73,19 +84,7 @@ class PmsOcr(Component):
             zip=checkin_data_dict.get("zip") or None,
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:reservation_id>/precheckin-reservation/<string:token>",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.ocr.input"),
-        output_param=Datamodel("pms.ocr.checkin.result", is_list=False),
-        auth="public",
-    )
+    @api.private
     def process_ocr_document_public(self, reservation_id, token, input_param):
         # check if the reservation exists
         reservation_record = self.env["pms.reservation"].sudo().browse(reservation_id)
@@ -104,14 +103,11 @@ class PmsOcr(Component):
             raise MissingError(_("Reservation not found")) from e
 
         pms_property = self.env["pms.property"].sudo().browse(input_param.pmsPropertyId)
-        ocr_find_method_name = (
-            "_%s_document_process" % pms_property.ocr_checkin_supplier
-        )
+        ocr_find_method_name = f"_{pms_property.ocr_checkin_supplier}_document_process"
         if hasattr(pms_property, ocr_find_method_name):
             checkin_data_dict = getattr(pms_property, ocr_find_method_name)(
                 input_param.imageBase64Front, input_param.imageBase64Back
             )
-        PmsOcrCheckinResult = self.env.datamodels["pms.ocr.checkin.result"]
 
         return PmsOcrCheckinResult(
             nationality=checkin_data_dict.get("nationality") or None,

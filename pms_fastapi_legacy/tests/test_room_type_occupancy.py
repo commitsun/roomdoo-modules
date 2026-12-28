@@ -11,13 +11,15 @@ import datetime
 
 from odoo.tests import tagged
 
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
 from odoo.addons.pms.tests.common import TestPms
+
+from ..schemas.pms_price import PmsPriceSearchParam
+from ..schemas.pms_room_type import PmsRoomTypeSearchParam
+from .common import LegacySchemasMixin
 
 
 @tagged("post_install", "-at_install")
-class TestRoomTypeOccupancy(TestPms):
+class TestRoomTypeOccupancy(LegacySchemasMixin, TestPms):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -41,8 +43,8 @@ class TestRoomTypeOccupancy(TestPms):
             [
                 {
                     "pms_property_id": cls.pms_property1.id,
-                    "name": "Room %s" % number,
-                    "short_name": "O%s" % number,
+                    "name": f"Room {number}",
+                    "short_name": f"O{number}",
                     "room_type_id": cls.room_type.id,
                     "capacity": 3,
                     "children_capacity": 1,
@@ -76,15 +78,11 @@ class TestRoomTypeOccupancy(TestPms):
             }
         )
 
-    def _service(self, usage):
-        collection = _PseudoCollection("pms.services", self.env)
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
-        return work.component(usage=usage)
+    def _service(self, service):
+        return self.env[service]
 
     def _room_price(self, **guests):
-        param = self.env.datamodels["pms.price.search.param"](
+        param = PmsPriceSearchParam(
             pmsPropertyId=self.pms_property1.id,
             pricelistId=self.pricelist1.id,
             roomTypeId=self.room_type.id,
@@ -92,28 +90,26 @@ class TestRoomTypeOccupancy(TestPms):
             dateTo=self.date.isoformat(),
             **guests,
         )
-        (price,) = self._service("prices").get_prices(param)
+        (price,) = self._service("pms.price.service").get_prices(param)
         return price.price
 
     def test_room_type_tells_its_occupancies(self):
-        param = self.env.datamodels["pms.room.type.search.param"](
-            pmsPropertyIds=[self.pms_property1.id]
-        )
+        param = PmsRoomTypeSearchParam(pmsPropertyIds=[self.pms_property1.id])
         (room_type,) = (
             info
-            for info in self._service("room-types").get_room_types(param)
+            for info in self._service("pms.room.type.service").get_room_types(param)
             if info.id == self.room_type.id
         )
         self.assertEqual(room_type.maxOccupancy, 3)
         self.assertEqual(room_type.defaultOccupancy, 2)
-        room_type = self._service("room-types").get_restricted_room_type(
+        room_type = self._service("pms.room.type.service").get_restricted_room_type(
             self.room_type.id
         )
         self.assertEqual(room_type.maxOccupancy, 3)
         self.assertEqual(room_type.defaultOccupancy, 2)
 
     def test_room_tells_its_children_places(self):
-        room = self._service("rooms").get_room(self.rooms[0].id)
+        room = self._service("pms.room.service").get_room(self.rooms[0].id)
         self.assertEqual(room.capacity, 3)
         self.assertEqual(room.childrenCapacity, 1)
 

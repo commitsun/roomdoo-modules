@@ -1,34 +1,36 @@
 from datetime import datetime, timedelta
+from typing import Annotated
 
-from odoo import _, fields
+from fastapi import Depends
+
+from odoo import _, api, fields, models
 from odoo.exceptions import MissingError, ValidationError
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import pms_api_check_access
+from ..router import legacy_route
+from ..schemas.pms_price import PmsPriceInfo, PmsPriceSearchParam
+
+SERVICE = "pms.price.service"
 
 
-class PmsPriceService(Component):
-    _inherit = "base.rest.service"
+@legacy_route("GET", ["/prices/"], response_model=list[PmsPriceInfo])
+async def get_prices(
+    env: AuthenticatedEnv,
+    prices_search_param: Annotated[
+        PmsPriceSearchParam, Depends(legacy_input(PmsPriceSearchParam))
+    ],
+):
+    return env[SERVICE].get_prices(prices_search_param)
+
+
+class PmsPriceService(models.AbstractModel):
     _name = "pms.price.service"
-    _usage = "prices"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: prices"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.price.search.param"),
-        output_param=Datamodel("pms.price.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_prices(self, prices_search_param):
         product = room_type = board_service = False
         if prices_search_param.roomTypeId:
@@ -86,7 +88,6 @@ class PmsPriceService(Component):
         else:
             raise MissingError(_("Wrong input param"))
 
-        PmsPriceInfo = self.env.datamodels["pms.price.info"]
         result_prices = []
         # Only room types are priced by who stays in them
         adults = prices_search_param.adults if room_type else False

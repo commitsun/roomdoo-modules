@@ -3,25 +3,360 @@ import os
 import re
 import tempfile
 from datetime import datetime, timedelta
+from typing import Annotated
 
 import pytz
 import werkzeug.exceptions
+from fastapi import Depends
 
-from odoo import SUPERUSER_ID, _, fields
+from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import AccessError, MissingError
-from odoo.osv import expression
+from odoo.fields import Domain
 from odoo.tools.safe_eval import safe_eval
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv, PublicEnv
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import (
     pms_api_check_access,
     precheckin_share_url,
     url_image_pms_api_rest,
 )
+from ..router import legacy_route
+from ..schemas.pms_checkin_partner import (
+    PmsCheckinPartnerInfo,
+    PmsCheckinPartnerInfoOutput,
+)
+from ..schemas.pms_folio import PmsFolioPublicInfo
+from ..schemas.pms_partner import PmsPartnerInfo, PmsPartnerSearchParam
+from ..schemas.pms_report import PmsReportSearchParam, PmsTransactionReportOutput
+from ..schemas.pms_reservation import (
+    PmsReservationInfo,
+    PmsReservationPublicInfo,
+    PmsReservationSearchParam,
+    PmsReservationShortInfo,
+)
+from ..schemas.pms_reservation_line import PmsReservationLineInfo
+from ..schemas.pms_search_param import PmsSearchParam
+from ..schemas.pms_service import PmsServiceInfo
+from ..schemas.pms_service_line import PmsServiceLineInfo
+from ..schemas.pms_wizard_state import PmsWizardStateInfo
+
+SERVICE = "pms.reservation.service"
+
+
+@legacy_route(
+    "GET", ["/reservations/{reservation_id:int}"], response_model=PmsReservationInfo
+)
+async def get_reservation(
+    env: AuthenticatedEnv,
+    reservation_id: int,
+    pms_search_param: Annotated[PmsSearchParam, Depends(legacy_input(PmsSearchParam))],
+):
+    return env[SERVICE].get_reservation(reservation_id, pms_search_param)
+
+
+@legacy_route("PATCH", ["/reservations/p/{reservation_id:int}"])
+async def update_reservation(
+    env: AuthenticatedEnv,
+    reservation_id: int,
+    reservation_data: Annotated[
+        PmsReservationInfo, Depends(legacy_input(PmsReservationInfo))
+    ],
+):
+    return env[SERVICE].update_reservation(reservation_id, reservation_data)
+
+
+@legacy_route(
+    "GET",
+    ["/reservations/{reservation_id:int}/reservation-lines"],
+    response_model=list[PmsReservationLineInfo],
+)
+async def get_reservation_line(env: AuthenticatedEnv, reservation_id: int):
+    return env[SERVICE].get_reservation_line(reservation_id)
+
+
+@legacy_route("POST", ["/reservations/{reservation_id:int}/reservation-lines"])
+async def create_reservation_line(
+    env: AuthenticatedEnv,
+    reservation_id: int,
+    reservation_line_info: Annotated[
+        PmsReservationLineInfo, Depends(legacy_input(PmsReservationLineInfo))
+    ],
+):
+    return env[SERVICE].create_reservation_line(reservation_id, reservation_line_info)
+
+
+@legacy_route(
+    "DELETE",
+    ["/reservations/{reservation_id:int}/reservation-lines/{reservation_line_id:int}"],
+)
+async def delete_reservation_line(
+    env: AuthenticatedEnv, reservation_id: int, reservation_line_id: int
+):
+    return env[SERVICE].delete_reservation_line(reservation_id, reservation_line_id)
+
+
+@legacy_route(
+    "PATCH",
+    [
+        "/reservations/p/{_reservation_id:int}/reservation-lines/{reservation_line_id:int}"
+    ],
+)
+async def update_reservation_lines(
+    env: AuthenticatedEnv,
+    _reservation_id: int,
+    reservation_line_id: int,
+    reservation_line_param: Annotated[
+        PmsReservationLineInfo, Depends(legacy_input(PmsReservationLineInfo))
+    ],
+):
+    return env[SERVICE].update_reservation_lines(
+        _reservation_id, reservation_line_id, reservation_line_param
+    )
+
+
+@legacy_route(
+    "GET",
+    ["/reservations/{reservation_id:int}/services"],
+    response_model=list[PmsServiceInfo],
+)
+async def get_reservation_services(env: AuthenticatedEnv, reservation_id: int):
+    return env[SERVICE].get_reservation_services(reservation_id)
+
+
+@legacy_route("POST", ["/reservations/{reservation_id:int}/services"])
+async def create_reservation_service(
+    env: AuthenticatedEnv,
+    reservation_id: int,
+    service_info: Annotated[PmsServiceInfo, Depends(legacy_input(PmsServiceInfo))],
+):
+    return env[SERVICE].create_reservation_service(reservation_id, service_info)
+
+
+@legacy_route(
+    "GET",
+    ["/reservations/{reservation_id:int}/checkin-partners"],
+    response_model=list[PmsCheckinPartnerInfoOutput],
+)
+async def get_checkin_partners(env: AuthenticatedEnv, reservation_id: int):
+    return env[SERVICE].get_checkin_partners(reservation_id)
+
+
+@legacy_route(
+    "PATCH",
+    ["/reservations/p/{reservation_id:int}/checkin-partners/{checkin_partner_id:int}"],
+)
+async def write_reservation_checkin_partner(
+    env: AuthenticatedEnv,
+    reservation_id: int,
+    checkin_partner_id: int,
+    pms_checkin_partner_info: Annotated[
+        PmsCheckinPartnerInfo, Depends(legacy_input(PmsCheckinPartnerInfo))
+    ],
+):
+    return env[SERVICE].write_reservation_checkin_partner(
+        reservation_id, checkin_partner_id, pms_checkin_partner_info
+    )
+
+
+@legacy_route("GET", ["/reservations/"], response_model=list[PmsReservationInfo])
+async def get_reservations(
+    env: AuthenticatedEnv,
+    pms_search_param: Annotated[
+        PmsReservationSearchParam, Depends(legacy_input(PmsReservationSearchParam))
+    ],
+):
+    return env[SERVICE].get_reservations(pms_search_param)
+
+
+@legacy_route(
+    "GET",
+    ["/reservations/partner-as-host"],
+    response_model=list[PmsReservationShortInfo],
+)
+async def get_reservations_for_partners_as_host(
+    env: AuthenticatedEnv,
+    pms_partner_search_param: Annotated[
+        PmsPartnerSearchParam, Depends(legacy_input(PmsPartnerSearchParam))
+    ],
+):
+    return env[SERVICE].get_reservations_for_partners_as_host(pms_partner_search_param)
+
+
+@legacy_route(
+    "GET",
+    ["/reservations/partner-as-customer"],
+    response_model=list[PmsReservationShortInfo],
+)
+async def get_reservations_for_partner_as_customer(
+    env: AuthenticatedEnv,
+    pms_partner_search_param: Annotated[
+        PmsPartnerSearchParam, Depends(legacy_input(PmsPartnerSearchParam))
+    ],
+):
+    return env[SERVICE].get_reservations_for_partner_as_customer(
+        pms_partner_search_param
+    )
+
+
+@legacy_route("POST", ["/reservations/{reservation_id:int}/checkin-partners"])
+async def create_reservation_checkin_partner(
+    env: AuthenticatedEnv,
+    reservation_id: int,
+    pms_checkin_partner_info: Annotated[
+        PmsCheckinPartnerInfo, Depends(legacy_input(PmsCheckinPartnerInfo))
+    ],
+):
+    return env[SERVICE].create_reservation_checkin_partner(
+        reservation_id, pms_checkin_partner_info
+    )
+
+
+@legacy_route(
+    "DELETE",
+    ["/reservations/{reservation_id:int}/checkin-partners/{checkin_partner_id:int}"],
+)
+async def delete_reservation_checkin_partner(
+    env: AuthenticatedEnv, reservation_id: int, checkin_partner_id: int
+):
+    return env[SERVICE].delete_reservation_checkin_partner(
+        reservation_id, checkin_partner_id
+    )
+
+
+@legacy_route(
+    "GET",
+    ["/reservations/{reservation_id:int}/checkin-report"],
+    response_model=PmsTransactionReportOutput,
+)
+async def print_all_checkins(env: AuthenticatedEnv, reservation_id: int):
+    return env[SERVICE].print_all_checkins(reservation_id)
+
+
+@legacy_route(
+    "GET",
+    [
+        "/reservations/{reservation_id:int}/checkin-partners/{checkin_partner_id:int}/checkin-report"
+    ],
+    response_model=PmsTransactionReportOutput,
+)
+async def print_checkin(
+    env: AuthenticatedEnv, reservation_id: int, checkin_partner_id: int
+):
+    return env[SERVICE].print_checkin(reservation_id, checkin_partner_id)
+
+
+@legacy_route(
+    "GET", ["/reservations/kelly-report"], response_model=PmsTransactionReportOutput
+)
+async def kelly_report(
+    env: AuthenticatedEnv,
+    pms_report_search_param: Annotated[
+        PmsReportSearchParam, Depends(legacy_input(PmsReportSearchParam))
+    ],
+):
+    return env[SERVICE].kelly_report(pms_report_search_param)
+
+
+@legacy_route(
+    "GET", ["/reservations/arrivals-report"], response_model=PmsTransactionReportOutput
+)
+async def arrivals_report(
+    env: AuthenticatedEnv,
+    pms_report_search_param: Annotated[
+        PmsReportSearchParam, Depends(legacy_input(PmsReportSearchParam))
+    ],
+):
+    return env[SERVICE].arrivals_report(pms_report_search_param)
+
+
+@legacy_route(
+    "GET",
+    ["/reservations/departures-report"],
+    response_model=PmsTransactionReportOutput,
+)
+async def departures_report(
+    env: AuthenticatedEnv,
+    pms_report_search_param: Annotated[
+        PmsReportSearchParam, Depends(legacy_input(PmsReportSearchParam))
+    ],
+):
+    return env[SERVICE].departures_report(pms_report_search_param)
+
+
+@legacy_route(
+    "GET",
+    ["/reservations/{reservation_id:int}/wizard-states"],
+    response_model=PmsWizardStateInfo,
+)
+async def wizard_states(env: AuthenticatedEnv, reservation_id: int):
+    return env[SERVICE].wizard_states(reservation_id)
+
+
+@legacy_route(
+    "GET",
+    ["/reservations/{reservation_id:int}/precheckin/{token}"],
+    response_model=PmsFolioPublicInfo,
+)
+async def get_reservation_public_info(env: PublicEnv, reservation_id: int, token: str):
+    return env[SERVICE].get_reservation_public_info(reservation_id, token)
+
+
+@legacy_route(
+    "GET",
+    [
+        "/reservations/{reservation_id:int}/precheckin-reservation/{token}/partner/{documentType}/{documentNumber}"
+    ],
+    response_model=list[PmsPartnerInfo],
+)
+async def get_checkin_partner_by_doc_number(
+    env: PublicEnv,
+    reservation_id: int,
+    token: str,
+    documentType: str,
+    documentNumber: str,
+):
+    return env[SERVICE].get_checkin_partner_by_doc_number(
+        reservation_id, token, documentType, documentNumber
+    )
+
+
+@legacy_route(
+    "PATCH",
+    [
+        "/reservations/{reservation_id:int}/precheckin-reservation/{token}/checkin-partners/{checkin_partner_id:int}"
+    ],
+)
+async def patch_checkin_partner(
+    env: PublicEnv,
+    reservation_id: int,
+    token: str,
+    checkin_partner_id: int,
+    pms_checkin_partner_info: Annotated[
+        PmsCheckinPartnerInfo, Depends(legacy_input(PmsCheckinPartnerInfo))
+    ],
+):
+    return env[SERVICE].patch_checkin_partner(
+        reservation_id, token, checkin_partner_id, pms_checkin_partner_info
+    )
+
+
+@legacy_route(
+    "GET", ["/reservations/{reservation_id:int}/precheckin/{token}/folio-adults"]
+)
+async def are_there_adults_registered_in_folio(
+    env: PublicEnv,
+    reservation_id: int,
+    token: str,
+    checkin_partner_search_params: Annotated[
+        PmsCheckinPartnerInfo, Depends(legacy_input(PmsCheckinPartnerInfo))
+    ],
+):
+    return env[SERVICE].are_there_adults_registered_in_folio(
+        reservation_id, token, checkin_partner_search_params
+    )
 
 
 def is_adult(birthdate):
@@ -67,29 +402,15 @@ def remove_html_tags(text):
     return text_clean
 
 
-class PmsReservationService(Component):
-    _inherit = "base.rest.service"
+class PmsReservationService(models.AbstractModel):
     _name = "pms.reservation.service"
-    _usage = "reservations"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: reservations"
 
     # ----------------------------------------------------------------------------------
     # HEAD RESERVATION------------------------------------------------------------------
     # ----------------------------------------------------------------------------------
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:reservation_id>",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.search.param", is_list=False),
-        output_param=Datamodel("pms.reservation.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_reservation(self, reservation_id, pms_search_param):
         domain = list()
         domain.append(("id", "=", reservation_id))
@@ -100,7 +421,6 @@ class PmsReservationService(Component):
             raise MissingError(_("Reservation not found"))
         pms_api_check_access(user=self.env.user, records=reservation)
         res = []
-        PmsReservationInfo = self.env.datamodels["pms.reservation.info"]
         if not reservation:
             pass
         else:
@@ -302,18 +622,7 @@ class PmsReservationService(Component):
 
         return reservation_vals
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/p/<int:reservation_id>",
-                ],
-                "PATCH",
-            )
-        ],
-        input_param=Datamodel("pms.reservation.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     # TODO: route changed because bug route CORS patch
     def update_reservation(self, reservation_id, reservation_data):
         reservation = self.env["pms.reservation"].sudo().browse(reservation_id)
@@ -467,25 +776,13 @@ class PmsReservationService(Component):
     # RESERVATION LINES-----------------------------------------------------------------
     # ----------------------------------------------------------------------------------
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:reservation_id>/reservation-lines",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.reservation.line.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_reservation_line(self, reservation_id):
         reservation = self.env["pms.reservation"].sudo().browse(reservation_id)
         if not reservation.exists():
             raise MissingError(_("Reservation not found"))
         pms_api_check_access(user=self.env.user, records=reservation)
         result_lines = []
-        PmsReservationLineInfo = self.env.datamodels["pms.reservation.line.info"]
         for reservation_line in reservation.reservation_line_ids:
             result_lines.append(
                 PmsReservationLineInfo(
@@ -504,18 +801,7 @@ class PmsReservationService(Component):
             )
         return result_lines
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:reservation_id>/reservation-lines",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.reservation.line.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def create_reservation_line(self, reservation_id, reservation_line_info):
         reservation = self.env["pms.reservation"].sudo().browse(reservation_id)
         date = datetime.strptime(reservation_line_info.date, "%Y-%m-%d").date()
@@ -544,17 +830,7 @@ class PmsReservationService(Component):
         )
         self.env["pms.reservation.line"].sudo().create(vals)
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:reservation_id>/reservation-lines/<int:reservation_line_id>",
-                ],
-                "DELETE",
-            )
-        ],
-        auth="jwt_api_pms",
-    )
+    @api.private
     def delete_reservation_line(self, reservation_id, reservation_line_id):
         reservation = self.env["pms.reservation"].sudo().browse(reservation_id)
         if not reservation.exists():
@@ -571,18 +847,7 @@ class PmsReservationService(Component):
         else:
             raise MissingError(_("It was not possible to remove the reservation line"))
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/p/<int:_reservation_id>/reservation-lines/<int:reservation_line_id>",
-                ],
-                "PATCH",
-            )
-        ],
-        input_param=Datamodel("pms.reservation.line.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def update_reservation_lines(
         self, _reservation_id, reservation_line_id, reservation_line_param
     ):
@@ -605,27 +870,14 @@ class PmsReservationService(Component):
     # RESERVATION SERVICES--------------------------------------------------------------
     # ----------------------------------------------------------------------------------
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:reservation_id>/services",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.service.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_reservation_services(self, reservation_id):
         reservation = self.env["pms.reservation"].sudo().browse(reservation_id)
         if not reservation.exists():
             raise MissingError(_("Reservation not found"))
         pms_api_check_access(user=self.env.user, records=reservation)
         result_services = []
-        PmsServiceInfo = self.env.datamodels["pms.service.info"]
         for service in reservation.service_ids:
-            PmsServiceLineInfo = self.env.datamodels["pms.service.line.info"]
             service_lines = []
             for line in service.service_line_ids:
                 service_lines.append(
@@ -661,18 +913,7 @@ class PmsReservationService(Component):
             )
         return result_services
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:reservation_id>/services",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.service.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def create_reservation_service(self, reservation_id, service_info):
         reservation = self.env["pms.reservation"].sudo().browse(reservation_id)
         if not reservation.exists():
@@ -715,25 +956,14 @@ class PmsReservationService(Component):
     # RESERVATION CHECKINS--------------------------------------------------------------
     # ----------------------------------------------------------------------------------
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:reservation_id>/checkin-partners",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.checkin.partner.info.output", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_checkin_partners(self, reservation_id):
         reservation = self.env["pms.reservation"].sudo().browse(reservation_id)
         if not reservation.exists():
             raise MissingError(_("Reservation not found"))
         pms_api_check_access(user=self.env.user, records=reservation)
         checkin_partners = []
-        PmsCheckinPartnerInfo = self.env.datamodels["pms.checkin.partner.info.output"]
+        PmsCheckinPartnerInfo = PmsCheckinPartnerInfoOutput
         if not reservation.exists():
             pass
         else:
@@ -814,18 +1044,7 @@ class PmsReservationService(Component):
                 )
         return checkin_partners
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/p/<int:reservation_id>/checkin-partners/<int:checkin_partner_id>",
-                ],
-                "PATCH",
-            )
-        ],
-        input_param=Datamodel("pms.checkin.partner.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def write_reservation_checkin_partner(
         self, reservation_id, checkin_partner_id, pms_checkin_partner_info
     ):
@@ -867,19 +1086,7 @@ class PmsReservationService(Component):
 
         return checkin_partner.id
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.reservation.search.param", is_list=False),
-        output_param=Datamodel("pms.reservation.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_reservations(self, pms_search_param):
         domain = list()
         res_reservations = []
@@ -937,7 +1144,6 @@ class PmsReservationService(Component):
 
         reservations = self.env["pms.reservation"].sudo().search(domain)
         pms_api_check_access(user=self.env.user, records=reservations)
-        PmsReservationInfo = self.env.datamodels["pms.reservation.info"]
         if not reservations:
             pass
         else:
@@ -1018,19 +1224,7 @@ class PmsReservationService(Component):
                 )
         return res_reservations
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/partner-as-host",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.partner.search.param", is_list=False),
-        output_param=Datamodel("pms.reservation.short.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_reservations_for_partners_as_host(self, pms_partner_search_param):
         checkins = (
             self.env["pms.checkin.partner"]
@@ -1038,7 +1232,6 @@ class PmsReservationService(Component):
             .search([("partner_id", "=", pms_partner_search_param.id)])
         )
         pms_api_check_access(user=self.env.user, records=checkins)
-        PmsReservationShortInfo = self.env.datamodels["pms.reservation.short.info"]
         reservations = []
         if checkins:
             for checkin in checkins:
@@ -1060,19 +1253,7 @@ class PmsReservationService(Component):
                 )
         return reservations
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/partner-as-customer",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.partner.search.param", is_list=False),
-        output_param=Datamodel("pms.reservation.short.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_reservations_for_partner_as_customer(self, pms_partner_search_param):
         partnerReservations = (
             self.env["pms.reservation"]
@@ -1085,7 +1266,6 @@ class PmsReservationService(Component):
             )
         )
         pms_api_check_access(user=self.env.user, records=partnerReservations)
-        PmsReservationShortInfo = self.env.datamodels["pms.reservation.short.info"]
         reservations = []
         for reservation in partnerReservations:
             reservations.append(
@@ -1100,18 +1280,7 @@ class PmsReservationService(Component):
             )
         return reservations
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:reservation_id>/checkin-partners",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.checkin.partner.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def create_reservation_checkin_partner(
         self, reservation_id, pms_checkin_partner_info
     ):
@@ -1152,17 +1321,7 @@ class PmsReservationService(Component):
                 }
             )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:reservation_id>/checkin-partners/<int:checkin_partner_id>",
-                ],
-                "DELETE",
-            )
-        ],
-        auth="jwt_api_pms",
-    )
+    @api.private
     def delete_reservation_checkin_partner(self, reservation_id, checkin_partner_id):
         checkin_partner = (
             self.env["pms.checkin.partner"].sudo().browse(checkin_partner_id)
@@ -1213,6 +1372,7 @@ class PmsReservationService(Component):
         if new_email and new_email != target.email:
             raise werkzeug.exceptions.Forbidden()
 
+    @api.private
     def mapping_checkin_partner_values(
         self, pms_checkin_partner_info, partner_id=False
     ):
@@ -1314,18 +1474,7 @@ class PmsReservationService(Component):
         """
         return
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:reservation_id>/checkin-report",
-                ],
-                "GET",
-            )
-        ],
-        auth="jwt_api_pms",
-        output_param=Datamodel("pms.report", is_list=False),
-    )
+    @api.private
     def print_all_checkins(self, reservation_id):
         reservation = self.env["pms.reservation"].sudo().browse(reservation_id)
         if not reservation.exists():
@@ -1340,22 +1489,10 @@ class PmsReservationService(Component):
             ._render_qweb_pdf("pms.action_traveller_report", checkins.ids)[0]
         )
         base64EncodedStr = base64.b64encode(pdf)
-        PmsResponse = self.env.datamodels["pms.report"]
+        PmsResponse = PmsTransactionReportOutput
         return PmsResponse(binary=base64EncodedStr)
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:reservation_id>/checkin-partners/"
-                    "<int:checkin_partner_id>/checkin-report",
-                ],
-                "GET",
-            )
-        ],
-        auth="jwt_api_pms",
-        output_param=Datamodel("pms.report", is_list=False),
-    )
+    @api.private
     def print_checkin(self, reservation_id, checkin_partner_id):
         reservation = self.env["pms.reservation"].sudo().browse(reservation_id)
         if not reservation.exists():
@@ -1370,22 +1507,10 @@ class PmsReservationService(Component):
             ._render_qweb_pdf("pms.action_traveller_report", checkin_partner.id)[0]
         )
         base64EncodedStr = base64.b64encode(pdf)
-        PmsResponse = self.env.datamodels["pms.report"]
+        PmsResponse = PmsTransactionReportOutput
         return PmsResponse(binary=base64EncodedStr)
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/kelly-report",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.report.search.param", is_list=False),
-        output_param=Datamodel("pms.report", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def kelly_report(self, pms_report_search_param):
         pms_property_id = pms_report_search_param.pmsPropertyId
         pms_api_check_access(
@@ -1407,29 +1532,17 @@ class PmsReservationService(Component):
         result = report_wizard._excel_export()
         file_name = result["xls_filename"]
         base64EncodedStr = result["xls_binary"]
-        PmsResponse = self.env.datamodels["pms.report"]
+        PmsResponse = PmsTransactionReportOutput
         return PmsResponse(fileName=file_name, binary=base64EncodedStr)
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/arrivals-report",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.report.search.param", is_list=False),
-        output_param=Datamodel("pms.report", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def arrivals_report(self, pms_report_search_param):
         pms_property_id = pms_report_search_param.pmsPropertyId
         pms_api_check_access(
             user=self.env.user,
             records=self.env["pms.property"].sudo().browse(pms_property_id),
         )
-        query = self.env.ref("pms_api_rest.sql_export_arrivals").sudo()
+        query = self.env.ref("pms_fastapi_legacy.sql_export_arrivals").sudo()
         if not query:
             raise MissingError(_("SQL query not found"))
         report_wizard = (
@@ -1439,33 +1552,20 @@ class PmsReservationService(Component):
             "x_date_from": pms_report_search_param.dateFrom,
             "x_pms_property_id": pms_property_id,
         }
-        vals = []
-        for item in report_wizard.query_properties:
-            if item["string"] in charge_params:
-                vals.append(
-                    {"name": item["name"], "value": charge_params[item["string"]]}
-                )
-
-        report_wizard.sudo().write({"query_properties": vals})
+        # The values of the parameters are written by name
+        values = {
+            prop["name"]: charge_params[prop["string"]]
+            for prop in query.query_properties_definition
+            if prop["string"] in charge_params
+        }
+        report_wizard.sudo().write({"query_properties": values})
         report_wizard.export_sql()
         file_name = report_wizard.file_name
         base64EncodedStr = report_wizard.binary_file
-        PmsResponse = self.env.datamodels["pms.report"]
+        PmsResponse = PmsTransactionReportOutput
         return PmsResponse(fileName=file_name, binary=base64EncodedStr)
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/departures-report",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.report.search.param", is_list=False),
-        output_param=Datamodel("pms.report", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def departures_report(self, pms_report_search_param):
         pms_property_id = pms_report_search_param.pmsPropertyId
         pms_api_check_access(
@@ -1473,7 +1573,7 @@ class PmsReservationService(Component):
             records=self.env["pms.property"].sudo().browse(pms_property_id),
         )
 
-        query = self.env.ref("pms_api_rest.sql_export_departures").sudo()
+        query = self.env.ref("pms_fastapi_legacy.sql_export_departures").sudo()
         if not query:
             raise MissingError(_("SQL query not found"))
         if query.state == "draft":
@@ -1485,33 +1585,21 @@ class PmsReservationService(Component):
             "x_date_from": pms_report_search_param.dateFrom,
             "x_pms_property_id": pms_property_id,
         }
-        vals = []
-        for item in report_wizard.query_properties:
-            if item["string"] in charge_params:
-                vals.append(
-                    {"name": item["name"], "value": charge_params[item["string"]]}
-                )
-
-        report_wizard.sudo().write({"query_properties": vals})
+        # The values of the parameters are written by name
+        values = {
+            prop["name"]: charge_params[prop["string"]]
+            for prop in query.query_properties_definition
+            if prop["string"] in charge_params
+        }
+        report_wizard.sudo().write({"query_properties": values})
 
         report_wizard.export_sql()
         file_name = report_wizard.file_name
         base64EncodedStr = report_wizard.binary_file
-        PmsResponse = self.env.datamodels["pms.report"]
+        PmsResponse = PmsTransactionReportOutput
         return PmsResponse(fileName=file_name, binary=base64EncodedStr)
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:reservation_id>/wizard-states",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.wizard.state.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     # flake8: noqa: B950
     def wizard_states(self, reservation_id):
         reservation = self.env["pms.reservation"].sudo().browse(reservation_id)
@@ -1796,9 +1884,8 @@ class PmsReservationService(Component):
         # it must also meet that filter.
 
         sorted_wizard_states = sorted(wizard_states, key=lambda x: x["priority"])
-        PmsWizardStateInfo = self.env.datamodels["pms.wizard.state.info"]
         for state in sorted_wizard_states:
-            domain = expression.AND(
+            domain = Domain.AND(
                 [[("id", "=", reservation_id)], safe_eval(state["domain"])]
             )
             if self.env["pms.reservation"].sudo().search_count(domain):
@@ -1820,18 +1907,7 @@ class PmsReservationService(Component):
         )
 
     # PUBLIC ENDPOINTS
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:reservation_id>/precheckin/<string:token>",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.folio.public.info", is_list=False),
-        auth="public",
-    )
+    @api.private
     def get_reservation_public_info(self, reservation_id, token):
         # variable initialization
         folio_room_types_description_list = list()
@@ -1862,7 +1938,7 @@ class PmsReservationService(Component):
         # iterate checkin partner names completed
         for checkin_partner in reservation_record.checkin_partner_ids:
             reservation_checkin_partners.append(
-                self.env.datamodels["pms.checkin.partner.info"](
+                PmsCheckinPartnerInfo(
                     id=checkin_partner.id,
                     checkinPartnerState=checkin_partner.state,
                 )
@@ -1883,7 +1959,7 @@ class PmsReservationService(Component):
             lang=reservation_record.folio_id.lang,
         )
         reservations = [
-            self.env.datamodels["pms.reservation.public.info"](
+            PmsReservationPublicInfo(
                 roomTypeName=reservation_record.room_type_id.name,
                 checkinNamesCompleted=reservation_checkin_partner_names,
                 # Same datamodel as the one the folio endpoint fills, so it
@@ -1938,7 +2014,7 @@ class PmsReservationService(Component):
             if pms_room_image != "":
                 pms_property_image = pms_room_image
 
-        return self.env.datamodels["pms.folio.public.info"](
+        return PmsFolioPublicInfo(
             pmsPropertyName=pms_property_name,
             pmsPropertyStreet=pms_property_street,
             pmsPropertyCity=pms_property_city,
@@ -1970,19 +2046,7 @@ class PmsReservationService(Component):
             else "",
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:reservation_id>/precheckin-reservation/<string:token>"
-                    "/partner/<string:documentType>/<string:documentNumber>",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.partner.info", is_list=True),
-        auth="public",
-    )
+    @api.private
     def get_checkin_partner_by_doc_number(
         self, reservation_id, token, document_type, document_number
     ):
@@ -2017,7 +2081,6 @@ class PmsReservationService(Component):
             doc_record = partner.id_numbers.filtered(
                 lambda doc: doc.category_id.id == doc_type.id
             )
-            PmsCheckinPartnerInfo = self.env.datamodels["pms.checkin.partner.info"]
 
             document_numbers_in_reservation = (
                 reservation_record.checkin_partner_ids.filtered(
@@ -2076,19 +2139,7 @@ class PmsReservationService(Component):
             )
         return partners
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:reservation_id>/precheckin-reservation/<string:token>"
-                    "/checkin-partners/<int:checkin_partner_id>",
-                ],
-                "PATCH",
-            )
-        ],
-        input_param=Datamodel("pms.checkin.partner.info", is_list=False),
-        auth="public",
-    )
+    @api.private
     # flake8: noqa: C901
     def patch_checkin_partner(
         self, reservation_id, token, checkin_partner_id, pms_checkin_partner_info
@@ -2274,18 +2325,7 @@ class PmsReservationService(Component):
                     }
                 )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:reservation_id>/precheckin/<string:token>/folio-adults",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.checkin.partner.info", is_list=False),
-        auth="public",
-    )
+    @api.private
     def are_there_adults_registered_in_folio(
         self, reservation_id, token, checkin_partner_search_params
     ):

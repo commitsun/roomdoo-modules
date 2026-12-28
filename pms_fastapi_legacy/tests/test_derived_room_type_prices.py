@@ -12,28 +12,26 @@ the prices set by hand on it (items, which override the derivation).
 """
 
 import datetime
-import json
-import unittest
-from unittest.mock import patch
 
 from odoo import fields
 from odoo.tests import tagged
 
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
 from odoo.addons.pms.tests.common import TestPms
+
+from ..schemas.pms_calendar import PmsCalendarSearchParam
+from ..schemas.pms_pricelist_item import PmsPricelistItemInfo, PmsPricelistItemsInfo
+from ..schemas.pms_room_type import PmsRoomTypeSearchParam
+from .common import LegacySchemasMixin
 
 
 @tagged("post_install", "-at_install")
-class TestDerivedRoomTypePrices(TestPms):
+class TestDerivedRoomTypePrices(LegacySchemasMixin, TestPms):
     """The Double room type is priced in the pricelist on two dates and the
     Superior one costs 10 more, with no items of its own."""
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        if "price_base_room_type_id" not in cls.env["pms.room.type"]._fields:
-            raise unittest.SkipTest("The pms module does not derive room type prices.")
         cls.env = cls.env(user=cls.env["res.users"].browse(1))
         cls.env.user.pms_property_ids = [(4, cls.pms_property1.id)]
         cls.date = fields.Date.today() + datetime.timedelta(days=30)
@@ -87,22 +85,20 @@ class TestDerivedRoomTypePrices(TestPms):
             }
         )
 
-    def _service(self, usage, env=None):
-        collection = _PseudoCollection("pms.services", env or self.env)
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
-        return work.component(usage=usage)
+    def _service(self, service, env=None):
+        return (env or self.env)[service]
 
     def _json(self, records):
         """What the endpoint answers for its output datamodel(s)."""
         if isinstance(records, list):
-            return json.loads(json.dumps([record.dump() for record in records]))
-        return json.loads(json.dumps(records.dump()))
+            return [
+                record.model_dump(mode="json", exclude_unset=True) for record in records
+            ]
+        return records.model_dump(mode="json", exclude_unset=True)
 
     def _grid(self, pricelist_id, date_from=None, date_to=None):
         """The price grid of the property, by room type id and date."""
-        search_param = self.env.datamodels["pms.calendar.search.param"](
+        search_param = PmsCalendarSearchParam(
             dateFrom=str(date_from or self.date),
             dateTo=str(date_to or self.next_date),
             pmsPropertyId=self.pms_property1.id,
@@ -111,7 +107,9 @@ class TestDerivedRoomTypePrices(TestPms):
         )
         # The grid reads with SQL what earlier requests stored
         self.env.flush_all()
-        rows = self._service("calendar").get_prices_rules_calendar(search_param)
+        rows = self._service("pms.private.service").get_prices_rules_calendar(
+            search_param
+        )
         return {
             (row["roomTypeId"], datetime.date.fromisoformat(date["date"][:10])): date
             for row in self._json(rows)
@@ -155,10 +153,10 @@ class TestDerivedRoomTypePrices(TestPms):
 
     def test_price_set_through_the_api_overrides_the_derivation(self):
         """Setting the price of a derived room type creates an item, as before."""
-        item_info = self.env.datamodels["pms.pricelist.item.info"]
-        self._service("pricelists").create_pricelist_item_fix_patch(
+        item_info = PmsPricelistItemInfo
+        self._service("pms.pricelist.service").create_pricelist_item_fix_patch(
             self.pricelist1.id,
-            self.env.datamodels["pms.pricelist.items.info"](
+            PmsPricelistItemsInfo(
                 pricelistItems=[
                     item_info(
                         roomTypeId=self.superior.id,
@@ -258,7 +256,9 @@ class TestDerivedRoomTypePrices(TestPms):
         # The room type tells it for every pricelist, e.g. for the batch
         # price changes of several pricelists at once
         info = self._json(
-            self._service("room-types").get_restricted_room_type(self.superior.id)
+            self._service("pms.room.type.service").get_restricted_room_type(
+                self.superior.id
+            )
         )
         self.assertEqual(info["priceBaseRoomTypeId"], self.double.id)
         self.assertEqual(info["priceDerivationPricelistIds"], pricelist2.ids)
@@ -273,13 +273,11 @@ class TestDerivedRoomTypePrices(TestPms):
     def test_room_type_info(self):
         """The room types tell the room type their price derives from, the
         variation and the pricelists it is derived in (empty for all)."""
-        search_param = self.env.datamodels["pms.room.type.search.param"](
-            pmsPropertyIds=[self.pms_property1.id]
-        )
+        search_param = PmsRoomTypeSearchParam(pmsPropertyIds=[self.pms_property1.id])
         room_types = {
             info["id"]: info
             for info in self._json(
-                self._service("room-types").get_room_types(search_param)
+                self._service("pms.room.type.service").get_room_types(search_param)
             )
         }
         superior = room_types[self.superior.id]
@@ -308,7 +306,9 @@ class TestDerivedRoomTypePrices(TestPms):
             }
         )
         superior = self._json(
-            self._service("room-types").get_restricted_room_type(self.superior.id)
+            self._service("pms.room.type.service").get_restricted_room_type(
+                self.superior.id
+            )
         )
         self.assertEqual(superior["priceBaseRoomTypeId"], self.double.id)
         self.assertEqual(superior["priceDerivationType"], "percent")
@@ -366,7 +366,7 @@ class TestDerivedRoomTypePrices(TestPms):
                 "company_ids": [(6, 0, self.company1.ids)],
                 "pms_property_ids": [(6, 0, pms_property2.ids)],
                 "pms_property_id": pms_property2.id,
-                "groups_id": [
+                "group_ids": [
                     (
                         6,
                         0,
@@ -391,13 +391,11 @@ class TestDerivedRoomTypePrices(TestPms):
         )
         # A new request, without what the user read in the cache
         env.invalidate_all()
-        search_param = env.datamodels["pms.room.type.search.param"](
-            pmsPropertyIds=pms_property2.ids
-        )
+        search_param = PmsRoomTypeSearchParam(pmsPropertyIds=pms_property2.ids)
         room_types = {
             info["id"]: info
             for info in self._json(
-                self._service("room-types", env).get_room_types(search_param)
+                self._service("pms.room.type.service", env).get_room_types(search_param)
             )
         }
         self.assertEqual(
@@ -406,23 +404,8 @@ class TestDerivedRoomTypePrices(TestPms):
         )
         env.invalidate_all()
         info = self._json(
-            self._service("room-types", env).get_restricted_room_type(superior.id)
+            self._service("pms.room.type.service", env).get_restricted_room_type(
+                superior.id
+            )
         )
         self.assertEqual(info["priceDerivationPricelistIds"], sorted(pricelists.ids))
-
-    def test_pms_without_price_derivation(self):
-        """The endpoints keep answering as before with a pms module that does
-        not derive room type prices yet (it may be deployed after this one)."""
-        room_type_fields = type(self.env["pms.room.type"])._fields
-        with patch.dict(room_type_fields):
-            del room_type_fields["price_base_room_type_id"]
-            cell = self._grid(self.pricelist1.id)[self.superior.id, self.date]
-            superior = self._json(
-                self._service("room-types").get_restricted_room_type(self.superior.id)
-            )
-        self.assertEqual(cell["price"], 300.0)
-        self.assertIs(cell["priceDerived"], False)
-        self.assertIsNone(cell["priceBaseRoomTypeId"])
-        self.assertEqual(superior["id"], self.superior.id)
-        self.assertNotIn("priceBaseRoomTypeId", superior)
-        self.assertNotIn("priceDerivationPricelistIds", superior)

@@ -11,13 +11,14 @@ from unittest.mock import patch
 
 from odoo.tests import tagged
 
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
 from odoo.addons.pms.tests.common import TestPms
+
+from ..schemas.pms_partner import PmsPartnerInfo
+from .common import LegacySchemasMixin
 
 
 @tagged("post_install", "-at_install")
-class TestApiL10nHooks(TestPms):
+class TestApiL10nHooks(LegacySchemasMixin, TestPms):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -36,12 +37,8 @@ class TestApiL10nHooks(TestPms):
             )
         )
 
-    def _service(self, usage):
-        collection = _PseudoCollection("pms.services", self.env)
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
-        return work.component(usage=usage)
+    def _service(self, service):
+        return self.env[service]
 
     def _skip_if_localized(self):
         if self.localized:
@@ -51,11 +48,11 @@ class TestApiL10nHooks(TestPms):
         # Without a tourism category, with or without a localization. The image
         # URLs need an http request, which a test does not have.
         with patch(
-            "odoo.addons.pms_api_rest.services.pms_property_service."
+            "odoo.addons.pms_fastapi_legacy.services.pms_property_service."
             "url_image_pms_api_rest",
             return_value="",
         ):
-            properties = self._service("properties").get_properties()
+            properties = self._service("pms.property.service").get_properties()
         info = next(prop for prop in properties if prop.id == self.pms_property1.id)
         self.assertIsNone(info.ineCategory)
         self.assertFalse(info.canDownloadIneReport)
@@ -83,21 +80,19 @@ class TestApiL10nHooks(TestPms):
         partner = self.env["res.partner"].create(
             {"name": "VAT Company", "is_company": True, "vat": "ESA12345674"}
         )
-        found = self._service("partners").get_partner_by_vat_number("A12345674")
+        found = self._service("pms.partner.service").get_partner_by_vat_number(
+            "A12345674"
+        )
         self.assertEqual(found.id, partner.id)
         self.assertEqual(found.vatNumber, "ESA12345674")
         self.assertEqual(found.vatDocumentType, "02")
 
     def test_document_other_than_vat_is_not_stored(self):
         self._skip_if_localized()
-        service = self._service("partners")
-        info = self.env.datamodels["pms.partner.info"](
-            vatNumber="P1111111", vatDocumentType="03"
-        )
+        service = self._service("pms.partner.service")
+        info = PmsPartnerInfo(vatNumber="P1111111", vatDocumentType="03")
         self.assertEqual(service._get_partner_fiscal_document_vals(info), {})
-        info = self.env.datamodels["pms.partner.info"](
-            vatNumber="ESA12345674", vatDocumentType="02"
-        )
+        info = PmsPartnerInfo(vatNumber="ESA12345674", vatDocumentType="02")
         self.assertEqual(
             service._get_partner_fiscal_document_vals(info), {"vat": "ESA12345674"}
         )

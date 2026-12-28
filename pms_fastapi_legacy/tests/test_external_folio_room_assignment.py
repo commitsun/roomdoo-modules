@@ -13,13 +13,16 @@ from unittest import mock
 from odoo import fields
 from odoo.tests import tagged
 
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
 from odoo.addons.pms.tests.common import TestPms
+
+from ..schemas.pms_folio import PmsFolioInfo
+from ..schemas.pms_reservation import PmsReservationInfo
+from ..schemas.pms_reservation_line import PmsReservationLineInfo
+from .common import LegacySchemasMixin
 
 
 @tagged("post_install", "-at_install")
-class TestExternalFolioRoomAssignment(TestPms):
+class TestExternalFolioRoomAssignment(LegacySchemasMixin, TestPms):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -91,16 +94,12 @@ class TestExternalFolioRoomAssignment(TestPms):
         )
 
     def _folio_service(self):
-        collection = _PseudoCollection("pms.services", self.env)
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
-        return work.component(usage="folios")
+        return self.env["pms.folio.service"]
 
     def _folio_info(self):
-        reservation_line_info = self.env.datamodels["pms.reservation.line.info"]
-        reservation_info = self.env.datamodels["pms.reservation.info"]
-        folio_info = self.env.datamodels["pms.folio.info"]
+        reservation_line_info = PmsReservationLineInfo
+        reservation_info = PmsReservationInfo
+        folio_info = PmsFolioInfo
         nights = [
             self.checkin + datetime.timedelta(days=i)
             for i in range((self.checkout - self.checkin).days)

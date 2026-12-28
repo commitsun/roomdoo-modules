@@ -6,8 +6,6 @@ a website, is turned away from the login and from every request, and until the
 enforce parameter is on that refusal is only logged.
 """
 
-import importlib.util
-import os
 from unittest.mock import patch
 
 import werkzeug.exceptions
@@ -15,21 +13,21 @@ import werkzeug.exceptions
 from odoo.tests import tagged
 
 from odoo.addons.auth_jwt.exceptions import UnauthorizedInvalidToken
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
 from odoo.addons.pms.tests.common import TestPms
+from odoo.addons.pms_fastapi.models.res_users import API_ACCESS_ENFORCE_PARAM
 
-from ..models.res_users import API_ACCESS_ENFORCE_PARAM
+from ..schemas.pms_user import PmsApiRestUserInput
+from .common import LegacySchemasMixin
 
 IMAGE_URL_BUILDER = (
-    "odoo.addons.pms_api_rest.services.pms_login_service.url_image_pms_api_rest"
+    "odoo.addons.pms_fastapi_legacy.services.pms_login_service.url_image_pms_api_rest"
 )
-ACCESS_LOGGER = "odoo.addons.pms_api_rest.models.res_users"
+ACCESS_LOGGER = "odoo.addons.pms_fastapi.models.res_users"
 PASSWORD = "supersecret"
 
 
 @tagged("post_install", "-at_install")
-class TestApiAccessHotelUsers(TestPms):
+class TestApiAccessHotelUsers(LegacySchemasMixin, TestPms):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -68,7 +66,7 @@ class TestApiAccessHotelUsers(TestPms):
                 }
             )
         if portal:
-            values["groups_id"] = [(6, 0, [cls.portal_group.id])]
+            values["group_ids"] = [(6, 0, [cls.portal_group.id])]
         return cls.env["res.users"].with_context(no_reset_password=True).create(values)
 
     def _enforce(self, enabled=True):
@@ -77,15 +75,9 @@ class TestApiAccessHotelUsers(TestPms):
         )
 
     def _login(self, user):
-        collection = _PseudoCollection("pms.services", self.env)
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
-        credentials = self.env.datamodels["pms.api.rest.user.input"](
-            username=user.login, password=PASSWORD
-        )
+        credentials = PmsApiRestUserInput(username=user.login, password=PASSWORD)
         with patch(IMAGE_URL_BUILDER, return_value=""):
-            return work.component(usage="login").login(credentials)
+            return self.env["pms.auth.service"].login(credentials)
 
     def _check_uid(self, user):
         return self.validator._get_and_check_uid({"username": user.login})
@@ -132,35 +124,3 @@ class TestApiAccessHotelUsers(TestPms):
     def test_a_role_without_a_value_is_not_returned_as_false(self):
         self._enforce(False)
         self.assertIsNone(self._login(self.employee).userRole)
-
-    def test_the_migration_keeps_the_role_only_for_hotel_users(self):
-        # Neither of these two works at a property, and both keep their role.
-        api_client = self._create_user(
-            "booking-engine@example.org",
-            portal=True,
-            at_property=False,
-            pms_api_client=True,
-        )
-        employee = self._create_user("back-office@example.org", at_property=False)
-        users = self.customer | self.receptionist | api_client | employee
-        users.write({"pms_api_user_role": "receptionist"})
-        # The migration is plain SQL: it only sees what has reached the table.
-        self.env.flush_all()
-        self._load_migration().clear_roles_of_customers(self.env.cr)
-        users.invalidate_recordset(["pms_api_user_role"])
-        self.assertFalse(self.customer.pms_api_user_role)
-        for user in self.receptionist | api_client | employee:
-            with self.subTest(user=user.login):
-                self.assertEqual(user.pms_api_user_role, "receptionist")
-
-    def _load_migration(self):
-        path = os.path.join(
-            os.path.dirname(os.path.dirname(__file__)),
-            "migrations",
-            "16.0.1.7.0",
-            "post-migration.py",
-        )
-        spec = importlib.util.spec_from_file_location("hotel_users_migration", path)
-        migration = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(migration)
-        return migration

@@ -1,32 +1,42 @@
-from odoo import _
+from typing import Annotated
+
+from fastapi import Depends
+
+from odoo import _, api, models
 from odoo.exceptions import MissingError
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import pms_api_check_access, url_image_pms_api_rest
+from ..router import legacy_route
+from ..schemas.pms_sale_channel import PmsSaleChannelInfo, PmsSaleChannelSearchParam
+
+SERVICE = "pms.sale.channel.service"
 
 
-class PmsSaleChannelService(Component):
-    _inherit = "base.rest.service"
+@legacy_route("GET", ["/sale-channels/"], response_model=list[PmsSaleChannelInfo])
+async def get_sale_channels(
+    env: AuthenticatedEnv,
+    sale_channel_search_param: Annotated[
+        PmsSaleChannelSearchParam, Depends(legacy_input(PmsSaleChannelSearchParam))
+    ],
+):
+    return env[SERVICE].get_sale_channels(sale_channel_search_param)
+
+
+@legacy_route(
+    "GET", ["/sale-channels/{sale_channel_id:int}"], response_model=PmsSaleChannelInfo
+)
+async def get_sale_channel(env: AuthenticatedEnv, sale_channel_id: int):
+    return env[SERVICE].get_sale_channel(sale_channel_id)
+
+
+class PmsSaleChannelService(models.AbstractModel):
     _name = "pms.sale.channel.service"
-    _usage = "sale-channels"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: sale-channels"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.sale.channel.search.param"),
-        output_param=Datamodel("pms.sale.channel.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_sale_channels(self, sale_channel_search_param):
         sale_channels_all_properties = (
             self.env["pms.sale.channel"]
@@ -59,7 +69,6 @@ class PmsSaleChannelService(Component):
             domain.append(("is_on_line", "=", sale_channel_search_param.isOnLine))
 
         result_sale_channels = []
-        PmsSaleChannelInfo = self.env.datamodels["pms.sale.channel.info"]
         sale_channels = self.env["pms.sale.channel"].sudo().search(domain)
         pms_api_check_access(user=self.env.user, records=sale_channels)
         for sale_channel in sale_channels:
@@ -78,24 +87,12 @@ class PmsSaleChannelService(Component):
             )
         return result_sale_channels
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:sale_channel_id>",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.sale.channel.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_sale_channel(self, sale_channel_id):
         sale_channel = self.env["pms.sale.channel"].sudo().browse(sale_channel_id)
         if not sale_channel.exists():
             raise MissingError(_("Sale Channel not found"))
         pms_api_check_access(user=self.env.user, records=sale_channel)
-        PmsSaleChannelInfo = self.env.datamodels["pms.sale.channel.info"]
         return PmsSaleChannelInfo(
             id=sale_channel.id,
             name=sale_channel.name if sale_channel else None,

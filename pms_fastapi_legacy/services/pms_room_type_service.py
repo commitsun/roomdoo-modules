@@ -1,32 +1,42 @@
-from odoo import _
+from typing import Annotated
+
+from fastapi import Depends
+
+from odoo import _, api, models
 from odoo.exceptions import MissingError
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import pms_api_check_access
+from ..router import legacy_route
+from ..schemas.pms_room_type import PmsRoomTypeInfo, PmsRoomTypeSearchParam
+
+SERVICE = "pms.room.type.service"
 
 
-class PmsRoomTypeService(Component):
-    _inherit = "base.rest.service"
+@legacy_route("GET", ["/room-types/"], response_model=list[PmsRoomTypeInfo])
+async def get_room_types(
+    env: AuthenticatedEnv,
+    room_type_search_param: Annotated[
+        PmsRoomTypeSearchParam, Depends(legacy_input(PmsRoomTypeSearchParam))
+    ],
+):
+    return env[SERVICE].get_room_types(room_type_search_param)
+
+
+@legacy_route(
+    "GET", ["/room-types/restricted/{room_type_id:int}"], response_model=PmsRoomTypeInfo
+)
+async def get_restricted_room_type(env: AuthenticatedEnv, room_type_id: int):
+    return env[SERVICE].get_restricted_room_type(room_type_id)
+
+
+class PmsRoomTypeService(models.AbstractModel):
     _name = "pms.room.type.service"
-    _usage = "room-types"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: room-types"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.room.type.search.param"),
-        output_param=Datamodel("pms.room.type.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_room_types(self, room_type_search_param):
         room_type_all_properties = (
             self.env["pms.room.type"].sudo().search([("pms_property_ids", "=", False)])
@@ -55,7 +65,6 @@ class PmsRoomTypeService(Component):
         ]
 
         result_rooms = []
-        PmsRoomTypeInfo = self.env.datamodels["pms.room.type.info"]
         room_types = self.env["pms.room.type"].sudo().search(domain)
         pms_api_check_access(user=self.env.user, records=room_types)
         for room in room_types:
@@ -77,22 +86,10 @@ class PmsRoomTypeService(Component):
             )
         return result_rooms
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/restricted/<int:room_type_id>",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.room.type.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_restricted_room_type(self, room_type_id):
         room_type_record = self.env["pms.room.type"].sudo().browse(room_type_id)
         if room_type_record.exists():
-            PmsRoomTypeInfo = self.env.datamodels["pms.room.type.info"]
             return PmsRoomTypeInfo(
                 id=room_type_record.id,
                 name=room_type_record.name,
@@ -116,11 +113,8 @@ class PmsRoomTypeService(Component):
         Values of the room type info. The variation (type and value) applies
         in the pricelists the price is derived in (all of them when the list
         is empty), on the days they have no rule of their own for the room
-        type. They are all None when the price is not derived, and missing
-        while the pms module installed does not derive room type prices yet.
+        type. They are all None when the price is not derived.
         """
-        if "price_base_room_type_id" not in room_type._fields:
-            return {}
         # Read as stored, as pms does: neither the access of the user to the
         # pricelists nor archiving them may empty the list, which would read
         # as deriving the price in all the pricelists

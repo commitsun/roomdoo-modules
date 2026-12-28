@@ -1,32 +1,28 @@
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo import api, models
+
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 
 from ..pms_api_rest_utils import pms_api_check_access
+from ..router import legacy_route
+from ..schemas.pms_account_payment_term import PmsAccountTransactiontTermInfo
+
+SERVICE = "pms.account.payment.term.service"
 
 
-class PmsAccountPaymentTermService(Component):
-    _inherit = "base.rest.service"
+@legacy_route(
+    "GET", ["/payment-terms/"], response_model=list[PmsAccountTransactiontTermInfo]
+)
+async def get_account_payment_terms(env: AuthenticatedEnv):
+    return env[SERVICE].get_account_payment_terms()
+
+
+class PmsAccountPaymentTermService(models.AbstractModel):
     _name = "pms.account.payment.term.service"
-    _usage = "payment-terms"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: payment-terms"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.account.transaction.term.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_account_payment_terms(self):
-        PmsAccountPaymenttermInfo = self.env.datamodels[
-            "pms.account.transaction.term.info"
-        ]
+        PmsAccountPaymenttermInfo = PmsAccountTransactiontTermInfo
         res = []
         payment_terms = self.env["account.payment.term"].sudo().search([])
         pms_api_check_access(user=self.env.user, records=payment_terms)

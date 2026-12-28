@@ -1,29 +1,35 @@
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo import api, models
+
+from odoo.addons.pms_fastapi.dependencies import PublicEnv
+
+from ..router import legacy_route
+from ..schemas.res_country import PmsResCountriesInfo, PmsResCountryStatesInfo
+
+SERVICE = "res.country.service"
 
 
-class ResCountryService(Component):
-    _inherit = "base.rest.service"
+@legacy_route("GET", ["/countries/"], response_model=list[PmsResCountriesInfo])
+async def get_countries(env: PublicEnv):
+    return env[SERVICE].get_countries()
+
+
+@legacy_route(
+    "GET",
+    ["/countries/{country_id:int}/country-states"],
+    response_model=list[PmsResCountryStatesInfo],
+)
+async def get_states(env: PublicEnv, country_id: int):
+    return env[SERVICE].get_states(country_id)
+
+
+class ResCountryService(models.AbstractModel):
     _name = "res.country.service"
-    _usage = "countries"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: countries"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("res.country.info", is_list=True),
-        auth="public",
-    )
+    @api.private
     def get_countries(self):
         result_countries = []
-        ResCountriesInfo = self.env.datamodels["res.country.info"]
+        ResCountriesInfo = PmsResCountriesInfo
         for country in self.env["res.country"].sudo().search([]):
             result_countries.append(
                 ResCountriesInfo(
@@ -34,21 +40,10 @@ class ResCountryService(Component):
             )
         return result_countries
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:country_id>/country-states",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("res.country_state.info", is_list=True),
-        auth="public",
-    )
+    @api.private
     def get_states(self, country_id):
         result_country_states = []
-        ResCountryStatesInfo = self.env.datamodels["res.country_state.info"]
+        ResCountryStatesInfo = PmsResCountryStatesInfo
         for country_states in (
             self.env["res.country.state"]
             .sudo()

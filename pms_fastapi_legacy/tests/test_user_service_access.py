@@ -3,36 +3,33 @@
 """Access rules of the users service.
 
 Every user reads, edits and changes the password of itself. Internal users
-also read the other users, and only access rights managers edit them. The
-password reset link always points at the front configured for this instance,
-and no mail is sent when there is none.
+also read the other users, and only access rights managers edit them.
 """
 
 import time
 from unittest.mock import patch
 
-from jose import jwt
+import jwt
 
 from odoo import Command
 from odoo.exceptions import AccessError
 from odoo.tests import HttpCase, tagged
 from odoo.tools import mute_logger
 
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
 from odoo.addons.pms.tests.common import TestPms
 
-SERVICE_MODULE = "odoo.addons.pms_api_rest.services.pms_user_service"
+from ..schemas.pms_user import PmsApiRestUserInput, PmsApiRestUserOutput
+from .common import LegacySchemasMixin
+
+SERVICE_MODULE = "odoo.addons.pms_fastapi_legacy.services.pms_user_service"
 IMAGE_URL_BUILDER = f"{SERVICE_MODULE}.url_image_pms_api_rest"
-FRONT_URL = "https://front.example.com"
-REQUESTED_URL = "https://somewhere-else.example.com"
 PORTAL_PASSWORD = "portal-secret"
 RECEPTIONIST_PASSWORD = "receptionist-secret"
 NEW_PASSWORD = "brand-new-secret"
 
 
 @tagged("post_install", "-at_install")
-class TestUserServiceAccess(TestPms):
+class TestUserServiceAccess(LegacySchemasMixin, TestPms):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -43,7 +40,7 @@ class TestUserServiceAccess(TestPms):
                 "login": "signed.up@example.org",
                 "email": "signed.up@example.org",
                 "password": PORTAL_PASSWORD,
-                "groups_id": [Command.set([cls.env.ref("base.group_portal").id])],
+                "group_ids": [Command.set([cls.env.ref("base.group_portal").id])],
             }
         )
         staff = {
@@ -68,7 +65,7 @@ class TestUserServiceAccess(TestPms):
                 login="access.manager@example.org",
                 email="access.manager@example.org",
                 password="access-manager-secret",
-                groups_id=[
+                group_ids=[
                     Command.set(
                         [
                             cls.env.ref("base.group_user").id,
@@ -80,11 +77,7 @@ class TestUserServiceAccess(TestPms):
         )
 
     def _users(self, caller):
-        collection = _PseudoCollection("pms.services", self.env(user=caller))
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
-        return work.component(usage="users")
+        return self.env(user=caller)["pms.user.service"]
 
     def _read(self, caller, user):
         # The image URL is built from the live HTTP request, which a unit test
@@ -93,7 +86,7 @@ class TestUserServiceAccess(TestPms):
             return self._users(caller).get_user(user.id)
 
     def _edit(self, caller, user, email):
-        profile = self.env.datamodels["pms.api.rest.user.output"](
+        profile = PmsApiRestUserOutput(
             userId=user.id,
             userName=user.name,
             userEmail=email,
@@ -103,21 +96,8 @@ class TestUserServiceAccess(TestPms):
         return self._users(caller).write_user(user.id, profile)
 
     def _change_password(self, caller, user, password):
-        passwords = self.env.datamodels["pms.api.rest.user.input"](
-            password=password, newPassword=NEW_PASSWORD
-        )
+        passwords = PmsApiRestUserInput(password=password, newPassword=NEW_PASSWORD)
         return self._users(caller).change_password(user.id, passwords)
-
-    def _ask_for_a_reset(self, email):
-        reset_request = self.env.datamodels["pms.api.rest.user.input"](
-            userEmail=email, url=REQUESTED_URL
-        )
-        public_user = self.env.ref("base.public_user")
-        with patch.object(
-            type(self.env["mail.template"]), "send_mail", autospec=True
-        ) as send_mail:
-            sent = self._users(public_user).send_mail_to_reset_password(reset_request)
-        return sent, send_mail
 
     def test_a_portal_account_cannot_read_someone_else(self):
         with self.assertRaises(AccessError):
@@ -164,10 +144,8 @@ class TestUserServiceAccess(TestPms):
         )
         missing_id = last_user.id + 1000
         self.assertFalse(self.env["res.users"].browse(missing_id).exists())
-        profile = self.env.datamodels["pms.api.rest.user.output"](
-            userId=missing_id, userName="Nobody"
-        )
-        passwords = self.env.datamodels["pms.api.rest.user.input"](
+        profile = PmsApiRestUserOutput(userId=missing_id, userName="Nobody")
+        passwords = PmsApiRestUserInput(
             password="a-wrong-guess", newPassword=NEW_PASSWORD
         )
         calls = (
@@ -194,41 +172,13 @@ class TestUserServiceAccess(TestPms):
 
         # Raises AccessDenied unless the new password is now the valid one
         self.portal_user.with_user(self.portal_user)._check_credentials(
-            NEW_PASSWORD, {"interactive": True}
+            {
+                "type": "password",
+                "login": self.portal_user.login,
+                "password": NEW_PASSWORD,
+            },
+            {"interactive": True},
         )
-
-    def test_the_reset_link_points_at_the_front_whatever_the_request_says(self):
-        self.env["ir.config_parameter"].sudo().set_param(
-            "roomdoo_app_url", FRONT_URL + "/"
-        )
-
-        sent, send_mail = self._ask_for_a_reset("receptionist@example.org")
-
-        self.assertTrue(sent)
-        template = send_mail.call_args.args[0]
-        body = template._render_field("body_html", self.receptionist.ids)[
-            self.receptionist.id
-        ]
-        token = self.receptionist.partner_id.signup_token
-        self.assertIn(f"{FRONT_URL}/reset-password?token={token}", body)
-        self.assertNotIn(REQUESTED_URL, body)
-
-    def test_without_a_usable_front_no_reset_mail_is_sent(self):
-        """The backend has no page of its own to point the link at instead."""
-        for app_url in (False, "False", "*", "front.example.com"):
-            with self.subTest(app_url=app_url):
-                self.env["ir.config_parameter"].sudo().set_param(
-                    "roomdoo_app_url", app_url
-                )
-
-                with self.assertLogs(SERVICE_MODULE, level="WARNING") as logs:
-                    sent, send_mail = self._ask_for_a_reset("receptionist@example.org")
-
-                self.assertFalse(sent)
-                send_mail.assert_not_called()
-                self.assertFalse(self.receptionist.partner_id.signup_token)
-                # The only trace operations get of the mails not being sent
-                self.assertIn("roomdoo_app_url", logs.output[0])
 
 
 @tagged("post_install", "-at_install")
@@ -244,7 +194,7 @@ class TestUserServiceAccessHttp(HttpCase):
                 "name": "Signed Up",
                 "login": "signed.up@example.org",
                 "password": PORTAL_PASSWORD,
-                "groups_id": [Command.set([self.env.ref("base.group_portal").id])],
+                "group_ids": [Command.set([self.env.ref("base.group_portal").id])],
             }
         )
         self.colleague = users.create(
@@ -276,7 +226,7 @@ class TestUserServiceAccessHttp(HttpCase):
             timeout=12,
         )
 
-    @mute_logger("odoo.addons.base_rest.http", "odoo.http")
+    @mute_logger("odoo.http")
     def test_a_portal_account_gets_a_403_for_someone_else(self):
         colleague = self.colleague
         calls = (

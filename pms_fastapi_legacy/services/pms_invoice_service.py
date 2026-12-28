@@ -1,42 +1,106 @@
 import base64
 from datetime import datetime
+from typing import Annotated
 
 import werkzeug.exceptions
+from fastapi import Depends
 
-from odoo import SUPERUSER_ID, _, fields
+from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import MissingError, UserError
-from odoo.osv import expression
+from odoo.fields import Domain
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 
-from ..pms_api_rest_utils import pms_api_check_access
+from ..dependencies import legacy_input
+from ..pms_api_rest_utils import pms_api_check_access, pms_api_render_mail
+from ..router import legacy_route
+from ..schemas.pms_invoice import (
+    PmsAccountInvoiceInfo,
+    PmsAccountSendSearchParam,
+    PmsInvoiceResults,
+    PmsInvoiceSearchParam,
+)
+from ..schemas.pms_invoice_line import PmsInvoiceLineInfo
+from ..schemas.pms_mail import PmsMailInfo
+from ..schemas.pms_report import PmsTransactionReportOutput
+
+SERVICE = "pms.invoice.service"
+
+
+@legacy_route("GET", ["/invoices/"], response_model=PmsAccountInvoiceInfo)
+async def get_invoices(
+    env: AuthenticatedEnv,
+    pms_invoice_search_param: Annotated[
+        PmsInvoiceSearchParam, Depends(legacy_input(PmsInvoiceSearchParam))
+    ],
+):
+    return env[SERVICE].get_invoices(pms_invoice_search_param)
+
+
+@legacy_route("PATCH", ["/invoices/p/{invoice_id:int}"])
+async def update_invoice(
+    env: AuthenticatedEnv,
+    invoice_id: int,
+    pms_invoice_info: Annotated[
+        PmsAccountInvoiceInfo, Depends(legacy_input(PmsAccountInvoiceInfo))
+    ],
+):
+    return env[SERVICE].update_invoice(invoice_id, pms_invoice_info)
+
+
+@legacy_route("DELETE", ["/invoices/{invoice_id:int}"])
+async def delete_invoice(env: AuthenticatedEnv, invoice_id: int):
+    return env[SERVICE].delete_invoice(invoice_id)
+
+
+@legacy_route("POST", ["/invoices/"])
+async def create_invoice(
+    env: AuthenticatedEnv,
+    pms_invoice_info: Annotated[
+        PmsAccountInvoiceInfo, Depends(legacy_input(PmsAccountInvoiceInfo))
+    ],
+):
+    return env[SERVICE].create_invoice(pms_invoice_info)
+
+
+@legacy_route("GET", ["/invoices/{invoice_id:int}/mail"], response_model=PmsMailInfo)
+async def get_invoice_mail(env: AuthenticatedEnv, invoice_id: int):
+    return env[SERVICE].get_invoice_mail(invoice_id)
+
+
+@legacy_route(
+    "POST",
+    ["/invoices/send-mail-print-invoices"],
+    response_model=PmsTransactionReportOutput,
+)
+async def send_mail_print_invoices(
+    env: AuthenticatedEnv,
+    account_send_search_param: Annotated[
+        PmsAccountSendSearchParam, Depends(legacy_input(PmsAccountSendSearchParam))
+    ],
+):
+    return env[SERVICE].send_mail_print_invoices(account_send_search_param)
+
+
+@legacy_route("POST", ["/invoices/{invoice_id:int}/send-mail"])
+async def send_invoice_mail(
+    env: AuthenticatedEnv,
+    invoice_id: int,
+    pms_mail_info: Annotated[PmsMailInfo, Depends(legacy_input(PmsMailInfo))],
+):
+    return env[SERVICE].send_invoice_mail(invoice_id, pms_mail_info)
+
 
 # Reported as the invoice date while the reservation invoice lock blocks a
 # draft, so the legacy front-end does not offer the validation button.
 LOCKED_INVOICE_YEARS = 1
 
 
-class PmsInvoiceService(Component):
-    _inherit = "base.rest.service"
+class PmsInvoiceService(models.AbstractModel):
     _name = "pms.invoice.service"
-    _usage = "invoices"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: invoices"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.invoice.search.param"),
-        output_param=Datamodel("pms.invoice.info"),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_invoices(self, pms_invoice_search_param):
         order_by_param = False
         result_invoices = []
@@ -88,15 +152,13 @@ class PmsInvoiceService(Component):
                         "res.partner"
                     ]._get_api_vat_search_fields()
                 ]
-                domain_filter.append(expression.OR(subdomains))
+                domain_filter.append(Domain.OR(subdomains))
 
         if domain_filter:
-            domain = expression.AND([domain_fields, domain_filter[0]])
+            domain = Domain.AND([domain_fields, domain_filter[0]])
         else:
             domain = domain_fields
-        PmsInvoiceResults = self.env.datamodels["pms.invoice.results"]
-        PmsInvoiceInfo = self.env.datamodels["pms.invoice.info"]
-        PmsInvoiceLineInfo = self.env.datamodels["pms.invoice.line.info"]
+        PmsInvoiceInfo = PmsAccountInvoiceInfo
         total_invoices = self.env["account.move"].sudo().search_count(domain)
         if pms_invoice_search_param.orderBy:
             order_by_param = self._get_mapped_order_by_field(
@@ -229,18 +291,7 @@ class PmsInvoiceService(Component):
             totalInvoices=total_invoices,
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/p/<int:invoice_id>",
-                ],
-                "PATCH",
-            )
-        ],
-        input_param=Datamodel("pms.invoice.info"),
-        auth="jwt_api_pms",
-    )
+    @api.private
     # flake8: noqa: C901
     def update_invoice(self, invoice_id, pms_invoice_info):
         invoice = self.env["account.move"].sudo().browse(invoice_id)
@@ -249,7 +300,8 @@ class PmsInvoiceService(Component):
             raise UserError(_("You can't update a refund invoice"))
         if invoice.payment_state == "reversed":
             raise UserError(_("You can't update a reversed invoice"))
-        # TODO: _check_fiscalyear_lock_date with sudo is unsafe, we need to check the access
+        # TODO: _check_fiscalyear_lock_date with sudo is unsafe,
+        # we need to check the access
         # invoice._check_fiscalyear_lock_date()
         new_vals = {}
         if (
@@ -295,7 +347,8 @@ class PmsInvoiceService(Component):
             # of the current invoice will be created to later create a new one
             # with the updated data.
             # TODO: to create core pms correct_invoice_policy field
-            # if invoice.state != "draft" and company.corrective_invoice_policy == "strict":
+            # if invoice.state != "draft"
+            # and company.corrective_invoice_policy == "strict":
             if invoice.state == "posted" and self.check_blocked_fields(
                 invoice, new_vals
             ):
@@ -303,7 +356,8 @@ class PmsInvoiceService(Component):
                 new_invoice = invoice.copy()
                 cmd_new_invoice_lines = []
                 for item in cmd_invoice_lines:
-                    # susbstituted in new_vals reversed invoice line id by new invoice line id
+                    # susbstituted in new_vals reversed invoice line id
+                    # by new invoice line id
                     if item[0] == 0:
                         cmd_new_invoice_lines.append(item)
                     else:
@@ -317,7 +371,9 @@ class PmsInvoiceService(Component):
                             )
                         )
                         new_id = new_invoice.invoice_line_ids.filtered(
-                            lambda l: l.folio_line_ids == folio_line_ids
+                            lambda move_line, folio_line_ids=folio_line_ids: (
+                                move_line.folio_line_ids == folio_line_ids
+                            )
                         ).id
                         if item[0] == 2:
                             # delete
@@ -330,7 +386,8 @@ class PmsInvoiceService(Component):
                 default_values_list = [
                     {
                         "ref": _(
-                            f"Reversal of: {move.name + (' - ' + move.ref if move.ref else '')}"
+                            "Reversal of: "
+                            f"{move.name + (' - ' + move.ref if move.ref else '')}"
                         ),
                     }
                     for move in invoice
@@ -344,16 +401,16 @@ class PmsInvoiceService(Component):
         # Clean sections without lines
         folio_lines_invoiced = invoice_to_update.invoice_line_ids.folio_line_ids
         for folio_line in folio_lines_invoiced.filtered(
-            lambda l: l.display_type == "line_section"
+            lambda sale_line: sale_line.display_type == "line_section"
         ):
             if (
                 folio_line.id
                 not in folio_lines_invoiced.filtered(
-                    lambda l: l.display_type != "line_section"
+                    lambda sale_line: sale_line.display_type != "line_section"
                 ).section_id.ids
             ):
                 folio_line.invoice_lines.filtered(
-                    lambda l: l.move_id == invoice_to_update
+                    lambda move_line: move_line.move_id == invoice_to_update
                 ).unlink()
 
         if pms_invoice_info.narration is not None:
@@ -367,17 +424,7 @@ class PmsInvoiceService(Component):
             invoice_to_update.unlink()
         return invoice_to_update.id or None
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:invoice_id>",
-                ],
-                "DELETE",
-            )
-        ],
-        auth="jwt_api_pms",
-    )
+    @api.private
     def delete_invoice(self, invoice_id):
         invoice = self.env["account.move"].sudo().browse(invoice_id)
         pms_api_check_access(user=self.env.user, records=invoice)
@@ -407,12 +454,13 @@ class PmsInvoiceService(Component):
                     if line[0] == 1 and "name" in line[2]
                 }
             # _move_autocomplete_invoice_lines_write overwrite invoice line name values
-            # so, we need to save and rewrite it. in all line that are not updated or deleted
+            # so, we need to save and rewrite it. in all line that are not updated
+            # or deleted
             for line in invoice.invoice_line_ids.filtered(
-                lambda l: l.id not in updated_invoice_lines_name
+                lambda move_line: move_line.id not in updated_invoice_lines_name
                 if updated_invoice_lines_name
                 else []
-                and l.id
+                and move_line.id
                 not in [
                     line[1] for line in new_vals["invoice_line_ids"] if line[0] == 2
                 ]
@@ -423,9 +471,9 @@ class PmsInvoiceService(Component):
             # 3- rewrite invoice line name values:
             if updated_invoice_lines_name:
                 for item in updated_invoice_lines_name:
-                    invoice.invoice_line_ids.filtered(lambda l: l.id == item).write(
-                        {"name": updated_invoice_lines_name[item]}
-                    )
+                    invoice.invoice_line_ids.filtered(
+                        lambda move_line, item=item: move_line.id == item
+                    ).write({"name": updated_invoice_lines_name[item]})
             # 4- Avoid set number invoice in draft invoices
             if previus_state == "draft":
                 invoice.write({"name": "/"})
@@ -433,6 +481,7 @@ class PmsInvoiceService(Component):
             invoice.action_post()
         return invoice
 
+    @api.private
     def check_blocked_fields(self, invoice, new_vals):
         # Check partner and amounts
         if (
@@ -460,18 +509,7 @@ class PmsInvoiceService(Component):
                     return True
         return False
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.invoice.info"),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def create_invoice(self, pms_invoice_info):
         if pms_invoice_info.originDownPaymentId:
             payment = (
@@ -485,18 +523,7 @@ class PmsInvoiceService(Component):
                 partner_id=pms_invoice_info.partnerId,
             )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:invoice_id>/mail",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.mail.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_invoice_mail(self, invoice_id):
         invoice = self.env["account.move"].sudo().browse(invoice_id)
         pms_api_check_access(user=self.env.user, records=invoice)
@@ -505,34 +532,19 @@ class PmsInvoiceService(Component):
             "model": "account.move",
             "res_ids": invoice.id,
         }
-        values = (
-            self.env["mail.compose.message"]
+        values = pms_api_render_mail(
+            self.env["mail.template"]
             .with_user(SUPERUSER_ID)
-            .generate_email_for_composer(
-                template_id=compose_vals["template_id"],
-                res_ids=compose_vals["res_ids"],
-                fields=["subject", "body_html"],
-            )
+            .browse(compose_vals["template_id"]),
+            compose_vals["res_ids"],
+            ["subject", "body_html"],
         )
-        PmsMailInfo = self.env.datamodels["pms.mail.info"]
         return PmsMailInfo(
             bodyMail=values["body"],
             subject=values["subject"],
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/send-mail-print-invoices",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.account.send.search.param", is_list=False),
-        output_param=Datamodel("pms.report", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def send_mail_print_invoices(self, account_send_search_param):
         invoices = (
             self.env["account.move"].sudo().browse(account_send_search_param.invoiceIds)
@@ -541,7 +553,7 @@ class PmsInvoiceService(Component):
         template = self.env.ref(
             "account.email_template_edi_invoice", raise_if_not_found=False
         ).sudo()
-        PmsResponse = self.env.datamodels["pms.report"]
+        PmsResponse = PmsTransactionReportOutput
         base64_encoded_str = None
 
         for invoice in invoices:
@@ -571,18 +583,7 @@ class PmsInvoiceService(Component):
             base64_encoded_str = base64.b64encode(pdf_content)
         return PmsResponse(binary=base64_encoded_str)
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:invoice_id>/send-mail",
-                ],
-                "POST",
-            )
-        ],
-        input_param=Datamodel("pms.mail.info"),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def send_invoice_mail(self, invoice_id, pms_mail_info):
         invoice = self.env["account.move"].sudo().browse(invoice_id)
         pms_api_check_access(user=self.env.user, records=invoice)
@@ -673,7 +674,7 @@ class PmsInvoiceService(Component):
                 .sudo()
                 .browse([line.saleLineId for line in newInvoiceLinesInfo])
                 .filtered(
-                    lambda l: l.section_id.id
+                    lambda sale_line: sale_line.section_id.id
                     not in invoice.invoice_line_ids.mapped("folio_line_ids.id")
                 )
                 .mapped("section_id.id")
@@ -691,7 +692,7 @@ class PmsInvoiceService(Component):
             ][0]
             # Update name of new invoice lines
             for item in filter(
-                lambda l: not l[2].get("display_type"), new_invoice_lines
+                lambda command: not command[2].get("display_type"), new_invoice_lines
             ):
                 item[2]["name"] = [
                     line.name

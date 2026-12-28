@@ -1,32 +1,42 @@
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from typing import Annotated
+
+from fastapi import Depends
+
+from odoo import api, models
+
+from odoo.addons.pms_fastapi.dependencies import PublicEnv
+
+from ..dependencies import legacy_input
+from ..router import legacy_route
+from ..schemas.res_city_zip import ResCityZipInfo, ResCityZipSearchParam
+
+SERVICE = "res.city.zip.service"
 
 
-class ResCityZipService(Component):
-    _inherit = "base.rest.service"
+@legacy_route("GET", ["/zips/"], response_model=list[ResCityZipInfo])
+async def get_address_data(
+    env: PublicEnv,
+    zip_search_param: Annotated[
+        ResCityZipSearchParam, Depends(legacy_input(ResCityZipSearchParam))
+    ],
+):
+    return env[SERVICE].get_address_data(zip_search_param)
+
+
+@legacy_route("GET", ["/zips/{res_city_zip}"], response_model=ResCityZipInfo)
+async def get_address_data_by_zip(env: PublicEnv, res_city_zip: str):
+    return env[SERVICE].get_address_data_by_zip(res_city_zip)
+
+
+class ResCityZipService(models.AbstractModel):
     _name = "res.city.zip.service"
-    _usage = "zips"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: zips"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("res.city.zip.search.param", is_list=False),
-        output_param=Datamodel("res.city.zip.info", is_list=True),
-        auth="public",
-    )
+    @api.private
     def get_address_data(self, zip_search_param):
         result_res_zip = []
         if not zip_search_param.address:
             return result_res_zip
-        ResCityZipInfo = self.env.datamodels["res.city.zip.info"]
         res_zip = (
             self.env["res.city.zip"]
             .sudo()
@@ -58,20 +68,8 @@ class ResCityZipService(Component):
                 )
         return result_res_zip
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<string:res_city_zip>",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("res.city.zip.info", is_list=False),
-        auth="public",
-    )
+    @api.private
     def get_address_data_by_zip(self, res_city_zip):
-        ResCityZipInfo = self.env.datamodels["res.city.zip.info"]
         res_zip = self.env["res.city.zip"].sudo().search([("name", "=", res_city_zip)])
         if len(res_zip) > 1:
             res_zip = res_zip[0]

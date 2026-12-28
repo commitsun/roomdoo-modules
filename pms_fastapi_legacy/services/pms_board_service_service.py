@@ -1,21 +1,68 @@
-from odoo import _
+from typing import Annotated
+
+from fastapi import Depends
+
+from odoo import _, api, models
 from odoo.exceptions import MissingError
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import pms_api_check_access
+from ..router import legacy_route
+from ..schemas.pms_board_service import PmsBoardServiceInfo, PmsBoardServiceSearchParam
+from ..schemas.pms_board_service_line import PmsBoardServiceLineInfo
+from ..schemas.pms_search_param import PmsSearchParam
+
+SERVICE = "pms.board.service.service"
 
 
-class PmsBoardServiceService(Component):
-    _inherit = "base.rest.service"
+@legacy_route("GET", ["/board-services/"], response_model=list[PmsBoardServiceInfo])
+async def get_board_services(
+    env: AuthenticatedEnv,
+    board_services_search_param: Annotated[
+        PmsBoardServiceSearchParam, Depends(legacy_input(PmsBoardServiceSearchParam))
+    ],
+):
+    return env[SERVICE].get_board_services(board_services_search_param)
+
+
+@legacy_route(
+    "GET",
+    ["/board-services/{board_service_id:int}"],
+    response_model=PmsBoardServiceInfo,
+)
+async def get_board_service(env: AuthenticatedEnv, board_service_id: int):
+    return env[SERVICE].get_board_service(board_service_id)
+
+
+@legacy_route(
+    "GET",
+    ["/board-services/{board_service_id:int}/lines"],
+    response_model=list[PmsBoardServiceLineInfo],
+)
+async def get_board_service_lines(
+    env: AuthenticatedEnv,
+    board_service_id: int,
+    pms_search_param: Annotated[PmsSearchParam, Depends(legacy_input(PmsSearchParam))],
+):
+    return env[SERVICE].get_board_service_lines(board_service_id, pms_search_param)
+
+
+@legacy_route(
+    "GET",
+    ["/board-services/restricted/{board_service_id:int}"],
+    response_model=PmsBoardServiceInfo,
+)
+async def get_restricted_board_service(env: AuthenticatedEnv, board_service_id: int):
+    return env[SERVICE].get_restricted_board_service(board_service_id)
+
+
+class PmsBoardServiceService(models.AbstractModel):
     _name = "pms.board.service.service"
-    _usage = "board-services"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: board-services"
 
     def _board_service_info(self, board_service, room_type_id=None, default=None):
-        PmsBoardServiceInfo = self.env.datamodels["pms.board.service.info"]
         return PmsBoardServiceInfo(
             id=board_service.id,
             name=board_service.name,
@@ -42,19 +89,7 @@ class PmsBoardServiceService(Component):
         pms_api_check_access(user=self.env.user, records=board_service)
         return board_service
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.board.service.search.param"),
-        output_param=Datamodel("pms.board.service.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_board_services(self, board_services_search_param):
         external_app = self.env.user.pms_api_client
         room_only = self.env["product.template"]._room_only_board_service()
@@ -97,7 +132,6 @@ class PmsBoardServiceService(Component):
                 user=self.env.user,
                 records=self.env["pms.room.type"].sudo().browse(room_type_ids),
             )
-            PmsBoardServiceInfo = self.env.datamodels["pms.board.service.info"]
             for room_type_id in room_type_ids:
                 result_board_services.append(
                     PmsBoardServiceInfo(
@@ -111,34 +145,11 @@ class PmsBoardServiceService(Component):
                 )
         return result_board_services
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:board_service_id>",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.board.service.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_board_service(self, board_service_id):
         return self._board_service_info(self._get_board_service(board_service_id))
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:board_service_id>/lines",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.search.param"),
-        output_param=Datamodel("pms.board.service.line.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_board_service_lines(self, board_service_id, pms_search_param):
         # The app asks for the lines of board service 0 when the room is
         # booked without board ("room only"): it has none, as before board
@@ -152,7 +163,6 @@ class PmsBoardServiceService(Component):
             and pms_search_param.pmsPropertyId not in board_service.pms_property_ids.ids
         ):
             return []
-        PmsBoardServiceLineInfo = self.env.datamodels["pms.board.service.line.info"]
         return [
             PmsBoardServiceLineInfo(
                 id=product.id,
@@ -166,18 +176,7 @@ class PmsBoardServiceService(Component):
             for product in board_service.product_variant_ids
         ]
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/restricted/<int:board_service_id>",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.board.service.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_restricted_board_service(self, board_service_id):
         board_service = (
             self.env["product.template"]
@@ -186,7 +185,6 @@ class PmsBoardServiceService(Component):
         )
         if not board_service:
             raise MissingError(_("Board Service not found"))
-        PmsBoardServiceInfo = self.env.datamodels["pms.board.service.info"]
         return PmsBoardServiceInfo(
             id=board_service.id,
             name=board_service.name,

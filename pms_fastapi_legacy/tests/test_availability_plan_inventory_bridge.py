@@ -24,13 +24,14 @@ import datetime
 from odoo import fields
 from odoo.tests import tagged
 
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
 from odoo.addons.pms.tests.common import TestPms
+
+from ..schemas.pms_availability_plan_rule import PmsAvailabilityPlanRuleInfo
+from .common import LegacySchemasMixin
 
 
 @tagged("post_install", "-at_install")
-class TestAvailabilityPlanInventoryBridge(TestPms):
+class TestAvailabilityPlanInventoryBridge(LegacySchemasMixin, TestPms):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -63,15 +64,11 @@ class TestAvailabilityPlanInventoryBridge(TestPms):
         )
 
     def _service(self):
-        collection = _PseudoCollection("pms.services", self.env)
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
-        return work.component(usage="availability-plans")
+        return self.env["pms.availability.plan.service"]
 
     def _payload(self, **values):
-        RuleInfo = self.env.datamodels["pms.availability.plan.rule.info"]
-        payload = RuleInfo(partial=True)
+        RuleInfo = PmsAvailabilityPlanRuleInfo
+        payload = RuleInfo()
         payload.pmsPropertyId = self.property_bridge.id
         payload.roomTypeId = self.room_type_bridge.id
         payload.availabilityPlanId = self.availability_plan1.id

@@ -1,32 +1,40 @@
-from odoo import _
+from typing import Annotated
+
+from fastapi import Depends
+
+from odoo import _, api, models
 from odoo.exceptions import MissingError
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.base_rest_datamodel.restapi import Datamodel
-from odoo.addons.component.core import Component
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 
+from ..dependencies import legacy_input
 from ..pms_api_rest_utils import pms_api_check_access, url_image_pms_api_rest
+from ..router import legacy_route
+from ..schemas.pms_agency import PmsAgencyInfo, PmsAgencySearchParam
+
+SERVICE = "pms.agency.service"
 
 
-class PmsAgencyService(Component):
-    _inherit = "base.rest.service"
+@legacy_route("GET", ["/agencies/"], response_model=list[PmsAgencyInfo])
+async def get_agencies(
+    env: AuthenticatedEnv,
+    agencies_search_param: Annotated[
+        PmsAgencySearchParam, Depends(legacy_input(PmsAgencySearchParam))
+    ],
+):
+    return env[SERVICE].get_agencies(agencies_search_param)
+
+
+@legacy_route("GET", ["/agencies/{agency_id:int}"], response_model=PmsAgencyInfo)
+async def get_agency(env: AuthenticatedEnv, agency_id: int):
+    return env[SERVICE].get_agency(agency_id)
+
+
+class PmsAgencyService(models.AbstractModel):
     _name = "pms.agency.service"
-    _usage = "agencies"
-    _collection = "pms.services"
+    _description = "Legacy PMS API service: agencies"
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/",
-                ],
-                "GET",
-            )
-        ],
-        input_param=Datamodel("pms.agency.search.param"),
-        output_param=Datamodel("pms.agency.info", is_list=True),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_agencies(self, agencies_search_param):
         domain = [("is_agency", "=", True)]
         if agencies_search_param.otas:
@@ -34,7 +42,6 @@ class PmsAgencyService(Component):
         if agencies_search_param.name:
             domain.append(("name", "like", agencies_search_param.name))
         result_agencies = []
-        PmsAgencyInfo = self.env.datamodels["pms.agency.info"]
         agencies = self.env["res.partner"].sudo().search(domain)
         pms_api_check_access(user=self.env.user, records=agencies)
         for agency in agencies:
@@ -55,18 +62,7 @@ class PmsAgencyService(Component):
             )
         return result_agencies
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:agency_id>",
-                ],
-                "GET",
-            )
-        ],
-        output_param=Datamodel("pms.agency.info", is_list=False),
-        auth="jwt_api_pms",
-    )
+    @api.private
     def get_agency(self, agency_id):
         agency = (
             self.env["res.partner"]
@@ -80,7 +76,7 @@ class PmsAgencyService(Component):
         )
         if agency:
             pms_api_check_access(user=self.env.user, records=agency)
-            PmsAgencieInfo = self.env.datamodels["pms.agency.info"]
+            PmsAgencieInfo = PmsAgencyInfo
             # field defined in pms_bookai (optional module)
             exclude_payment_reminders = bool(
                 getattr(agency, "bookai_exclude_payment_reminders", False)

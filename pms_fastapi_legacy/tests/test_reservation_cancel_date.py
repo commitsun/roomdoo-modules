@@ -4,13 +4,15 @@ import datetime
 
 from odoo.tests import tagged
 
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
 from odoo.addons.pms.tests.common import TestPms
+
+from ..schemas.pms_reservation import PmsReservationSearchParam
+from ..schemas.pms_search_param import PmsSearchParam
+from .common import LegacySchemasMixin
 
 
 @tagged("post_install", "-at_install")
-class TestReservationCancelDate(TestPms):
+class TestReservationCancelDate(LegacySchemasMixin, TestPms):
     """Pick-up reports need to know when each reservation was cancelled, and to
     fetch the cancellations of a window without walking every reservation."""
 
@@ -61,16 +63,10 @@ class TestReservationCancelDate(TestPms):
         cls.cancelled.cancelled_reason = "intime"
 
     def _service(self):
-        collection = _PseudoCollection("pms.services", self.env)
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
-        return work.component(usage="reservations")
+        return self.env["pms.reservation.service"]
 
     def _search(self, **params):
-        param = self.env.datamodels["pms.reservation.search.param"](
-            pmsPropertyId=self.pms_property1.id, **params
-        )
+        param = PmsReservationSearchParam(pmsPropertyId=self.pms_property1.id, **params)
         return {info.id: info for info in self._service().get_reservations(param)}
 
     def test_list_returns_cancel_date_in_property_time(self):
@@ -79,9 +75,7 @@ class TestReservationCancelDate(TestPms):
         self.assertEqual(info.cancelledReason, "intime")
 
     def test_detail_returns_cancel_date(self):
-        param = self.env.datamodels["pms.search.param"](
-            pmsPropertyId=self.pms_property1.id
-        )
+        param = PmsSearchParam(pmsPropertyId=self.pms_property1.id)
         info = self._service().get_reservation(self.cancelled.id, param)
         self.assertEqual(info.cancelDate, "2026-10-15T01:30:00+02:00")
 

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <data noupdate="1">
+        <record id="fastapi_endpoint" model="fastapi.endpoint">
+            <field name="name">PMS legacy API</field>
+            <field name="root_path">/api</field>
+            <field name="app">pms_legacy_api</field>
+            <field name="user_id" ref="base.public_user" />
+        </record>
+    </data>
+    <!-- Outside the noupdate block so that a database coming from the
+    REST API of 16.0 also gets the routes registered on its upgrade. -->
+    <function model="fastapi.endpoint" name="action_sync_registry">
+        <value eval="[ref('fastapi_endpoint')]" />
+    </function>
+</odoo>

@@ -12,13 +12,18 @@ from datetime import date, timedelta
 
 from odoo.tests import tagged
 
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
 from odoo.addons.pms.tests.common import TestPms
+
+from ..schemas.pms_availability_plan_rule import (
+    PmsAvailabilityPlanRuleInfo,
+    PmsAvailabilityPlanRuleSearchParam,
+    PmsAvailabilityPlanRulesInfo,
+)
+from .common import LegacySchemasMixin
 
 
 @tagged("post_install", "-at_install")
-class TestAvailabilityPlanService(TestPms):
+class TestAvailabilityPlanService(LegacySchemasMixin, TestPms):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -30,14 +35,10 @@ class TestAvailabilityPlanService(TestPms):
         cls.pms_property1.user_ids = [(4, cls.env.user.id)]
 
     def _service(self):
-        collection = _PseudoCollection("pms.services", self.env)
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
-        return work.component(usage="availability-plans")
+        return self.env["pms.availability.plan.service"]
 
     def _search_param(self, date_from, date_to, pms_property=None):
-        return self.env.datamodels["pms.availability.plan.rule.search.param"](
+        return PmsAvailabilityPlanRuleSearchParam(
             dateFrom=str(date_from),
             dateTo=str(date_to),
             pmsPropertyId=(pms_property or self.pms_property1).id,
@@ -165,8 +166,8 @@ class TestAvailabilityPlanService(TestPms):
         self.assertEqual(by_date[str(today + timedelta(days=3))], 7)
 
     def _rules_payload(self, room_type, dates, **values):
-        RuleInfo = self.env.datamodels["pms.availability.plan.rule.info"]
-        return self.env.datamodels["pms.availability.plan.rules.info"](
+        RuleInfo = PmsAvailabilityPlanRuleInfo
+        return PmsAvailabilityPlanRulesInfo(
             availabilityPlanRules=[
                 RuleInfo(
                     availabilityPlanId=self.availability_plan1.id,
