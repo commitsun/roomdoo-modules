@@ -256,8 +256,6 @@ class AccountBankStatement(models.Model):
 
         # Do not call button post (avoids creating an extra profit/loss line via
         # _check_balance_end_real_same_as_computed).
-        if not self.name:
-            self._set_next_sequence()
         self.balance_end = counted_cash
         lines_of_moves_to_post = self.line_ids.filtered(
             lambda line: line.move_id.state != "posted"
