@@ -25,6 +25,6 @@
         <field name="name">redirect_url</field>
         <field
             name="value"
-        >'/web#action=' + str(env.ref('spreadsheet_dashboard.ir_actions_dashboard_action').id) + '&amp;dashboard_id=' + str(env.ref('spreadsheet_dasbhoard_pms.spreadsheet_dashboard_production').id)</field>
+        >'/odoo/dashboards?dashboard_id=' + str(env.ref('spreadsheet_dasbhoard_pms.spreadsheet_dashboard_production').id)</field>
     </record>
 </odoo>

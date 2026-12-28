@@ -1,12 +1,12 @@
 {
     "name": "Pms api rest dashboard app link",
-    "version": "16.0.1.0.0",
+    "version": "19.0.1.0.0",
     "category": "Other",
     "author": "Commitsun",
     "maintainer": "Commitsun",
     "license": "AGPL-3",
     "depends": [
-        "pms_api_rest",
+        "pms_fastapi_legacy",
         "spreadsheet_dasbhoard_pms",
     ],
     "data": ["data/roomdoo_app_menu.xml"],

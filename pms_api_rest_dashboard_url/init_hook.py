@@ -1,7 +1,4 @@
-def post_init_hook(cr, registry):
-    from odoo import SUPERUSER_ID, api
-
-    env = api.Environment(cr, SUPERUSER_ID, {})
+def post_init_hook(env):
     base_url = env["ir.config_parameter"].sudo().get_param("web.base.url")
 
     # set the roomdoo app menu base url
