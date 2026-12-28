@@ -357,40 +357,32 @@ class PmsProperty(models.Model):
         return (key_document_number, key_personal_number)
 
     def _get_document_type(self, klippa_type, klippa_subtype=False, country_id=False):
-        # If we hace the issuing country, and document type is configured in the system
-        # to be used with the country, we use the country to get the document type
-        # If have issuing country and not found document type, we search a document type
-        # without country
-        # If not have issuing country, we search the document only by klippa code
-        document_type = False
+        """The document type with the klippa code, of the issuing country or of
+        no country; of any country when the issuing one is unknown. When there
+        are several, the subtype chooses among all of them and, on a tie, the
+        type of the issuing country wins: a Spanish DNI (subtype D) is the
+        national ID without country, not the Spanish NIE (subtype R).
+        Without a match, the type "other"."""
         domain = [("klippa_code", "=", klippa_type)]
         if country_id:
-            domain.append(("country_ids", "in", country_id))
-        document_type = self.env["res.partner.id_category"].search(domain)
-        if not document_type and country_id:
-            document_type = self.env["res.partner.id_category"].search(
-                [
-                    ("klippa_code", "=", klippa_type),
-                    ("country_ids", "=", False),
-                ],
-            )
-        elif not document_type:
-            document_type = self.env["res.partner.id_category"].search(
-                [
-                    ("klippa_code", "=", klippa_type),
-                ],
-            )
-        if len(document_type) > 1 and klippa_subtype:
-            # Try find document type by klippa_subtype_code, if not found, get the first
-            document_subtype = document_type.filtered(
+            domain += [
+                "|",
+                ("country_ids", "in", country_id),
+                ("country_ids", "=", False),
+            ]
+        document_types = self.env["res.partner.id_category"].search(domain)
+        if len(document_types) > 1 and klippa_subtype:
+            document_types = document_types.filtered(
                 lambda dt: dt.klippa_subtype_code == klippa_subtype
             )
-            document_type = document_subtype[0] if document_subtype else False
-        if not document_type:
-            document_type = self.env.ref(
-                "pms_partner_identification.document_type_other"
+        if country_id:
+            document_types = (
+                document_types.filtered(lambda dt: country_id in dt.country_ids.ids)
+                or document_types
             )
-        return document_type[0] if document_type else False
+        return document_types[:1] or self.env.ref(
+            "pms_partner_identification.document_type_other"
+        )
 
     def _get_country_id(self, country_code):
         if not country_code:
