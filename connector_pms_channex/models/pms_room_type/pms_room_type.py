@@ -77,6 +77,18 @@ class PmsRoomType(models.Model):
                 self.env, "restrictions", (pms_property_id, None, record.id, None)
             )
 
+    def _channex_price_derivation_descendants(self):
+        """The room types priced from these ones, at any level, as stored:
+        whatever the access of the user, archived ones too. Empty with a pms
+        that does not derive room type prices."""
+        if not hasattr(self, "_get_price_derivation_descendants"):
+            return self.browse()
+        return (
+            self.sudo()
+            .with_context(active_test=False)
+            ._get_price_derivation_descendants()
+        )
+
     def _channex_schedule_sync(self):
         """Queue the reconciliation of this room type."""
         for record in self:
