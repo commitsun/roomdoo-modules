@@ -12,6 +12,7 @@ folio creation (``create_folio``) and kept/updated on folio modification
 (``update_folio_values`` → ``wrapper_reservations``), while the folio
 stays held by the company partner.
 """
+
 import datetime
 
 from odoo.tests import tagged

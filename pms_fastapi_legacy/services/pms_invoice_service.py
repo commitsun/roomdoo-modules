@@ -330,7 +330,7 @@ class PmsInvoiceService(Component):
                 default_values_list = [
                     {
                         "ref": _(
-                            f'Reversal of: {move.name + (" - " + move.ref if move.ref else "")}'
+                            f"Reversal of: {move.name + (' - ' + move.ref if move.ref else '')}"
                         ),
                     }
                     for move in invoice

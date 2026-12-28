@@ -5,6 +5,7 @@ clients. A portal user without a PMS role, such as a customer who signed up on
 a website, is turned away from the login and from every request, and until the
 enforce parameter is on that refusal is only logged.
 """
+
 import importlib.util
 import os
 from unittest.mock import patch

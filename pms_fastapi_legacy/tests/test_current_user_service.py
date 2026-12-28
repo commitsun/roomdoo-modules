@@ -7,6 +7,7 @@ It answers for whoever is authenticated, never for a user id taken from the
 request, and it hands out no credential: that is the whole reason it is a
 separate endpoint from ``/users/<id>``.
 """
+
 from unittest.mock import patch
 
 from odoo.tests import tagged

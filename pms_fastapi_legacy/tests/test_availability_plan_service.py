@@ -7,6 +7,7 @@ empty list rather than an error: a property with no rooms configured, and a
 reversed date range. The rest covers the translation itself, in both
 directions.
 """
+
 from datetime import date, timedelta
 
 from odoo.tests import tagged

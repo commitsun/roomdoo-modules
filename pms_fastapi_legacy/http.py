@@ -34,7 +34,9 @@ class RestApiDispatcherPms(RestApiDispatcher):
                 headers = self.request.future_response.headers
                 existing = headers.get("Access-Control-Allow-Headers", "")
                 if "Accept-Language" not in existing:
-                    headers.set("Access-Control-Allow-Headers", existing + ", Accept-Language")
+                    headers.set(
+                        "Access-Control-Allow-Headers", existing + ", Accept-Language"
+                    )
             raise
 
     def handle_error(self, exception):

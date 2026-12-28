@@ -8,6 +8,7 @@ button from the ``date`` field of the invoice datamodel.
 While the lock applies, ``get_invoices`` reports a future date for the draft,
 so the button is not offered for something ``_post()`` would refuse anyway.
 """
+
 import datetime
 
 from odoo.tests import tagged

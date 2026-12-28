@@ -884,9 +884,9 @@ class PmsTransactionService(Component):
                 st_line_vals["payment_ref"] = _(
                     "Cash difference observed during the counting (Loss)"
                 ) + (_(" - opening") if is_opening else _(" - closing"))
-                st_line_vals[
-                    "counterpart_account_id"
-                ] = statement.journal_id.loss_account_id.id
+                st_line_vals["counterpart_account_id"] = (
+                    statement.journal_id.loss_account_id.id
+                )
             else:
                 # self.cash_register_difference  > 0.0
                 if not statement.journal_id.profit_account_id:
@@ -902,9 +902,9 @@ class PmsTransactionService(Component):
                 st_line_vals["payment_ref"] = _(
                     "Cash difference observed during the counting (Profit)"
                 ) + (_(" - opening") if is_opening else _(" - closing"))
-                st_line_vals[
-                    "counterpart_account_id"
-                ] = statement.journal_id.profit_account_id.id
+                st_line_vals["counterpart_account_id"] = (
+                    statement.journal_id.profit_account_id.id
+                )
 
             self.env["account.bank.statement.line"].sudo().create(st_line_vals)
 

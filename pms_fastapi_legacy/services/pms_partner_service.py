@@ -566,9 +566,7 @@ class PmsPartnerService(Component):
                         if d
                     ]
                     display_date = (
-                        max(autoinvoice_dates)
-                        if autoinvoice_dates
-                        else date.today()
+                        max(autoinvoice_dates) if autoinvoice_dates else date.today()
                     )
                     invoice_date = display_date.strftime("%d/%m/%Y")
                 else:

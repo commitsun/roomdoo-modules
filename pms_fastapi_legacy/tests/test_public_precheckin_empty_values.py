@@ -4,6 +4,7 @@
 pages only takes text in its text fields: a hotel without a phone turned the
 page of each of its guests into a server error.
 """
+
 import datetime
 
 from odoo.tests import HttpCase, tagged

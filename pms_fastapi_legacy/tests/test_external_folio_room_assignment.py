@@ -6,6 +6,7 @@ service. The room must be assigned for the stay dates: a room that is free
 today but taken on the stay dates must not be picked, or the reservation
 lands on an occupied room and is flagged as overbooking.
 """
+
 import datetime
 from unittest import mock
 

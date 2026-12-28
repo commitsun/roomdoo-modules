@@ -54,8 +54,7 @@ class PmsProperty(models.Model):
     simple_future_color = fields.Char(
         string="Future Reservations",
         help=(
-            "Color for confirm, arrival_delayed and draft reservations in "
-            "the planning."
+            "Color for confirm, arrival_delayed and draft reservations in the planning."
         ),
         default="rgba(1,182,227)",
     )

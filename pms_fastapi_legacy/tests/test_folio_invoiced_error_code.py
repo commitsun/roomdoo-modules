@@ -17,6 +17,7 @@ These tests cover the two API-side pieces that make the code
 * the ``update_put_folio`` end-to-end flow, forcing the update path to
   raise a ``UserError`` on a folio that already has a posted invoice.
 """
+
 import datetime
 import json
 from unittest.mock import patch

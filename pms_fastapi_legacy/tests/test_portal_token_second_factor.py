@@ -7,6 +7,7 @@ The token answers for both factors, so it is the only thing this route takes:
 a password opens nothing here, and a token that nobody followed in time stops
 working.
 """
+
 import base64
 import json
 import os

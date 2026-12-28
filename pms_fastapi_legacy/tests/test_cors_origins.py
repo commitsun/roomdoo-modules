@@ -6,6 +6,7 @@ API serving several clients, each from its own host, therefore has to answer
 every request with the origin it comes from, as long as that origin is allowed,
 and keep refusing every other one exactly as before.
 """
+
 from contextlib import contextmanager
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -162,9 +163,12 @@ class TestAllowedOrigins(TransactionCase):
         set_origins(self.env, APP, OTHER)
         response = http.Response(status=500)
         broken = InFailedSqlTransaction("current transaction is aborted")
-        with fake_request(self.env, OTHER, routing_type="fastapi"), patch.object(
-            type(self.env["ir.http"]), "_pms_api_rest_allowed_origins"
-        ) as allowed_origins:
+        with (
+            fake_request(self.env, OTHER, routing_type="fastapi"),
+            patch.object(
+                type(self.env["ir.http"]), "_pms_api_rest_allowed_origins"
+            ) as allowed_origins,
+        ):
             allowed_origins.side_effect = broken
             self.env["ir.http"]._pms_api_rest_authorise_error(response)
 

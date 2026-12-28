@@ -6,6 +6,7 @@ place that grants it, so without help they reach the client stripped of it and
 are thrown away before it can look at them: a rejected password becomes
 indistinguishable from an unreachable server.
 """
+
 from odoo.tests import HttpCase, tagged
 
 ORIGIN = "https://client.example"

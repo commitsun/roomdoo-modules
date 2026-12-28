@@ -5,6 +5,7 @@
 Archived rooms used to count as free rooms and lowered the occupancy rate,
 so a property that archived half of its rooms looked half empty when full.
 """
+
 import datetime
 
 from odoo.tests import tagged

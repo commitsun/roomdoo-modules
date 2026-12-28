@@ -44,7 +44,6 @@
                         <group>
                             <field name="response" />
                         </group>
-
                     </group>
                 </sheet>
             </form>
@@ -78,5 +77,4 @@
         sequence="100"
         action="action_pms_api_log"
     />
-
 </odoo>

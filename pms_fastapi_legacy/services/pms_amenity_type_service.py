@@ -49,7 +49,6 @@ class PmsAmenityTypeService(Component):
         amenity_types = self.env["pms.amenity.type"].sudo().search(domain)
         pms_api_check_access(user=self.env.user, records=amenity_types)
         for amenity_type in amenity_types:
-
             result_amenity_types.append(
                 PmsAmenityTypeInfo(
                     id=amenity_type.id,

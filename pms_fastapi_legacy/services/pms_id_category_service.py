@@ -25,9 +25,7 @@ class PmsIdCategoryService(Component):
         result_id_categories = []
         PmsIdCategoryInfo = self.env.datamodels["pms.id.category.info"]
         for id_category in (
-            self.env["res.partner.id_category"]
-            .sudo()
-            .search([], order="priority asc")
+            self.env["res.partner.id_category"].sudo().search([], order="priority asc")
         ):
             result_id_categories.append(
                 PmsIdCategoryInfo(

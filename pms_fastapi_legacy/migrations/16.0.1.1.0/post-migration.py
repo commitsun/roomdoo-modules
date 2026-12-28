@@ -1,5 +1,3 @@
-
-
 def migrate(cr, version):
     cr.execute(
         """

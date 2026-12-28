@@ -6,6 +6,7 @@ Room types tell the occupancy their price is given for and the one their rooms
 guarantee, rooms tell their children places, and the prices endpoint prices a
 room type for the guests staying in it, as the nights of a reservation are.
 """
+
 import datetime
 
 from odoo.tests import tagged

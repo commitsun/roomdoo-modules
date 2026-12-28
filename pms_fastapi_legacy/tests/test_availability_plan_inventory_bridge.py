@@ -18,6 +18,7 @@ The other half of the translation is the shape: the payload carries one item
 per night, and the model expresses a period as one record, so the nights that
 share a room type and the same values have to end up in one rule.
 """
+
 import datetime
 
 from odoo import fields

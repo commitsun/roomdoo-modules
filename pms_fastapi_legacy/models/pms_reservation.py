@@ -6,7 +6,7 @@ class PmsReservation(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        records = super(PmsReservation, self).create(vals_list)
+        records = super().create(vals_list)
         for record in records:
             record._portal_ensure_token()
         return records

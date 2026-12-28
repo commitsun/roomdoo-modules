@@ -9,6 +9,7 @@ them, that a folio update with an empty pricelist keeps the current one, and
 that the prices endpoint answers for reservations without pricelist (the front
 sends ``pricelistId=null`` when adding a service to them).
 """
+
 import datetime
 
 from odoo.tests import tagged

@@ -6,6 +6,7 @@ data gives to English (US) only. The system parameter
 (English (UK)), both on folio creation (``get_language``) and on folio
 modification (``create_folio_vals``).
 """
+
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 

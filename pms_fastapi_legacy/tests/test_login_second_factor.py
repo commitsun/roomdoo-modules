@@ -4,6 +4,7 @@
 account that is protected by one through on its password alone. Those accounts
 belong to the login that can ask, and everyone else keeps logging in here.
 """
+
 import base64
 import os
 from unittest.mock import patch

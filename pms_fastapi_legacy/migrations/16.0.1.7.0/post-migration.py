@@ -5,6 +5,7 @@ nothing. From this version a portal user needs one to use the PMS APIs, so the
 role is kept only by the portal users with properties assigned, which is what
 a hotel user has, and by the API clients. Internal users keep theirs.
 """
+
 from openupgradelib import openupgrade
 
 
