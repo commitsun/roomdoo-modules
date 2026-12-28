@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class KlippaLog(models.Model):
@@ -81,6 +81,7 @@ class KlippaLog(models.Model):
         help="Answer of CartoCiudad to the zip lookup",
     )
 
+    @api.private
     def clean_log_data(self, offset=60):
         """Clean log data older than the offset.
 

@@ -336,12 +336,14 @@ class PmsProperty(models.Model):
         return result if result else False
 
     def _get_number_keys(self, document_data):
-        # Heuristic to identify the mapping of document_number and document_support_number
-        # with respect to the personal_number and document_number fields of klippa
-        # If the klippa document type is "I", and it is Spanish, then the personal_number
-        # we map it against document_number and document_number against document_support_number
-        # otherwise, the document_number we map against document_number and the personal_number
+        # Heuristic to identify the mapping of document_number and
+        # document_support_number with respect to the personal_number and
+        # document_number fields of klippa
+        # If the klippa document type is "I", and it is Spanish, then the
+        # personal_number we map it against document_number and document_number
         # against document_support_number
+        # otherwise, the document_number we map against document_number and the
+        # personal_number against document_support_number
         key_document_number = "document_number"
         key_personal_number = "document_support_number"
         if (

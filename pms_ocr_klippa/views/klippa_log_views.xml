@@ -4,13 +4,13 @@
         <field name="name">klippa.log.tree</field>
         <field name="model">klippa.log</field>
         <field name="arch" type="xml">
-            <tree create="false" decoration-danger="final_status == 'error'">
+            <list create="false" decoration-danger="final_status == 'error'">
                 <field name="pms_property_id" />
                 <field name="create_date" />
                 <field name="klippa_status" />
                 <field name="final_status" />
                 <field name="request_id" />
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -48,10 +48,7 @@
                         <page string="Back Image">
                             <field name="image_base64_back" />
                         </page>
-                        <page
-                            string="Error"
-                            attrs="{'invisible': [('error', '=', False)]}"
-                        >
+                        <page string="Error" invisible="not error">
                             <field name="error" />
                         </page>
                     </notebook>
@@ -98,7 +95,7 @@
     <record id="klippa_log_action" model="ir.actions.act_window">
         <field name="name">Klippa Log</field>
         <field name="res_model">klippa.log</field>
-        <field name="view_mode">tree,form,pivot,graph</field>
+        <field name="view_mode">list,form,pivot,graph</field>
     </record>
 
     <menuitem

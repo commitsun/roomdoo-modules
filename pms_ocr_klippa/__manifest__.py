@@ -3,14 +3,16 @@
 
 {
     "name": "OCR Klippa",
-    "version": "16.0.0.2.1",
+    "version": "19.0.1.0.0",
     "author": "Commit [Sun], Odoo Community Association (OCA)",
     "license": "AGPL-3",
     "application": True,
     "category": "Generic Modules/Property Management System",
     "website": "https://github.com/OCA/pms",
     "depends": [
-        "pms_api_rest",
+        "base_iso3166",
+        "base_location",
+        "pms_fastapi",
         "pms_partner_type_residence",
         "pms_partner_identification",
     ],
