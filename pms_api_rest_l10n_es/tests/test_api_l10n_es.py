@@ -112,7 +112,6 @@ class TestApiL10nEs(LegacySchemasMixin, TestPms):
         )
         for route in (
             ("GET", "/properties/ine-report"),
-            ("GET", "/properties/traveller-report"),
             ("PUT", authorization.replace("/reservations/", "/reservations/p/")),
             ("GET", authorization),
             ("DELETE", authorization),

@@ -40,7 +40,7 @@ it:
 - Relationship of minors with their responsible adult, the unaccompanied
   minors declaration and its guardian authorization (upload, download
   and removal).
-- INE category of the property, and the INE and traveller reports.
+- INE category of the property, and the INE report.
 
 **Table of contents**
 
