@@ -8,7 +8,7 @@ from fastapi import APIRouter, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 from ..schemas.base import MIN_SEARCH_TEXT_LENGTH, BaseSearch
 
@@ -77,18 +77,18 @@ class FastapiEndpoint(models.Model):
     def _search_text_too_short_problem(self, field: str) -> JSONResponse:
         """RFC 9457 problem+json for a free-text search value below the minimum.
 
-        Built here (and not in the ``async`` guard wrapper) so ``_()`` resolves
-        the request language through ``self.env``, which the fastapi dispatcher
-        already set from the ``Accept-Language`` header.
+        Built here (and not in the ``async`` guard wrapper) so the translation
+        takes the request language from ``self.env``, which the fastapi
+        dispatcher already set from the ``Accept-Language`` header.
         """
         return JSONResponse(
             status_code=400,
             media_type="application/problem+json",
             content={
                 "type": "/errors/search-text-too-short",
-                "title": _("Search text too short"),
+                "title": self.env._("Search text too short"),
                 "status": 400,
-                "detail": _("Search text must be at least %s characters.")
+                "detail": self.env._("Search text must be at least %s characters.")
                 % MIN_SEARCH_TEXT_LENGTH,
                 "field": field,
                 "minLength": MIN_SEARCH_TEXT_LENGTH,

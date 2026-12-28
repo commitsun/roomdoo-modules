@@ -7,7 +7,7 @@ from urllib.parse import quote, urlencode, urlparse
 from fastapi import Response, status
 from fastapi.responses import JSONResponse
 
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import AccessDenied
 
 from odoo.addons.auth_totp.models.totp import (
@@ -87,13 +87,16 @@ class PmsFastapiTwoFactorEndpoint(models.AbstractModel):
         if not pending:
             return self._offer_required_response()
         try:
-            user._check_credentials(password, {"interactive": True})
+            user._check_credentials(
+                {"type": "password", "login": user.login, "password": password},
+                {"interactive": True},
+            )
         except AccessDenied:
             return self._problem_response(
                 status.HTTP_401_UNAUTHORIZED,
                 "/errors/invalid-credentials",
-                _("Invalid credentials"),
-                _("Wrong password."),
+                self.env._("Invalid credentials"),
+                self.env._("Wrong password."),
             )
         try:
             accepted = user._totp_try_setting(
@@ -105,8 +108,8 @@ class PmsFastapiTwoFactorEndpoint(models.AbstractModel):
             return self._problem_response(
                 status.HTTP_401_UNAUTHORIZED,
                 "/errors/mfa-invalid-code",
-                _("Invalid code"),
-                _("The code is not valid."),
+                self.env._("Invalid code"),
+                self.env._("The code is not valid."),
             )
         pending.unlink()
         return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -144,16 +147,16 @@ class PmsFastapiTwoFactorEndpoint(models.AbstractModel):
         return self._problem_response(
             status.HTTP_409_CONFLICT,
             "/errors/mfa-already-enabled",
-            _("Already protected"),
-            _("This account already asks for a code."),
+            self.env._("Already protected"),
+            self.env._("This account already asks for a code."),
         )
 
     def _offer_required_response(self):
         return self._problem_response(
             status.HTTP_409_CONFLICT,
             "/errors/mfa-setup-required",
-            _("Nothing to confirm"),
-            _("Start again to get a new code to scan."),
+            self.env._("Nothing to confirm"),
+            self.env._("Start again to get a new code to scan."),
         )
 
     def _problem_response(self, status_code, type_, title, detail):

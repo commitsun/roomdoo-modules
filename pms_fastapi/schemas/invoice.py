@@ -6,7 +6,7 @@ from fastapi import Query
 from pydantic import Field
 
 from odoo import api
-from odoo.osv import expression
+from odoo.fields import Domain
 
 from .base import BaseSearch, CurrencyAmount, PmsBaseModel, SearchText
 from .contact import ContactId
@@ -315,7 +315,7 @@ class ReconcilablePayment(PmsBaseModel):
             "paymentAmountCompany": company_currency.round(payment_amount_company),
             "availableAmountCompany": company_currency.round(available_company),
             "companyCurrency": CurrencySummary.from_res_currency(company_currency),
-            "ref": payment.ref or "",
+            "ref": payment.memo or "",
             "paymentReference": payment.payment_reference or "",
         }
         if payment.journal_id:
@@ -542,7 +542,7 @@ class InvoiceDetail(PmsBaseModel):
             data["refundedInvoice"] = InvoiceRef.from_account_move(
                 account_move.reversed_entry_id
             )
-        refund = account_move.reversal_move_id[:1]
+        refund = account_move.reversal_move_ids[:1]
         if refund:
             data["refundedBy"] = InvoiceRef.from_account_move(refund)
         if account_move.replaces_invoice_id:
@@ -710,7 +710,7 @@ class InvoiceSearch(BaseSearch):
                     ("payment_state", "=", "in_payment"),
                     ("payment_state", "=", "not_paid"),
                 ],
-                expression.AND(
+                Domain.AND(
                     [
                         [("payment_state", "=", "partial")],
                         [("has_overdue_payments", "=", True)],
@@ -739,7 +739,7 @@ class InvoiceSearch(BaseSearch):
                     state_domains.append([("has_overdue_payments", "=", True)])
                 elif ps == InvoicePaymentStateEnum.not_paid:
                     state_domains.append(
-                        expression.AND(
+                        Domain.AND(
                             [
                                 [("has_overdue_payments", "=", False)],
                                 [
@@ -760,33 +760,33 @@ class InvoiceSearch(BaseSearch):
                     )
                 else:
                     state_domains.append([("payment_state", "=", ps.value)])
-        return expression.OR(state_domains)
+        return Domain.OR(state_domains)
 
     def to_odoo_domain(self, env: api.Environment) -> list:
         domain = []
         if self.pmsProperty:
-            domain = expression.AND(
+            domain = Domain.AND(
                 [
                     domain,
                     [("pms_property_id", "=", self.pmsProperty)],
                 ]
             )
         else:
-            domain = expression.AND(
+            domain = Domain.AND(
                 [
                     domain,
                     [("pms_property_id", "in", env.user.pms_property_ids.ids)],
                 ]
             )
         if self.invoiceType:
-            domain = expression.AND(
+            domain = Domain.AND(
                 [
                     domain,
                     [("move_type", "=", ODOO_INVOICE_TYPE_MAP[self.invoiceType])],
                 ]
             )
         if self.globalSearch:
-            domain = expression.AND(
+            domain = Domain.AND(
                 [
                     domain,
                     [
@@ -803,31 +803,29 @@ class InvoiceSearch(BaseSearch):
                 ]
             )
         if self.name:
-            domain = expression.AND([domain, [("name", "ilike", self.name)]])
+            domain = Domain.AND([domain, [("name", "ilike", self.name)]])
         if self.reference:
-            domain = expression.AND([domain, [("ref", "ilike", self.reference)]])
+            domain = Domain.AND([domain, [("ref", "ilike", self.reference)]])
         if self.totalAmountGt is not None:
-            domain = expression.AND(
+            domain = Domain.AND(
                 [domain, [("amount_total_signed", ">", self.totalAmountGt)]]
             )
         if self.totalAmountLt is not None:
-            domain = expression.AND(
+            domain = Domain.AND(
                 [domain, [("amount_total_signed", "<", self.totalAmountLt)]]
             )
         if self.totalAmountEq is not None:
-            domain = expression.AND(
+            domain = Domain.AND(
                 [domain, [("amount_total_signed", "=", self.totalAmountEq)]]
             )
         if self.paymentState:
-            domain = expression.AND(
-                [domain, self._payment_state_domain(self.paymentState)]
-            )
+            domain = Domain.AND([domain, self._payment_state_domain(self.paymentState)])
         if self.state:
-            domain = expression.AND(
+            domain = Domain.AND(
                 [domain, [("state", "in", [s.value for s in self.state])]]
             )
         if self.invoiceDateFrom and self.invoiceDateTo:
-            domain = expression.AND(
+            domain = Domain.AND(
                 [
                     domain,
                     [
@@ -837,13 +835,11 @@ class InvoiceSearch(BaseSearch):
                 ]
             )
         if self.journal:
-            domain = expression.AND([domain, [("journal_id", "in", self.journal)]])
+            domain = Domain.AND([domain, [("journal_id", "in", self.journal)]])
         if self.paymentMethod:
-            domain = expression.AND(
+            domain = Domain.AND(
                 [domain, [("payment_method_ids", "in", self.paymentMethod)]]
             )
         if self.partner:
-            domain = expression.AND(
-                [domain, [("partner_id", "child_of", self.partner)]]
-            )
+            domain = Domain.AND([domain, [("partner_id", "child_of", self.partner)]])
         return domain

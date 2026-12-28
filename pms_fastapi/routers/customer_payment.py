@@ -1,5 +1,5 @@
-from odoo import _, models
-from odoo.osv import expression
+from odoo import models
+from odoo.fields import Domain
 
 from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 from odoo.addons.pms_fastapi.models.fastapi_endpoint import pms_api_router
@@ -95,10 +95,10 @@ class PmsApiCustomerPaymentRouterHelper(models.AbstractModel):
     def _get_record_domain(self):
         res = super()._get_record_domain()
         own = [
-            ("is_internal_transfer", "=", False),
+            ("paired_internal_transfer_payment_id", "=", False),
             ("partner_type", "=", "customer"),
         ]
-        return expression.AND([res, own])
+        return Domain.AND([res, own])
 
     def get_detail(self, payment_id):
         try:
@@ -119,7 +119,7 @@ class PmsApiCustomerPaymentRouterHelper(models.AbstractModel):
             with self.env.cr.savepoint():
                 if payload.folioId and payload.invoiceId:
                     self._validation_error(
-                        _("folioId and invoiceId are mutually exclusive.")
+                        self.env._("folioId and invoiceId are mutually exclusive.")
                     )
                 line = self._resolve_directed_payment_method_line(
                     payload.paymentMethodId, "inbound"
@@ -161,24 +161,27 @@ class PmsApiCustomerPaymentRouterHelper(models.AbstractModel):
     def _resolve_folio(self, payload):
         folio = self.env["pms.folio"].sudo().browse(payload.folioId).exists()
         if not folio:
-            self._not_found(_("Folio %s does not exist.") % payload.folioId)
+            self._not_found(self.env._("Folio %s does not exist.") % payload.folioId)
         PmsBaseModel.pms_api_check_access(self.env.user, folio)
         return folio
 
     def _resolve_context_invoice(self, payload):
         invoice = self.env["account.move"].sudo().browse(payload.invoiceId).exists()
         if not invoice:
-            self._not_found(_("Invoice %s does not exist.") % payload.invoiceId)
+            self._not_found(
+                self.env._("Invoice %s does not exist.") % payload.invoiceId
+            )
         folio = invoice.folio_ids[:1]
         if not folio:
             self._validation_error(
-                _("Invoice %s has no associated folio.") % payload.invoiceId
+                self.env._("Invoice %s has no associated folio.") % payload.invoiceId
             )
         # Access is granted through the folio, as in the folio-context path.
         PmsBaseModel.pms_api_check_access(self.env.user, folio)
         if invoice.state != "posted":
             self._validation_error(
-                _("Invoice %s is not confirmed and cannot be paid.") % payload.invoiceId
+                self.env._("Invoice %s is not confirmed and cannot be paid.")
+                % payload.invoiceId
             )
         return invoice
 
@@ -216,13 +219,16 @@ class PmsApiCustomerPaymentRouterHelper(models.AbstractModel):
         }
         if payload.reference:
             vals["communication"] = payload.reference
-        return (
+        payments = (
             self.env["account.payment.register"]
             .sudo()
             .with_context(active_model="account.move", active_ids=invoice.ids)
             .create(vals)
             ._create_payments()
         )
+        # The wizard hands its payments back without superuser rights, unlike
+        # the other creation paths.
+        return payments.sudo()
 
     # -- partial update (PATCH /customer-payments/{id}) --
 
@@ -250,7 +256,7 @@ class PmsApiCustomerPaymentRouterHelper(models.AbstractModel):
         self._problem(
             409,
             "/errors/payment-not-refundable",
-            _("Payment not refundable"),
+            self.env._("Payment not refundable"),
             detail,
         )
 
@@ -261,25 +267,27 @@ class PmsApiCustomerPaymentRouterHelper(models.AbstractModel):
         payment = self._resolve_payment_or_404(payment_id)
         if payment.payment_type != "inbound":
             self._not_refundable(
-                _("Payment %s is not a refundable customer payment.") % payment_id
+                self.env._("Payment %s is not a refundable customer payment.")
+                % payment_id
             )
-        if payment.state != "posted":
+        if payment.state not in ("in_process", "paid"):
             self._not_refundable(
-                _("Payment %s is cancelled and cannot be refunded.") % payment_id
+                self.env._("Payment %s is cancelled and cannot be refunded.")
+                % payment_id
             )
         return payment
 
-    def _ensure_refund_date_not_locked(self, company, refund_date):
+    def _ensure_refund_date_not_locked(self, journal, refund_date):
         """The refund posts (and, when applicable, reconciles) an entry dated
         `refund_date`; a date inside a locked fiscal period is rejected, same
         rule as cancelling a payment."""
-        lock_date = company._get_user_fiscal_lock_date()
+        lock_date = journal.company_id._get_user_fiscal_lock_date(journal)
         if refund_date and refund_date <= lock_date:
             self._problem(
                 409,
                 "/errors/fiscal-lock-date",
-                _("Fiscal lock date"),
-                _("The refund date falls within a locked fiscal period."),
+                self.env._("Fiscal lock date"),
+                self.env._("The refund date falls within a locked fiscal period."),
             )
 
     def create_refund(self, payload: PaymentRefundInput):
@@ -293,7 +301,7 @@ class PmsApiCustomerPaymentRouterHelper(models.AbstractModel):
                 )
                 journal = method_line.journal_id
                 folio, origin_lines = self._resolve_refund_lines(payload)
-                self._ensure_refund_date_not_locked(journal.company_id, payload.date)
+                self._ensure_refund_date_not_locked(journal, payload.date)
                 total = sum(amount for _payment, amount in origin_lines)
                 self._ensure_open_cash_session(journal)
                 refund = self._create_refund_payment(
@@ -316,12 +324,15 @@ class PmsApiCustomerPaymentRouterHelper(models.AbstractModel):
             line_folio = payment.folio_ids[:1]
             if not line_folio:
                 self._not_refundable(
-                    _("Payment %s does not belong to a folio.") % line.paymentId
+                    self.env._("Payment %s does not belong to a folio.")
+                    % line.paymentId
                 )
             if folio is None:
                 folio = line_folio
             elif line_folio != folio:
-                self._not_refundable(_("All payments must belong to the same folio."))
+                self._not_refundable(
+                    self.env._("All payments must belong to the same folio.")
+                )
             currency = payment.currency_id or payment.company_id.currency_id
             if (
                 currency.compare_amounts(line.amount, payment.available_refund_amount)
@@ -330,8 +341,8 @@ class PmsApiCustomerPaymentRouterHelper(models.AbstractModel):
                 self._problem(
                     409,
                     "/errors/refund-exceeds-available",
-                    _("Refund exceeds available amount"),
-                    _(
+                    self.env._("Refund exceeds available amount"),
+                    self.env._(
                         "The requested amount %(requested)s exceeds the amount "
                         "available to refund %(available)s of payment %(id)s."
                     )
@@ -426,7 +437,7 @@ class PmsApiCustomerPaymentRouterHelper(models.AbstractModel):
 
     def _note_unreconciled_refund(self, refund, payment, amount):
         refund.sudo().message_post(
-            body=_(
+            body=self.env._(
                 "Refund of %(amount)s originated from payment %(payment)s "
                 "(folio %(folio)s), which was already reconciled, so it was NOT "
                 "reconciled automatically. Administration must decide how to "

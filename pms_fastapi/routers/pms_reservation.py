@@ -1,9 +1,9 @@
 from fastapi import Response
 from fastapi.responses import JSONResponse
 
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import MissingError
-from odoo.osv import expression
+from odoo.fields import Domain
 
 from odoo.addons.pms.models.pms_reservation import PmsReservation
 from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
@@ -113,7 +113,7 @@ class PmsApiReservationRouterHelper(models.AbstractModel):
 
     def _get_multicompany_rule(self):
         allowed_company_ids = self.env.user.company_ids.ids
-        return expression.OR(
+        return Domain.OR(
             [
                 [("company_id", "=", False)],
                 [("company_id", "in", allowed_company_ids)],
@@ -124,7 +124,7 @@ class PmsApiReservationRouterHelper(models.AbstractModel):
     def model_adapter(self) -> FilteredModelAdapter[PmsReservation]:
         base_domain = self._get_domain_adapter()
         multicompany_domain = self._get_multicompany_rule()
-        model_domain = expression.AND([base_domain, multicompany_domain])
+        model_domain = Domain.AND([base_domain, multicompany_domain])
         return FilteredModelAdapter[PmsReservation](self.env, model_domain)
 
     def get(self, record_id) -> PmsReservation:
@@ -135,9 +135,9 @@ class PmsApiReservationRouterHelper(models.AbstractModel):
             status_code=404,
             content={
                 "type": "/errors/reservation-not-found",
-                "title": _("Reservation not found"),
+                "title": self.env._("Reservation not found"),
                 "status": 404,
-                "detail": _("Reservation %s does not exist.") % reservation_id,
+                "detail": self.env._("Reservation %s does not exist.") % reservation_id,
                 "instance": f"/reservations/{reservation_id}/{action}",
             },
             media_type="application/problem+json",
@@ -172,9 +172,11 @@ class PmsApiReservationRouterHelper(models.AbstractModel):
                 status_code=409,
                 content={
                     "type": "/errors/reservation-state-invalid",
-                    "title": _("Reservation state does not allow reverting arrival"),
+                    "title": self.env._(
+                        "Reservation state does not allow reverting arrival"
+                    ),
                     "status": 409,
-                    "detail": _(
+                    "detail": self.env._(
                         "Reservation %s cannot revert arrival in its current state."
                     )
                     % reservation_id,
@@ -197,11 +199,11 @@ class PmsApiReservationRouterHelper(models.AbstractModel):
                 status_code=409,
                 content={
                     "type": "/errors/reservation-state-invalid",
-                    "title": _(
+                    "title": self.env._(
                         "Reservation state does not allow confirming departures"
                     ),
                     "status": 409,
-                    "detail": _(
+                    "detail": self.env._(
                         "Reservation %s cannot be confirmed as departed in "
                         "its current state."
                     )

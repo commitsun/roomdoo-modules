@@ -44,7 +44,9 @@ class TestContactsEndpoints(CommonTestPmsApi):
         ) or cls.env["account.payment.term"].create(
             {
                 "name": "30 Days",
-                "line_ids": [(0, 0, {"value": "balance", "days": 30})],
+                "line_ids": [
+                    (0, 0, {"value": "percent", "value_amount": 100.0, "nb_days": 30})
+                ],
             }
         )
         cls.pricelist = cls.env["product.pricelist"].search(
@@ -82,7 +84,9 @@ class TestContactsEndpoints(CommonTestPmsApi):
         ) or cls.env["account.payment.term"].create(
             {
                 "name": "Immediate",
-                "line_ids": [(0, 0, {"value": "balance", "days": 0})],
+                "line_ids": [
+                    (0, 0, {"value": "percent", "value_amount": 100.0, "nb_days": 0})
+                ],
             }
         )
         cls.pricelist2 = cls.env["product.pricelist"].search(

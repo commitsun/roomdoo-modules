@@ -1,10 +1,10 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import get_lang
 
-# Maps account.payment.pms_api_transaction_type (defined in pms_api_rest) to the
-# cash-session breakdown buckets. ``internal_transfer`` is handled apart because
-# its sign depends on the payment leg direction on this journal.
+# Maps account.payment.pms_api_transaction_type to the cash-session breakdown
+# buckets. ``internal_transfer`` is handled apart because its sign depends on
+# the payment leg direction on this journal.
 _INCOME_TYPES = ("customer_inbound", "supplier_inbound")
 
 
@@ -127,11 +127,11 @@ class AccountBankStatement(models.Model):
         }
 
     def _pms_cash_session_payments(self):
-        """Posted payments of this journal within the session window."""
+        """Confirmed payments of this journal within the session window."""
         self.ensure_one()
         domain = [
             ("journal_id", "=", self.journal_id.id),
-            ("state", "=", "posted"),
+            ("state", "in", ("in_process", "paid")),
             ("create_date", ">=", self.create_date),
         ]
         if self.cash_session_closed and self.cash_session_closed_date:
@@ -200,26 +200,26 @@ class AccountBankStatement(models.Model):
         if amount < 0.0:
             if not journal.loss_account_id:
                 raise UserError(
-                    _(
+                    self.env._(
                         "Please go on the %s journal and define a Loss Account."
                         " This account will be used to record cash difference.",
                         journal.name,
                     )
                 )
-            st_line_vals["payment_ref"] = _(
+            st_line_vals["payment_ref"] = self.env._(
                 "Cash difference observed during the counting (Loss) - closing"
             )
             st_line_vals["counterpart_account_id"] = journal.loss_account_id.id
         else:
             if not journal.profit_account_id:
                 raise UserError(
-                    _(
+                    self.env._(
                         "Please go on the %s journal and define a Profit Account."
                         " This account will be used to record cash difference.",
                         journal.name,
                     )
                 )
-            st_line_vals["payment_ref"] = _(
+            st_line_vals["payment_ref"] = self.env._(
                 "Cash difference observed during the counting (Profit) - closing"
             )
             st_line_vals["counterpart_account_id"] = journal.profit_account_id.id
@@ -242,12 +242,12 @@ class AccountBankStatement(models.Model):
                         if payment.payment_type == "inbound"
                         else -payment.amount,
                         "payment_ref": " · ".join(
-                            filter(None, [payment.ref, payment.payment_reference])
+                            filter(None, [payment.memo, payment.payment_reference])
                         )
                         if payment.payment_reference
-                        else payment.ref,
+                        else payment.memo,
                         "partner_id": payment.partner_id.id,
-                        "pms_property_id": payment.pms_property_id.id,
+                        "pms_property_id": payment.move_id.pms_property_id.id,
                         "statement_id": self.id,
                     }
                 )

@@ -18,9 +18,9 @@ class PmsFastapiMfaSetup(models.Model):
     secret = fields.Char(required=True)
     expire = fields.Datetime(required=True)
 
-    _sql_constraints = [
-        ("unique_user", "unique(user_id)", "Only one setup at a time per user!"),
-    ]
+    _unique_user = models.Constraint(
+        "unique(user_id)", "Only one setup at a time per user!"
+    )
 
     @api.autovacuum
     def _remove_expired_setups(self):

@@ -6,7 +6,7 @@ from fastapi import Query
 from pydantic import AnyHttpUrl, Field
 
 from odoo import api
-from odoo.osv import expression
+from odoo.fields import Domain
 
 from .base import BaseSearch, PmsBaseModel, SearchText, StrippedText
 from .contact_id_number import ContactIdNumberId
@@ -25,7 +25,7 @@ class ContactOrderField(str, Enum):
 
 
 CONTACT_ORDER_MAPPING = {
-    "name": "display_name",
+    "name": "complete_name",
     "country": "country_id",
     "email": "email",
 }
@@ -453,26 +453,28 @@ class ContactSearch(BaseSearch):
         self.countries = countries
         self.phone = phone
 
-    def to_odoo_domain(self, env: api.Environment) -> list:
-        domain = []
+    def to_odoo_domain(self, env: api.Environment) -> Domain:
+        domain = Domain.TRUE
         if self.globalSearch:
-            domain += [
-                "|",
-                "|",
-                "|",
-                ("display_name", "ilike", self.globalSearch),
-                ("email", "ilike", self.globalSearch),
-                ("vat", "ilike", self.globalSearch),
-                ("identification_number", "ilike", self.globalSearch),
-            ]
+            domain &= Domain(
+                [
+                    "|",
+                    "|",
+                    "|",
+                    ("complete_name", "ilike", self.globalSearch),
+                    ("email", "ilike", self.globalSearch),
+                    ("vat", "ilike", self.globalSearch),
+                    ("identification_number", "ilike", self.globalSearch),
+                ]
+            )
             phone_domain = [("phone_mobile_search", "ilike", self.globalSearch)]
-            domain = expression.OR([domain, phone_domain])
+            domain = Domain.OR([domain, phone_domain])
         if self.name:
-            domain.append(("display_name", "ilike", self.name))
+            domain &= Domain("complete_name", "ilike", self.name)
         if self.phone:
-            domain.append(("phone_mobile_search", "ilike", self.phone))
+            domain &= Domain("phone_mobile_search", "ilike", self.phone)
         if self.email:
-            domain.append(("email", "ilike", self.email))
+            domain &= Domain("email", "ilike", self.email)
         if self.contact_types:
             type_domains = []
             for contact_type in self.contact_types:
@@ -485,8 +487,8 @@ class ContactSearch(BaseSearch):
                 elif contact_type == ContactType.guest:
                     type_domains.append([("pms_checkin_partner_ids", "!=", False)])
             if type_domains:
-                domain = expression.AND([domain, expression.OR(type_domains)])
+                domain = Domain.AND([domain, Domain.OR(type_domains)])
         if self.countries:
             subdomains = [[("country_id.name", "ilike", c)] for c in self.countries]
-            domain = expression.AND([domain, expression.OR(subdomains)])
+            domain = Domain.AND([domain, Domain.OR(subdomains)])
         return domain

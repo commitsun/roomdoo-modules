@@ -1,5 +1,5 @@
 from odoo import models
-from odoo.osv import expression
+from odoo.fields import Domain
 
 from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 from odoo.addons.pms_fastapi.models.fastapi_endpoint import pms_api_router
@@ -69,10 +69,10 @@ class PmsApiSupplierPaymentRouterHelper(models.AbstractModel):
     def _get_record_domain(self):
         res = super()._get_record_domain()
         own = [
-            ("is_internal_transfer", "=", False),
+            ("paired_internal_transfer_payment_id", "=", False),
             ("partner_type", "=", "supplier"),
         ]
-        return expression.AND([res, own])
+        return Domain.AND([res, own])
 
     def get_detail(self, payment_id):
         try:

@@ -474,7 +474,7 @@ class TestCheckinUpdateDocumentLink(CommonTestCheckin):
                 "name": "Portal Account",
                 "login": "portal.account@example.org",
                 "email": "portal.account@example.org",
-                "groups_id": [(6, 0, [self.env.ref("base.group_portal").id])],
+                "group_ids": [(6, 0, [self.env.ref("base.group_portal").id])],
             }
         )
         known = self._document_of(portal.partner_id, "PORTAL1")

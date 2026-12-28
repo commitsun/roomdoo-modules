@@ -1,4 +1,4 @@
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import UserError
 
 
@@ -51,11 +51,11 @@ class AccountJournal(models.Model):
             if has_payments:
                 changed = []
                 if changing_type:
-                    changed.append(_("Type"))
+                    changed.append(self.env._("Type"))
                 if changing_currency:
-                    changed.append(_("Currency"))
+                    changed.append(self.env._("Currency"))
                 raise UserError(
-                    _(
+                    self.env._(
                         "You cannot change %(fields)s on journal '%(journal)s' "
                         "because it has payments linked to its payment method "
                         "lines. Changing these fields would orphan those lines "

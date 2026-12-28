@@ -3,11 +3,11 @@ from typing import Annotated
 from fastapi import Depends, HTTPException
 from fastapi.responses import JSONResponse
 
-from odoo import _, api, models
+from odoo import api, models
 from odoo.exceptions import MissingError
-from odoo.osv import expression
+from odoo.fields import Domain
 
-from odoo.addons.base.models.res_partner import Partner
+from odoo.addons.base.models.res_partner import ResPartner
 from odoo.addons.extendable_fastapi.schemas import PagedCollection
 from odoo.addons.fastapi.dependencies import (
     paging,
@@ -187,7 +187,7 @@ class PmsApiContactRouterHelper(models.AbstractModel):
 
     def _get_multicompany_rule(self):
         allowed_company_ids = self.env.user.company_ids.ids
-        company_domain = expression.OR(
+        company_domain = Domain.OR(
             [
                 [("company_id", "=", False)],
                 [("company_id", "in", allowed_company_ids)],
@@ -196,25 +196,25 @@ class PmsApiContactRouterHelper(models.AbstractModel):
         return company_domain
 
     @property
-    def model_adapter(self) -> FilteredModelAdapter[Partner]:
+    def model_adapter(self) -> FilteredModelAdapter[ResPartner]:
         base_domain = self._get_domain_adapter()
         multicompany_domain = self._get_multicompany_rule()
-        model_domain = expression.AND([base_domain, multicompany_domain])
-        return FilteredModelAdapter[Partner](self.env, model_domain)
+        model_domain = Domain.AND([base_domain, multicompany_domain])
+        return FilteredModelAdapter[ResPartner](self.env, model_domain)
 
-    def get(self, record_id) -> Partner:
+    def get(self, record_id) -> ResPartner:
         return self.model_adapter.get(record_id)
 
-    def get_or_404(self, contact_id) -> Partner:
+    def get_or_404(self, contact_id) -> ResPartner:
         try:
             return self.get(contact_id)
         except MissingError as err:
             raise HTTPException(
                 status_code=404,
-                detail=_("contact not found"),
+                detail=self.env._("contact not found"),
             ) from err
 
-    def _search(self, paging, params, order) -> tuple[int, Partner]:
+    def _search(self, paging, params, order) -> tuple[int, ResPartner]:
         return self.model_adapter.search_with_count(
             params.to_odoo_domain(self.env),
             limit=paging.limit,
@@ -254,8 +254,10 @@ class PmsApiContactRouterHelper(models.AbstractModel):
                 self._problem(
                     422,
                     "/errors/contact-lastname-not-applicable",
-                    _("Last name not applicable"),
-                    _("A company contact has a single name and no last names."),
+                    self.env._("Last name not applicable"),
+                    self.env._(
+                        "A company contact has a single name and no last names."
+                    ),
                     field=field,
                 )
 
@@ -266,8 +268,8 @@ class PmsApiContactRouterHelper(models.AbstractModel):
                 self._problem(
                     422,
                     "/errors/contact-name-required",
-                    _("Name required"),
-                    _("A company contact needs a name."),
+                    self.env._("Name required"),
+                    self.env._("A company contact needs a name."),
                     field="name",
                 )
             return
@@ -283,8 +285,8 @@ class PmsApiContactRouterHelper(models.AbstractModel):
         self._problem(
             422,
             "/errors/contact-name-required",
-            _("Name required"),
-            _("A contact needs a name or a last name."),
+            self.env._("Name required"),
+            self.env._("A contact needs a name or a last name."),
             field="name",
         )
 

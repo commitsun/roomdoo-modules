@@ -1,6 +1,6 @@
 from fastapi import HTTPException, Response, status
 
-from odoo import _, models
+from odoo import models
 
 from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 from odoo.addons.pms_fastapi.models.fastapi_endpoint import pms_api_router
@@ -184,7 +184,7 @@ class PmsApiContactIdNumberRouterHelper(models.AbstractModel):
         if not partner:
             raise HTTPException(
                 status_code=404,
-                detail=_("contact not found"),
+                detail=self.env._("contact not found"),
             )
         return partner
 
@@ -193,7 +193,7 @@ class PmsApiContactIdNumberRouterHelper(models.AbstractModel):
         if id_number.partner_id.id != contact_id:
             raise HTTPException(
                 status_code=400,
-                detail=_("The id number %s does not belong to the contact %s")
+                detail=self.env._("The id number %s does not belong to the contact %s")
                 % (id_number_id, contact_id),
             )
         return id_number

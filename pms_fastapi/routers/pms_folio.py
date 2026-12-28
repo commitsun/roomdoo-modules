@@ -3,9 +3,9 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, Query
 from fastapi.responses import JSONResponse, Response
 
-from odoo import _, api, models
+from odoo import api, models
 from odoo.exceptions import AccessDenied, AccessError, MissingError, UserError
-from odoo.osv import expression
+from odoo.fields import Domain
 
 from odoo.addons.extendable_fastapi.schemas import PagedCollection
 from odoo.addons.fastapi.dependencies import (
@@ -244,7 +244,7 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
 
     def _get_multicompany_rule(self):
         allowed_company_ids = self.env.user.company_ids.ids
-        company_domain = expression.OR(
+        company_domain = Domain.OR(
             [
                 [("company_id", "=", False)],
                 [("company_id", "in", allowed_company_ids)],
@@ -256,7 +256,7 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
     def model_adapter(self) -> FilteredModelAdapter[PmsFolio]:
         base_domain = self._get_domain_adapter()
         multicompany_domain = self._get_multicompany_rule()
-        model_domain = expression.AND([base_domain, multicompany_domain])
+        model_domain = Domain.AND([base_domain, multicompany_domain])
         return FilteredModelAdapter[PmsFolio](self.env, model_domain)
 
     def get(self, record_id) -> PmsFolio:
@@ -270,7 +270,7 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
             # missing one
             raise HTTPException(
                 status_code=404,
-                detail=_("folio not found"),
+                detail=self.env._("folio not found"),
             ) from err
 
     @property
@@ -282,7 +282,7 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
             ("is_downpayment", "=", False),
         ]
         multicompany_domain = self._get_multicompany_rule()
-        model_domain = expression.AND([base_domain, multicompany_domain])
+        model_domain = Domain.AND([base_domain, multicompany_domain])
         return FilteredModelAdapter[FolioSaleLineModel](self.env, model_domain)
 
     def get_sale_line(self, line_id) -> FolioSaleLineModel:
@@ -294,7 +294,7 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
         except MissingError as err:
             raise HTTPException(
                 status_code=404,
-                detail=_("sale line not found"),
+                detail=self.env._("sale line not found"),
             ) from err
 
     def _search(self, paging, params, order) -> tuple[int, PmsFolio]:
@@ -317,7 +317,7 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
         # it for both counts, so the subquery (which may include a large
         # id IN (...) coming from reservation pre-filtering) runs a
         # single time.
-        full_folio_domain = expression.AND([self.model_adapter._base_domain, domain])
+        full_folio_domain = Domain.AND([self.model_adapter._base_domain, domain])
         folio_model = self.env["pms.folio"].sudo().with_context(**context)
         folio_query = folio_model._where_calc(full_folio_domain)
         folio_model._apply_ir_rules(folio_query, "read")
@@ -414,8 +414,8 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/duplicate-sale-lines",
-                _("Duplicate sale lines"),
-                _("Each sale line can only appear once in the request."),
+                self.env._("Duplicate sale lines"),
+                self.env._("Each sale line can only appear once in the request."),
             )
         sale_lines = self.env["folio.sale.line"].sudo().browse(sale_line_ids).exists()
         missing = set(sale_line_ids) - set(sale_lines.ids)
@@ -423,8 +423,8 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
             self._raise_problem(
                 404,
                 "/errors/sale-lines-not-found",
-                _("Sale lines not found"),
-                _("Some sale lines could not be found."),
+                self.env._("Sale lines not found"),
+                self.env._("Some sale lines could not be found."),
                 missingSaleLineIds=sorted(missing),
             )
         try:
@@ -433,16 +433,18 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
             self._raise_problem(
                 403,
                 "/errors/access-denied",
-                _("Access denied"),
-                _("You are not allowed to access some of the requested sale lines."),
+                self.env._("Access denied"),
+                self.env._(
+                    "You are not allowed to access some of the requested sale lines."
+                ),
             )
         invalid_kind = sale_lines.filtered(lambda r: r.display_type or r.is_downpayment)
         if invalid_kind:
             self._raise_problem(
                 422,
                 "/errors/invalid-sale-line",
-                _("Invalid sale line"),
-                _(
+                self.env._("Invalid sale line"),
+                self.env._(
                     "Sections, notes and down payments cannot be invoiced through "
                     "this endpoint."
                 ),
@@ -458,8 +460,10 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/duplicate-downpayment-lines",
-                _("Duplicate down-payment invoices"),
-                _("Each down-payment invoice can only appear once in the request."),
+                self.env._("Duplicate down-payment invoices"),
+                self.env._(
+                    "Each down-payment invoice can only appear once in the request."
+                ),
             )
         dp_invoices = self.env["account.move"].sudo().browse(ids).exists()
         missing = set(ids) - set(dp_invoices.ids)
@@ -467,8 +471,8 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
             self._raise_problem(
                 404,
                 "/errors/downpayment-lines-not-found",
-                _("Down-payment invoices not found"),
-                _("Some down-payment invoices could not be found."),
+                self.env._("Down-payment invoices not found"),
+                self.env._("Some down-payment invoices could not be found."),
                 missingDownpaymentLineIds=sorted(missing),
             )
         not_downpayment = dp_invoices.filtered(lambda m: not m._is_downpayment())
@@ -476,8 +480,10 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/invalid-downpayment-line",
-                _("Invalid down-payment invoice"),
-                _("Only down-payment invoices are accepted as downpaymentLines."),
+                self.env._("Invalid down-payment invoice"),
+                self.env._(
+                    "Only down-payment invoices are accepted as downpaymentLines."
+                ),
                 invalidDownpaymentLineIds=not_downpayment.ids,
             )
         folio_ids = set(sale_lines.folio_id.ids)
@@ -488,8 +494,8 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/downpayment-line-out-of-scope",
-                _("Down-payment invoice out of scope"),
-                _(
+                self.env._("Down-payment invoice out of scope"),
+                self.env._(
                     "Down-payment invoices must belong to the same folios as the "
                     "invoiced lines."
                 ),
@@ -503,8 +509,8 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/multiple-properties",
-                _("Sale lines from multiple properties"),
-                _("All sale lines must belong to the same property."),
+                self.env._("Sale lines from multiple properties"),
+                self.env._("All sale lines must belong to the same property."),
                 propertyIds=properties.ids,
             )
         return properties
@@ -526,8 +532,8 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/quantity-exceeds-pending",
-                _("Quantity to invoice exceeds pending quantity"),
-                _(
+                self.env._("Quantity to invoice exceeds pending quantity"),
+                self.env._(
                     "One or more sale lines were asked to invoice a quantity "
                     "greater than their pending quantity."
                 ),
@@ -542,8 +548,8 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
             self._raise_problem(
                 404,
                 "/errors/not-found",
-                _("Contact not found"),
-                _("Customer not found."),
+                self.env._("Contact not found"),
+                self.env._("Customer not found."),
             )
         invoice_helper = self.env["pms_api_invoice.invoice_router.helper"].new()
         contact_errors = invoice_helper._get_contact_validation_errors(
@@ -553,8 +559,8 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/invoicing-validation-failed",
-                _("Invoicing validation failed"),
-                _("Customer does not meet invoicing requirements."),
+                self.env._("Invoicing validation failed"),
+                self.env._("Customer does not meet invoicing requirements."),
                 errors=contact_errors,
             )
         return partner
@@ -575,8 +581,8 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/simplified-invoice-limit-exceeded",
-                _("Simplified invoice limit exceeded"),
-                _(
+                self.env._("Simplified invoice limit exceeded"),
+                self.env._(
                     "The invoice total exceeds the simplified invoice limit "
                     "configured for this property."
                 ),
@@ -627,22 +633,22 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/invoice-creation-failed",
-                _("Invoice creation failed"),
+                self.env._("Invoice creation failed"),
                 str(e),
             )
         if not invoices:
             self._raise_problem(
                 422,
                 "/errors/invoice-creation-failed",
-                _("Invoice creation failed"),
-                _("No invoice could be created from the provided sale lines."),
+                self.env._("Invoice creation failed"),
+                self.env._("No invoice could be created from the provided sale lines."),
             )
         if len(invoices) > 1:
             self._raise_problem(
                 422,
                 "/errors/multiple-invoices-created",
-                _("Multiple invoices created"),
-                _(
+                self.env._("Multiple invoices created"),
+                self.env._(
                     "The provided sale lines could not be grouped into a single "
                     "invoice (different currency or company)."
                 ),
@@ -666,7 +672,7 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/invoice-posting-failed",
-                _("Invoice posting failed"),
+                self.env._("Invoice posting failed"),
                 str(e),
             )
 
@@ -682,9 +688,9 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
                 status_code=400,
                 content={
                     "type": "/errors/mutually-exclusive-params",
-                    "title": _("Mutually exclusive parameters"),
+                    "title": self.env._("Mutually exclusive parameters"),
                     "status": 400,
-                    "detail": _(
+                    "detail": self.env._(
                         "Cannot specify both 'ids' and filter parameters. "
                         "Use one or the other."
                     ),
@@ -703,9 +709,9 @@ class PmsApiFolioRouterHelper(models.AbstractModel):
                 status_code=400,
                 content={
                     "type": "/errors/record-limit-exceeded",
-                    "title": _("Record limit exceeded"),
+                    "title": self.env._("Record limit exceeded"),
                     "status": 400,
-                    "detail": _(
+                    "detail": self.env._(
                         "The export requested %s records, "
                         "but the maximum allowed is %s."
                     )

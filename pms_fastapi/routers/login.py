@@ -5,7 +5,7 @@ from datetime import timedelta
 from fastapi import Request, Response, status
 from fastapi.responses import JSONResponse
 
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import AccessDenied
 
 from odoo.addons.pms_fastapi.dependencies import PublicEnv
@@ -58,7 +58,12 @@ async def login(user: PmsLoginInput, request: Request, env: PublicEnv):
         # A person is waiting on the other side, so a password is the expected
         # credential here; the second factor is asked for below.
         user_record.with_user(user_record)._check_credentials(
-            user.password.get_secret_value(), {"interactive": True}
+            {
+                "type": "password",
+                "login": user_record.login,
+                "password": user.password.get_secret_value(),
+            },
+            {"interactive": True},
         )
     except AccessDenied:
         return endpoint._invalid_credentials_response()
@@ -112,8 +117,8 @@ class PmsFastapiLoginEndpoint(models.AbstractModel):
     def _invalid_credentials_response(self):
         return self._problem_response(
             "/errors/invalid-credentials",
-            _("Invalid credentials"),
-            _("Wrong user or password."),
+            self.env._("Invalid credentials"),
+            self.env._("Wrong user or password."),
         )
 
     def _problem_response(self, type_, title, detail):
@@ -144,8 +149,8 @@ class PmsFastapiLoginEndpoint(models.AbstractModel):
             # API cannot ask for would turn the protection into a hole.
             return self._problem_response(
                 "/errors/mfa-required",
-                _("Second factor required"),
-                _("This account cannot be used from here."),
+                self.env._("Second factor required"),
+                self.env._("This account cannot be used from here."),
             )
         return self._demand_verification_response(user_record)
 
@@ -160,8 +165,8 @@ class PmsFastapiLoginEndpoint(models.AbstractModel):
         )
         response = self._problem_response(
             "/errors/mfa-required",
-            _("Second factor required"),
-            _("Send the code shown by your authentication app."),
+            self.env._("Second factor required"),
+            self.env._("Send the code shown by your authentication app."),
         )
         self._set_cookie(response, MFA_COOKIE, token, MFA_MAX_AGE)
         return response
@@ -173,7 +178,10 @@ class PmsFastapiLoginEndpoint(models.AbstractModel):
         user_record = challenge.user_id
         try:
             with user_record._assert_can_auth(user=user_record.id):
-                user_record._totp_check(int(re.sub(r"\s", "", code)))
+                user_record._check_credentials(
+                    {"type": "totp", "token": int(re.sub(r"\s", "", code))},
+                    {"interactive": True},
+                )
         except (AccessDenied, ValueError):
             # Returned and not raised: the attempt has to survive the answer,
             # or a wrong code would cost the caller nothing.
@@ -183,8 +191,8 @@ class PmsFastapiLoginEndpoint(models.AbstractModel):
                 return self._start_over_response()
             return self._problem_response(
                 "/errors/mfa-invalid-code",
-                _("Invalid code"),
-                _("The code is not valid."),
+                self.env._("Invalid code"),
+                self.env._("The code is not valid."),
             )
         challenge.unlink()
         # The access may have been withdrawn while the code was being typed.
@@ -199,8 +207,8 @@ class PmsFastapiLoginEndpoint(models.AbstractModel):
     def _start_over_response(self):
         return self._problem_response(
             "/errors/mfa-too-many-attempts",
-            _("Verification no longer possible"),
-            _("Log in again."),
+            self.env._("Verification no longer possible"),
+            self.env._("Log in again."),
         )
 
     def _open_challenge(self, token):
@@ -227,13 +235,17 @@ class PmsFastapiLoginEndpoint(models.AbstractModel):
             self.env["auth_totp.device"]
             .with_user(user_record)
             .sudo()
-            ._generate(DEVICE_SCOPE, self._device_name(user_agent))
+            ._generate(
+                DEVICE_SCOPE,
+                self._device_name(user_agent),
+                fields.Datetime.now() + timedelta(seconds=DEVICE_MAX_AGE),
+            )
         )
         self._set_cookie(response, DEVICE_COOKIE, key, DEVICE_MAX_AGE)
 
     def _device_name(self, user_agent):
         """What the user will read in the trusted devices list."""
-        return (user_agent or _("Unknown device"))[:128]
+        return (user_agent or self.env._("Unknown device"))[:128]
 
     def _set_cookie(self, response, key, value, max_age):
         validator = (

@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import Depends
 
 from odoo import models
-from odoo.osv import expression
+from odoo.fields import Domain
 
 from odoo.addons.fastapi.dependencies import (
     paging,
@@ -57,5 +57,5 @@ class PmsApiCustomerRouterHelper(models.AbstractModel):
         res = super()._get_domain_adapter()
         if res is None:
             res = []
-        res = expression.AND([res, [("customer_rank", ">", 0)]])
+        res = Domain.AND([res, [("customer_rank", ">", 0)]])
         return res

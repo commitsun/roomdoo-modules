@@ -70,7 +70,6 @@ class TestReservationOffboarding(CommonTestPmsApi):
             {"state": "onboard", "arrival": fields.Datetime.now()}
         )
         reservation.state = "onboard"
-        self.room.cleaning_status = "clean"
         return reservation
 
     def _post_offboarding(self, reservation):
@@ -92,7 +91,6 @@ class TestReservationOffboarding(CommonTestPmsApi):
 
         self.assertEqual(reservation.state, "done")
         self.assertEqual(set(reservation.checkin_partner_ids.mapped("state")), {"done"})
-        self.assertEqual(self.room.cleaning_status, "dirty")
 
     def test_offboarding_closes_reservation_whose_guests_already_left(self):
         """A delayed departure with no guest in-house can still be closed."""
@@ -106,7 +104,6 @@ class TestReservationOffboarding(CommonTestPmsApi):
         self._post_offboarding(reservation)
 
         self.assertEqual(reservation.state, "done")
-        self.assertEqual(self.room.cleaning_status, "dirty")
 
     def test_offboarding_before_checkout_day_only_marks_guests(self):
         """Before checkout day only the guests leave; the stay stays open."""
@@ -119,4 +116,3 @@ class TestReservationOffboarding(CommonTestPmsApi):
 
         self.assertEqual(reservation.state, "onboard")
         self.assertEqual(set(reservation.checkin_partner_ids.mapped("state")), {"done"})
-        self.assertEqual(self.room.cleaning_status, "clean")

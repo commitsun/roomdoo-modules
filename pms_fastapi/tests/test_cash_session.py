@@ -14,15 +14,10 @@ class TestCashSessionEndpoints(CommonTestPmsApi):
     def setUpClass(cls):
         super().setUpClass()
         company = cls.test_company
-        if not company.chart_template_id:
-            coa = cls.env.ref("l10n_generic_coa.configurable_chart_template", False)
-            if not coa:
-                coa = cls.env["account.chart.template"].search(
-                    [("visible", "=", True)], limit=1
-                )
-            if not coa:
-                cls.skipTest(cls, "No chart of accounts available.")
-            coa.try_loading(company=company, install_demo=False)
+        if not company.chart_template:
+            cls.env["account.chart.template"].try_loading(
+                "generic_coa", company=company, install_demo=False
+            )
         cls.env.user.write(
             {
                 "company_ids": [Command.link(company.id)],
@@ -33,13 +28,15 @@ class TestCashSessionEndpoints(CommonTestPmsApi):
             context=dict(cls.env.context, allowed_company_ids=company.ids)
         )
         income_account = cls.env["account.account"].search(
-            [("company_id", "=", company.id), ("account_type", "=", "income_other")],
+            [("company_ids", "in", company.id), ("account_type", "=", "income_other")],
             limit=1,
         ) or cls.env["account.account"].search(
-            [("company_id", "=", company.id), ("account_type", "=", "income")], limit=1
+            [("company_ids", "in", company.id), ("account_type", "=", "income")],
+            limit=1,
         )
         expense_account = cls.env["account.account"].search(
-            [("company_id", "=", company.id), ("account_type", "=", "expense")], limit=1
+            [("company_ids", "in", company.id), ("account_type", "=", "expense")],
+            limit=1,
         )
         cls.journal_cash = cls.env["account.journal"].create(
             {
@@ -72,6 +69,14 @@ class TestCashSessionEndpoints(CommonTestPmsApi):
         is_internal_transfer=False,
         destination_journal=None,
     ):
+        if is_internal_transfer:
+            return self._create_transfer_leg(
+                self.journal_cash,
+                destination_journal or self.journal_bank,
+                payment_type,
+                amount,
+                date(2025, 12, 22),
+            )
         vals = {
             "amount": amount,
             "payment_type": payment_type,
@@ -81,12 +86,7 @@ class TestCashSessionEndpoints(CommonTestPmsApi):
                 self.customer if partner_type == "customer" else self.supplier
             ).id,
             "date": date(2025, 12, 22),
-            "is_internal_transfer": is_internal_transfer,
         }
-        if is_internal_transfer:
-            vals["destination_journal_id"] = (
-                destination_journal or self.journal_bank
-            ).id
         payment = self.env["account.payment"].create(vals)
         payment.action_post()
         return payment

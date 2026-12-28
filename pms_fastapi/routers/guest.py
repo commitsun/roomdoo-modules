@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import Depends
 
 from odoo import models
-from odoo.osv import expression
+from odoo.fields import Domain
 
 from odoo.addons.fastapi.dependencies import (
     paging,
@@ -55,5 +55,5 @@ class PmsApiGuestRouterHelper(models.AbstractModel):
         res = super()._get_domain_adapter()
         if res is None:
             res = []
-        res = expression.AND([res, [("pms_checkin_partner_ids", "!=", False)]])
+        res = Domain.AND([res, [("pms_checkin_partner_ids", "!=", False)]])
         return res

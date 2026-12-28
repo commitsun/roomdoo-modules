@@ -17,7 +17,7 @@ class TestContactUserEmail(CommonTestPmsApi):
         super().setUpClass()
         cls.access_manager_group = cls.env.ref("base.group_erp_manager")
         cls.test_user.write(
-            {"groups_id": [Command.unlink(cls.access_manager_group.id)]}
+            {"group_ids": [Command.unlink(cls.access_manager_group.id)]}
         )
         cls.colleague = (
             cls.env["res.users"]
@@ -73,7 +73,7 @@ class TestContactUserEmail(CommonTestPmsApi):
 
     def test_an_access_rights_manager_sets_it(self):
         self.test_user.write(
-            {"groups_id": [Command.link(self.access_manager_group.id)]}
+            {"group_ids": [Command.link(self.access_manager_group.id)]}
         )
         response = self._patch_email(self.colleague.partner_id, "desk@example.org")
 

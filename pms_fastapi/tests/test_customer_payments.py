@@ -71,7 +71,7 @@ class TestCustomerPaymentEndpoints(CommonTestPmsApiPayment):
         self.assertEqual(body["reference"], "206/26/026735")
         self.assertIsNone(body["folio"])
         payment = self.env["account.payment"].browse(body["id"])
-        self.assertEqual(payment.state, "posted")
+        self.assertEqual(payment.state, "in_process")
         self.assertEqual(payment.journal_id, self.journal_bank)
 
     def test_payment_from_folio(self):
@@ -143,7 +143,7 @@ class TestCustomerPaymentEndpoints(CommonTestPmsApiPayment):
                 self.assertEqual(body["paymentReference"], "TPV-0001")
                 payment = self.env["account.payment"].browse(body["id"])
                 self.assertEqual(payment.payment_reference, "TPV-0001")
-                self.assertEqual(payment.state, "posted")
+                self.assertEqual(payment.state, "in_process")
             response = test_client.post("/customer-payments", json=self._payment_body())
         self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.text)
         self.assertEqual(response.json()["paymentReference"], "")
@@ -359,7 +359,7 @@ class TestCustomerPaymentEndpoints(CommonTestPmsApiPayment):
         self.assertEqual(body["id"], payment.id)
         self.assertEqual(body["amount"], 95.5)
         self.assertEqual(body["date"], "2026-04-10")
-        self.assertEqual(payment.state, "posted")
+        self.assertEqual(payment.state, "in_process")
         self.assertEqual(payment.amount, 95.5)
 
     def test_update_partner_and_reference(self):
@@ -378,7 +378,7 @@ class TestCustomerPaymentEndpoints(CommonTestPmsApiPayment):
         self.assertEqual(body["partner"]["id"], other_customer.id)
         self.assertEqual(body["reference"], "new ref")
         self.assertEqual(payment.partner_id, other_customer)
-        self.assertEqual(payment.ref, "new ref")
+        self.assertEqual(payment.memo, "new ref")
 
     def test_update_payment_reference(self):
         """paymentReference is editable and independent of reference; omitting
@@ -399,8 +399,8 @@ class TestCustomerPaymentEndpoints(CommonTestPmsApiPayment):
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
         self.assertEqual(response.json()["paymentReference"], "TPV-0002")
         self.assertEqual(payment.payment_reference, "TPV-0002")
-        self.assertEqual(payment.ref, "old")
-        self.assertEqual(payment.state, "posted")
+        self.assertEqual(payment.memo, "old")
+        self.assertEqual(payment.state, "in_process")
 
     def test_update_keeps_the_same_id(self):
         """A PATCH never re-registers the payment, so the id is stable."""
@@ -412,7 +412,7 @@ class TestCustomerPaymentEndpoints(CommonTestPmsApiPayment):
             )
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
         self.assertEqual(response.json()["id"], payment.id)
-        self.assertEqual(payment.state, "posted")
+        self.assertEqual(payment.state, "in_process")
         self.assertEqual(payment.journal_id, self.journal_bank)
 
     def test_update_payment_method_is_not_expressible(self):
@@ -429,7 +429,7 @@ class TestCustomerPaymentEndpoints(CommonTestPmsApiPayment):
         # newer starlette and the test runner turns the warning into an error.
         self.assertEqual(response.status_code, 422, response.text)
         self.assertEqual(payment.journal_id, self.journal_bank)
-        self.assertEqual(payment.state, "posted")
+        self.assertEqual(payment.state, "in_process")
 
     def test_update_amount_not_positive_returns_422(self):
         payment = self._create_payment(amount=100.0)
@@ -478,7 +478,7 @@ class TestCustomerPaymentEndpoints(CommonTestPmsApiPayment):
             payment = self.env["account.payment"].browse(created.json()["id"])
             # The folio context assigns its own reference, so compare against
             # whatever it ended up being rather than the empty string sent.
-            ref_before = payment.ref
+            ref_before = payment.memo
             closed = test_client.post(
                 f"/cash-sessions/{opened.json()['id']}/closing",
                 json={"countedCash": 120.0, "note": "shift handover"},
@@ -495,8 +495,8 @@ class TestCustomerPaymentEndpoints(CommonTestPmsApiPayment):
         self.assertEqual(response.json()["type"], "/errors/payment-bank-matched")
         # Nothing was touched: not even the fields that do not need re-posting.
         self.assertEqual(payment.amount, 120.0)
-        self.assertEqual(payment.ref, ref_before)
-        self.assertEqual(payment.state, "posted")
+        self.assertEqual(payment.memo, ref_before)
+        self.assertEqual(payment.state, "paid")
         self.assertTrue(payment.is_matched)
 
     def test_update_supplier_payment_returns_404(self):

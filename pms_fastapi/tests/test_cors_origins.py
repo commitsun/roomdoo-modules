@@ -166,8 +166,8 @@ class TestFastapiCorsErrors(HttpCase):
         cls.endpoint._handle_registry_sync()
         # The routing map is cached per process: rebuild it so that it carries
         # this route, and again once the route is rolled back.
-        cls.env["ir.http"]._clear_routing_map()
-        cls.addClassCleanup(cls.env["ir.http"]._clear_routing_map)
+        cls.env.registry.clear_cache("routing")
+        cls.addClassCleanup(cls.env.registry.clear_cache, "routing")
 
     def setUp(self):
         super().setUp()

@@ -23,15 +23,10 @@ class TestFolioInvoicing(CommonTestPmsApi):
     def setUpClass(cls):
         super().setUpClass()
         company = cls.test_company
-        if not company.chart_template_id:
-            coa = cls.env.ref("l10n_generic_coa.configurable_chart_template", False)
-            if not coa:
-                coa = cls.env["account.chart.template"].search(
-                    [("visible", "=", True)], limit=1
-                )
-            if not coa:
-                cls.skipTest(cls, "No chart of accounts available.")
-            coa.try_loading(company=company, install_demo=False)
+        if not company.chart_template:
+            cls.env["account.chart.template"].try_loading(
+                "generic_coa", company=company, install_demo=False
+            )
         cls.env.user.write(
             {
                 "company_ids": [Command.link(company.id)],
@@ -96,12 +91,12 @@ class TestFolioInvoicing(CommonTestPmsApi):
             [("type_tax_use", "=", "sale"), ("company_id", "=", company.id)],
             limit=1,
         )
-        cls.sale_tax.price_include = True
+        cls.sale_tax.price_include_override = "tax_included"
         cls.room_type.product_id.taxes_id = [Command.set(cls.sale_tax.ids)]
 
     # -- helpers -------------------------------------------------------
     def _confirmed_folio(self, nights=2, days_ahead=0, price=100.0):
-        start = fields.date.today() + datetime.timedelta(days=days_ahead)
+        start = fields.Date.today() + datetime.timedelta(days=days_ahead)
         folio = self.env["pms.folio"].create(
             {
                 "pms_property_id": self.test_property.id,
@@ -453,7 +448,7 @@ class TestFolioInvoicing(CommonTestPmsApi):
                 "partner_id": self.guest.id,
                 "adults": 1,
                 "sale_channel_origin_id": self.sale_channel.id,
-                "reservation_line_ids": [(0, False, {"date": fields.date.today()})],
+                "reservation_line_ids": [(0, False, {"date": fields.Date.today()})],
             }
         )
         folio_b.action_confirm()
@@ -490,7 +485,7 @@ class TestFolioInvoicing(CommonTestPmsApi):
                 "name": "Wrong Receivable",
                 "code": "TESTBADRCV",
                 "account_type": "asset_current",
-                "company_id": self.test_company.id,
+                "company_ids": [Command.set(self.test_company.ids)],
             }
         )
         self.customer.with_company(
@@ -843,7 +838,7 @@ class TestFolioInvoicing(CommonTestPmsApi):
     # Price-excluded taxes safeguard — a setup error we refuse to invoice
     # ------------------------------------------------------------------
     def test_create_invoice_rejects_price_excluded_tax(self):
-        self.sale_tax.price_include = False
+        self.sale_tax.price_include_override = "tax_excluded"
         folio = self._confirmed_folio()
         line = self._room_line(folio)
         self.assertTrue(
@@ -869,7 +864,7 @@ class TestFolioInvoicing(CommonTestPmsApi):
         with self._create_test_client() as test_client:
             self._login(test_client)
             invoice_id, line = self._create_draft_invoice(test_client, folio, qty=2)
-            self.sale_tax.price_include = False
+            self.sale_tax.price_include_override = "tax_excluded"
             response = test_client.put(
                 f"/invoices/{invoice_id}",
                 json=self._edit_payload(line, quantity=1),

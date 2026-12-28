@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_auth_jwt_validator_form_inherit_pms_fastapi" model="ir.ui.view">
+        <field name="model">auth.jwt.validator</field>
+        <field name="inherit_id" ref="auth_jwt.view_auth_jwt_validator_form" />
+        <field name="arch" type="xml">
+            <field name="cookie_max_age" position="after">
+                <field name="renew_cookie_on_response" invisible="not cookie_enabled" />
+            </field>
+        </field>
+    </record>
+</odoo>

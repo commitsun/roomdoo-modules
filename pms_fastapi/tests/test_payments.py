@@ -273,7 +273,8 @@ class TestPaymentsLedgerEndpoints(CommonTestPmsApiPayment):
             response = test_client.post(f"/payments/{payment.id}/cancel")
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
         self.assertEqual(response.json()["id"], payment.id)
-        self.assertEqual(payment.state, "cancel")
+        self.assertEqual(payment.state, "canceled")
+        self.assertEqual(payment.move_id.state, "cancel")
 
     def test_cancel_payment_drops_it_from_listing(self):
         """A cancelled payment leaves the (posted-only) listing."""
@@ -314,7 +315,7 @@ class TestPaymentsLedgerEndpoints(CommonTestPmsApiPayment):
             response = test_client.post(f"/payments/{payment.id}/cancel")
         self.assertEqual(response.status_code, status.HTTP_409_CONFLICT, response.text)
         self.assertEqual(response.json()["type"], "/errors/fiscal-lock-date")
-        self.assertEqual(payment.state, "posted")
+        self.assertEqual(payment.state, "in_process")
 
     def test_cancel_internal_transfer_cancels_both_legs(self):
         """Cancelling one leg of an internal transfer cancels its pair too."""
@@ -330,8 +331,8 @@ class TestPaymentsLedgerEndpoints(CommonTestPmsApiPayment):
             self._login(test_client)
             response = test_client.post(f"/payments/{outbound.id}/cancel")
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
-        self.assertEqual(outbound.state, "cancel")
-        self.assertEqual(paired.state, "cancel")
+        self.assertEqual(outbound.state, "canceled")
+        self.assertEqual(paired.state, "canceled")
 
     def test_available_refund_amount_in_listing(self):
         """availableRefundAmount is the amount for a customer payment and 0 for

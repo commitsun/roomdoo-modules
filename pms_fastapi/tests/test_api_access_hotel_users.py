@@ -5,7 +5,7 @@ from fastapi import status
 
 from odoo.addons.auth_jwt.exceptions import UnauthorizedInvalidToken
 from odoo.addons.fastapi.error_handlers import convert_exception_to_status_body
-from odoo.addons.pms_api_rest.models.res_users import API_ACCESS_ENFORCE_PARAM
+from odoo.addons.pms_fastapi.models.res_users import API_ACCESS_ENFORCE_PARAM
 from odoo.addons.pms_fastapi.tests.common import CommonTestPmsApi
 
 CREDENTIALS = {"username": "test_pms_api", "password": "supersecret"}
@@ -20,7 +20,7 @@ class TestApiAccessHotelUsers(CommonTestPmsApi):
     def _make_portal(self, role=False):
         self.test_user.sudo().write(
             {
-                "groups_id": [(6, 0, [self.env.ref("base.group_portal").id])],
+                "group_ids": [(6, 0, [self.env.ref("base.group_portal").id])],
                 "pms_api_user_role": role,
             }
         )

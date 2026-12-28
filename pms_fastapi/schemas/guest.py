@@ -6,7 +6,7 @@ from fastapi import Query
 from fastapi.params import Query as QueryType
 
 from odoo import api
-from odoo.osv import expression
+from odoo.fields import Domain
 
 from odoo.addons.pms_fastapi.schemas.base import BaseSearch, SearchText
 from odoo.addons.pms_fastapi.schemas.contact import ContactBase
@@ -19,7 +19,7 @@ class GuestOrderField(str, Enum):
 
 
 GUEST_ORDER_MAPPING = {
-    "name": "display_name",
+    "name": "complete_name",
     "country": "country_id",
 }
 
@@ -160,52 +160,52 @@ class GuestSearch(BaseSearch):
         else:
             self.checkinDateTo = None
 
-    def to_odoo_domain(self, env: api.Environment) -> list:
-        domain = []
+    def to_odoo_domain(self, env: api.Environment) -> Domain:
+        domain = Domain.TRUE
         if self.pmsPropertyId:
-            domain += [
-                ("pms_checkin_partner_ids.pms_property_id", "=", self.pmsPropertyId)
-            ]
+            domain &= Domain(
+                "pms_checkin_partner_ids.pms_property_id", "=", self.pmsPropertyId
+            )
         else:
-            domain += [
-                (
-                    "pms_checkin_partner_ids.pms_property_id",
-                    "in",
-                    env.user.pms_property_ids.ids,
-                )
-            ]
+            domain &= Domain(
+                "pms_checkin_partner_ids.pms_property_id",
+                "in",
+                env.user.pms_property_ids.ids,
+            )
         if self.globalSearch:
-            domain += [
-                "|",
-                "|",
-                "|",
-                ("display_name", "ilike", self.globalSearch),
-                ("email", "ilike", self.globalSearch),
-                ("vat", "ilike", self.globalSearch),
-                ("identification_number", "ilike", self.globalSearch),
-            ]
+            domain &= Domain(
+                [
+                    "|",
+                    "|",
+                    "|",
+                    ("complete_name", "ilike", self.globalSearch),
+                    ("email", "ilike", self.globalSearch),
+                    ("vat", "ilike", self.globalSearch),
+                    ("identification_number", "ilike", self.globalSearch),
+                ]
+            )
             phone_domain = [("phone_mobile_search", "ilike", self.globalSearch)]
-            domain = expression.OR([domain, phone_domain])
+            domain = Domain.OR([domain, phone_domain])
         if self.vat:
             id_numbers = (
                 env["res.partner.id_number"]
                 .sudo()
                 .search([("name", "ilike", self.vat)])
             )
-            domain.append(("id", "in", id_numbers.mapped("partner_id.id")))
+            domain &= Domain([("id", "in", id_numbers.mapped("partner_id.id"))])
         if self.inHouse:
-            domain.append(("in_house", "=", True))
+            domain &= Domain("in_house", "=", True)
         if self.name:
-            domain.append(("display_name", "ilike", self.name))
+            domain &= Domain("complete_name", "ilike", self.name)
         if self.phone:
-            domain.append(("phone_mobile_search", "ilike", self.phone))
+            domain &= Domain("phone_mobile_search", "ilike", self.phone)
         if self.email:
-            domain.append(("email", "ilike", self.email))
+            domain &= Domain("email", "ilike", self.email)
         if self.countries:
             subdomains = [[("country_id.name", "ilike", c)] for c in self.countries]
-            domain = expression.AND([domain, expression.OR(subdomains)])
+            domain = Domain.AND([domain, Domain.OR(subdomains)])
         if self.checkinDateFrom and self.checkinDateTo:
-            subdomains = expression.OR(
+            subdomains = Domain.OR(
                 [
                     [
                         (
@@ -229,7 +229,7 @@ class GuestSearch(BaseSearch):
                     ],
                 ]
             )
-            domain = expression.AND([domain, subdomains])
+            domain = Domain.AND([domain, subdomains])
         return domain
 
     def to_odoo_context(self, env: api.Environment) -> dict:

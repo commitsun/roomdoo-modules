@@ -48,7 +48,7 @@ class TestSupplierPaymentEndpoints(CommonTestPmsApiPayment):
         self.assertEqual(body["reference"], "206/26/026735")
         self.assertEqual(body["bills"], [])
         payment = self.env["account.payment"].browse(body["id"])
-        self.assertEqual(payment.state, "posted")
+        self.assertEqual(payment.state, "in_process")
         self.assertEqual(payment.journal_id, self.journal_bank)
         self.assertEqual(payment.partner_type, "supplier")
 
@@ -169,7 +169,7 @@ class TestSupplierPaymentEndpoints(CommonTestPmsApiPayment):
         self.assertEqual(body["id"], payment.id)
         self.assertEqual(body["amount"], 95.5)
         self.assertEqual(body["date"], "2026-04-10")
-        self.assertEqual(payment.state, "posted")
+        self.assertEqual(payment.state, "in_process")
         self.assertEqual(payment.amount, 95.5)
 
     def test_update_partner_and_reference(self):
@@ -197,7 +197,7 @@ class TestSupplierPaymentEndpoints(CommonTestPmsApiPayment):
             )
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
         self.assertEqual(response.json()["id"], payment.id)
-        self.assertEqual(payment.state, "posted")
+        self.assertEqual(payment.state, "in_process")
         self.assertEqual(payment.journal_id, self.journal_bank)
 
     def test_update_payment_method_is_not_expressible(self):
@@ -214,7 +214,7 @@ class TestSupplierPaymentEndpoints(CommonTestPmsApiPayment):
         # newer starlette and the test runner turns the warning into an error.
         self.assertEqual(response.status_code, 422, response.text)
         self.assertEqual(payment.journal_id, self.journal_bank)
-        self.assertEqual(payment.state, "posted")
+        self.assertEqual(payment.state, "in_process")
 
     def test_update_unknown_payment_returns_404(self):
         with self._create_test_client(raise_server_exceptions=False) as test_client:

@@ -6,7 +6,7 @@ from fastapi.params import Query as QueryType
 from pydantic import Field
 
 from odoo import api
-from odoo.osv import expression
+from odoo.fields import Domain
 
 from odoo.addons.pms_fastapi.schemas.base import BaseSearch, SearchText
 from odoo.addons.pms_fastapi.schemas.contact import ContactBase
@@ -21,7 +21,7 @@ class SupplierOrderField(str, Enum):
 
 
 SUPPLIER_ORDER_MAPPING = {
-    "name": "display_name",
+    "name": "complete_name",
     "country": "country_id",
     "email": "email",
 }
@@ -107,29 +107,31 @@ class SupplierSearch(BaseSearch):
         self.countries = countries
         self.phone = phone
 
-    def to_odoo_domain(self, env: api.Environment) -> list:
-        domain = []
+    def to_odoo_domain(self, env: api.Environment) -> Domain:
+        domain = Domain.TRUE
         if self.globalSearch:
-            domain += [
-                "|",
-                "|",
-                ("display_name", "ilike", self.globalSearch),
-                ("email", "ilike", self.globalSearch),
-                ("vat", "ilike", self.globalSearch),
-            ]
+            domain &= Domain(
+                [
+                    "|",
+                    "|",
+                    ("complete_name", "ilike", self.globalSearch),
+                    ("email", "ilike", self.globalSearch),
+                    ("vat", "ilike", self.globalSearch),
+                ]
+            )
             phone_domain = [("phone_mobile_search", "ilike", self.globalSearch)]
-            domain = expression.OR([domain, phone_domain])
+            domain = Domain.OR([domain, phone_domain])
         if self.vat:
-            domain.append(("vat", "ilike", self.vat))
+            domain &= Domain("vat", "ilike", self.vat)
         if self.name:
-            domain.append(("display_name", "ilike", self.name))
+            domain &= Domain("complete_name", "ilike", self.name)
         if self.phone:
-            domain.append(("phone_mobile_search", "ilike", self.phone))
+            domain &= Domain("phone_mobile_search", "ilike", self.phone)
         if self.email:
-            domain.append(("email", "ilike", self.email))
+            domain &= Domain("email", "ilike", self.email)
         if self.countries:
             subdomains = [[("country_id.name", "ilike", c)] for c in self.countries]
-            domain = expression.AND([domain, expression.OR(subdomains)])
+            domain = Domain.AND([domain, Domain.OR(subdomains)])
         return domain
 
     def to_odoo_context(self, env: api.Environment) -> dict:

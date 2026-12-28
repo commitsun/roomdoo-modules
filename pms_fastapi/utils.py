@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 
 from odoo import _, api, models
 from odoo.exceptions import MissingError
-from odoo.osv import expression
+from odoo.fields import Domain
 
 from odoo.addons.pms_fastapi.schemas.base import PmsBaseModel
 
@@ -82,7 +82,7 @@ class FilteredModelAdapter(Generic[T]):
     def search(self, domain: list, context=None) -> T:
         if not context:
             context = {}
-        domain = expression.AND([self._base_domain, domain])
+        domain = Domain.AND([self._base_domain, domain])
         records = self._model.sudo().with_context(**context).search(domain)
 
         PmsBaseModel.pms_api_check_access(self.env.user, records)
@@ -91,7 +91,7 @@ class FilteredModelAdapter(Generic[T]):
     def count(self, domain: list, context=None) -> int:
         if not context:
             context = {}
-        domain = expression.AND([self._base_domain, domain])
+        domain = Domain.AND([self._base_domain, domain])
         return self._model.sudo().with_context(**context).search_count(domain)
 
     def search_with_count(
@@ -99,7 +99,7 @@ class FilteredModelAdapter(Generic[T]):
     ) -> tuple[int, T]:
         if not context:
             context = {}
-        domain = expression.AND([self._base_domain, domain])
+        domain = Domain.AND([self._base_domain, domain])
         count = self._model.sudo().with_context(**context).search_count(domain)
         records = (
             self._model.sudo()

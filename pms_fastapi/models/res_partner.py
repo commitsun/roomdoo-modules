@@ -1,4 +1,5 @@
 from odoo import fields, models
+from odoo.fields import Domain
 
 
 class ResPartner(models.Model):
@@ -29,35 +30,32 @@ class ResPartner(models.Model):
         id_numbers = self.env["res.partner.id_number"].search(
             [("name", operator, value)]
         )
-        return [("id_numbers.id", "in", id_numbers.ids)]
+        return Domain("id_numbers.id", "in", id_numbers.ids)
 
     def _compute_fastapi_total_invoiced(self):
         property_domain = []
-        if self._context.get("pms_property_ids"):
+        if self.env.context.get("pms_property_ids"):
             property_domain = [
-                ("pms_property_id", "in", self._context["pms_property_ids"])
+                ("pms_property_id", "in", self.env.context["pms_property_ids"])
             ]
-        invoice_type = self._context.get("invoice_type", "out_invoice")
+        invoice_type = self.env.context.get("invoice_type", "out_invoice")
         for partner in self:
-            result = self.env["account.move"].read_group(
+            [(total,)] = self.env["account.move"]._read_group(
                 domain=property_domain
                 + [
                     ("partner_id", "child_of", partner.id),
                     ("move_type", "=", invoice_type),
                     ("state", "=", "posted"),
                 ],
-                fields=["amount_total_signed"],
-                groupby=[],
+                aggregates=["amount_total_signed:sum"],
             )
-            partner.fastapi_total_invoiced = (
-                result[0]["amount_total_signed"] if result else 0.0
-            )
+            partner.fastapi_total_invoiced = total or 0.0
 
     def _compute_reservation_data(self):
         property_domain = []
-        if self._context.get("pms_property_ids"):
+        if self.env.context.get("pms_property_ids"):
             property_domain = [
-                ("pms_property_id", "in", self._context["pms_property_ids"])
+                ("pms_property_id", "in", self.env.context["pms_property_ids"])
             ]
         for partner in self:
             checkin_partner = self.env["pms.checkin.partner"].search_read(
@@ -99,21 +97,27 @@ class ResPartner(models.Model):
             partner.in_house = current_guest
 
     def _search_in_house(self, operator, value):
+        if operator not in ("in", "not in"):
+            return NotImplemented
+        values = {True, False} & {bool(v) for v in value}
+        if operator == "not in":
+            values = {True, False} - values
+        if not values:
+            return Domain.FALSE
+        if values == {True, False}:
+            return Domain.TRUE
         property_domain = []
-        if self._context.get("pms_property_ids"):
+        if self.env.context.get("pms_property_ids"):
             property_domain = [
-                ("pms_property_id", "in", self._context["pms_property_ids"])
+                ("pms_property_id", "in", self.env.context["pms_property_ids"])
             ]
         checkins = self.env["pms.checkin.partner"].search(
             property_domain + [("state", "=", "onboard")]
         )
         partner_ids = checkins.mapped("partner_id.id")
-        if (operator, value) in [("=", True), ("!=", False)]:
-            return [("id", "in", partner_ids)]
-        elif (operator, value) in [("=", False), ("!=", True)]:
-            return [("id", "not in", partner_ids)]
-        else:
-            return [("id", "in", [])]
+        if True in values:
+            return Domain("id", "in", partner_ids)
+        return Domain("id", "not in", partner_ids)
 
     def _phone_get_number_fields(self):
         """This method returns the fields to use to find the number to use to

@@ -22,3 +22,12 @@ class PmsProperty(models.Model):
         help="The online check-in asks the type, number and issuing country "
         "of the identity document of the guests.",
     )
+    hotel_image_pms_api_rest = fields.Image(
+        string="Hotel image",
+        store=True,
+    )
+    ocr_checkin_supplier = fields.Selection(
+        string="OCR Checkin Supplier",
+        help="Select ocr supplier for checkin documents",
+        selection=[],
+    )

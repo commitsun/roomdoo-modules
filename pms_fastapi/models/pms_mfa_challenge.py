@@ -20,9 +20,7 @@ class PmsFastapiMfaChallenge(models.Model):
     expire = fields.Datetime(required=True)
     attempts = fields.Integer(default=0)
 
-    _sql_constraints = [
-        ("unique_token", "unique(token)", "The token must be unique!"),
-    ]
+    _unique_token = models.Constraint("unique(token)", "The token must be unique!")
 
     @api.autovacuum
     def _remove_expired_challenges(self):

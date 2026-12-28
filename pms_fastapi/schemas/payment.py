@@ -6,7 +6,7 @@ from fastapi import HTTPException, Query
 from pydantic import Field
 
 from odoo import api
-from odoo.osv import expression
+from odoo.fields import Domain
 
 from .base import BaseSearch, CurrencyAmount, PmsBaseModel, SearchText
 from .contact import ContactId
@@ -28,17 +28,16 @@ class PaymentTypeEnum(str, Enum):
         """Derive the API payment type from the accounting fields of a payment.
 
         Deliberately not read from `account.payment.pms_api_transaction_type`:
-        that field is defined in pms_api_rest, the legacy API this module is
-        meant to outlive. The payment type is an API-layer concept and its
-        mapping already lives here.
+        the payment type is an API-layer concept and its mapping already lives
+        here.
         """
-        if payment.is_internal_transfer:
+        if payment.paired_internal_transfer_payment_id:
             return cls.internalTransfer
         return _FIELDS_TO_ENUM[(payment.payment_type, payment.partner_type)]
 
 
 # Maps the API payment type to the internal `pms_api_transaction_type`
-# computed on account.payment (see pms_api_rest/models/account_payment.py).
+# computed on account.payment (see models/account_payment.py).
 ENUM_TO_TRANSACTION_TYPE = {
     PaymentTypeEnum.customerPayment: "customer_inbound",
     PaymentTypeEnum.customerRefund: "customer_outbound",
@@ -131,7 +130,7 @@ class PaymentBase(PmsBaseModel):
             "id": payment.id,
             "name": payment.name or "",
             "date": payment.date,
-            "ref": payment.ref or "",
+            "ref": payment.memo or "",
             "paymentReference": payment.payment_reference or "",
             "paymentType": PaymentTypeEnum.from_account_payment(payment),
             "amount": abs(payment.amount),
@@ -184,7 +183,7 @@ class PaymentSummary(PaymentBase):
         data["availableRefundAmount"] = payment.available_refund_amount
         # Internal transfers carry the company partner internally (accounting),
         # but the contract reports no contact for them ('Sin asignar').
-        if payment.partner_id and not payment.is_internal_transfer:
+        if payment.partner_id and not payment.paired_internal_transfer_payment_id:
             data["partner_id"] = ContactId.from_res_partner(payment.partner_id)
         if payment.folio_ids:
             data["folio"] = FolioId.from_pms_folio(payment.folio_ids[:1])
@@ -323,31 +322,33 @@ class PaymentSearch(BaseSearch):
         for pt in self.paymentType:
             transaction_type = ENUM_TO_TRANSACTION_TYPE[pt]
             if transaction_type == "internal_transfer":
-                type_domains.append([("is_internal_transfer", "=", True)])
+                type_domains.append(
+                    [("paired_internal_transfer_payment_id", "!=", False)]
+                )
             else:
                 payment_type, partner_type = _TRANSACTION_TYPE_TO_FIELDS[
                     transaction_type
                 ]
                 type_domains.append(
                     [
-                        ("is_internal_transfer", "=", False),
+                        ("paired_internal_transfer_payment_id", "=", False),
                         ("partner_type", "=", partner_type),
                         ("payment_type", "=", payment_type),
                     ]
                 )
-        return expression.OR(type_domains)
+        return Domain.OR(type_domains)
 
     def to_odoo_domain(self, env: api.Environment) -> list:
         domain = [("journal_id", "in", self._property_journal_ids(env))]
         if self.globalSearch:
-            domain = expression.AND(
+            domain = Domain.AND(
                 [
                     domain,
                     [
                         "|",
                         "|",
                         "|",
-                        ("ref", "ilike", self.globalSearch),
+                        ("memo", "ilike", self.globalSearch),
                         ("payment_reference", "ilike", self.globalSearch),
                         ("partner_id.display_name", "ilike", self.globalSearch),
                         ("create_uid.name", "ilike", self.globalSearch),
@@ -355,7 +356,7 @@ class PaymentSearch(BaseSearch):
                 ]
             )
         if self.dateFrom and self.dateTo:
-            domain = expression.AND(
+            domain = Domain.AND(
                 [
                     domain,
                     [
@@ -365,34 +366,34 @@ class PaymentSearch(BaseSearch):
                 ]
             )
         if self.paymentType:
-            domain = expression.AND([domain, self._payment_type_domain()])
+            domain = Domain.AND([domain, self._payment_type_domain()])
         if self.paymentMethod:
-            domain = expression.AND(
+            domain = Domain.AND(
                 [domain, [("payment_method_line_id", "in", self.paymentMethod)]]
             )
         if self.reference:
-            domain = expression.AND(
+            domain = Domain.AND(
                 [
                     domain,
                     [
                         "|",
-                        ("ref", "ilike", self.reference),
+                        ("memo", "ilike", self.reference),
                         ("payment_reference", "ilike", self.reference),
                     ],
                 ]
             )
         if self.contact:
-            domain = expression.AND(
+            domain = Domain.AND(
                 [domain, [("partner_id.display_name", "ilike", self.contact)]]
             )
         if self.createdBy:
-            domain = expression.AND(
+            domain = Domain.AND(
                 [domain, [("create_uid.name", "ilike", self.createdBy)]]
             )
         if self.amountEq is not None:
-            domain = expression.AND([domain, [("amount", "=", self.amountEq)]])
+            domain = Domain.AND([domain, [("amount", "=", self.amountEq)]])
         if self.amountGt is not None:
-            domain = expression.AND([domain, [("amount", ">", self.amountGt)]])
+            domain = Domain.AND([domain, [("amount", ">", self.amountGt)]])
         if self.amountLt is not None:
-            domain = expression.AND([domain, [("amount", "<", self.amountLt)]])
+            domain = Domain.AND([domain, [("amount", "<", self.amountLt)]])
         return domain

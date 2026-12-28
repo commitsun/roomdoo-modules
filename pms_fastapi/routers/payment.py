@@ -3,7 +3,8 @@ from typing import Annotated
 from fastapi import Depends, Query
 from fastapi.responses import JSONResponse, Response
 
-from odoo import SUPERUSER_ID, _, models
+from odoo import models
+from odoo.api import SUPERUSER_ID
 from odoo.exceptions import AccessDenied, AccessError
 
 from odoo.addons.account.models.account_payment import AccountPayment
@@ -173,10 +174,10 @@ class PmsApiPaymentRouterHelper(models.AbstractModel):
     _description = "PMS API Payment Router Helper"
 
     def _get_domain_adapter(self):
-        # Posted payments only. Internal transfers are stored as two paired
+        # Confirmed payments only. Internal transfers are stored as two paired
         # account.payment records (inbound + outbound) and BOTH legs are
         # returned, replicating the legacy API behaviour (no dedup).
-        return [("state", "=", "posted")]
+        return [("state", "in", ("in_process", "paid"))]
 
     def _get_record_domain(self):
         """Domain narrowing the resolution of a single payment by id.
@@ -187,7 +188,7 @@ class PmsApiPaymentRouterHelper(models.AbstractModel):
         half its fields empty.
 
         Kept apart from `_get_domain_adapter()` on purpose: that one also
-        filters `state = posted` (the listing/report scope) and applying it to
+        filters the confirmed payments (the listing/report scope) and applying it to
         item resolution would turn an already cancelled payment into a 404.
         """
         return []
@@ -214,10 +215,14 @@ class PmsApiPaymentRouterHelper(models.AbstractModel):
         raise PaymentProblem(build_problem(status_code, type_, title, detail))
 
     def _not_found(self, detail):
-        self._problem(404, "/errors/record-not-found", _("Record not found"), detail)
+        self._problem(
+            404, "/errors/record-not-found", self.env._("Record not found"), detail
+        )
 
     def _validation_error(self, detail):
-        self._problem(422, "/errors/validation-error", _("Validation error"), detail)
+        self._problem(
+            422, "/errors/validation-error", self.env._("Validation error"), detail
+        )
 
     # -- record resolution --
 
@@ -240,8 +245,8 @@ class PmsApiPaymentRouterHelper(models.AbstractModel):
             self._problem(
                 404,
                 "/errors/payment-not-found",
-                _("Payment not found"),
-                _("Payment %s does not exist.") % payment_id,
+                self.env._("Payment not found"),
+                self.env._("Payment %s does not exist.") % payment_id,
             )
         try:
             PmsBaseModel.pms_api_check_access(self.env.user, payment)
@@ -249,15 +254,15 @@ class PmsApiPaymentRouterHelper(models.AbstractModel):
             self._problem(
                 404,
                 "/errors/payment-not-found",
-                _("Payment not found"),
-                _("Payment %s does not exist.") % payment_id,
+                self.env._("Payment not found"),
+                self.env._("Payment %s does not exist.") % payment_id,
             )
         return payment
 
     def _resolve_partner(self, partner_id):
         partner = self.env["res.partner"].sudo().browse(partner_id).exists()
         if not partner:
-            self._not_found(_("Partner %s does not exist.") % partner_id)
+            self._not_found(self.env._("Partner %s does not exist.") % partner_id)
         return partner
 
     def _resolve_payment_method_line(self, payment_method_id):
@@ -268,7 +273,9 @@ class PmsApiPaymentRouterHelper(models.AbstractModel):
             .exists()
         )
         if not line:
-            self._not_found(_("Payment method %s does not exist.") % payment_method_id)
+            self._not_found(
+                self.env._("Payment method %s does not exist.") % payment_method_id
+            )
         PmsBaseModel.pms_api_check_access(self.env.user, line.journal_id)
         return line
 
@@ -278,9 +285,9 @@ class PmsApiPaymentRouterHelper(models.AbstractModel):
         line = self._resolve_payment_method_line(payment_method_id)
         if line.payment_type != payment_type:
             detail = (
-                _("Payment method %s does not accept incoming payments.")
+                self.env._("Payment method %s does not accept incoming payments.")
                 if payment_type == "inbound"
-                else _("Payment method %s does not accept outgoing payments.")
+                else self.env._("Payment method %s does not accept outgoing payments.")
             )
             self._validation_error(detail % payment_method_id)
         return line
@@ -295,7 +302,8 @@ class PmsApiPaymentRouterHelper(models.AbstractModel):
             .sudo()
             ._render_qweb_pdf("account.action_report_payment_receipt", [payment.id])
         )
-        filename = "%s.pdf" % (payment.name or _("payment")).replace("/", "-")
+        name = (payment.name or self.env._("payment")).replace("/", "-")
+        filename = f"{name}.pdf"
         return Response(
             content=content,
             media_type="application/pdf",
@@ -317,9 +325,9 @@ class PmsApiPaymentRouterHelper(models.AbstractModel):
                     status_code=400,
                     content={
                         "type": "/errors/mutually-exclusive-params",
-                        "title": _("Mutually exclusive parameters"),
+                        "title": self.env._("Mutually exclusive parameters"),
                         "status": 400,
-                        "detail": _(
+                        "detail": self.env._(
                             "Cannot specify both 'ids' and filter parameters. "
                             "Use one or the other."
                         ),
@@ -345,9 +353,9 @@ class PmsApiPaymentRouterHelper(models.AbstractModel):
                     status_code=400,
                     content={
                         "type": "/errors/record-limit-exceeded",
-                        "title": _("Record limit exceeded"),
+                        "title": self.env._("Record limit exceeded"),
                         "status": 400,
-                        "detail": _(
+                        "detail": self.env._(
                             "The export requested %s records, "
                             "but the maximum allowed is %s."
                         )
@@ -414,13 +422,15 @@ class PmsApiPaymentRouterHelper(models.AbstractModel):
         cancellation runs as superuser, so the effective lock date is the one
         Odoo will enforce on the draft transition."""
         for payment in payments:
-            lock_date = payment.company_id._get_user_fiscal_lock_date()
+            lock_date = payment.company_id._get_user_fiscal_lock_date(
+                payment.journal_id
+            )
             if payment.date and payment.date <= lock_date:
                 self._problem(
                     409,
                     "/errors/fiscal-lock-date",
-                    _("Fiscal lock date"),
-                    _(
+                    self.env._("Fiscal lock date"),
+                    self.env._(
                         "The payment date falls within a locked fiscal period "
                         "and cannot be cancelled."
                     ),
@@ -432,14 +442,14 @@ class PmsApiPaymentRouterHelper(models.AbstractModel):
             # An internal transfer is two paired payments reconciled against
             # each other; both legs must move together.
             legs = payment
-            if payment.is_internal_transfer:
+            if payment.paired_internal_transfer_payment_id:
                 legs = payment + payment.paired_internal_transfer_payment_id
             self._ensure_not_bank_matched(payment)
             self._ensure_not_locked(legs)
             for leg in legs:
                 self._ensure_open_cash_session(leg.journal_id)
-            # draft first (un-reconciles and reopens the entry), then cancel.
-            legs.action_draft()
+            # The entries of confirmed payments are unreconciled and kept,
+            # cancelled.
             legs.action_cancel()
         except PaymentProblem as problem:
             return problem.response
@@ -466,7 +476,7 @@ class PmsApiPaymentRouterHelper(models.AbstractModel):
                     "partner_id": partner.id if partner else False,
                     "amount": payload.amount,
                     "date": payload.date,
-                    "ref": payload.reference,
+                    "memo": payload.reference,
                     "payment_type": payment_type,
                     "partner_type": partner_type,
                     "state": "draft",
@@ -487,8 +497,8 @@ class PmsApiPaymentRouterHelper(models.AbstractModel):
             self._problem(
                 409,
                 "/errors/payment-bank-matched",
-                _("Payment cannot be modified"),
-                _(
+                self.env._("Payment cannot be modified"),
+                self.env._(
                     "This payment is reconciled against a bank statement and "
                     "cannot be modified."
                 ),
@@ -514,8 +524,8 @@ class PmsApiPaymentRouterHelper(models.AbstractModel):
         vals = self._common_update_vals(payment, payload)
         if payload.partnerId is not None and payload.partnerId != payment.partner_id.id:
             vals["partner_id"] = self._resolve_partner(payload.partnerId).id
-        if payload.reference is not None and payload.reference != (payment.ref or ""):
-            vals["ref"] = payload.reference
+        if payload.reference is not None and payload.reference != (payment.memo or ""):
+            vals["memo"] = payload.reference
         return vals
 
     def _update_partner_payment(self, payment, payload):
@@ -531,7 +541,12 @@ class PmsApiPaymentRouterHelper(models.AbstractModel):
         if vals:
             self._ensure_open_cash_session(payment.journal_id)
             payment.action_draft()
-            payment.write(vals)
+            # A new contact makes Odoo work out the payment method again, and
+            # with it the outstanding account, which Community only fills in
+            # when the payment is created: it is kept as it was.
+            outstanding = payment._fields["outstanding_account_id"]
+            with payment.env.protecting([outstanding], payment):
+                payment.write(vals)
             payment.action_post()
         payment_reference = getattr(payload, "paymentReference", None)
         if payment_reference is not None and payment_reference != (

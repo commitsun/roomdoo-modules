@@ -72,6 +72,28 @@ class CommonTestPmsApi(FastAPITransactionCase):
         )
         cls.test_user.write({"company_ids": [(4, cls.test_company.id)]})
 
+    def _create_transfer_leg(
+        self, journal, other_journal, payment_type, amount, pay_date, memo=""
+    ):
+        """The leg on ``journal`` of a transfer with ``other_journal``, the
+        money leaving ``journal`` when ``payment_type`` is outbound and
+        entering it when inbound."""
+        origin, destination = (
+            (journal, other_journal)
+            if payment_type == "outbound"
+            else (other_journal, journal)
+        )
+        outbound = self.env["account.payment"]._pms_create_internal_transfer(
+            origin.outbound_payment_method_line_ids[:1],
+            destination.inbound_payment_method_line_ids[:1],
+            amount,
+            pay_date,
+            memo,
+        )
+        if payment_type == "outbound":
+            return outbound
+        return outbound.paired_internal_transfer_payment_id
+
     def _login(self, test_client, password="supersecret"):
         response: Response = test_client.post(
             "/login",
@@ -100,15 +122,10 @@ class CommonTestPmsApiPayment(CommonTestPmsApi):
     def setUpClass(cls):
         super().setUpClass()
         company = cls.test_company
-        if not company.chart_template_id:
-            coa = cls.env.ref("l10n_generic_coa.configurable_chart_template", False)
-            if not coa:
-                coa = cls.env["account.chart.template"].search(
-                    [("visible", "=", True)], limit=1
-                )
-            if not coa:
-                cls.skipTest(cls, "No chart of accounts available.")
-            coa.try_loading(company=company, install_demo=False)
+        if not company.chart_template:
+            cls.env["account.chart.template"].try_loading(
+                "generic_coa", company=company, install_demo=False
+            )
         cls.env.user.write(
             {
                 "company_ids": [Command.link(company.id)],
@@ -140,13 +157,15 @@ class CommonTestPmsApiPayment(CommonTestPmsApi):
         # Profit/loss accounts so a cash session can be closed (which is what
         # matches its payments against the bank in this PMS).
         income_account = cls.env["account.account"].search(
-            [("company_id", "=", company.id), ("account_type", "=", "income_other")],
+            [("company_ids", "in", company.id), ("account_type", "=", "income_other")],
             limit=1,
         ) or cls.env["account.account"].search(
-            [("company_id", "=", company.id), ("account_type", "=", "income")], limit=1
+            [("company_ids", "in", company.id), ("account_type", "=", "income")],
+            limit=1,
         )
         expense_account = cls.env["account.account"].search(
-            [("company_id", "=", company.id), ("account_type", "=", "expense")], limit=1
+            [("company_ids", "in", company.id), ("account_type", "=", "expense")],
+            limit=1,
         )
         cls.journal_cash = cls.env["account.journal"].create(
             {
@@ -230,20 +249,26 @@ class CommonTestPmsApiPayment(CommonTestPmsApi):
     ):
         """A payment created straight through the ORM, to set up a scenario
         without going through the API."""
+        journal = journal or self.journal_bank
+        pay_date = pay_date or datetime.date(2025, 12, 22)
+        if is_internal_transfer:
+            return self._create_transfer_leg(
+                journal,
+                destination_journal or self.journal_bank2,
+                payment_type,
+                amount,
+                pay_date,
+                ref,
+            )
         vals = {
             "amount": amount,
             "payment_type": payment_type,
             "partner_type": partner_type,
-            "journal_id": (journal or self.journal_bank).id,
+            "journal_id": journal.id,
             "partner_id": (partner or self.customer).id,
-            "ref": ref,
-            "date": pay_date or datetime.date(2025, 12, 22),
-            "is_internal_transfer": is_internal_transfer,
+            "memo": ref,
+            "date": pay_date,
         }
-        if is_internal_transfer:
-            vals["destination_journal_id"] = (
-                destination_journal or self.journal_bank2
-            ).id
         payment = self.env["account.payment"].create(vals)
         if post:
             payment.action_post()
@@ -261,7 +286,7 @@ class CommonTestPmsApiPayment(CommonTestPmsApi):
 
     def _confirmed_folio(self, nights=2, price=100.0):
         """A folio with a confirmed, invoiceable reservation."""
-        start = fields.date.today()
+        start = fields.Date.today()
         folio = self._folio()
         self.env["pms.reservation"].create(
             {
@@ -348,7 +373,7 @@ class CommonTestCheckin(CommonTestPmsApi):
 
     @classmethod
     def _create_reservation(cls, folio, room, adults=1, nights=2):
-        start = fields.date.today()
+        start = fields.Date.today()
         return cls.env["pms.reservation"].create(
             {
                 "folio_id": folio.id,
@@ -410,9 +435,9 @@ class CommonTestCheckin(CommonTestPmsApi):
         The suppliers are selection options added by their own modules, which
         are not dependencies here, so one is registered for the test only."""
         field = self.env["pms.property"]._fields["ocr_checkin_supplier"]
-        option = ("test", "Test")
-        field.selection.append(option)
-        self.addCleanup(field.selection.remove, option)
+        selection = [*field.selection, ("test", "Test")]
+        self.patch(field, "selection", selection)
+        self.patch(field, "_selection", dict(selection))
         self.test_property.ocr_checkin_supplier = "test"
 
     def _base_url(self, folio=None, checkin_partner=None):

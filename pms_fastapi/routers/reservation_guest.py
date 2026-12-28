@@ -1,5 +1,5 @@
 from odoo import models
-from odoo.osv import expression
+from odoo.fields import Domain
 
 from odoo.addons.pms.models.pms_reservation import PmsReservation
 from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
@@ -32,7 +32,7 @@ class PmsApiReservationGuestRouterHelper(models.AbstractModel):
 
     def _get_multicompany_rule(self):
         allowed_company_ids = self.env.user.company_ids.ids
-        return expression.OR(
+        return Domain.OR(
             [
                 [("company_id", "=", False)],
                 [("company_id", "in", allowed_company_ids)],
@@ -43,7 +43,7 @@ class PmsApiReservationGuestRouterHelper(models.AbstractModel):
     def model_adapter(self) -> FilteredModelAdapter[PmsReservation]:
         base_domain = self._get_domain_adapter()
         multicompany_domain = self._get_multicompany_rule()
-        model_domain = expression.AND([base_domain, multicompany_domain])
+        model_domain = Domain.AND([base_domain, multicompany_domain])
         return FilteredModelAdapter[PmsReservation](self.env, model_domain)
 
     def get_reservation_guests(self, reservation_id):

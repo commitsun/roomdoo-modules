@@ -7,7 +7,7 @@ from fastapi.params import Query as QueryType
 from pydantic import Field, field_validator
 
 from odoo import api
-from odoo.osv import expression
+from odoo.fields import Domain
 
 from .base import BaseSearch, CurrencyAmount, PmsBaseModel, SearchText
 from .contact import ContactId, ContactIdImage
@@ -475,26 +475,20 @@ class FolioSearch(BaseSearch):
         self.services = services
         self.invoiceState = invoiceState
 
-    def to_odoo_domain(self, env: api.Environment) -> list:
-        domain = []
+    def to_odoo_domain(self, env: api.Environment) -> Domain:
+        domain = Domain.TRUE
         simple_filters = [
             (self.name, "name", "ilike"),
             (self.creationDate, "create_date", ">="),
             (self.creationDate, "create_date", "<="),
         ]
         if self.pmsProperty:
-            domain += [("pms_property_id", "=", self.pmsProperty)]
+            domain &= Domain("pms_property_id", "=", self.pmsProperty)
         else:
-            domain += [
-                (
-                    "pms_property_id",
-                    "in",
-                    env.user.pms_property_ids.ids,
-                )
-            ]
+            domain &= Domain("pms_property_id", "in", env.user.pms_property_ids.ids)
 
         if self.globalSearch:
-            domain = expression.AND(
+            domain = Domain.AND(
                 [
                     domain,
                     [
@@ -510,21 +504,21 @@ class FolioSearch(BaseSearch):
             )
         for value, field, operator in simple_filters:
             if value:
-                domain.append((field, operator, value))
+                domain &= Domain(field, operator, value)
 
         if self.paymentState:
-            domain.extend(self._get_payment_state_domain())
+            domain &= Domain(self._get_payment_state_domain())
 
         if self.invoiceState:
-            domain.extend(self._get_invoice_state_domain())
+            domain &= Domain(self._get_invoice_state_domain())
 
         reservation_folio_ids = self._get_reservation_folio_ids(env)
         if reservation_folio_ids is not None:
-            domain.append(("id", "in", reservation_folio_ids))
+            domain &= Domain("id", "in", reservation_folio_ids)
 
         service_folio_ids = self._get_service_folio_ids(env)
         if service_folio_ids is not None:
-            domain.append(("id", "in", service_folio_ids))
+            domain &= Domain("id", "in", service_folio_ids)
 
         return domain
 
@@ -541,8 +535,8 @@ class FolioSearch(BaseSearch):
             service_domain.append(
                 ("pms_property_id", "in", env.user.pms_property_ids.ids)
             )
-        groups = env["pms.service"].sudo().read_group(service_domain, [], ["folio_id"])
-        return [g["folio_id"][0] for g in groups if g["folio_id"]]
+        groups = env["pms.service"].sudo()._read_group(service_domain, ["folio_id"])
+        return [folio.id for (folio,) in groups if folio]
 
     def _get_reservation_folio_ids(self, env: api.Environment) -> list | None:
         """Search folios through reservation fields, excluding reservations
@@ -552,11 +546,11 @@ class FolioSearch(BaseSearch):
         domain = self._build_reservation_domain()
         if not domain:
             return None
-        groups = env["pms.reservation"].sudo().read_group(domain, [], ["folio_id"])
-        return [g["folio_id"][0] for g in groups]
+        groups = env["pms.reservation"].sudo()._read_group(domain, ["folio_id"])
+        return [folio.id for (folio,) in groups]
 
-    def _build_reservation_domain(self) -> list:
-        domain = []
+    def _build_reservation_domain(self) -> Domain:
+        domain = Domain.TRUE
         simple_filters = [
             (self.nights, "nights", "="),
             (self.checkin, "checkin", "="),
@@ -567,12 +561,12 @@ class FolioSearch(BaseSearch):
         ]
         for value, field, operator in simple_filters:
             if value:
-                domain.append((field, operator, value))
+                domain &= Domain(field, operator, value)
         if self.origin:
-            domain = expression.AND(
+            domain = Domain.AND(
                 [
                     domain,
-                    expression.OR(
+                    Domain.OR(
                         [
                             [("sale_channel_origin_id", "ilike", self.origin)],
                             [("agency_id", "ilike", self.origin)],
@@ -581,38 +575,38 @@ class FolioSearch(BaseSearch):
                 ]
             )
         if self.reservationState:
-            domain.extend(self._get_reservation_state_domain())
+            domain &= Domain(self._get_reservation_state_domain())
         if self.stayPeriodStart and self.stayPeriodEnd:
-            domain.extend(
+            domain &= Domain(
                 [
                     ("reservation_line_ids.date", ">=", self.stayPeriodStart),
                     ("reservation_line_ids.date", "<=", self.stayPeriodEnd),
                 ]
             )
         if self.checkinFrom and self.checkinTo:
-            domain.extend(
+            domain &= Domain(
                 [
                     ("checkin", ">=", self.checkinFrom),
                     ("checkin", "<=", self.checkinTo),
                 ]
             )
         if self.checkoutFrom and self.checkoutTo:
-            domain.extend(
+            domain &= Domain(
                 [
                     ("checkout", ">=", self.checkoutFrom),
                     ("checkout", "<=", self.checkoutTo),
                 ]
             )
         if self.totalAmountGt is not None:
-            domain.append(("price_room_services_set", ">", self.totalAmountGt))
+            domain &= Domain("price_room_services_set", ">", self.totalAmountGt)
         if self.totalAmountLt is not None:
-            domain.append(("price_room_services_set", "<", self.totalAmountLt))
+            domain &= Domain("price_room_services_set", "<", self.totalAmountLt)
         if self.totalAmountEq is not None:
-            domain.append(("price_room_services_set", "=", self.totalAmountEq))
+            domain &= Domain("price_room_services_set", "=", self.totalAmountEq)
         if self.preCheckinState:
-            domain.extend(self._get_precheckin_state_domain())
+            domain &= Domain(self._get_precheckin_state_domain())
         if domain:
-            domain.append(("cancelled_reason", "!=", "modified"))
+            domain &= Domain("cancelled_reason", "!=", "modified")
         return domain
 
     def _get_reservation_state_domain(self) -> list:

@@ -6,7 +6,7 @@ from datetime import date, datetime
 from fastapi import HTTPException
 from fastapi.responses import Response
 
-from odoo import _, models
+from odoo import models
 from odoo.exceptions import UserError
 
 from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
@@ -174,7 +174,7 @@ class PmsApiCheckinRouterHelper(models.AbstractModel):
         if not checkin_partner:
             raise HTTPException(
                 status_code=404,
-                detail=_("guest not found"),
+                detail=self.env._("guest not found"),
             )
         return checkin_partner
 
@@ -204,8 +204,8 @@ class PmsApiCheckinRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/unknown-country",
-                _("Unknown country"),
-                _("The country is not valid."),
+                self.env._("Unknown country"),
+                self.env._("The country is not valid."),
                 field=field,
             )
         return country
@@ -216,8 +216,8 @@ class PmsApiCheckinRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/unknown-document-type",
-                _("Unknown document type"),
-                _("The document type is not valid."),
+                self.env._("Unknown document type"),
+                self.env._("The document type is not valid."),
                 field="documentType",
             )
         return category
@@ -228,8 +228,8 @@ class PmsApiCheckinRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/unknown-country-state",
-                _("Unknown state"),
-                _("The state is not valid for the residence country."),
+                self.env._("Unknown state"),
+                self.env._("The state is not valid for the residence country."),
                 field="state",
             )
         return state
@@ -350,8 +350,8 @@ class PmsApiCheckinRouterHelper(models.AbstractModel):
             self._raise_problem(
                 409,
                 "/errors/guest-read-only",
-                _("Guest is read-only"),
-                _(
+                self.env._("Guest is read-only"),
+                self.env._(
                     "A guest that has left or whose reservation is cancelled "
                     "cannot be modified."
                 ),
@@ -382,8 +382,8 @@ class PmsApiCheckinRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/guest-invalid",
-                _("Guest data not valid"),
-                _("The guest data is not valid."),
+                self.env._("Guest data not valid"),
+                self.env._("The guest data is not valid."),
             )
 
     def _prepare_update_vals(self, folio, cp, data):
@@ -431,8 +431,8 @@ class PmsApiCheckinRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/unknown-responsible",
-                _("Unknown responsible"),
-                _("The responsible must be another guest of the same folio."),
+                self.env._("Unknown responsible"),
+                self.env._("The responsible must be another guest of the same folio."),
                 field="responsibleCheckinPartnerId",
             )
         return responsible
@@ -461,8 +461,8 @@ class PmsApiCheckinRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/image-too-large",
-                _("Image too large"),
-                _("The image is too large."),
+                self.env._("Image too large"),
+                self.env._("The image is too large."),
                 field=field,
                 maxLength=max_length,
             )
@@ -479,8 +479,8 @@ class PmsApiCheckinRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/invalid-signature",
-                _("Invalid signature"),
-                _("The signature is not valid base64."),
+                self.env._("Invalid signature"),
+                self.env._("The signature is not valid base64."),
                 field="signature",
             )
         return base64.b64encode(raw)
@@ -500,8 +500,8 @@ class PmsApiCheckinRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/ocr-not-available",
-                _("Document scan not available"),
-                _("The property has no document scanning service."),
+                self.env._("Document scan not available"),
+                self.env._("The property has no document scanning service."),
             )
         try:
             # The supplier must not complete the result with the data of other
@@ -515,8 +515,8 @@ class PmsApiCheckinRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/document-not-readable",
-                _("Document not readable"),
-                _("The document could not be read."),
+                self.env._("Document not readable"),
+                self.env._("The document could not be read."),
             )
         return CheckinDocumentData(**self._scan_result_values(result))
 

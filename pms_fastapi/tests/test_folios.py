@@ -57,7 +57,7 @@ class TestFoliosEndpoints(CommonTestPmsApi):
     def _create_folio_with_reservation(
         self, checkin=None, checkout=None, adults=1, partner=None
     ):
-        today = fields.date.today()
+        today = fields.Date.today()
         checkin = checkin or today
         checkout = checkout or (today + datetime.timedelta(days=2))
         partner = partner or self.partner
@@ -111,7 +111,7 @@ class TestFoliosEndpoints(CommonTestPmsApi):
     # ---------------------------------------------------------------
     def test_filter_checkin_same_date(self):
         """checkinFrom == checkinTo should match folios checking in that exact day"""
-        today = fields.date.today()
+        today = fields.Date.today()
         target = today + datetime.timedelta(days=40)
         folio = self._create_folio_with_reservation(
             checkin=target, checkout=target + datetime.timedelta(days=1)
@@ -132,7 +132,7 @@ class TestFoliosEndpoints(CommonTestPmsApi):
             all_ids = self._get_folio_ids(test_client)
             partial_ids = self._get_folio_ids(
                 test_client,
-                f"&checkinFrom={fields.date.today()}",
+                f"&checkinFrom={fields.Date.today()}",
             )
             self.assertEqual(len(all_ids), len(partial_ids))
 
@@ -140,7 +140,7 @@ class TestFoliosEndpoints(CommonTestPmsApi):
     # Filter: checkoutFrom / checkoutTo
     # ---------------------------------------------------------------
     def test_filter_checkout_same_date(self):
-        today = fields.date.today()
+        today = fields.Date.today()
         checkin = today + datetime.timedelta(days=45)
         checkout = checkin + datetime.timedelta(days=1)
         folio = self._create_folio_with_reservation(checkin=checkin, checkout=checkout)
@@ -159,7 +159,7 @@ class TestFoliosEndpoints(CommonTestPmsApi):
             all_ids = self._get_folio_ids(test_client)
             partial_ids = self._get_folio_ids(
                 test_client,
-                f"&checkoutFrom={fields.date.today()}",
+                f"&checkoutFrom={fields.Date.today()}",
             )
             self.assertEqual(len(all_ids), len(partial_ids))
 
@@ -237,7 +237,7 @@ class TestFoliosEndpoints(CommonTestPmsApi):
     # Filters combined
     # ---------------------------------------------------------------
     def test_filter_combined_checkin_and_precheckin(self):
-        today = fields.date.today()
+        today = fields.Date.today()
         target = today + datetime.timedelta(days=30)
         folio = self._create_folio_with_reservation(
             checkin=target,
@@ -254,7 +254,7 @@ class TestFoliosEndpoints(CommonTestPmsApi):
 
     def test_filter_combined_checkin_and_precheckin_mismatch(self):
         """Checkin matches but preCheckinState doesn't → excluded"""
-        today = fields.date.today()
+        today = fields.Date.today()
         target = today + datetime.timedelta(days=31)
         folio = self._create_folio_with_reservation(
             checkin=target,

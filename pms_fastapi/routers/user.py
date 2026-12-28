@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import File, HTTPException, UploadFile
 
-from odoo import _, api, models
+from odoo import api, models
 
 from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
 from odoo.addons.pms_fastapi.models.fastapi_endpoint import pms_api_router
@@ -82,14 +82,14 @@ class PmsApiUserRouterHelper(models.AbstractModel):
             if vals["lang"] not in available_langs:
                 raise HTTPException(
                     status_code=400,
-                    detail=_("Language %s is not available.") % vals["lang"],
+                    detail=self.env._("Language %s is not available.") % vals["lang"],
                 )
         return self.env["res.users"].sudo().browse(user_id).write(vals)
 
     def _raise_empty_image(self):
         raise HTTPException(
             status_code=400,
-            detail=_("Empty image file uploaded. Use DELETE to remove image."),
+            detail=self.env._("Empty image file uploaded. Use DELETE to remove image."),
         )
 
     def update_user_image(self, user_id: int, image_data: bytes):

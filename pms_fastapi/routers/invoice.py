@@ -1,3 +1,4 @@
+import base64
 import re
 import smtplib
 from typing import Annotated
@@ -5,9 +6,10 @@ from typing import Annotated
 from fastapi import Depends, Query
 from fastapi.responses import JSONResponse, Response
 
-from odoo import SUPERUSER_ID, Command, _, api, fields, models, tools
+from odoo import Command, _, api, fields, models, tools
+from odoo.api import SUPERUSER_ID
 from odoo.exceptions import MissingError, UserError
-from odoo.osv import expression
+from odoo.fields import Domain
 from odoo.tools.misc import get_lang
 
 from odoo.addons.account.models.account_move import AccountMove
@@ -479,7 +481,7 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
     def model_adapter(self) -> FilteredModelAdapter[AccountMove]:
         base_domain = self._get_domain_adapter()
         multicompany_domain = self._get_multicompany_rule()
-        model_domain = expression.AND([base_domain, multicompany_domain])
+        model_domain = Domain.AND([base_domain, multicompany_domain])
         return FilteredModelAdapter[AccountMove](self.env, model_domain)
 
     def get(self, record_id) -> AccountMove:
@@ -515,9 +517,9 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 status_code=404,
                 content={
                     "type": "/errors/not-found",
-                    "title": _("Not found"),
+                    "title": self.env._("Not found"),
                     "status": 404,
-                    "detail": _("Invoice not found."),
+                    "detail": self.env._("Invoice not found."),
                 },
                 media_type="application/problem+json",
             )
@@ -533,9 +535,9 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 status_code=404,
                 content={
                     "type": "/errors/not-found",
-                    "title": _("Not found"),
+                    "title": self.env._("Not found"),
                     "status": 404,
-                    "detail": _("Invoice not found."),
+                    "detail": self.env._("Invoice not found."),
                 },
                 media_type="application/problem+json",
             )
@@ -544,8 +546,8 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 self._raise_problem(
                     409,
                     "/errors/invoice-not-deletable",
-                    _("Invoice not deletable"),
-                    _("Cancelled invoices cannot be deleted."),
+                    self.env._("Invoice not deletable"),
+                    self.env._("Cancelled invoices cannot be deleted."),
                 )
             if invoice.state == "draft":
                 invoice.unlink()
@@ -554,8 +556,8 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 self._raise_problem(
                     409,
                     "/errors/invoice-refund-confirmation-required",
-                    _("Refund confirmation required"),
-                    _(
+                    self.env._("Refund confirmation required"),
+                    self.env._(
                         "This invoice is validated. Deleting it will generate "
                         "a refund that cancels it. Confirm by passing "
                         "confirmRefund=true."
@@ -580,9 +582,9 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 status_code=404,
                 content={
                     "type": "/errors/not-found",
-                    "title": _("Not found"),
+                    "title": self.env._("Not found"),
                     "status": 404,
-                    "detail": _("Invoice not found."),
+                    "detail": self.env._("Invoice not found."),
                 },
                 media_type="application/problem+json",
             )
@@ -597,15 +599,15 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                     self._raise_problem(
                         409,
                         "/errors/invoice-not-editable",
-                        _("Invoice not editable"),
-                        _("Cancelled invoices cannot be edited."),
+                        self.env._("Invoice not editable"),
+                        self.env._("Cancelled invoices cannot be edited."),
                     )
                 if invoice.state == "posted" and not confirm_refund:
                     self._raise_problem(
                         409,
                         "/errors/invoice-refund-confirmation-required",
-                        _("Refund confirmation required"),
-                        _(
+                        self.env._("Refund confirmation required"),
+                        self.env._(
                             "This invoice is validated. Editing it will generate "
                             "a refund and a new corrected invoice. Confirm by "
                             "passing confirmRefund=true."
@@ -644,8 +646,8 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/duplicate-sale-lines",
-                _("Duplicate sale lines"),
-                _("Each folio line can only appear once in the request."),
+                self.env._("Duplicate sale lines"),
+                self.env._("Each folio line can only appear once in the request."),
             )
         sale_lines = self.env["folio.sale.line"].sudo().browse(line_ids).exists()
         missing = set(line_ids) - set(sale_lines.ids)
@@ -653,8 +655,8 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             self._raise_problem(
                 404,
                 "/errors/sale-lines-not-found",
-                _("Sale lines not found"),
-                _("Some folio lines could not be found."),
+                self.env._("Sale lines not found"),
+                self.env._("Some folio lines could not be found."),
                 missingFolioLineIds=sorted(missing),
             )
         invalid_kind = sale_lines.filtered(lambda r: r.display_type or r.is_downpayment)
@@ -662,8 +664,10 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/invalid-folio-line",
-                _("Invalid folio line"),
-                _("Sections, notes and down payments cannot be sent as folioLines."),
+                self.env._("Invalid folio line"),
+                self.env._(
+                    "Sections, notes and down payments cannot be sent as folioLines."
+                ),
                 invalidFolioLineIds=invalid_kind.ids,
             )
         return sale_lines
@@ -676,8 +680,10 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/duplicate-downpayment-lines",
-                _("Duplicate down-payment invoices"),
-                _("Each down-payment invoice can only appear once in the request."),
+                self.env._("Duplicate down-payment invoices"),
+                self.env._(
+                    "Each down-payment invoice can only appear once in the request."
+                ),
             )
         dp_invoices = self.env["account.move"].sudo().browse(ids).exists()
         missing = set(ids) - set(dp_invoices.ids)
@@ -685,8 +691,8 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             self._raise_problem(
                 404,
                 "/errors/downpayment-lines-not-found",
-                _("Down-payment invoices not found"),
-                _("Some down-payment invoices could not be found."),
+                self.env._("Down-payment invoices not found"),
+                self.env._("Some down-payment invoices could not be found."),
                 missingDownpaymentLineIds=sorted(missing),
             )
         not_downpayment = dp_invoices.filtered(lambda m: not m._is_downpayment())
@@ -694,8 +700,10 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/invalid-downpayment-line",
-                _("Invalid down-payment invoice"),
-                _("Only down-payment invoices are accepted as downpaymentLines."),
+                self.env._("Invalid down-payment invoice"),
+                self.env._(
+                    "Only down-payment invoices are accepted as downpaymentLines."
+                ),
                 invalidDownpaymentLineIds=not_downpayment.ids,
             )
         folio_ids = set(sale_lines.folio_id.ids)
@@ -706,8 +714,8 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/downpayment-line-out-of-scope",
-                _("Down-payment invoice out of scope"),
-                _(
+                self.env._("Down-payment invoice out of scope"),
+                self.env._(
                     "Down-payment invoices must belong to the same folios as"
                     " folioLines."
                 ),
@@ -721,8 +729,8 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/multiple-properties",
-                _("Folio lines from multiple properties"),
-                _("All folio lines must belong to the same property."),
+                self.env._("Folio lines from multiple properties"),
+                self.env._("All folio lines must belong to the same property."),
                 propertyIds=properties.ids,
             )
         return properties
@@ -735,8 +743,8 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             self._raise_problem(
                 404,
                 "/errors/not-found",
-                _("Contact not found"),
-                _("Customer not found."),
+                self.env._("Contact not found"),
+                self.env._("Customer not found."),
             )
         various = self.env.ref("pms.various_pms_partner", raise_if_not_found=False)
         if various and partner.id == various.id:
@@ -746,8 +754,8 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/invoicing-validation-failed",
-                _("Invoicing validation failed"),
-                _("Customer does not meet invoicing requirements."),
+                self.env._("Invoicing validation failed"),
+                self.env._("Customer does not meet invoicing requirements."),
                 errors=errors,
             )
         return partner
@@ -781,8 +789,8 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/quantity-exceeds-pending",
-                _("Quantity to invoice exceeds pending quantity"),
-                _(
+                self.env._("Quantity to invoice exceeds pending quantity"),
+                self.env._(
                     "One or more folio lines were asked to invoice more "
                     "than their pending quantity."
                 ),
@@ -800,8 +808,10 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 composition_errors.append(
                     {
                         "type": "/errors/folio-line-already-invoiced",
-                        "title": _("Folio line already invoiced"),
-                        "detail": _("Folio line %s is already included in invoice %s.")
+                        "title": self.env._("Folio line already invoiced"),
+                        "detail": self.env._(
+                            "Folio line %s is already included in invoice %s."
+                        )
                         % (sl.id, other_moves[0].id),
                     }
                 )
@@ -809,8 +819,8 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/invoice-composition-invalid",
-                _("Invalid invoice composition"),
-                _("Some folio lines cannot be invoiced."),
+                self.env._("Invalid invoice composition"),
+                self.env._("Some folio lines cannot be invoiced."),
                 errors=composition_errors,
             )
 
@@ -855,22 +865,22 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/invoice-creation-failed",
-                _("Invoice creation failed"),
+                self.env._("Invoice creation failed"),
                 str(e),
             )
         if not vals_list:
             self._raise_problem(
                 422,
                 "/errors/invoice-creation-failed",
-                _("Invoice creation failed"),
-                _("No invoice could be built from the provided composition."),
+                self.env._("Invoice creation failed"),
+                self.env._("No invoice could be built from the provided composition."),
             )
         if len(vals_list) > 1:
             self._raise_problem(
                 422,
                 "/errors/multiple-invoices-created",
-                _("Multiple invoices created"),
-                _(
+                self.env._("Multiple invoices created"),
+                self.env._(
                     "The provided composition could not be grouped into a single "
                     "invoice (different currency or company)."
                 ),
@@ -911,13 +921,13 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
         """
         reversal_date = fields.Date.context_today(invoice)
         ref = (
-            _(
+            self.env._(
                 "Reversal of: %(move_name)s, %(reason)s",
                 move_name=invoice.name,
                 reason=reason,
             )
             if reason
-            else _("Reversal of: %s", invoice.name)
+            else self.env._("Reversal of: %s", invoice.name)
         )
         return invoice._reverse_moves(
             default_values_list=[
@@ -974,7 +984,7 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/invoice-creation-failed",
-                _("Invoice creation failed"),
+                self.env._("Invoice creation failed"),
                 str(e),
             )
         return new_invoice
@@ -986,9 +996,9 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 status_code=404,
                 content={
                     "type": "/errors/not-found",
-                    "title": _("Not found"),
+                    "title": self.env._("Not found"),
                     "status": 404,
-                    "detail": _("Contact not found."),
+                    "detail": self.env._("Contact not found."),
                 },
                 media_type="application/problem+json",
             )
@@ -998,9 +1008,9 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 status_code=404,
                 content={
                     "type": "/errors/not-found",
-                    "title": _("Not found"),
+                    "title": self.env._("Not found"),
                     "status": 404,
-                    "detail": _("Property not found."),
+                    "detail": self.env._("Property not found."),
                 },
                 media_type="application/problem+json",
             )
@@ -1010,9 +1020,11 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 status_code=422,
                 content={
                     "type": "/errors/invoicing-validation-failed",
-                    "title": _("Invoicing validation failed"),
+                    "title": self.env._("Invoicing validation failed"),
                     "status": 422,
-                    "detail": _("Contact does not meet invoicing requirements."),
+                    "detail": self.env._(
+                        "Contact does not meet invoicing requirements."
+                    ),
                     "errors": errors,
                 },
                 media_type="application/problem+json",
@@ -1037,8 +1049,8 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             return [
                 {
                     "type": "/errors/missing-fiscal-id",
-                    "title": _("Missing fiscal identification number"),
-                    "detail": _(
+                    "title": self.env._("Missing fiscal identification number"),
+                    "detail": self.env._(
                         "The contact has no fiscal identification number configured."
                     ),
                 }
@@ -1059,8 +1071,8 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
         return build_problem(
             422,
             "/errors/taxes-price-excluded",
-            _("Taxes not included in price"),
-            _(
+            self.env._("Taxes not included in price"),
+            self.env._(
                 "Taxes are configured as not included in the price. Contact "
                 "support to configure them correctly."
             ),
@@ -1080,9 +1092,9 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 status_code=400,
                 content={
                     "type": "/errors/mutually-exclusive-params",
-                    "title": _("Mutually exclusive parameters"),
+                    "title": self.env._("Mutually exclusive parameters"),
                     "status": 400,
-                    "detail": _(
+                    "detail": self.env._(
                         "Cannot specify both 'ids' and filter parameters. "
                         "Use one or the other."
                     ),
@@ -1105,9 +1117,9 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 status_code=400,
                 content={
                     "type": "/errors/record-limit-exceeded",
-                    "title": _("Record limit exceeded"),
+                    "title": self.env._("Record limit exceeded"),
                     "status": 400,
-                    "detail": _(
+                    "detail": self.env._(
                         "The export requested %s records, "
                         "but the maximum allowed is %s."
                     )
@@ -1140,9 +1152,9 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 status_code=404,
                 content={
                     "type": "/errors/not-found",
-                    "title": _("Not found"),
+                    "title": self.env._("Not found"),
                     "status": 404,
-                    "detail": _("Invoice not found."),
+                    "detail": self.env._("Invoice not found."),
                 },
                 media_type="application/problem+json",
             )
@@ -1151,9 +1163,11 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 status_code=400,
                 content={
                     "type": "/errors/invoice-not-draft",
-                    "title": _("Invoice not in draft state"),
+                    "title": self.env._("Invoice not in draft state"),
                     "status": 400,
-                    "detail": _('Invoice %s is in state "%s" and cannot be validated.')
+                    "detail": self.env._(
+                        'Invoice %s is in state "%s" and cannot be validated.'
+                    )
                     % (invoice.name, invoice.state),
                 },
                 media_type="application/problem+json",
@@ -1170,7 +1184,7 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 status_code=400,
                 content={
                     "type": "/errors/validation-error",
-                    "title": _("Validation error"),
+                    "title": self.env._("Validation error"),
                     "status": 400,
                     "detail": str(e),
                 },
@@ -1216,9 +1230,9 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 status_code=404,
                 content={
                     "type": "/errors/invoice-not-found",
-                    "title": _("Invoice not found"),
+                    "title": self.env._("Invoice not found"),
                     "status": 404,
-                    "detail": _("Invoice not found."),
+                    "detail": self.env._("Invoice not found."),
                 },
                 media_type="application/problem+json",
             )
@@ -1235,8 +1249,10 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                     self._raise_problem(
                         409,
                         "/errors/invoice-not-editable",
-                        _("Invoice not editable"),
-                        _("The invoice state does not allow new reconciliations."),
+                        self.env._("Invoice not editable"),
+                        self.env._(
+                            "The invoice state does not allow new reconciliations."
+                        ),
                     )
                 payment = (
                     self.env["account.payment"]
@@ -1253,16 +1269,18 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                     self._raise_problem(
                         404,
                         "/errors/payment-not-found",
-                        _("Payment not found"),
-                        _("Payment %s not found.") % payment_id,
+                        self.env._("Payment not found"),
+                        self.env._("Payment %s not found.") % payment_id,
                     )
                 if invoice.folio_ids:
                     if not (payment.folio_ids & invoice.folio_ids):
                         self._raise_problem(
                             409,
                             "/errors/payment-not-applicable",
-                            _("Payment not applicable"),
-                            _("Payment does not belong to any folio of this invoice."),
+                            self.env._("Payment not applicable"),
+                            self.env._(
+                                "Payment does not belong to any folio of this invoice."
+                            ),
                         )
                 elif (
                     payment.partner_id.commercial_partner_id
@@ -1271,8 +1289,10 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                     self._raise_problem(
                         409,
                         "/errors/payment-not-applicable",
-                        _("Payment not applicable"),
-                        _("Payment does not belong to the invoice's customer."),
+                        self.env._("Payment not applicable"),
+                        self.env._(
+                            "Payment does not belong to the invoice's customer."
+                        ),
                     )
                 (
                     invoice_recv,
@@ -1283,16 +1303,16 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                     self._raise_problem(
                         409,
                         "/errors/payment-already-reconciled",
-                        _("Payment already reconciled"),
-                        _("Payment %s is already reconciled with invoice %s.")
+                        self.env._("Payment already reconciled"),
+                        self.env._("Payment %s is already reconciled with invoice %s.")
                         % (payment.id, invoice.id),
                     )
                 if not invoice_recv or not payment_recv:
                     self._raise_problem(
                         409,
                         "/errors/payment-not-applicable",
-                        _("Payment not applicable"),
-                        _("Payment is not in a reconcilable state."),
+                        self.env._("Payment not applicable"),
+                        self.env._("Payment is not in a reconcilable state."),
                     )
                 try:
                     (invoice_recv + payment_recv).filtered(
@@ -1302,7 +1322,7 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                     self._raise_problem(
                         409,
                         "/errors/payment-not-applicable",
-                        _("Payment not applicable"),
+                        self.env._("Payment not applicable"),
                         str(e),
                     )
         except _ApiProblem as problem:
@@ -1320,9 +1340,9 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 status_code=404,
                 content={
                     "type": "/errors/invoice-not-found",
-                    "title": _("Invoice not found"),
+                    "title": self.env._("Invoice not found"),
                     "status": 404,
-                    "detail": _("Invoice not found."),
+                    "detail": self.env._("Invoice not found."),
                 },
                 media_type="application/problem+json",
             )
@@ -1332,8 +1352,10 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 self._raise_problem(
                     409,
                     "/errors/invoice-not-editable",
-                    _("Invoice not editable"),
-                    _("The invoice state does not allow undoing reconciliations."),
+                    self.env._("Invoice not editable"),
+                    self.env._(
+                        "The invoice state does not allow undoing reconciliations."
+                    ),
                 )
             payment = (
                 self.env["account.payment"]
@@ -1350,8 +1372,10 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 self._raise_problem(
                     404,
                     "/errors/reconciliation-not-found",
-                    _("Reconciliation not found"),
-                    _("No reconciliation exists between invoice %s and payment %s.")
+                    self.env._("Reconciliation not found"),
+                    self.env._(
+                        "No reconciliation exists between invoice %s and payment %s."
+                    )
                     % (invoice.id, payment_id),
                 )
             _invoice_recv, _payment_recv, partials = self._get_reconciliation_partials(
@@ -1361,8 +1385,10 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 self._raise_problem(
                     404,
                     "/errors/reconciliation-not-found",
-                    _("Reconciliation not found"),
-                    _("No reconciliation exists between invoice %s and payment %s.")
+                    self.env._("Reconciliation not found"),
+                    self.env._(
+                        "No reconciliation exists between invoice %s and payment %s."
+                    )
                     % (invoice.id, payment.id),
                 )
             partials.unlink()
@@ -1381,9 +1407,9 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 status_code=404,
                 content={
                     "type": "/errors/not-found",
-                    "title": _("Not found"),
+                    "title": self.env._("Not found"),
                     "status": 404,
-                    "detail": _("Invoice not found."),
+                    "detail": self.env._("Invoice not found."),
                 },
                 media_type="application/problem+json",
             )
@@ -1451,9 +1477,9 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 status_code=404,
                 content={
                     "type": "/errors/not-found",
-                    "title": _("Not found"),
+                    "title": self.env._("Not found"),
                     "status": 404,
-                    "detail": _("Invoice not found."),
+                    "detail": self.env._("Invoice not found."),
                 },
                 media_type="application/problem+json",
             )
@@ -1465,9 +1491,11 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                     status_code=422,
                     content={
                         "type": "/errors/invalid-language",
-                        "title": _("Invalid language"),
+                        "title": self.env._("Invalid language"),
                         "status": 422,
-                        "detail": _("The requested language is not configured."),
+                        "detail": self.env._(
+                            "The requested language is not configured."
+                        ),
                         "field": "lang",
                     },
                     media_type="application/problem+json",
@@ -1478,15 +1506,16 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
         # which would also render the PDF report attachment. compute_lang routes
         # through _classify_per_lang, where template substitution hooks in.
         template = (
-            self.env.ref(invoice._get_mail_template())
-            .sudo()
-            .with_context(template_preview_lang=lang)
+            invoice._get_mail_template().sudo().with_context(template_preview_lang=lang)
         )
         subject = template._render_field("subject", [invoice.id], compute_lang=True)[
             invoice.id
         ]
         body = template._render_field(
-            "body_html", [invoice.id], compute_lang=True, post_process=True
+            "body_html",
+            [invoice.id],
+            compute_lang=True,
+            options={"post_process": True},
         )[invoice.id]
         return EmailTemplate(subject=subject or "", body=body or "")
 
@@ -1502,8 +1531,8 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/contact-not-found",
-                _("Contact not found"),
-                _("Some recipients could not be found."),
+                self.env._("Contact not found"),
+                self.env._("Some recipients could not be found."),
                 missingContactIds=sorted(missing),
             )
         # Delivery silently skips a contact with no valid email.
@@ -1514,8 +1543,8 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/contact-without-email",
-                _("Contact without email"),
-                _("Some recipients have no valid email address."),
+                self.env._("Contact without email"),
+                self.env._("Some recipients have no valid email address."),
                 contactIdsWithoutEmail=sorted(without_email.ids),
             )
         return partners
@@ -1532,28 +1561,39 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             self._raise_problem(
                 422,
                 "/errors/invalid-email",
-                _("Invalid email address"),
-                _("One or more email addresses are not valid."),
+                self.env._("Invalid email address"),
+                self.env._("One or more email addresses are not valid."),
                 invalidEmailAddresses=invalid,
             )
         return list(dict.fromkeys(valid))
 
     def _build_invoice_mail(self, invoice, payload, partners, free_emails):
-        template = self.env.ref(invoice._get_mail_template()).sudo()
-        # generate_email always renders the report PDF and the template
-        # attachments (regardless of the requested fields), which is what the
-        # outgoing email must carry. subject/body come from the front, so only
-        # email_from is requested; attachments come for free.
-        rendered = template.generate_email(invoice.id, ["email_from"])
+        template = invoice._get_mail_template().sudo()
+        # subject/body come from the front, so only email_from is rendered,
+        # along with the attachments of the template. The invoice PDF is not
+        # one of them: it is the same document as the one downloaded.
+        rendered = template._generate_template(
+            [invoice.id], ["email_from", "attachment_ids", "report_template_ids"]
+        )[invoice.id]
+        report = self.env.ref("account.account_invoices")
+        content, _report_type = (
+            self.env["ir.actions.report"].sudo()._render_qweb_pdf(report, [invoice.id])
+        )
+        documents = [
+            (invoice._get_invoice_report_filename(report=report), content),
+            *(
+                (name, base64.b64decode(data))
+                for name, data in rendered.get("attachments", [])
+            ),
+        ]
         attachment_ids = list(rendered.get("attachment_ids", []))
         attachments = self.env["ir.attachment"].sudo()
-        for name, content in rendered.get("attachments", []):
+        for name, raw in documents:
             attachment_ids.append(
                 attachments.create(
                     {
                         "name": name,
-                        "datas": content,
-                        "type": "binary",
+                        "raw": raw,
                         "res_model": "account.move",
                         "res_id": invoice.id,
                     }
@@ -1588,9 +1628,9 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 status_code=404,
                 content={
                     "type": "/errors/not-found",
-                    "title": _("Not found"),
+                    "title": self.env._("Not found"),
                     "status": 404,
-                    "detail": _("Invoice not found."),
+                    "detail": self.env._("Invoice not found."),
                 },
                 media_type="application/problem+json",
             )
@@ -1601,8 +1641,8 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 self._raise_problem(
                     422,
                     "/errors/no-recipients",
-                    _("No recipients"),
-                    _("At least one recipient is required."),
+                    self.env._("No recipients"),
+                    self.env._("At least one recipient is required."),
                 )
             mail = self._build_invoice_mail(invoice, payload, partners, free_emails)
             try:
@@ -1616,8 +1656,8 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 self._raise_problem(
                     502,
                     "/errors/email-delivery-failed",
-                    _("Email delivery failed"),
-                    _(
+                    self.env._("Email delivery failed"),
+                    self.env._(
                         "The outgoing mail server rejected the message or "
                         "could not be reached."
                     ),
@@ -1634,9 +1674,9 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 status_code=404,
                 content={
                     "type": "/errors/not-found",
-                    "title": _("Not found"),
+                    "title": self.env._("Not found"),
                     "status": 404,
-                    "detail": _("Invoice not found."),
+                    "detail": self.env._("Invoice not found."),
                 },
                 media_type="application/problem+json",
             )
@@ -1655,9 +1695,9 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
                 status_code=404,
                 content={
                     "type": "/errors/not-found",
-                    "title": _("Not found"),
+                    "title": self.env._("Not found"),
                     "status": 404,
-                    "detail": _("Invoice not found."),
+                    "detail": self.env._("Invoice not found."),
                 },
                 media_type="application/problem+json",
             )
@@ -1666,7 +1706,9 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             .sudo()
             ._render_qweb_pdf("account.account_invoices", [invoice.id])
         )
-        filename = invoice._get_report_attachment_filename()
+        filename = invoice._get_invoice_report_filename(
+            report=self.env.ref("account.account_invoices")
+        )
         return Response(
             content=content,
             media_type="application/pdf",
@@ -1721,9 +1763,9 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             status_code=501,
             content={
                 "type": "/errors/not-implemented",
-                "title": _("Not implemented"),
+                "title": self.env._("Not implemented"),
                 "status": 501,
-                "detail": _("PDF report generation is not yet implemented."),
+                "detail": self.env._("PDF report generation is not yet implemented."),
             },
             media_type="application/problem+json",
         )

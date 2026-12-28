@@ -21,15 +21,10 @@ class TestInvoiceReconciliation(CommonTestPmsApi):
     def setUpClass(cls):
         super().setUpClass()
         company = cls.test_company
-        if not company.chart_template_id:
-            coa = cls.env.ref("l10n_generic_coa.configurable_chart_template", False)
-            if not coa:
-                coa = cls.env["account.chart.template"].search(
-                    [("visible", "=", True)], limit=1
-                )
-            if not coa:
-                cls.skipTest(cls, "No chart of accounts available.")
-            coa.try_loading(company=company, install_demo=False)
+        if not company.chart_template:
+            cls.env["account.chart.template"].try_loading(
+                "generic_coa", company=company, install_demo=False
+            )
         cls.env.user.write(
             {
                 "company_ids": [Command.link(company.id)],

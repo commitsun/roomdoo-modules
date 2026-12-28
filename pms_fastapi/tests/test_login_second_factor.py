@@ -1,9 +1,11 @@
 import base64
 import os
 import time
+from unittest.mock import Mock
 
 from fastapi import status
 
+from odoo.addons.auth_totp.models import res_users as auth_totp_res_users
 from odoo.addons.auth_totp.models.totp import hotp
 from odoo.addons.pms_fastapi.tests.common import CommonTestPmsApi
 
@@ -16,6 +18,14 @@ class TestLoginSecondFactor(CommonTestPmsApi):
         super().setUpClass()
         cls.secret = base64.b32encode(os.urandom(20)).decode()
         cls.test_user.sudo().totp_secret = cls.secret
+
+    def setUp(self):
+        super().setUp()
+        # Odoo counts the code checks of each user, with the address they come
+        # from, which it takes from its own HTTP request. The test client does
+        # not go through Odoo's HTTP layer, so it is given one.
+        request = Mock(httprequest=Mock(environ={"REMOTE_ADDR": "127.0.0.1"}))
+        self.patch(auth_totp_res_users, "request", request)
 
     def _valid_code(self):
         key = base64.b32decode(self.secret)

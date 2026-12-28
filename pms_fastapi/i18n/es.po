@@ -1,29 +1,58 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pms_fastapi
+#
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 11:57+0000\n"
+"PO-Revision-Date: 2026-12-28 11:57+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Plural-Forms: \n"
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/contact.py:0
+msgid "A company contact has a single name and no last names."
+msgstr "Un contacto de empresa tiene un único nombre y no tiene apellidos."
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/contact.py:0
+msgid "A company contact needs a name."
+msgstr "Un contacto de empresa necesita un nombre."
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/contact.py:0
+msgid "A contact needs a name or a last name."
+msgstr "Un contacto necesita un nombre o un apellido."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/checkin.py:0
-#, python-format
 msgid ""
 "A guest that has left or whose reservation is cancelled cannot be modified."
-msgstr "No se puede modificar a un huésped que ya se ha marchado o cuya reserva está cancelada."
+msgstr ""
+"No se puede modificar a un huésped que ya se ha marchado o cuya reserva está"
+" cancelada."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Access denied"
 msgstr "Acceso denegado"
+
+#. module: pms_fastapi
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_payment_refund_line__is_reconciled
+msgid "Accounting-reconciled"
+msgstr "Conciliada contablemente"
 
 #. module: pms_fastapi
 #: model:ir.model.fields,field_description:pms_fastapi.field_res_partner__message_needaction
@@ -31,16 +60,25 @@ msgid "Action Needed"
 msgstr "Acción requerida"
 
 #. module: pms_fastapi
+#: model:ir.model.fields.selection,name:pms_fastapi.selection__res_users__pms_api_user_role__administration
+msgid "Administration"
+msgstr "Administración"
+
+#. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "All folio lines must belong to the same property."
 msgstr "Todas las líneas del folio deben pertenecer al mismo hotel."
 
 #. module: pms_fastapi
 #. odoo-python
+#: code:addons/pms_fastapi/routers/customer_payment.py:0
+msgid "All payments must belong to the same folio."
+msgstr "Todos los pagos deben pertenecer al mismo folio."
+
+#. module: pms_fastapi
+#. odoo-python
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "All sale lines must belong to the same property."
 msgstr "Todas las líneas de venta deben pertenecer al mismo hotel."
 
@@ -50,11 +88,21 @@ msgid "Allowed on PMS"
 msgstr "Permitido en PMS"
 
 #. module: pms_fastapi
-#: model:ir.model.fields,field_description:pms_fastapi.field_channel_wubook_pms_folio__amount_to_invoice
+#. odoo-python
+#: code:addons/pms_fastapi/routers/two_factor.py:0
+msgid "Already protected"
+msgstr "Ya protegida"
+
+#. module: pms_fastapi
 #: model:ir.model.fields,field_description:pms_fastapi.field_folio_sale_line__amount_to_invoice
 #: model:ir.model.fields,field_description:pms_fastapi.field_pms_folio__amount_to_invoice
 msgid "Amount To Invoice"
 msgstr "Importe a facturar"
+
+#. module: pms_fastapi
+#: model:ir.model.fields,help:pms_fastapi.field_pms_payment_refund_line__amount
+msgid "Amount refunded from the original payment. Always positive."
+msgstr "Importe devuelto del pago original. Siempre positivo."
 
 #. module: pms_fastapi
 #: model:ir.model.fields,field_description:pms_fastapi.field_fastapi_endpoint__app
@@ -77,19 +125,30 @@ msgid "Ask the identity document"
 msgstr "Pedir el documento de identidad"
 
 #. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
+msgid "At least one recipient is required."
+msgstr "Se necesita al menos un destinatario."
+
+#. module: pms_fastapi
 #: model:ir.model.fields,field_description:pms_fastapi.field_res_partner__message_attachment_count
 msgid "Attachment Count"
 msgstr "Número de adjuntos"
 
 #. module: pms_fastapi
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_mfa_challenge__attempts
+msgid "Attempts"
+msgstr "Intentos"
+
+#. module: pms_fastapi
+#: model:ir.model.fields,field_description:pms_fastapi.field_account_payment__available_refund_amount
+msgid "Available to Refund"
+msgstr "Disponible para devolver"
+
+#. module: pms_fastapi
 #: model:ir.model,name:pms_fastapi.model_account_bank_statement
 msgid "Bank Statement"
 msgstr "Extracto bancario"
-
-#. module: pms_fastapi
-#: model:ir.model.fields,field_description:pms_fastapi.field_res_partner__mobile_blacklisted
-msgid "Blacklisted Phone Is Mobile"
-msgstr "Teléfono en lista negra es móvil"
 
 #. module: pms_fastapi
 #: model:ir.model.fields,field_description:pms_fastapi.field_res_partner__phone_blacklisted
@@ -99,14 +158,12 @@ msgstr "Teléfono en lista negra es fijo"
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Cancelled invoices cannot be deleted."
 msgstr "Las facturas canceladas no se pueden eliminar."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Cancelled invoices cannot be edited."
 msgstr "Las facturas canceladas no se pueden editar."
 
@@ -115,49 +172,43 @@ msgstr "Las facturas canceladas no se pueden editar."
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/payment.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Cannot specify both 'ids' and filter parameters. Use one or the other."
-msgstr "No se pueden indicar a la vez 'ids' y parámetros de filtro. Use uno u otro."
+msgstr ""
+"No se pueden indicar a la vez 'ids' y parámetros de filtro. Use uno u otro."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/models/account_bank_statement.py:0
-#, python-format
 msgid "Cash difference observed during the counting (Loss) - closing"
 msgstr "Diferencia de caja observada durante el recuento (pérdida) - cierre"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/models/account_bank_statement.py:0
-#, python-format
 msgid "Cash difference observed during the counting (Profit) - closing"
 msgstr "Diferencia de caja observada durante el recuento (ganancia) - cierre"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/cash_session.py:0
-#, python-format
 msgid "Cash session %s does not exist."
 msgstr "La sesión de caja %s no existe."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/cash_session.py:0
-#, python-format
 msgid "Cash session %s is already closed."
 msgstr "La sesión de caja %s ya está cerrada."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/cash_session.py:0
-#, python-format
 msgid "Cash session already closed"
 msgstr "Sesión de caja ya cerrada"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/cash_session.py:0
-#, python-format
 msgid "Cash session already open"
 msgstr "Sesión de caja ya abierta"
 
@@ -179,7 +230,6 @@ msgstr "Sesión de caja cerrada el"
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/cash_session.py:0
-#, python-format
 msgid "Cash session not found"
 msgstr "Sesión de caja no encontrada"
 
@@ -196,7 +246,6 @@ msgstr "Contacto"
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Contact does not meet invoicing requirements."
 msgstr "El contacto no cumple los requisitos de facturación."
 
@@ -204,16 +253,34 @@ msgstr "El contacto no cumple los requisitos de facturación."
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Contact not found"
 msgstr "Contacto no encontrado"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Contact not found."
 msgstr "Contacto no encontrado."
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
+msgid "Contact without email"
+msgstr "Contacto sin correo electrónico"
+
+#. module: pms_fastapi
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_mfa_challenge__create_uid
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_mfa_setup__create_uid
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_payment_refund_line__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: pms_fastapi
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_mfa_challenge__create_date
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_mfa_setup__create_date
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_payment_refund_line__create_date
+msgid "Created on"
+msgstr "Creado el"
 
 #. module: pms_fastapi
 #: model:ir.model.fields,field_description:pms_fastapi.field_account_partial_reconcile__credit_move_id
@@ -223,15 +290,24 @@ msgstr "Apunte de haber"
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/models/account_journal.py:0
-#, python-format
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_payment_refund_line__currency_id
 msgid "Currency"
 msgstr "Moneda"
+
+#. module: pms_fastapi
+#: model:ir.model.fields.selection,name:pms_fastapi.selection__account_payment__pms_api_transaction_type__customer_inbound
+msgid "Customer Payment"
+msgstr "Cobro de cliente"
+
+#. module: pms_fastapi
+#: model:ir.model.fields.selection,name:pms_fastapi.selection__account_payment__pms_api_transaction_type__customer_outbound
+msgid "Customer Refund"
+msgstr "Devolución a cliente"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Customer does not meet invoicing requirements."
 msgstr "El cliente no cumple los requisitos de facturación."
 
@@ -239,7 +315,6 @@ msgstr "El cliente no cumple los requisitos de facturación."
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Customer not found."
 msgstr "Cliente no encontrado."
 
@@ -249,23 +324,63 @@ msgid "Debit Move"
 msgstr "Apunte de debe"
 
 #. module: pms_fastapi
-#. odoo-python
-#: code:addons/pms_fastapi/routers/payment.py:0
-#, python-format
-msgid "Destination payment method must be inbound."
-msgstr "El método de pago de destino debe ser de entrada."
+#: model:ir.model.fields,field_description:pms_fastapi.field_account_bank_statement__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_account_journal__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_account_move__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_account_partial_reconcile__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_account_payment__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_account_payment_method_line__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_auth_jwt_validator__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_extendable_registry_loader__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_fastapi_endpoint__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_folio_sale_line__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_ir_http__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_agency_agency_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_cash_session_cash_session_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_checkin_checkin_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_contact_contact_fiscal_document_type_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_contact_contact_id_number_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_contact_contact_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_customer_customer_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_customer_payment_customer_payment_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_folio_folio_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_guest_guest_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_internal_transfer_internal_transfer_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_invoice_invoice_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_journal_journal_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_payment_method_payment_method_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_payment_payment_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_reservation_guest_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_reservation_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_supplier_payment_supplier_payment_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_supplier_supplier_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_user_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_checkin_partner__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_login_endpoint__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_mfa_challenge__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_mfa_setup__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_two_factor_endpoint__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_folio__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_payment_refund_line__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_property__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_room_type_class__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_res_partner__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_res_partner_id_category__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_res_partner_id_number__display_name
+#: model:ir.model.fields,field_description:pms_fastapi.field_res_users__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/checkin.py:0
-#, python-format
 msgid "Document not readable"
 msgstr "Documento no legible"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/checkin.py:0
-#, python-format
 msgid "Document scan not available"
 msgstr "Escaneo de documentos no disponible"
 
@@ -273,30 +388,30 @@ msgstr "Escaneo de documentos no disponible"
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Down-payment invoice out of scope"
 msgstr "Factura de anticipo fuera de alcance"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Down-payment invoices must belong to the same folios as folioLines."
-msgstr "Las facturas de anticipo deben pertenecer a los mismos folios que folioLines."
+msgstr ""
+"Las facturas de anticipo deben pertenecer a los mismos folios que "
+"folioLines."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid ""
 "Down-payment invoices must belong to the same folios as the invoiced lines."
-msgstr "Las facturas de anticipo deben pertenecer a los mismos folios que las líneas facturadas."
+msgstr ""
+"Las facturas de anticipo deben pertenecer a los mismos folios que las líneas"
+" facturadas."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Down-payment invoices not found"
 msgstr "Facturas de anticipo no encontradas"
 
@@ -304,7 +419,6 @@ msgstr "Facturas de anticipo no encontradas"
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Duplicate down-payment invoices"
 msgstr "Facturas de anticipo duplicadas"
 
@@ -312,7 +426,6 @@ msgstr "Facturas de anticipo duplicadas"
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Duplicate sale lines"
 msgstr "Líneas de venta duplicadas"
 
@@ -320,30 +433,43 @@ msgstr "Líneas de venta duplicadas"
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Each down-payment invoice can only appear once in the request."
 msgstr "Cada factura de anticipo solo puede aparecer una vez en la petición."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Each folio line can only appear once in the request."
 msgstr "Cada línea del folio solo puede aparecer una vez en la petición."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Each sale line can only appear once in the request."
 msgstr "Cada línea de venta solo puede aparecer una vez en la petición."
 
 #. module: pms_fastapi
 #. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
+msgid "Email delivery failed"
+msgstr "No se ha podido enviar el correo"
+
+#. module: pms_fastapi
+#. odoo-python
 #: code:addons/pms_fastapi/routers/user.py:0
-#, python-format
 msgid "Empty image file uploaded. Use DELETE to remove image."
 msgstr "El archivo de imagen está vacío. Use DELETE para eliminar la imagen."
+
+#. module: pms_fastapi
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_mfa_challenge__expire
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_mfa_setup__expire
+msgid "Expire"
+msgstr "Caducidad"
+
+#. module: pms_fastapi
+#: model:ir.model,name:pms_fastapi.model_extendable_registry_loader
+msgid "Extendable Registry Loader"
+msgstr "Cargador del registro de extendables"
 
 #. module: pms_fastapi
 #: model:ir.model,name:pms_fastapi.model_fastapi_endpoint
@@ -351,7 +477,6 @@ msgid "FastAPI Endpoint"
 msgstr "Endpoint FastAPI"
 
 #. module: pms_fastapi
-#: model:ir.model.fields,field_description:pms_fastapi.field_channel_wubook_pms_property_availability__fastapi_total_invoiced
 #: model:ir.model.fields,field_description:pms_fastapi.field_pms_property__fastapi_total_invoiced
 #: model:ir.model.fields,field_description:pms_fastapi.field_res_partner__fastapi_total_invoiced
 #: model:ir.model.fields,field_description:pms_fastapi.field_res_users__fastapi_total_invoiced
@@ -363,19 +488,20 @@ msgstr "Total facturado (FastAPI)"
 msgid ""
 "Field used to store sanitized phone number. Helps speeding up searches and "
 "comparisons."
-msgstr "Campo para almacenar el número de teléfono normalizado. Acelera las búsquedas y comparaciones."
+msgstr ""
+"Campo para almacenar el número de teléfono normalizado. Acelera las "
+"búsquedas y comparaciones."
 
 #. module: pms_fastapi
 #. odoo-python
+#: code:addons/pms_fastapi/routers/customer_payment.py:0
 #: code:addons/pms_fastapi/routers/payment.py:0
-#, python-format
 msgid "Fiscal lock date"
 msgstr "Fecha de bloqueo fiscal"
 
 #. module: pms_fastapi
 #. odoo-python
-#: code:addons/pms_fastapi/routers/payment.py:0
-#, python-format
+#: code:addons/pms_fastapi/routers/customer_payment.py:0
 msgid "Folio %s does not exist."
 msgstr "El folio %s no existe."
 
@@ -387,21 +513,18 @@ msgstr "Línea de venta del folio"
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Folio line %s is already included in invoice %s."
 msgstr "La línea del folio %s ya está incluida en la factura %s."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Folio line already invoiced"
 msgstr "Línea del folio ya facturada"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Folio lines from multiple properties"
 msgstr "Líneas del folio de varios hoteles"
 
@@ -423,14 +546,12 @@ msgstr "Formulario"
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/checkin.py:0
-#, python-format
 msgid "Guest data not valid"
 msgstr "Datos del huésped no válidos"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/checkin.py:0
-#, python-format
 msgid "Guest is read-only"
 msgstr "El huésped es de solo lectura"
 
@@ -440,6 +561,11 @@ msgid "Guest of the same folio who is responsible for this one."
 msgstr "Huésped del mismo folio que es responsable de este."
 
 #. module: pms_fastapi
+#: model:ir.model,name:pms_fastapi.model_ir_http
+msgid "HTTP Routing"
+msgstr "Enrutamiento HTTP"
+
+#. module: pms_fastapi
 #: model:ir.model.fields,field_description:pms_fastapi.field_res_partner__has_message
 msgid "Has Message"
 msgstr "Tiene mensaje"
@@ -447,13 +573,69 @@ msgstr "Tiene mensaje"
 #. module: pms_fastapi
 #: model:ir.model.fields,field_description:pms_fastapi.field_account_bank_statement_line__has_overdue_payments
 #: model:ir.model.fields,field_description:pms_fastapi.field_account_move__has_overdue_payments
-#: model:ir.model.fields,field_description:pms_fastapi.field_account_payment__has_overdue_payments
-#: model:ir.model.fields,field_description:pms_fastapi.field_docuware_account_move__has_overdue_payments
 msgid "Has Overdue Payments"
 msgstr "Tiene pagos vencidos"
 
 #. module: pms_fastapi
-#: model:ir.model.fields,field_description:pms_fastapi.field_channel_wubook_pms_property_availability__identification_number
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_property__hotel_image_pms_api_rest
+msgid "Hotel image"
+msgstr "Imagen del hotel"
+
+#. module: pms_fastapi
+#: model:ir.model.fields,field_description:pms_fastapi.field_account_bank_statement__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_account_journal__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_account_move__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_account_move_line__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_account_partial_reconcile__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_account_payment__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_account_payment_method_line__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_auth_jwt_validator__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_extendable_registry_loader__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_fastapi_endpoint__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_folio_sale_line__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_ir_http__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_agency_agency_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_cash_session_cash_session_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_checkin_checkin_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_contact_contact_fiscal_document_type_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_contact_contact_id_number_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_contact_contact_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_customer_customer_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_customer_payment_customer_payment_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_folio_folio_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_guest_guest_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_internal_transfer_internal_transfer_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_invoice_invoice_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_journal_journal_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_payment_method_payment_method_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_payment_payment_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_reservation_guest_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_reservation_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_supplier_payment_supplier_payment_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_supplier_supplier_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_api_user_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_checkin_partner__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_login_endpoint__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_mfa_challenge__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_mfa_setup__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_two_factor_endpoint__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_folio__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_payment_refund_line__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_property__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_room_type_class__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_res_partner__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_res_partner_id_category__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_res_partner_id_number__id
+#: model:ir.model.fields,field_description:pms_fastapi.field_res_users__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pms_fastapi
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_room_type_class__icon_pms_api_rest
+msgid "Icon room type class image"
+msgstr "Icono de la clase de tipo de habitación"
+
+#. module: pms_fastapi
 #: model:ir.model.fields,field_description:pms_fastapi.field_pms_property__identification_number
 #: model:ir.model.fields,field_description:pms_fastapi.field_res_partner__identification_number
 #: model:ir.model.fields,field_description:pms_fastapi.field_res_users__identification_number
@@ -477,24 +659,27 @@ msgid ""
 "If checked, this journal is available for PMS folio invoices and exposes the"
 " hotel/room configuration. Also gates PMS API behaviors that depend on the "
 "journal."
-msgstr "Si está marcado, este diario está disponible para las facturas de folio PMS y expone la configuración de hotel/habitación. También condiciona los comportamientos de la PMS API que dependen del diario."
+msgstr ""
+"Si está marcado, este diario está disponible para las facturas de folio PMS "
+"y expone la configuración de hotel/habitación. También condiciona los "
+"comportamientos de la PMS API que dependen del diario."
 
 #. module: pms_fastapi
 #: model:ir.model.fields,help:pms_fastapi.field_res_partner__phone_sanitized_blacklisted
 msgid ""
 "If the sanitized phone number is on the blacklist, the contact won't receive"
 " mass mailing sms anymore, from any list"
-msgstr "Si el número de teléfono normalizado está en la lista negra, el contacto dejará de recibir SMS de envíos masivos, de cualquier lista"
+msgstr ""
+"Si el número de teléfono normalizado está en la lista negra, el contacto "
+"dejará de recibir SMS de envíos masivos, de cualquier lista"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/checkin.py:0
-#, python-format
 msgid "Image too large"
 msgstr "Imagen demasiado grande"
 
 #. module: pms_fastapi
-#: model:ir.model.fields,field_description:pms_fastapi.field_channel_wubook_pms_property_availability__in_house
 #: model:ir.model.fields,field_description:pms_fastapi.field_pms_property__in_house
 #: model:ir.model.fields,field_description:pms_fastapi.field_res_partner__in_house
 #: model:ir.model.fields,field_description:pms_fastapi.field_res_users__in_house
@@ -502,155 +687,155 @@ msgid "In House"
 msgstr "Alojado"
 
 #. module: pms_fastapi
-#: model:ir.model.fields,help:pms_fastapi.field_res_partner__mobile_blacklisted
-msgid ""
-"Indicates if a blacklisted sanitized phone number is a mobile number. Helps "
-"distinguish which number is blacklisted             when there is both a "
-"mobile and phone field in a model."
-msgstr "Indica si un número normalizado en lista negra es un número móvil. Ayuda a distinguir qué número está en lista negra cuando un modelo tiene a la vez un campo de móvil y otro de teléfono."
-
-#. module: pms_fastapi
 #: model:ir.model.fields,help:pms_fastapi.field_res_partner__phone_blacklisted
 msgid ""
 "Indicates if a blacklisted sanitized phone number is a phone number. Helps "
 "distinguish which number is blacklisted             when there is both a "
 "mobile and phone field in a model."
-msgstr "Indica si un número normalizado en lista negra es un número de teléfono. Ayuda a distinguir qué número está en lista negra cuando un modelo tiene a la vez un campo de móvil y otro de teléfono."
+msgstr ""
+"Indica si un número normalizado en lista negra es un número de teléfono. "
+"Ayuda a distinguir qué número está en lista negra cuando un modelo tiene a "
+"la vez un campo de móvil y otro de teléfono."
+
+#. module: pms_fastapi
+#: model:ir.model.fields.selection,name:pms_fastapi.selection__account_payment__pms_api_transaction_type__internal_transfer
+msgid "Internal Transfer"
+msgstr "Transferencia interna"
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+#: code:addons/pms_fastapi/routers/two_factor.py:0
+msgid "Invalid code"
+msgstr "Código no válido"
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+#: code:addons/pms_fastapi/routers/two_factor.py:0
+msgid "Invalid credentials"
+msgstr "Credenciales no válidas"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Invalid down-payment invoice"
 msgstr "Factura de anticipo no válida"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
+msgid "Invalid email address"
+msgstr "Dirección de correo no válida"
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
 msgid "Invalid folio line"
 msgstr "Línea del folio no válida"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Invalid invoice composition"
 msgstr "Composición de factura no válida"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
+msgid "Invalid language"
+msgstr "Idioma no válido"
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
 msgid "Invalid reconciliation id"
 msgstr "Id de conciliación no válido"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Invalid sale line"
 msgstr "Línea de venta no válida"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/checkin.py:0
-#, python-format
 msgid "Invalid signature"
 msgstr "Firma no válida"
 
 #. module: pms_fastapi
 #. odoo-python
-#: code:addons/pms_fastapi/routers/payment.py:0
-#, python-format
+#: code:addons/pms_fastapi/routers/customer_payment.py:0
 msgid "Invoice %s does not exist."
 msgstr "La factura %s no existe."
 
 #. module: pms_fastapi
 #. odoo-python
-#: code:addons/pms_fastapi/routers/payment.py:0
-#, python-format
+#: code:addons/pms_fastapi/routers/customer_payment.py:0
 msgid "Invoice %s has no associated folio."
 msgstr "La factura %s no tiene folio asociado."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Invoice %s is in state \"%s\" and cannot be validated."
 msgstr "La factura %s está en estado \"%s\" y no se puede validar."
 
 #. module: pms_fastapi
 #. odoo-python
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
+#: code:addons/pms_fastapi/routers/customer_payment.py:0
+msgid "Invoice %s is not confirmed and cannot be paid."
+msgstr "La factura %s no está confirmada y no se puede pagar."
+
+#. module: pms_fastapi
+#. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Invoice creation failed"
 msgstr "Error al crear la factura"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Invoice not deletable"
 msgstr "Factura no eliminable"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Invoice not editable"
 msgstr "Factura no editable"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Invoice not found"
 msgstr "Factura no encontrada"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Invoice not found."
 msgstr "Factura no encontrada."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Invoice not in draft state"
 msgstr "La factura no está en estado borrador"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Invoice posting failed"
 msgstr "Error al validar la factura"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Invoicing validation failed"
 msgstr "La validación de facturación ha fallado"
 
@@ -670,6 +855,11 @@ msgid "Is Validable Document"
 msgstr "Documento validable"
 
 #. module: pms_fastapi
+#: model:ir.model,name:pms_fastapi.model_auth_jwt_validator
+msgid "JWT Validator Configuration"
+msgstr "Configuración del validador JWT"
+
+#. module: pms_fastapi
 #: model:ir.model,name:pms_fastapi.model_account_journal
 msgid "Journal"
 msgstr "Diario"
@@ -677,16 +867,16 @@ msgstr "Diario"
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/cash_session.py:0
-#, python-format
 msgid "Journal %s already has an open cash session."
 msgstr "El diario %s ya tiene una sesión de caja abierta."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/cash_session.py:0
-#, python-format
 msgid "Journal %s is not of type cash; cannot operate a cash session on it."
-msgstr "El diario %s no es de tipo caja; no se puede operar una sesión de caja en él."
+msgstr ""
+"El diario %s no es de tipo caja; no se puede operar una sesión de caja en "
+"él."
 
 #. module: pms_fastapi
 #: model:ir.model,name:pms_fastapi.model_account_move
@@ -701,19 +891,16 @@ msgstr "Apunte contable"
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/cash_session.py:0
-#, python-format
 msgid "Journal is not a cash journal"
 msgstr "El diario no es de caja"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/user.py:0
-#, python-format
 msgid "Language %s is not available."
 msgstr "El idioma %s no está disponible."
 
 #. module: pms_fastapi
-#: model:ir.model.fields,field_description:pms_fastapi.field_channel_wubook_pms_property_availability__last_reservation_id
 #: model:ir.model.fields,field_description:pms_fastapi.field_pms_property__last_reservation_id
 #: model:ir.model.fields,field_description:pms_fastapi.field_res_partner__last_reservation_id
 #: model:ir.model.fields,field_description:pms_fastapi.field_res_users__last_reservation_id
@@ -721,24 +908,40 @@ msgid "Last Reservation"
 msgstr "Última reserva"
 
 #. module: pms_fastapi
-#: model:ir.model.fields,field_description:pms_fastapi.field_res_partner__message_main_attachment_id
-msgid "Main Attachment"
-msgstr "Adjunto principal"
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_mfa_challenge__write_uid
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_mfa_setup__write_uid
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_payment_refund_line__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
 
 #. module: pms_fastapi
-#: model:ir.model.fields,field_description:pms_fastapi.field_res_partner__message_content
-msgid "Message Content"
-msgstr "Contenido del mensaje"
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_mfa_challenge__write_date
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_mfa_setup__write_date
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_payment_refund_line__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/contact.py:0
+msgid "Last name not applicable"
+msgstr "Apellido no aplicable"
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+msgid "Log in again."
+msgstr "Vuelve a iniciar sesión."
+
+#. module: pms_fastapi
+#: model:ir.model.fields.selection,name:pms_fastapi.selection__res_users__pms_api_user_role__manager
+msgid "Manager"
+msgstr "Responsable"
 
 #. module: pms_fastapi
 #: model:ir.model.fields,field_description:pms_fastapi.field_res_partner__message_has_error
 msgid "Message Delivery error"
 msgstr "Error de entrega del mensaje"
-
-#. module: pms_fastapi
-#: model:ir.model.fields,help:pms_fastapi.field_res_partner__message_content
-msgid "Message content, to be used only in searches"
-msgstr "Contenido del mensaje, para usar solo en búsquedas"
 
 #. module: pms_fastapi
 #: model:ir.model.fields,field_description:pms_fastapi.field_res_partner__message_ids
@@ -748,15 +951,12 @@ msgstr "Mensajes"
 #. module: pms_fastapi
 #: model:ir.model.fields,field_description:pms_fastapi.field_account_bank_statement_line__min_overdue_date
 #: model:ir.model.fields,field_description:pms_fastapi.field_account_move__min_overdue_date
-#: model:ir.model.fields,field_description:pms_fastapi.field_account_payment__min_overdue_date
-#: model:ir.model.fields,field_description:pms_fastapi.field_docuware_account_move__min_overdue_date
 msgid "Minimum Overdue Payment Date"
 msgstr "Fecha mínima de pago vencido"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Missing fiscal identification number"
 msgstr "Falta el número de identificación fiscal"
 
@@ -764,7 +964,6 @@ msgstr "Falta el número de identificación fiscal"
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Multiple invoices created"
 msgstr "Se han creado varias facturas"
 
@@ -773,51 +972,50 @@ msgstr "Se han creado varias facturas"
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/payment.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Mutually exclusive parameters"
 msgstr "Parámetros mutuamente excluyentes"
 
 #. module: pms_fastapi
 #. odoo-python
+#: code:addons/pms_fastapi/routers/contact.py:0
+msgid "Name required"
+msgstr "Nombre obligatorio"
+
+#. module: pms_fastapi
+#. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "No invoice could be built from the provided composition."
-msgstr "No se ha podido construir ninguna factura con la composición indicada."
+msgstr ""
+"No se ha podido construir ninguna factura con la composición indicada."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "No invoice could be created from the provided sale lines."
-msgstr "No se ha podido crear ninguna factura con las líneas de venta indicadas."
+msgstr ""
+"No se ha podido crear ninguna factura con las líneas de venta indicadas."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
+msgid "No recipients"
+msgstr "Sin destinatarios"
+
+#. module: pms_fastapi
+#. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "No reconciliation exists between invoice %s and payment %s."
 msgstr "No existe conciliación entre la factura %s y el pago %s."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Not found"
 msgstr "No encontrado"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Not implemented"
 msgstr "No implementado"
 
@@ -825,6 +1023,12 @@ msgstr "No implementado"
 #: model:ir.model.fields,help:pms_fastapi.field_account_bank_statement__cash_session_note
 msgid "Note left for the next shift when closing the cash session."
 msgstr "Nota dejada para el siguiente turno al cerrar la sesión de caja."
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/two_factor.py:0
+msgid "Nothing to confirm"
+msgstr "Nada que confirmar"
 
 #. module: pms_fastapi
 #: model:ir.model.fields,field_description:pms_fastapi.field_res_partner__message_needaction_counter
@@ -852,6 +1056,16 @@ msgid "OCR"
 msgstr "OCR"
 
 #. module: pms_fastapi
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_property__ocr_checkin_supplier
+msgid "OCR Checkin Supplier"
+msgstr "Proveedor de OCR para el check-in"
+
+#. module: pms_fastapi
+#: model_terms:ir.ui.view,arch_db:pms_fastapi.pms_property_views_form_inherit_pms_fastapi
+msgid "OCR Supplier Configuration"
+msgstr "Configuración del proveedor de OCR"
+
+#. module: pms_fastapi
 #: model:ir.model.fields.selection,name:pms_fastapi.selection__pms_checkin_partner__origin_input_data__ocr-precheckin
 msgid "OCR-Precheckin"
 msgstr "OCR-Precheckin"
@@ -859,20 +1073,28 @@ msgstr "OCR-Precheckin"
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
+msgid "One or more email addresses are not valid."
+msgstr "Una o varias direcciones de correo no son válidas."
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
 msgid ""
 "One or more folio lines were asked to invoice more than their pending "
 "quantity."
-msgstr "Se ha solicitado facturar más de la cantidad pendiente en una o más líneas del folio."
+msgstr ""
+"Se ha solicitado facturar más de la cantidad pendiente en una o más líneas "
+"del folio."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid ""
 "One or more sale lines were asked to invoice a quantity greater than their "
 "pending quantity."
-msgstr "Se ha solicitado facturar una cantidad mayor que la pendiente en una o más líneas de venta."
+msgstr ""
+"Se ha solicitado facturar una cantidad mayor que la pendiente en una o más "
+"líneas de venta."
 
 #. module: pms_fastapi
 #: model_terms:ir.ui.view,arch_db:pms_fastapi.pms_property_views_form_inherit_pms_fastapi
@@ -883,9 +1105,13 @@ msgstr "Check-in online"
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Only down-payment invoices are accepted as downpaymentLines."
 msgstr "Solo se aceptan facturas de anticipo como downpaymentLines."
+
+#. module: pms_fastapi
+#: model:ir.model.constraint,message:pms_fastapi.constraint_pms_fastapi_mfa_setup_unique_user
+msgid "Only one setup at a time per user!"
+msgstr "¡Solo una configuración a la vez por usuario!"
 
 #. module: pms_fastapi
 #: model:ir.model.fields,field_description:pms_fastapi.field_pms_checkin_partner__origin_input_data
@@ -894,22 +1120,18 @@ msgstr "Origen de los datos"
 
 #. module: pms_fastapi
 #. odoo-python
-#: code:addons/pms_fastapi/routers/payment.py:0
-#, python-format
-msgid "Origin and destination journals cannot be the same."
-msgstr "El diario de origen y el de destino no pueden ser el mismo."
+#: code:addons/pms_fastapi/routers/internal_transfer.py:0
+msgid "Origin and destination accounts cannot be the same."
+msgstr "Las cuentas de origen y destino no pueden ser la misma."
 
 #. module: pms_fastapi
-#. odoo-python
-#: code:addons/pms_fastapi/routers/payment.py:0
-#, python-format
-msgid "Origin payment method must be outbound."
-msgstr "El método de pago de origen debe ser de salida."
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_payment_refund_line__origin_payment_id
+msgid "Original Payment"
+msgstr "Pago original"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "PDF report generation is not yet implemented."
 msgstr "La generación de informes PDF aún no está implementada."
 
@@ -924,9 +1146,25 @@ msgid "PMS API Cash Session Router Helper"
 msgstr "Helper del router de sesiones de caja (PMS API)"
 
 #. module: pms_fastapi
+#: model:ir.model.fields,help:pms_fastapi.field_res_users__pms_api_client
+#: model_terms:ir.ui.view,arch_db:pms_fastapi.res_users_view_form_inherit_pms_fastapi
+msgid "PMS API Client"
+msgstr "Cliente de la API del PMS"
+
+#. module: pms_fastapi
+#: model:ir.model,name:pms_fastapi.model_pms_api_customer_payment_customer_payment_router_helper
+msgid "PMS API Customer Payment Router Helper"
+msgstr "Helper del router de cobros de clientes (PMS API)"
+
+#. module: pms_fastapi
 #: model:ir.model,name:pms_fastapi.model_pms_api_contact_contact_fiscal_document_type_router_helper
 msgid "PMS API Fiscal Document Type Router Helper"
 msgstr "Helper del router de tipos de documento fiscal (PMS API)"
+
+#. module: pms_fastapi
+#: model:ir.model,name:pms_fastapi.model_pms_api_internal_transfer_internal_transfer_router_helper
+msgid "PMS API Internal Transfer Router Helper"
+msgstr "Helper del router de transferencias internas (PMS API)"
 
 #. module: pms_fastapi
 #: model:ir.model,name:pms_fastapi.model_pms_api_invoice_invoice_router_helper
@@ -959,9 +1197,29 @@ msgid "PMS API Reservation Router Helper"
 msgstr "Helper del router de reservas (PMS API)"
 
 #. module: pms_fastapi
+#: model:ir.model,name:pms_fastapi.model_pms_api_supplier_payment_supplier_payment_router_helper
+msgid "PMS API Supplier Payment Router Helper"
+msgstr "Helper del router de pagos a proveedores (PMS API)"
+
+#. module: pms_fastapi
+#: model:ir.model.fields,field_description:pms_fastapi.field_account_payment__pms_api_transaction_type
+msgid "PMS API Transaction Type"
+msgstr "Tipo de transacción de la API del PMS"
+
+#. module: pms_fastapi
+#: model_terms:ir.ui.view,arch_db:pms_fastapi.res_users_view_form_inherit_pms_fastapi
+msgid "PMS API access"
+msgstr "Acceso a la API del PMS"
+
+#. module: pms_fastapi
 #: model:ir.model,name:pms_fastapi.model_pms_folio
 msgid "PMS Folio"
 msgstr "Folio PMS"
+
+#. module: pms_fastapi
+#: model:ir.model,name:pms_fastapi.model_pms_payment_refund_line
+msgid "PMS Payment Refund Line (provisional)"
+msgstr "Línea de devolución de pago del PMS (provisional)"
 
 #. module: pms_fastapi
 #: model:res.groups,name:pms_fastapi.pms_fastapi_group
@@ -976,7 +1234,6 @@ msgstr "Conciliación parcial"
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/payment.py:0
-#, python-format
 msgid "Partner %s does not exist."
 msgstr "El contacto %s no existe."
 
@@ -991,26 +1248,43 @@ msgid "Partner ID Category"
 msgstr "Categoría de documento de identidad"
 
 #. module: pms_fastapi
+#: model:ir.model,name:pms_fastapi.model_res_partner_id_number
+msgid "Partner ID Number"
+msgstr "Número de identificación del contacto"
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/customer_payment.py:0
+msgid "Payment %s does not belong to a folio."
+msgstr "El pago %s no pertenece a ningún folio."
+
+#. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/payment.py:0
-#: code:addons/pms_fastapi/routers/payment.py:0
-#: code:addons/pms_fastapi/routers/payment.py:0
-#: code:addons/pms_fastapi/routers/payment.py:0
-#, python-format
 msgid "Payment %s does not exist."
 msgstr "El pago %s no existe."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Payment %s is already reconciled with invoice %s."
 msgstr "El pago %s ya está conciliado con la factura %s."
 
 #. module: pms_fastapi
 #. odoo-python
+#: code:addons/pms_fastapi/routers/customer_payment.py:0
+msgid "Payment %s is cancelled and cannot be refunded."
+msgstr "El pago %s está cancelado y no se puede devolver."
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/customer_payment.py:0
+msgid "Payment %s is not a refundable customer payment."
+msgstr "El pago %s no es un cobro de cliente que se pueda devolver."
+
+#. module: pms_fastapi
+#. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Payment %s not found."
 msgstr "Pago %s no encontrado."
 
@@ -1023,61 +1297,60 @@ msgstr "Método de pago"
 #: model:ir.model,name:pms_fastapi.model_account_payment_method_line
 #: model:ir.model.fields,field_description:pms_fastapi.field_account_bank_statement_line__payment_method_ids
 #: model:ir.model.fields,field_description:pms_fastapi.field_account_move__payment_method_ids
-#: model:ir.model.fields,field_description:pms_fastapi.field_account_payment__payment_method_ids
-#: model:ir.model.fields,field_description:pms_fastapi.field_docuware_account_move__payment_method_ids
 msgid "Payment Methods"
 msgstr "Métodos de pago"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Payment already reconciled"
 msgstr "Pago ya conciliado"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/payment.py:0
-#, python-format
 msgid "Payment cannot be modified"
 msgstr "El pago no se puede modificar"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Payment does not belong to any folio of this invoice."
 msgstr "El pago no pertenece a ningún folio de esta factura."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Payment does not belong to the invoice's customer."
 msgstr "El pago no pertenece al cliente de la factura."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Payment is not in a reconcilable state."
 msgstr "El pago no está en un estado conciliable."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/payment.py:0
+msgid "Payment method %s does not accept incoming payments."
+msgstr "El método de pago %s no admite pagos entrantes."
+
+#. module: pms_fastapi
+#. odoo-python
 #: code:addons/pms_fastapi/routers/payment.py:0
-#, python-format
+msgid "Payment method %s does not accept outgoing payments."
+msgstr "El método de pago %s no admite pagos salientes."
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/payment.py:0
 msgid "Payment method %s does not exist."
 msgstr "El método de pago %s no existe."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Payment not applicable"
 msgstr "Pago no aplicable"
 
@@ -1085,10 +1358,29 @@ msgstr "Pago no aplicable"
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/payment.py:0
-#: code:addons/pms_fastapi/routers/payment.py:0
-#, python-format
 msgid "Payment not found"
 msgstr "Pago no encontrado"
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/customer_payment.py:0
+msgid "Payment not refundable"
+msgstr "Pago no devolvible"
+
+#. module: pms_fastapi
+#: model:ir.model,name:pms_fastapi.model_account_payment
+msgid "Payments"
+msgstr "Pagos"
+
+#. module: pms_fastapi
+#: model:ir.model,name:pms_fastapi.model_pms_fastapi_mfa_challenge
+msgid "Pending second factor"
+msgstr "Segundo factor pendiente"
+
+#. module: pms_fastapi
+#: model:ir.model.fields,help:pms_fastapi.field_account_payment__refund_breakdown_ids
+msgid "Per-payment breakdown of the payments this refund covers."
+msgstr "Desglose por pago de los pagos que cubre esta devolución."
 
 #. module: pms_fastapi
 #: model:ir.model.fields,field_description:pms_fastapi.field_res_partner__phone_sanitized_blacklisted
@@ -1097,26 +1389,38 @@ msgstr "Teléfono en lista negra"
 
 #. module: pms_fastapi
 #: model:ir.model.fields,field_description:pms_fastapi.field_res_partner__phone_mobile_search
-msgid "Phone/Mobile"
-msgstr "Teléfono/Móvil"
+msgid "Phone Number"
+msgstr "Número de teléfono"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/models/account_bank_statement.py:0
-#, python-format
 msgid ""
 "Please go on the %s journal and define a Loss Account. This account will be "
 "used to record cash difference."
-msgstr "Vaya al diario %s y defina una cuenta de pérdidas. Esta cuenta se usará para registrar la diferencia de caja."
+msgstr ""
+"Vaya al diario %s y defina una cuenta de pérdidas. Esta cuenta se usará para"
+" registrar la diferencia de caja."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/models/account_bank_statement.py:0
-#, python-format
 msgid ""
 "Please go on the %s journal and define a Profit Account. This account will "
 "be used to record cash difference."
-msgstr "Vaya al diario %s y defina una cuenta de ganancias. Esta cuenta se usará para registrar la diferencia de caja."
+msgstr ""
+"Vaya al diario %s y defina una cuenta de ganancias. Esta cuenta se usará "
+"para registrar la diferencia de caja."
+
+#. module: pms_fastapi
+#: model:ir.model.fields,field_description:pms_fastapi.field_res_users__pms_api_client
+msgid "Pms Api Client"
+msgstr "Cliente de la API del PMS"
+
+#. module: pms_fastapi
+#: model:ir.model.fields,field_description:pms_fastapi.field_res_users__pms_api_user_role
+msgid "Pms Api User Role"
+msgstr "Rol del usuario en la API del PMS"
 
 #. module: pms_fastapi
 #: model:ir.model,name:pms_fastapi.model_pms_api_agency_agency_router_helper
@@ -1172,7 +1476,6 @@ msgstr "Hotel"
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Property not found."
 msgstr "Hotel no encontrado."
 
@@ -1180,22 +1483,25 @@ msgstr "Hotel no encontrado."
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Quantity to invoice exceeds pending quantity"
 msgstr "La cantidad a facturar supera la cantidad pendiente"
 
 #. module: pms_fastapi
-#. odoo-python
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
-msgid "Reconciliation id '%s' is malformed. Expected 'payment_{id}'."
-msgstr "El id de conciliación '%s' tiene un formato incorrecto. Se esperaba 'payment_{id}'."
+#: model:ir.model.fields.selection,name:pms_fastapi.selection__res_users__pms_api_user_role__receptionist
+msgid "Receptionist"
+msgstr "Recepcionista"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
+msgid "Reconciliation id '%s' is malformed. Expected 'payment_{id}'."
+msgstr ""
+"El id de conciliación '%s' tiene un formato incorrecto. Se esperaba "
+"'payment_{id}'."
+
+#. module: pms_fastapi
+#. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Reconciliation not found"
 msgstr "Conciliación no encontrada"
 
@@ -1204,24 +1510,64 @@ msgstr "Conciliación no encontrada"
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/payment.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Record limit exceeded"
 msgstr "Límite de registros superado"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/payment.py:0
-#, python-format
 msgid "Record not found"
 msgstr "Registro no encontrado"
 
 #. module: pms_fastapi
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_payment_refund_line__refund_payment_id
+msgid "Refund"
+msgstr "Devolución"
+
+#. module: pms_fastapi
+#: model:ir.model.fields,field_description:pms_fastapi.field_account_payment__refund_breakdown_ids
+msgid "Refund Breakdown"
+msgstr "Desglose de la devolución"
+
+#. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Refund confirmation required"
 msgstr "Se requiere confirmación del abono"
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/customer_payment.py:0
+msgid "Refund exceeds available amount"
+msgstr "La devolución supera el importe disponible"
+
+#. module: pms_fastapi
+#: model:ir.model.fields,help:pms_fastapi.field_account_payment__origin_refund_line_ids
+msgid "Refund lines that consume part of this payment."
+msgstr "Líneas de devolución que consumen parte de este pago."
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/customer_payment.py:0
+msgid ""
+"Refund of %(amount)s originated from payment %(payment)s (folio %(folio)s), "
+"which was already reconciled, so it was NOT reconciled automatically. "
+"Administration must decide how to settle it (credit note, loss entry...)."
+msgstr ""
+"Devolución de %(amount)s originada en el pago %(payment)s (folio %(folio)s),"
+" que ya estaba conciliado, por lo que NO se ha conciliado automáticamente. "
+"Administración debe decidir cómo saldarla (factura rectificativa, asiento de"
+" pérdida...)."
+
+#. module: pms_fastapi
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_payment_refund_line__amount
+msgid "Refunded Amount"
+msgstr "Importe devuelto"
+
+#. module: pms_fastapi
+#: model:ir.model.fields,field_description:pms_fastapi.field_account_payment__origin_refund_line_ids
+msgid "Refunds Against This Payment"
+msgstr "Devoluciones de este pago"
 
 #. module: pms_fastapi
 #: model:ir.model.fields.selection,name:pms_fastapi.selection__pms_checkin_partner__origin_input_data__regular_customer
@@ -1229,7 +1575,17 @@ msgid "Regular Customer"
 msgstr "Cliente habitual"
 
 #. module: pms_fastapi
-#: model:ir.model.fields,help:pms_fastapi.field_channel_wubook_pms_folio__amount_to_invoice
+#: model:ir.model.fields,help:pms_fastapi.field_account_payment__available_refund_amount
+msgid ""
+"Remaining amount available to refund: original amount minus previous "
+"refunds. Always positive or 0. 0 for anything that is not a customer "
+"payment."
+msgstr ""
+"Importe que queda por devolver: el importe original menos las devoluciones "
+"anteriores. Siempre positivo o 0. 0 para todo lo que no sea un cobro de "
+"cliente."
+
+#. module: pms_fastapi
 #: model:ir.model.fields,help:pms_fastapi.field_pms_folio__amount_to_invoice
 msgid "Remaining amount to invoice on the folio (taxes included)"
 msgstr "Importe pendiente de facturar en el folio (impuestos incluidos)"
@@ -1237,63 +1593,74 @@ msgstr "Importe pendiente de facturar en el folio (impuestos incluidos)"
 #. module: pms_fastapi
 #: model:ir.model.fields,help:pms_fastapi.field_folio_sale_line__amount_to_invoice
 msgid "Remaining amount to invoice on the folio line (taxes included)"
-msgstr "Importe pendiente de facturar en la línea del folio (impuestos incluidos)"
+msgstr ""
+"Importe pendiente de facturar en la línea del folio (impuestos incluidos)"
+
+#. module: pms_fastapi
+#: model:ir.model.fields,field_description:pms_fastapi.field_auth_jwt_validator__renew_cookie_on_response
+msgid "Renew Cookie On Response"
+msgstr "Renovar la cookie en cada respuesta"
+
+#. module: pms_fastapi
+#: model:ir.model.fields,help:pms_fastapi.field_auth_jwt_validator__renew_cookie_on_response
+msgid ""
+"Renew the cookie in every response to keep the client authenticated as long "
+"as it uses the API. Don't mark unless you have a way to invalidate sessions."
+" When unmarked, the cookie is the token the login handed out, signed with "
+"the key of this validator, and it expires after its max age. Only the PMS "
+"API reads it."
+msgstr ""
+"Renueva la cookie en cada respuesta para mantener autenticado al cliente "
+"mientras use la API. No la marques salvo que tengas una forma de invalidar "
+"las sesiones. Sin marcar, la cookie es el token que entregó el login, "
+"firmado con la clave de este validador, y caduca al cumplir su duración "
+"máxima. Solo la lee la API del PMS."
 
 #. module: pms_fastapi
 #: model:ir.model.fields,field_description:pms_fastapi.field_account_bank_statement_line__replaced_by_invoice_ids
 #: model:ir.model.fields,field_description:pms_fastapi.field_account_move__replaced_by_invoice_ids
-#: model:ir.model.fields,field_description:pms_fastapi.field_account_payment__replaced_by_invoice_ids
-#: model:ir.model.fields,field_description:pms_fastapi.field_docuware_account_move__replaced_by_invoice_ids
 msgid "Replaced By Invoices"
 msgstr "Reemplazado por facturas"
 
 #. module: pms_fastapi
 #: model:ir.model.fields,field_description:pms_fastapi.field_account_bank_statement_line__replaces_invoice_id
 #: model:ir.model.fields,field_description:pms_fastapi.field_account_move__replaces_invoice_id
-#: model:ir.model.fields,field_description:pms_fastapi.field_account_payment__replaces_invoice_id
-#: model:ir.model.fields,field_description:pms_fastapi.field_docuware_account_move__replaces_invoice_id
 msgid "Replaces Invoice"
 msgstr "Reemplaza a la factura"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/pms_reservation.py:0
-#, python-format
 msgid "Reservation %s cannot be confirmed as departed in its current state."
 msgstr "La reserva %s no se puede confirmar como salida en su estado actual."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/pms_reservation.py:0
-#, python-format
 msgid "Reservation %s cannot revert arrival in its current state."
 msgstr "La reserva %s no puede revertir la llegada en su estado actual."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/pms_reservation.py:0
-#, python-format
 msgid "Reservation %s does not exist."
 msgstr "La reserva %s no existe."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/pms_reservation.py:0
-#, python-format
 msgid "Reservation not found"
 msgstr "Reserva no encontrada"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/pms_reservation.py:0
-#, python-format
 msgid "Reservation state does not allow confirming departures"
 msgstr "El estado de la reserva no permite confirmar salidas"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/pms_reservation.py:0
-#, python-format
 msgid "Reservation state does not allow reverting arrival"
 msgstr "El estado de la reserva no permite revertir la llegada"
 
@@ -1303,18 +1670,35 @@ msgid "Responsible adult"
 msgstr "Adulto responsable"
 
 #. module: pms_fastapi
+#: model:ir.model.fields.selection,name:pms_fastapi.selection__res_users__pms_api_user_role__revenue
+msgid "Revenue"
+msgstr "Ingresos"
+
+#. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Reversal of: %(move_name)s, %(reason)s"
 msgstr "Reversión de: %(move_name)s, %(reason)s"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Reversal of: %s"
 msgstr "Reversión de: %s"
+
+#. module: pms_fastapi
+#: model:ir.model.fields,help:pms_fastapi.field_res_users__pms_api_user_role
+msgid ""
+"Role of the user in the PMS. A portal user without a role cannot use the PMS"
+" APIs, unless it is a PMS API client."
+msgstr ""
+"Rol del usuario en el PMS. Un usuario de portal sin rol no puede usar las "
+"API del PMS, salvo que sea un cliente de la API del PMS."
+
+#. module: pms_fastapi
+#: model:ir.model,name:pms_fastapi.model_pms_room_type_class
+msgid "Room Type Class"
+msgstr "Clase de tipo de habitación"
 
 #. module: pms_fastapi
 #: model:ir.model.fields,field_description:pms_fastapi.field_res_partner__message_has_sms_error
@@ -1324,7 +1708,6 @@ msgstr "Error de entrega de SMS"
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Sale lines from multiple properties"
 msgstr "Líneas de venta de varios hoteles"
 
@@ -1332,7 +1715,6 @@ msgstr "Líneas de venta de varios hoteles"
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Sale lines not found"
 msgstr "Líneas de venta no encontradas"
 
@@ -1344,36 +1726,60 @@ msgstr "Número normalizado"
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/models/fastapi_endpoint.py:0
-#, python-format
 msgid "Search text must be at least %s characters."
 msgstr "El texto de búsqueda debe tener al menos %s caracteres."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/models/fastapi_endpoint.py:0
-#, python-format
 msgid "Search text too short"
 msgstr "Texto de búsqueda demasiado corto"
 
 #. module: pms_fastapi
+#: model:ir.model,name:pms_fastapi.model_pms_fastapi_mfa_setup
+msgid "Second factor pending confirmation"
+msgstr "Segundo factor pendiente de confirmar"
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+msgid "Second factor required"
+msgstr "Se necesita el segundo factor"
+
+#. module: pms_fastapi
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_mfa_setup__secret
+msgid "Secret"
+msgstr "Secreto"
+
+#. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid ""
 "Sections, notes and down payments cannot be invoiced through this endpoint."
-msgstr "Las secciones, notas y anticipos no se pueden facturar a través de este endpoint."
+msgstr ""
+"Las secciones, notas y anticipos no se pueden facturar a través de este "
+"endpoint."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Sections, notes and down payments cannot be sent as folioLines."
 msgstr "Las secciones, notas y anticipos no se pueden enviar como folioLines."
 
 #. module: pms_fastapi
+#: model:ir.model.fields,help:pms_fastapi.field_pms_property__ocr_checkin_supplier
+msgid "Select ocr supplier for checkin documents"
+msgstr "Selecciona el proveedor de OCR para los documentos del check-in"
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+msgid "Send the code shown by your authentication app."
+msgstr "Envía el código que muestra tu aplicación de autenticación."
+
+#. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Simplified invoice limit exceeded"
 msgstr "Límite de factura simplificada superado"
 
@@ -1381,41 +1787,63 @@ msgstr "Límite de factura simplificada superado"
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Some down-payment invoices could not be found."
 msgstr "No se han encontrado algunas facturas de anticipo."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Some folio lines cannot be invoiced."
 msgstr "Algunas líneas del folio no se pueden facturar."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Some folio lines could not be found."
 msgstr "No se han encontrado algunas líneas del folio."
 
 #. module: pms_fastapi
 #. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
+msgid "Some recipients could not be found."
+msgstr "No se han encontrado algunos destinatarios."
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
+msgid "Some recipients have no valid email address."
+msgstr "Algunos destinatarios no tienen una dirección de correo válida."
+
+#. module: pms_fastapi
+#. odoo-python
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "Some sale lines could not be found."
 msgstr "No se han encontrado algunas líneas de venta."
 
 #. module: pms_fastapi
-#: model:ir.model.fields,field_description:pms_fastapi.field_channel_wubook_pms_folio__fastapi_sort_state
 #: model:ir.model.fields,field_description:pms_fastapi.field_pms_folio__fastapi_sort_state
 msgid "Sort State"
 msgstr "Estado de ordenación"
 
 #. module: pms_fastapi
 #. odoo-python
+#: code:addons/pms_fastapi/routers/two_factor.py:0
+msgid "Start again to get a new code to scan."
+msgstr "Vuelve a empezar para obtener un código nuevo que escanear."
+
+#. module: pms_fastapi
+#: model:ir.model.fields.selection,name:pms_fastapi.selection__account_payment__pms_api_transaction_type__supplier_outbound
+msgid "Supplier Payment"
+msgstr "Pago a proveedor"
+
+#. module: pms_fastapi
+#: model:ir.model.fields.selection,name:pms_fastapi.selection__account_payment__pms_api_transaction_type__supplier_inbound
+msgid "Supplier Refund"
+msgstr "Devolución de proveedor"
+
+#. module: pms_fastapi
+#. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid ""
 "Taxes are configured as not included in the price. Contact support to "
 "configure them correctly."
@@ -1426,35 +1854,42 @@ msgstr ""
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "Taxes not included in price"
 msgstr "Impuestos no incluidos en el precio"
 
 #. module: pms_fastapi
 #. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+#: code:addons/pms_fastapi/routers/two_factor.py:0
+msgid "The code is not valid."
+msgstr "El código no es válido."
+
+#. module: pms_fastapi
+#. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "The contact has no fiscal identification number configured."
 msgstr "El contacto no tiene configurado un número de identificación fiscal."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/checkin.py:0
-#, python-format
 msgid "The country is not valid."
 msgstr "El país no es válido."
 
 #. module: pms_fastapi
+#: model:ir.model.fields,help:pms_fastapi.field_pms_payment_refund_line__refund_payment_id
+msgid "The customerRefund payment created by POST /customer-payments/refunds."
+msgstr "El pago customerRefund creado por POST /customer-payments/refunds."
+
+#. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/checkin.py:0
-#, python-format
 msgid "The document could not be read."
 msgstr "No se ha podido leer el documento."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/checkin.py:0
-#, python-format
 msgid "The document type is not valid."
 msgstr "El tipo de documento no es válido."
 
@@ -1463,53 +1898,48 @@ msgstr "El tipo de documento no es válido."
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/payment.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "The export requested %s records, but the maximum allowed is %s."
 msgstr "La exportación solicitó %s registros, pero el máximo permitido es %s."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/checkin.py:0
-#, python-format
 msgid "The guest data is not valid."
 msgstr "Los datos del huésped no son válidos."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/contact_id_number.py:0
-#, python-format
 msgid "The id number %s does not belong to the contact %s"
 msgstr "El número de identificación %s no pertenece al contacto %s"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/checkin.py:0
-#, python-format
 msgid "The image is too large."
 msgstr "La imagen es demasiado grande."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "The invoice state does not allow new reconciliations."
 msgstr "El estado de la factura no permite nuevas conciliaciones."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid "The invoice state does not allow undoing reconciliations."
 msgstr "El estado de la factura no permite deshacer conciliaciones."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid ""
 "The invoice total exceeds the simplified invoice limit configured for this "
 "property."
-msgstr "El total de la factura supera el límite de factura simplificada configurado para este hotel."
+msgstr ""
+"El total de la factura supera el límite de factura simplificada configurado "
+"para este hotel."
 
 #. module: pms_fastapi
 #: model:ir.model.fields,help:pms_fastapi.field_pms_property__checkin_ask_birthdate
@@ -1526,138 +1956,240 @@ msgstr "El check-in online pide el sexo de los huéspedes."
 msgid ""
 "The online check-in asks the type, number and issuing country of the "
 "identity document of the guests."
-msgstr "El check-in online pide el tipo, el número y el país de expedición del documento de identidad de los huéspedes."
+msgstr ""
+"El check-in online pide el tipo, el número y el país de expedición del "
+"documento de identidad de los huéspedes."
+
+#. module: pms_fastapi
+#: model:ir.model.fields,help:pms_fastapi.field_pms_payment_refund_line__origin_payment_id
+msgid "The original customer payment being refunded."
+msgstr "El cobro de cliente original que se devuelve."
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
+msgid "The outgoing mail server rejected the message or could not be reached."
+msgstr ""
+"El servidor de correo saliente rechazó el mensaje o no se pudo contactar con"
+" él."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/payment.py:0
-#, python-format
 msgid ""
 "The payment date falls within a locked fiscal period and cannot be "
 "cancelled."
-msgstr "La fecha del pago cae dentro de un periodo fiscal bloqueado y no se puede cancelar."
+msgstr ""
+"La fecha del pago cae dentro de un periodo fiscal bloqueado y no se puede "
+"cancelar."
+
+#. module: pms_fastapi
+#: model:ir.model.fields,help:pms_fastapi.field_pms_payment_refund_line__currency_id
+msgid "The payment's currency."
+msgstr "La moneda del pago."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/checkin.py:0
-#, python-format
 msgid "The property has no document scanning service."
 msgstr "El hotel no tiene servicio de escaneo de documentos."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
 msgid ""
 "The provided composition could not be grouped into a single invoice "
 "(different currency or company)."
-msgstr "La composición indicada no se pudo agrupar en una sola factura (moneda o compañía distintas)."
+msgstr ""
+"La composición indicada no se pudo agrupar en una sola factura (moneda o "
+"compañía distintas)."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid ""
 "The provided sale lines could not be grouped into a single invoice "
 "(different currency or company)."
-msgstr "Las líneas de venta indicadas no se pudieron agrupar en una sola factura (moneda o compañía distintas)."
+msgstr ""
+"Las líneas de venta indicadas no se pudieron agrupar en una sola factura "
+"(moneda o compañía distintas)."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/utils.py:0
-#, python-format
 msgid "The record do not exist"
 msgstr "El registro no existe"
 
 #. module: pms_fastapi
 #. odoo-python
+#: code:addons/pms_fastapi/routers/customer_payment.py:0
+msgid "The refund date falls within a locked fiscal period."
+msgstr "La fecha de la devolución cae dentro de un periodo fiscal bloqueado."
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/customer_payment.py:0
+msgid ""
+"The requested amount %(requested)s exceeds the amount available to refund "
+"%(available)s of payment %(id)s."
+msgstr ""
+"El importe solicitado %(requested)s supera el importe disponible para "
+"devolver %(available)s del pago %(id)s."
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
+msgid "The requested language is not configured."
+msgstr "El idioma solicitado no está configurado."
+
+#. module: pms_fastapi
+#. odoo-python
 #: code:addons/pms_fastapi/routers/checkin.py:0
-#, python-format
 msgid "The responsible must be another guest of the same folio."
 msgstr "El responsable debe ser otro huésped del mismo folio."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/checkin.py:0
-#, python-format
 msgid "The signature is not valid base64."
 msgstr "La firma no es un base64 válido."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/checkin.py:0
-#, python-format
 msgid "The state is not valid for the residence country."
 msgstr "El estado o provincia no es válido para el país de residencia."
 
 #. module: pms_fastapi
+#: model:ir.model.constraint,message:pms_fastapi.constraint_pms_fastapi_mfa_challenge_unique_token
+msgid "The token must be unique!"
+msgstr "¡El token debe ser único!"
+
+#. module: pms_fastapi
 #. odoo-python
-#: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
-msgid ""
-"This invoice is validated. Deleting it will generate a refund that cancels "
-"it. Confirm by passing confirmRefund=true."
-msgstr "Esta factura está validada. Al eliminarla se generará un abono que la cancela. Confírmalo pasando confirmRefund=true."
+#: code:addons/pms_fastapi/routers/two_factor.py:0
+msgid "This account already asks for a code."
+msgstr "Esta cuenta ya pide un código."
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+msgid "This account cannot be used from here."
+msgstr "Esta cuenta no se puede usar desde aquí."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
-#, python-format
+msgid ""
+"This invoice is validated. Deleting it will generate a refund that cancels "
+"it. Confirm by passing confirmRefund=true."
+msgstr ""
+"Esta factura está validada. Al eliminarla se generará un abono que la "
+"cancela. Confírmalo pasando confirmRefund=true."
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/invoice.py:0
 msgid ""
 "This invoice is validated. Editing it will generate a refund and a new "
 "corrected invoice. Confirm by passing confirmRefund=true."
-msgstr "Esta factura está validada. Editarla generará un abono y una nueva factura rectificada. Confirme pasando confirmRefund=true."
+msgstr ""
+"Esta factura está validada. Editarla generará un abono y una nueva factura "
+"rectificada. Confirme pasando confirmRefund=true."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/payment.py:0
-#, python-format
 msgid ""
 "This payment is reconciled against a bank statement and cannot be modified."
-msgstr "Este pago está conciliado con un extracto bancario y no se puede modificar."
+msgstr ""
+"Este pago está conciliado con un extracto bancario y no se puede modificar."
+
+#. module: pms_fastapi
+#: model_terms:ir.ui.view,arch_db:pms_fastapi.res_users_view_form_inherit_pms_fastapi
+msgid ""
+"This user is used to PMS API's client (channel managers, precheckin apps, "
+"booking engines, etc.)"
+msgstr ""
+"Este usuario lo usa un cliente de la API del PMS (channel managers, apps de "
+"precheckin, motores de reservas, etc.)"
+
+#. module: pms_fastapi
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_mfa_challenge__token
+msgid "Token"
+msgstr "Token"
+
+#. module: pms_fastapi
+#: model:ir.model.fields,help:pms_fastapi.field_account_payment__pms_api_transaction_type
+msgid "Transaction type for PMS API"
+msgstr "Tipo de transacción para la API del PMS"
+
+#. module: pms_fastapi
+#: model:ir.model.fields,help:pms_fastapi.field_pms_payment_refund_line__is_reconciled
+msgid ""
+"True when the refund was reconciled against the original payment in the "
+"receivable account. False when the original payment was already reconciled "
+"and only a chatter note was left for administration."
+msgstr ""
+"Verdadero cuando la devolución se concilió con el pago original en la cuenta"
+" a cobrar. Falso cuando el pago original ya estaba conciliado y solo se dejó"
+" una nota en el chatter para administración."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/models/account_journal.py:0
-#, python-format
 msgid "Type"
 msgstr "Tipo"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/checkin.py:0
-#, python-format
 msgid "Unknown country"
 msgstr "País desconocido"
 
 #. module: pms_fastapi
 #. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+msgid "Unknown device"
+msgstr "Dispositivo desconocido"
+
+#. module: pms_fastapi
+#. odoo-python
 #: code:addons/pms_fastapi/routers/checkin.py:0
-#, python-format
 msgid "Unknown document type"
 msgstr "Tipo de documento desconocido"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/checkin.py:0
-#, python-format
 msgid "Unknown responsible"
 msgstr "Responsable desconocido"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/checkin.py:0
-#, python-format
 msgid "Unknown state"
 msgstr "Estado o provincia desconocido"
+
+#. module: pms_fastapi
+#: model:ir.model,name:pms_fastapi.model_res_users
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_mfa_challenge__user_id
+#: model:ir.model.fields,field_description:pms_fastapi.field_pms_fastapi_mfa_setup__user_id
+msgid "User"
+msgstr "Usuario"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/invoice.py:0
 #: code:addons/pms_fastapi/routers/payment.py:0
-#, python-format
 msgid "Validation error"
 msgstr "Error de validación"
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+msgid "Verification no longer possible"
+msgstr "Ya no es posible verificar"
 
 #. module: pms_fastapi
 #: model:ir.model.fields,field_description:pms_fastapi.field_res_partner__website_message_ids
@@ -1681,63 +2213,69 @@ msgstr "Asistente-Precheckin"
 
 #. module: pms_fastapi
 #. odoo-python
+#: code:addons/pms_fastapi/routers/two_factor.py:0
+msgid "Wrong password."
+msgstr "Contraseña incorrecta."
+
+#. module: pms_fastapi
+#. odoo-python
+#: code:addons/pms_fastapi/routers/login.py:0
+msgid "Wrong user or password."
+msgstr "Usuario o contraseña incorrectos."
+
+#. module: pms_fastapi
+#. odoo-python
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "You are not allowed to access some of the requested sale lines."
-msgstr "No tiene permiso para acceder a algunas de las líneas de venta solicitadas."
+msgstr ""
+"No tiene permiso para acceder a algunas de las líneas de venta solicitadas."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/schemas/base.py:0
-#, python-format
 msgid "You are not allowed to access these properties. %s"
 msgstr "No tiene permiso para acceder a estos hoteles. %s"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/schemas/base.py:0
-#: code:addons/pms_fastapi/schemas/base.py:0
-#, python-format
 msgid "You are not allowed to access this properties. %s"
 msgstr "No tiene permiso para acceder a estos hoteles. %s"
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/models/account_journal.py:0
-#, python-format
 msgid ""
 "You cannot change %(fields)s on journal '%(journal)s' because it has "
 "payments linked to its payment method lines. Changing these fields would "
 "orphan those lines and break payment traceability."
-msgstr "No puede cambiar %(fields)s en el diario '%(journal)s' porque tiene pagos vinculados a sus líneas de método de pago. Cambiar estos campos dejaría huérfanas esas líneas y rompería la trazabilidad de los pagos."
+msgstr ""
+"No puede cambiar %(fields)s en el diario '%(journal)s' porque tiene pagos "
+"vinculados a sus líneas de método de pago. Cambiar estos campos dejaría "
+"huérfanas esas líneas y rompería la trazabilidad de los pagos."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/contact.py:0
 #: code:addons/pms_fastapi/routers/contact_id_number.py:0
-#, python-format
 msgid "contact not found"
 msgstr "contacto no encontrado"
 
 #. module: pms_fastapi
 #. odoo-python
-#: code:addons/pms_fastapi/routers/checkin.py:0
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "folio not found"
 msgstr "folio no encontrado"
 
 #. module: pms_fastapi
 #. odoo-python
-#: code:addons/pms_fastapi/routers/payment.py:0
-#, python-format
+#: code:addons/pms_fastapi/routers/customer_payment.py:0
 msgid "folioId and invoiceId are mutually exclusive."
 msgstr "folioId e invoiceId son mutuamente excluyentes."
 
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/checkin.py:0
-#, python-format
 msgid "guest not found"
 msgstr "huésped no encontrado"
 
@@ -1749,34 +2287,16 @@ msgstr "Helper del endpoint de login"
 #. module: pms_fastapi
 #. odoo-python
 #: code:addons/pms_fastapi/routers/payment.py:0
-#, python-format
 msgid "payment"
 msgstr "pago"
 
 #. module: pms_fastapi
 #. odoo-python
-#: code:addons/pms_fastapi/routers/payment.py:0
-#, python-format
-msgid "paymentMethodId does not apply to an internal transfer."
-msgstr "paymentMethodId no aplica a una transferencia interna."
-
-#. module: pms_fastapi
-#. odoo-python
 #: code:addons/pms_fastapi/routers/pms_folio.py:0
-#, python-format
 msgid "sale line not found"
 msgstr "línea de venta no encontrada"
 
 #. module: pms_fastapi
-#. odoo-python
-#: code:addons/pms_fastapi/routers/payment.py:0
-#, python-format
-msgid "supplierPayment requires partnerId."
-msgstr "supplierPayment requiere partnerId."
-
-#. module: pms_fastapi
-#. odoo-python
-#: code:addons/pms_fastapi/routers/login.py:0
-#, python-format
-msgid "wrong user/pass"
-msgstr "usuario/contraseña incorrectos"
+#: model:ir.model,name:pms_fastapi.model_pms_fastapi_two_factor_endpoint
+msgid "two factor setup helper"
+msgstr "Helper de configuración del segundo factor"

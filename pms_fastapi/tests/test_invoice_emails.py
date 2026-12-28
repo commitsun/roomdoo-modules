@@ -12,9 +12,9 @@ from odoo.addons.pms_fastapi.tests.common import CommonTestPmsApi
 _RENDER_QWEB_PDF = (
     "odoo.addons.base.models.ir_actions_report.IrActionsReport._render_qweb_pdf"
 )
-_MAIL_SERVER = "odoo.addons.base.models.ir_mail_server.IrMailServer"
+_MAIL_SERVER = "odoo.addons.base.models.ir_mail_server.IrMail_Server"
 _SEND_EMAIL = f"{_MAIL_SERVER}.send_email"
-_CONNECT = f"{_MAIL_SERVER}.connect"
+_CONNECT = f"{_MAIL_SERVER}._connect__"
 _MAIL_MAIL_LOGGER = "odoo.addons.mail.models.mail_mail"
 
 
@@ -24,15 +24,10 @@ class TestInvoiceEmailsEndpoints(CommonTestPmsApi):
     def setUpClass(cls):
         super().setUpClass()
         company = cls.test_company
-        if not company.chart_template_id:
-            coa = cls.env.ref("l10n_generic_coa.configurable_chart_template", False)
-            if not coa:
-                coa = cls.env["account.chart.template"].search(
-                    [("visible", "=", True)], limit=1
-                )
-            if not coa:
-                cls.skipTest(cls, "No chart of accounts available.")
-            coa.try_loading(company=company, install_demo=False)
+        if not company.chart_template:
+            cls.env["account.chart.template"].try_loading(
+                "generic_coa", company=company, install_demo=False
+            )
         cls.env.user.write(
             {
                 "company_ids": [Command.link(company.id)],
@@ -51,10 +46,14 @@ class TestInvoiceEmailsEndpoints(CommonTestPmsApi):
 
     def setUp(self):
         super().setUp()
-        # Requests run in the test client's thread; like HttpCase, flag the
-        # registry so code outside the test thread knows it is under test.
-        self.registry.enter_test_mode(self.cr)
-        self.addCleanup(self.registry.leave_test_mode)
+        # Under test Odoo does not even try to send an email: it is let through
+        # to a mocked connection, so that the answers of the mail server can be
+        # played.
+        self.startPatcher(patch(f"{_MAIL_SERVER}._disable_send", return_value=False))
+        self.startPatcher(patch(_CONNECT))
+        self.startPatcher(
+            patch(_SEND_EMAIL, side_effect=lambda message, **kw: message["Message-Id"])
+        )
 
     def _create_invoice(self, move_type="out_invoice", amount=100.0):
         invoice = self.env["account.move"].create(

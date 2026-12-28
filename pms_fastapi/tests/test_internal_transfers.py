@@ -54,17 +54,19 @@ class TestInternalTransferEndpoints(CommonTestPmsApiPayment):
         self.assertNotIn("folio", body)
         self.assertNotIn("availableRefundAmount", body)
         transfer = self.env["account.payment"].browse(body["id"])
-        self.assertTrue(transfer.is_internal_transfer)
+        self.assertEqual(transfer.payment_type, "outbound")
         self.assertEqual(transfer.journal_id, self.journal_bank)
         self.assertEqual(transfer.payment_method_line_id, self.bank_outbound)
-        self.assertEqual(
-            transfer.paired_internal_transfer_payment_id.journal_id, self.journal_bank2
-        )
+        counterpart = transfer.paired_internal_transfer_payment_id
+        self.assertEqual(counterpart.payment_type, "inbound")
+        self.assertEqual(counterpart.journal_id, self.journal_bank2)
+        self.assertEqual(counterpart.paired_internal_transfer_payment_id, transfer)
+        self.assertTrue(self._transfer_lines_reconciled(transfer, counterpart))
 
     def test_create_honors_destination_method_line(self):
         """When the destination journal exposes more than one inbound method
         line, the counterpart ends up with the one sent in the payload (not the
-        default Odoo would pick)."""
+        default of the journal)."""
         # Add a second inbound line to the destination journal and select it.
         manual = self.bank2_inbound.payment_method_id
         extra_inbound = self.env["account.payment.method.line"].create(
@@ -84,7 +86,7 @@ class TestInternalTransferEndpoints(CommonTestPmsApiPayment):
         transfer = self.env["account.payment"].browse(body["id"])
         counterpart = transfer.paired_internal_transfer_payment_id
         self.assertEqual(counterpart.payment_method_line_id, extra_inbound)
-        self.assertEqual(counterpart.state, "posted")
+        self.assertEqual(counterpart.state, "in_process")
         self.assertTrue(self._transfer_lines_reconciled(transfer, counterpart))
 
     def test_create_same_journal_returns_422(self):
@@ -222,8 +224,8 @@ class TestInternalTransferEndpoints(CommonTestPmsApiPayment):
         for leg in (transfer, counterpart):
             self.assertEqual(leg.amount, 25000.0)
             self.assertEqual(leg.date, date(2026, 4, 10))
-            self.assertEqual(leg.ref, "cierre turno")
-            self.assertEqual(leg.state, "posted")
+            self.assertEqual(leg.memo, "cierre turno")
+            self.assertEqual(leg.state, "in_process")
         # Posting an already-paired transfer does not re-reconcile it, so the
         # helper must do it: check the pair really ended up reconciled again.
         self.assertTrue(self._transfer_lines_reconciled(transfer, counterpart))
@@ -265,7 +267,7 @@ class TestInternalTransferEndpoints(CommonTestPmsApiPayment):
         self.assertEqual(second.json()["amount"], 15000.0)
         for leg in (transfer, counterpart):
             self.assertEqual(leg.amount, 15000.0)
-            self.assertEqual(leg.state, "posted")
+            self.assertEqual(leg.state, "in_process")
         self.assertTrue(self._transfer_lines_reconciled(transfer, counterpart))
 
     def test_update_payment_method_is_not_expressible(self):
