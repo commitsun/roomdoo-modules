@@ -108,5 +108,4 @@
         parent="base.menu_administration"
         sequence="120"
     />
-
 </odoo>
