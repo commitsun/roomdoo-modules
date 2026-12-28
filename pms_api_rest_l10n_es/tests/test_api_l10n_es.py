@@ -1,20 +1,23 @@
 # Copyright 2026 Commit [Sun]
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-"""The Spanish data the REST API reports and stores, through the hooks that
-pms_api_rest leaves empty without a localization."""
+"""The Spanish data the legacy PMS API reports and stores, through the hooks
+that pms_fastapi_legacy leaves empty without a localization."""
 
 import datetime
 from unittest.mock import patch
 
 from odoo.tests import tagged
 
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
 from odoo.addons.pms.tests.common import TestPms
+from odoo.addons.pms_fastapi_legacy.schemas.pms_checkin_partner import (
+    PmsCheckinPartnerInfo,
+)
+from odoo.addons.pms_fastapi_legacy.schemas.pms_partner import PmsPartnerInfo
+from odoo.addons.pms_fastapi_legacy.tests.common import LegacySchemasMixin
 
 
 @tagged("post_install", "-at_install")
-class TestApiL10nEs(TestPms):
+class TestApiL10nEs(LegacySchemasMixin, TestPms):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -50,12 +53,8 @@ class TestApiL10nEs(TestPms):
         )
         cls.passport = cls.env.ref("pms_partner_identification.document_type_passport")
 
-    def _service(self, usage):
-        collection = _PseudoCollection("pms.services", self.env)
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
-        return work.component(usage=usage)
+    def _service(self, name):
+        return self.env[name]
 
     def _create_reservation(self):
         return self.env["pms.reservation"].create(
@@ -86,11 +85,11 @@ class TestApiL10nEs(TestPms):
 
         # The image URLs need an http request, which a test does not have.
         with patch(
-            "odoo.addons.pms_api_rest.services.pms_property_service."
+            "odoo.addons.pms_fastapi_legacy.services.pms_property_service."
             "url_image_pms_api_rest",
             return_value="",
         ):
-            properties = self._service("properties").get_properties()
+            properties = self._service("pms.property.service").get_properties()
         info = next(prop for prop in properties if prop.id == self.pms_property1.id)
         self.assertEqual(info.ineCategory, "3S (H)")
         self.assertTrue(info.canDownloadIneReport)
@@ -100,10 +99,25 @@ class TestApiL10nEs(TestPms):
         self.assertEqual(self.pms_property1._get_api_ine_category(), "")
         self.assertFalse(self.pms_property1._can_download_api_ine_report())
 
-    def test_ine_and_traveller_reports_are_api_endpoints(self):
-        service = self._service("properties")
-        for method in ("ine_report", "transactions_report"):
-            self.assertTrue(getattr(getattr(service, method), "original_routing", None))
+    def test_spanish_routes_are_served_by_the_legacy_api(self):
+        routes = {
+            (method, route.path)
+            for router in self.env["fastapi.endpoint"]._get_pms_legacy_api_routers()
+            for route in router.routes
+            for method in route.methods
+        }
+        authorization = (
+            "/reservations/{reservation_id:int}/checkin-partners/"
+            "{checkin_partner_id:int}/minors-authorization"
+        )
+        for route in (
+            ("GET", "/properties/ine-report"),
+            ("GET", "/properties/traveller-report"),
+            ("PUT", authorization.replace("/reservations/", "/reservations/p/")),
+            ("GET", authorization),
+            ("DELETE", authorization),
+        ):
+            self.assertIn(route, routes)
 
     # ---- contacts ----------------------------------------------------------
 
@@ -146,22 +160,20 @@ class TestApiL10nEs(TestPms):
             "aeat_identification",
             self.env["res.partner"]._get_api_vat_search_fields(),
         )
-        found = self._service("partners").get_partner_by_vat_number("P7654321")
+        found = self._service("pms.partner.service").get_partner_by_vat_number(
+            "P7654321"
+        )
         self.assertEqual(found.id, partner.id)
         self.assertEqual(found.vatDocumentType, "03")
 
     def test_document_other_than_vat_is_stored_as_aeat_identification(self):
-        service = self._service("partners")
-        info = self.env.datamodels["pms.partner.info"](
-            vatNumber="P1111111", vatDocumentType="03"
-        )
+        service = self._service("pms.partner.service")
+        info = PmsPartnerInfo(vatNumber="P1111111", vatDocumentType="03")
         self.assertEqual(
             service._get_partner_fiscal_document_vals(info),
             {"aeat_identification_type": "03", "aeat_identification": "P1111111"},
         )
-        info = self.env.datamodels["pms.partner.info"](
-            vatNumber="ESA12345674", vatDocumentType="02"
-        )
+        info = PmsPartnerInfo(vatNumber="ESA12345674", vatDocumentType="02")
         self.assertEqual(
             service._get_partner_fiscal_document_vals(info), {"vat": "ESA12345674"}
         )
@@ -191,8 +203,8 @@ class TestApiL10nEs(TestPms):
     def test_guest_support_number_is_reported_and_written(self):
         reservation = self._create_reservation()
         checkin_partner = reservation.checkin_partner_ids[0]
-        service = self._service("reservations")
-        info = self.env.datamodels["pms.checkin.partner.info"](
+        service = self._service("pms.reservation.service")
+        info = PmsCheckinPartnerInfo(
             firstname="Ana", lastname="Pérez", documentSupportNumber="SUP002"
         )
         vals = service.mapping_checkin_partner_values(info)

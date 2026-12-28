@@ -370,11 +370,11 @@ ul.auto-toc {
 !! source digest: sha256:33786e4e05bd2ec174350a153d50b201d4e401ad64113fb50b9fa1b5ed32fc9f
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
 <p><a class="reference external image-reference" href="https://odoo-community.org/page/development-status"><img alt="Beta" src="https://img.shields.io/badge/maturity-Beta-yellow.png" /></a> <a class="reference external image-reference" href="http://www.gnu.org/licenses/agpl-3.0-standalone.html"><img alt="License: AGPL-3" src="https://img.shields.io/badge/license-AGPL--3-blue.png" /></a> <a class="reference external image-reference" href="https://github.com/commitsun/roomdoo-modules/tree/19.0/pms_api_rest_l10n_es"><img alt="commitsun/roomdoo-modules" src="https://img.shields.io/badge/github-commitsun%2Froomdoo--modules-lightgray.png?logo=github" /></a></p>
-<p>Spanish data in the PMS REST API (<tt class="docutils literal">pms_api_rest</tt>).</p>
-<p><tt class="docutils literal">pms_api_rest</tt> does not depend on the Spanish localization: it reports
-and accepts the data of the Spanish guest registration and tax documents
-through hooks that do nothing on their own. This module fills them when
-the Spanish localization (<tt class="docutils literal">pms_l10n_es</tt>, which brings
+<p>Spanish data in the legacy PMS API (<tt class="docutils literal">pms_fastapi_legacy</tt>).</p>
+<p><tt class="docutils literal">pms_fastapi_legacy</tt> does not depend on the Spanish localization: it
+reports and accepts the data of the Spanish guest registration and tax
+documents through hooks that do nothing on their own. This module fills
+them when the Spanish localization (<tt class="docutils literal">pms_l10n_es</tt>, which brings
 <tt class="docutils literal">l10n_es_aeat</tt>) is installed, and it is installed automatically with
 it:</p>
 <ul class="simple">

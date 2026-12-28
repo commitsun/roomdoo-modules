@@ -22,12 +22,12 @@ API REST PMS - Spain
 
 |badge1| |badge2| |badge3|
 
-Spanish data in the PMS REST API (``pms_api_rest``).
+Spanish data in the legacy PMS API (``pms_fastapi_legacy``).
 
-``pms_api_rest`` does not depend on the Spanish localization: it reports
-and accepts the data of the Spanish guest registration and tax documents
-through hooks that do nothing on their own. This module fills them when
-the Spanish localization (``pms_l10n_es``, which brings
+``pms_fastapi_legacy`` does not depend on the Spanish localization: it
+reports and accepts the data of the Spanish guest registration and tax
+documents through hooks that do nothing on their own. This module fills
+them when the Spanish localization (``pms_l10n_es``, which brings
 ``l10n_es_aeat``) is installed, and it is installed automatically with
 it:
 

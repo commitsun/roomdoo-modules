@@ -4,47 +4,108 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 14:52+0000\n"
+"PO-Revision-Date: 2026-12-28 14:52+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"Plural-Forms: \n"
 
 #. module: pms_api_rest_l10n_es
 #. odoo-python
 #: code:addons/pms_api_rest_l10n_es/services/pms_reservation_service.py:0
-#, python-format
 msgid "Checkin partner not found"
 msgstr "No se ha encontrado el huésped"
 
 #. module: pms_api_rest_l10n_es
+#: model:ir.model,name:pms_api_rest_l10n_es.model_res_partner
+msgid "Contact"
+msgstr "Contacto"
+
+#. module: pms_api_rest_l10n_es
+#: model:ir.model.fields,field_description:pms_api_rest_l10n_es.field_fastapi_endpoint__display_name
+#: model:ir.model.fields,field_description:pms_api_rest_l10n_es.field_pms_checkin_partner__display_name
+#: model:ir.model.fields,field_description:pms_api_rest_l10n_es.field_pms_partner_service__display_name
+#: model:ir.model.fields,field_description:pms_api_rest_l10n_es.field_pms_property__display_name
+#: model:ir.model.fields,field_description:pms_api_rest_l10n_es.field_pms_property_service__display_name
+#: model:ir.model.fields,field_description:pms_api_rest_l10n_es.field_pms_reservation_service__display_name
+#: model:ir.model.fields,field_description:pms_api_rest_l10n_es.field_res_partner__display_name
+#: model:ir.model.fields,field_description:pms_api_rest_l10n_es.field_res_partner_id_number__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: pms_api_rest_l10n_es
+#: model:ir.model,name:pms_api_rest_l10n_es.model_fastapi_endpoint
+msgid "FastAPI Endpoint"
+msgstr "Endpoint FastAPI"
+
+#. module: pms_api_rest_l10n_es
+#: model:ir.model.fields,field_description:pms_api_rest_l10n_es.field_fastapi_endpoint__id
+#: model:ir.model.fields,field_description:pms_api_rest_l10n_es.field_pms_checkin_partner__id
+#: model:ir.model.fields,field_description:pms_api_rest_l10n_es.field_pms_partner_service__id
+#: model:ir.model.fields,field_description:pms_api_rest_l10n_es.field_pms_property__id
+#: model:ir.model.fields,field_description:pms_api_rest_l10n_es.field_pms_property_service__id
+#: model:ir.model.fields,field_description:pms_api_rest_l10n_es.field_pms_reservation_service__id
+#: model:ir.model.fields,field_description:pms_api_rest_l10n_es.field_res_partner__id
+#: model:ir.model.fields,field_description:pms_api_rest_l10n_es.field_res_partner_id_number__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pms_api_rest_l10n_es
+#: model:ir.model,name:pms_api_rest_l10n_es.model_pms_partner_service
+msgid "Legacy PMS API service: partners"
+msgstr ""
+
+#. module: pms_api_rest_l10n_es
+#: model:ir.model,name:pms_api_rest_l10n_es.model_pms_property_service
+msgid "Legacy PMS API service: properties"
+msgstr ""
+
+#. module: pms_api_rest_l10n_es
+#: model:ir.model,name:pms_api_rest_l10n_es.model_pms_reservation_service
+msgid "Legacy PMS API service: reservations"
+msgstr ""
+
+#. module: pms_api_rest_l10n_es
+#: model:ir.model,name:pms_api_rest_l10n_es.model_pms_checkin_partner
+msgid "Partner Checkins"
+msgstr "Checkins del Cliente"
+
+#. module: pms_api_rest_l10n_es
+#: model:ir.model,name:pms_api_rest_l10n_es.model_res_partner_id_number
+msgid "Partner ID Number"
+msgstr "Número de identificación del contacto"
+
+#. module: pms_api_rest_l10n_es
+#: model:ir.model,name:pms_api_rest_l10n_es.model_pms_property
+msgid "Property"
+msgstr "Hotel"
+
+#. module: pms_api_rest_l10n_es
 #. odoo-python
 #: code:addons/pms_api_rest_l10n_es/services/pms_reservation_service.py:0
-#, python-format
 msgid "The authorization must be uploaded in the 'file' part"
 msgstr "La autorización tiene que subirse en la parte 'file'"
 
 #. module: pms_api_rest_l10n_es
 #. odoo-python
 #: code:addons/pms_api_rest_l10n_es/services/pms_reservation_service.py:0
-#, python-format
 msgid "The uploaded authorization is empty"
 msgstr "La autorización subida está vacía"
 
 #. module: pms_api_rest_l10n_es
 #. odoo-python
 #: code:addons/pms_api_rest_l10n_es/services/pms_reservation_service.py:0
-#, python-format
 msgid "The uploaded authorization is larger than %s MB"
 msgstr "La autorización subida ocupa más de %s MB"
 
 #. module: pms_api_rest_l10n_es
 #. odoo-python
 #: code:addons/pms_api_rest_l10n_es/services/pms_reservation_service.py:0
-#, python-format
 msgid "There is no authorization stored"
 msgstr "No hay ninguna autorización guardada"

@@ -2,22 +2,90 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import base64
 
-from odoo import _
-from odoo.exceptions import MissingError, ValidationError
-from odoo.http import content_disposition, request
+from fastapi import Request, Response
+from starlette.datastructures import UploadFile
 
-from odoo.addons.base_rest import restapi
-from odoo.addons.component.core import Component
-from odoo.addons.pms_api_rest.pms_api_rest_utils import pms_api_check_access
+from odoo import _, api, models
+from odoo.exceptions import MissingError, ValidationError
+from odoo.http import content_disposition
+
+from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
+from odoo.addons.pms_fastapi_legacy.pms_api_rest_utils import pms_api_check_access
+from odoo.addons.pms_fastapi_legacy.router import legacy_route
+
+from ..router import l10n_es_router
 
 # Cap for the guardian authorization upload. Generous for a scanned document,
 # small enough that a mistaken upload does not fill the filestore.
 MAX_MINORS_AUTHORIZATION_SIZE = 10 * 1024 * 1024
 
+SERVICE = "pms.reservation.service"
 
-class PmsReservationService(Component):
+
+# The upload has a path of its own, under /p/, unlike the download and the
+# removal: the routing this API had answered a cors preflight with the methods
+# of a single route, so on a shared path the browser would have been told that
+# only DELETE was allowed. Its clients call it there.
+@legacy_route(
+    "PUT",
+    [
+        "/reservations/p/{reservation_id:int}/checkin-partners/"
+        "{checkin_partner_id:int}/minors-authorization"
+    ],
+    router=l10n_es_router,
+)
+async def upload_minors_authorization(
+    env: AuthenticatedEnv,
+    request: Request,
+    reservation_id: int,
+    checkin_partner_id: int,
+):
+    async with request.form() as form:
+        upload = form.get("file")
+        file = (
+            (await upload.read(), upload.filename)
+            if isinstance(upload, UploadFile)
+            else None
+        )
+    return env[SERVICE].upload_minors_authorization(
+        reservation_id, checkin_partner_id, file
+    )
+
+
+@legacy_route(
+    "GET",
+    [
+        "/reservations/{reservation_id:int}/checkin-partners/"
+        "{checkin_partner_id:int}/minors-authorization"
+    ],
+    router=l10n_es_router,
+)
+async def download_minors_authorization(
+    env: AuthenticatedEnv, reservation_id: int, checkin_partner_id: int
+):
+    return env[SERVICE].download_minors_authorization(
+        reservation_id, checkin_partner_id
+    )
+
+
+@legacy_route(
+    "DELETE",
+    [
+        "/reservations/{reservation_id:int}/checkin-partners/"
+        "{checkin_partner_id:int}/minors-authorization"
+    ],
+    router=l10n_es_router,
+)
+async def delete_minors_authorization(
+    env: AuthenticatedEnv, reservation_id: int, checkin_partner_id: int
+):
+    return env[SERVICE].delete_minors_authorization(reservation_id, checkin_partner_id)
+
+
+class PmsReservationService(models.AbstractModel):
     _inherit = "pms.reservation.service"
 
+    @api.private
     def mapping_checkin_partner_values(
         self, pms_checkin_partner_info, partner_id=False
     ):
@@ -74,8 +142,10 @@ class PmsReservationService(Component):
             raise ValidationError(_("The uploaded authorization is empty"))
         if len(content) > MAX_MINORS_AUTHORIZATION_SIZE:
             raise ValidationError(
-                _("The uploaded authorization is larger than %s MB")
-                % (MAX_MINORS_AUTHORIZATION_SIZE // (1024 * 1024))
+                _(
+                    "The uploaded authorization is larger than %s MB",
+                    MAX_MINORS_AUTHORIZATION_SIZE // (1024 * 1024),
+                )
             )
         checkin_partner.folio_id.write(
             {
@@ -93,32 +163,14 @@ class PmsReservationService(Component):
             folio.ses_minors_authorization_filename or "authorization",
         )
 
-    # The upload has a path of its own, unlike the download and the removal
-    # below, because a cors preflight only advertises the methods of the single
-    # route it matches, and every http method is a route of its own here. On a
-    # shared path the browser would be told that only DELETE is allowed and
-    # would block the upload. GET needs no such permission, being safelisted.
-    @restapi.method(
-        [
-            (
-                [
-                    "/p/<int:reservation_id>/checkin-partners/"
-                    "<int:checkin_partner_id>/minors-authorization",
-                ],
-                "PUT",
-            )
-        ],
-        auth="jwt_api_pms",
-    )
-    def upload_minors_authorization(self, reservation_id, checkin_partner_id):
+    @api.private
+    def upload_minors_authorization(self, reservation_id, checkin_partner_id, file):
         """Store the guardian authorization of the unaccompanied minors.
 
         The document is uploaded as ``multipart/form-data`` under the ``file``
         part, so a scanned document does not pay the base64 overhead of the
-        datamodel fields. It is read straight from the request because
-        ``restapi.MultipartFormData`` cannot be used: the base_rest dispatcher
-        leaves the uploaded files out of ``request.params``, so declaring the
-        parts would never reach them.
+        schema fields. ``file`` is the content and the name of that part, or
+        ``None`` when the request has no such file.
 
         There is a single authorization per folio, whichever of its guests it is
         uploaded through.
@@ -126,61 +178,35 @@ class PmsReservationService(Component):
         checkin_partner = self._get_reservation_checkin_partner(
             reservation_id, checkin_partner_id
         )
-        upload = request.httprequest.files.get("file")
-        if not upload:
+        if not file:
             raise ValidationError(
                 _("The authorization must be uploaded in the 'file' part")
             )
-        self._store_minors_authorization(
-            checkin_partner, upload.read(), upload.filename
-        )
+        content, filename = file
+        self._store_minors_authorization(checkin_partner, content, filename)
         return checkin_partner.id
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:reservation_id>/checkin-partners/"
-                    "<int:checkin_partner_id>/minors-authorization",
-                ],
-                "GET",
-            )
-        ],
-        auth="jwt_api_pms",
-        output_param=restapi.BinaryData(),
-    )
+    @api.private
     def download_minors_authorization(self, reservation_id, checkin_partner_id):
         """Download the stored guardian authorization of the unaccompanied minors."""
         checkin_partner = self._get_reservation_checkin_partner(
             reservation_id, checkin_partner_id
         )
         content, filename = self._read_minors_authorization(checkin_partner)
-        return request.make_response(
+        return Response(
             content,
-            headers=[
-                # Served as an opaque download and never inline: the file comes
-                # from whatever the establishment scanned, and letting the
-                # browser render it would turn an HTML or SVG upload into a
-                # script running on the API origin.
-                ("Content-Type", "application/octet-stream"),
-                ("X-Content-Type-Options", "nosniff"),
-                ("Content-Disposition", content_disposition(filename)),
-                ("Content-Length", len(content)),
-            ],
+            # Served as an opaque download and never inline: the file comes
+            # from whatever the establishment scanned, and letting the browser
+            # render it would turn an HTML or SVG upload into a script running
+            # on the API origin.
+            media_type="application/octet-stream",
+            headers={
+                "X-Content-Type-Options": "nosniff",
+                "Content-Disposition": content_disposition(filename),
+            },
         )
 
-    @restapi.method(
-        [
-            (
-                [
-                    "/<int:reservation_id>/checkin-partners/"
-                    "<int:checkin_partner_id>/minors-authorization",
-                ],
-                "DELETE",
-            )
-        ],
-        auth="jwt_api_pms",
-    )
+    @api.private
     def delete_minors_authorization(self, reservation_id, checkin_partner_id):
         """Remove the stored guardian authorization of the unaccompanied minors."""
         checkin_partner = self._get_reservation_checkin_partner(

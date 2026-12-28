@@ -1,9 +1,9 @@
 # Copyright 2026 Commit [Sun]
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from odoo.addons.component.core import Component
+from odoo import models
 
 
-class PmsPartnerService(Component):
+class PmsPartnerService(models.AbstractModel):
     _inherit = "pms.partner.service"
 
     def _get_partner_fiscal_document_vals(self, pms_partner_info):

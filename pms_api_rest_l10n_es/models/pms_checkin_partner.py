@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 from odoo import models
 
-from odoo.addons.pms_api_rest.services.pms_reservation_service import (
+from odoo.addons.pms_fastapi_legacy.services.pms_reservation_service import (
     find_opposite_relationship,
 )
 

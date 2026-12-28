@@ -18,24 +18,22 @@ These tests cover the API side of that mapping:
 
 import base64
 import datetime
-import io
-from types import SimpleNamespace
-from unittest.mock import patch
-
-from werkzeug.datastructures import FileStorage
 
 from odoo.exceptions import MissingError, ValidationError
 from odoo.tests import tagged
 
-from odoo.addons.base_rest.controllers.main import _PseudoCollection
-from odoo.addons.component.core import WorkContext
 from odoo.addons.pms.tests.common import TestPms
+from odoo.addons.pms_fastapi_legacy.schemas.pms_checkin_partner import (
+    PmsCheckinPartnerInfo,
+    PmsCheckinPartnerInfoOutput,
+)
+from odoo.addons.pms_fastapi_legacy.tests.common import LegacySchemasMixin
 
 from ..services.pms_reservation_service import MAX_MINORS_AUTHORIZATION_SIZE
 
 
 @tagged("post_install", "-at_install")
-class TestSesUnaccompaniedMinors(TestPms):
+class TestSesUnaccompaniedMinors(LegacySchemasMixin, TestPms):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -76,14 +74,10 @@ class TestSesUnaccompaniedMinors(TestPms):
     # ---- fixtures ----------------------------------------------------------
 
     def _service(self):
-        collection = _PseudoCollection("pms.services", self.env)
-        work = WorkContext(
-            model_name="rest.service.registration", collection=collection
-        )
-        return work.component(usage="reservations")
+        return self.env["pms.reservation.service"]
 
     def _checkin_partner_info(self, **values):
-        return self.env.datamodels["pms.checkin.partner.info"](**values)
+        return PmsCheckinPartnerInfo(**values)
 
     def _create_reservation(self, adults=1, folio=None):
         values = {
@@ -123,22 +117,12 @@ class TestSesUnaccompaniedMinors(TestPms):
         )
         return checkin_partner
 
-    def _upload(self, reservation, checkin_partner, files):
-        """Call the upload endpoint with the given multipart parts.
-
-        The request is faked because the uploaded parts do not travel in the
-        datamodel: base_rest keeps them out of ``request.params``, so the
-        endpoint reads them from the request itself.
-        """
-        # ``new`` is given so mock does not inspect the original: ``request`` is
-        # a proxy that raises as soon as it is touched with no request bound.
-        with patch(
-            "odoo.addons.pms_api_rest_l10n_es.services.pms_reservation_service.request",
-            new=SimpleNamespace(httprequest=SimpleNamespace(files=files)),
-        ):
-            return self._service().upload_minors_authorization(
-                reservation.id, checkin_partner.id
-            )
+    def _upload(self, reservation, checkin_partner, file):
+        """Call the upload with the content and name of the ``file`` part,
+        which the route reads from the multipart request."""
+        return self._service().upload_minors_authorization(
+            reservation.id, checkin_partner.id, file
+        )
 
     # ---- the declaration ---------------------------------------------------
 
@@ -245,17 +229,17 @@ class TestSesUnaccompaniedMinors(TestPms):
         self.assertTrue(reservation.folio_id.ses_unaccompanied_minors)
 
     def test_read_only_data_is_not_part_of_the_write_contract(self):
-        """The guest endpoints share a datamodel, and base_rest builds the same
-        schema for the request and the response, so what is only reported must
-        stay out of the one the write endpoints declare.
+        """The guest endpoints share a schema, used for the request and the
+        response alike, so what is only reported must stay out of the one the
+        write endpoints declare.
         """
-        written = self.env.datamodels["pms.checkin.partner.info"].get_schema()
-        reported = self.env.datamodels["pms.checkin.partner.info.output"].get_schema()
+        written = PmsCheckinPartnerInfo.model_fields
+        reported = PmsCheckinPartnerInfoOutput.model_fields
 
         for name in ("allGuestsMinors", "minorsAuthorizationFilename"):
-            self.assertNotIn(name, written.fields)
-            self.assertIn(name, reported.fields)
-        self.assertIn("unaccompaniedMinors", written.fields)
+            self.assertNotIn(name, written)
+            self.assertIn(name, reported)
+        self.assertIn("unaccompaniedMinors", written)
 
     # ---- the guardian authorization ----------------------------------------
 
@@ -298,13 +282,14 @@ class TestSesUnaccompaniedMinors(TestPms):
             "authorization.pdf",
         )
 
-    def test_authorization_is_uploaded_as_a_multipart_file(self):
+    def test_uploaded_file_is_stored_on_the_folio(self):
         reservation = self._create_reservation()
-        upload = FileStorage(
-            stream=io.BytesIO(b"scanned pdf"), filename="authorization.pdf"
-        )
 
-        self._upload(reservation, reservation.checkin_partner_ids[0], {"file": upload})
+        self._upload(
+            reservation,
+            reservation.checkin_partner_ids[0],
+            (b"scanned pdf", "authorization.pdf"),
+        )
 
         self.assertEqual(
             base64.b64decode(reservation.folio_id.ses_minors_authorization),
@@ -318,7 +303,7 @@ class TestSesUnaccompaniedMinors(TestPms):
     def test_upload_without_the_file_part_is_rejected(self):
         reservation = self._create_reservation()
         with self.assertRaisesRegex(ValidationError, "file"):
-            self._upload(reservation, reservation.checkin_partner_ids[0], {})
+            self._upload(reservation, reservation.checkin_partner_ids[0], None)
 
     def test_a_guest_of_another_reservation_is_not_found(self):
         reservation = self._create_reservation()
