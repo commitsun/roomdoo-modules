@@ -28,6 +28,11 @@ class InvoiceSummary(invoice.InvoiceSummary, extends=True):
     @classmethod
     def from_account_move(cls, account_move):
         res = super().from_account_move(account_move)
+        # On a multi-database server the extendable classes can be shared by
+        # every database of the process, so this extension also runs where
+        # VERI*FACTU is not installed. There it must change nothing.
+        if "verifactu_enabled" not in account_move._fields:
+            return res
         if account_move.verifactu_enabled and account_move.aeat_state:
             camel_value = AEAT_STATE_TO_API.get(account_move.aeat_state)
             if camel_value:
