@@ -3,7 +3,7 @@
 
 {
     "name": "PMS FastAPI VERI*FACTU",
-    "version": "16.0.1.0.0",
+    "version": "19.0.1.0.0",
     "summary": "Add VERI*FACTU state in invoice endpoints",
     "category": "Generic Modules/Property Management System",
     "author": "Commit [Sun], Odoo Community Association (OCA)",
