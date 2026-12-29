@@ -369,19 +369,21 @@ ul.auto-toc {
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !! source digest: sha256:eb41f9555fc712b0fbd1094c845bba068c6107610e96c04cc3b133613d02fd8c
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
-<p><a class="reference external image-reference" href="https://odoo-community.org/page/development-status"><img alt="Beta" src="https://img.shields.io/badge/maturity-Beta-yellow.png" /></a> <a class="reference external image-reference" href="http://www.gnu.org/licenses/agpl-3.0-standalone.html"><img alt="License: AGPL-3" src="https://img.shields.io/badge/license-AGPL--3-blue.png" /></a> <a class="reference external image-reference" href="https://github.com/commitsun/roomdoo-modules/tree/16.0/roomdoo_host_link"><img alt="commitsun/roomdoo-modules" src="https://img.shields.io/badge/github-commitsun%2Froomdoo--modules-lightgray.png?logo=github" /></a></p>
+<p><a class="reference external image-reference" href="https://odoo-community.org/page/development-status"><img alt="Beta" src="https://img.shields.io/badge/maturity-Beta-yellow.png" /></a> <a class="reference external image-reference" href="http://www.gnu.org/licenses/agpl-3.0-standalone.html"><img alt="License: AGPL-3" src="https://img.shields.io/badge/license-AGPL--3-blue.png" /></a> <a class="reference external image-reference" href="https://github.com/commitsun/roomdoo-modules/tree/19.0/roomdoo_host_link"><img alt="commitsun/roomdoo-modules" src="https://img.shields.io/badge/github-commitsun%2Froomdoo--modules-lightgray.png?logo=github" /></a></p>
 <p>Keeps the Roomdoo host registry of this instance current, in real time.</p>
-<p>The instance tells host, as it happens, when hotels are created, changed or
-deleted, when internal users change, when feature flags change and when the
-versions of its main modules change after a deploy. Every hour it also sends
-how it is used: number of hotels, last reservation, last price change and last
-login (the technical user’s own logins are not counted).</p>
-<p>Events are queued with <tt class="docutils literal">queue_job</tt>, so a slow or absent host never blocks
-anyone working in the PMS; they are retried while host is unreachable, carry a
-unique id and are signed with a secret that belongs to this instance.</p>
-<p>The module also provides the technical user Roomdoo operates the instance
-with (it adopts it if it already exists), and the group that lets it switch
-feature flags on behalf of host.</p>
+<p>The instance tells host, as it happens, when hotels are created, changed
+or deleted, when internal users change, when feature flags change and
+when the versions of its main modules change after a deploy. Every hour
+it also sends how it is used: number of hotels, last reservation, last
+price change and last login (the technical user’s own logins are not
+counted).</p>
+<p>Events are queued with <tt class="docutils literal">queue_job</tt>, so a slow or absent host never
+blocks anyone working in the PMS; they are retried while host is
+unreachable, carry a unique id and are signed with a secret that belongs
+to this instance.</p>
+<p>The module also provides the technical user Roomdoo operates the
+instance with (it adopts it if it already exists), and the group that
+lets it switch feature flags on behalf of host.</p>
 <p><strong>Table of contents</strong></p>
 <div class="contents local topic" id="contents">
 <ul class="simple">
@@ -404,14 +406,15 @@ Parameters):</p>
 <li><tt class="docutils literal">roomdoo_host_link.secret</tt>: the secret host keeps for this instance.</li>
 <li><tt class="docutils literal">roomdoo_host_link.instance</tt>: the code of this instance in host.</li>
 </ul>
-<p>Without all three, the module does nothing, so it can be installed anywhere.</p>
+<p>Without all three, the module does nothing, so it can be installed
+anywhere.</p>
 </div>
 <div class="section" id="bug-tracker">
 <h1><a class="toc-backref" href="#toc-entry-2">Bug Tracker</a></h1>
 <p>Bugs are tracked on <a class="reference external" href="https://github.com/commitsun/roomdoo-modules/issues">GitHub Issues</a>.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us to smash it by providing a detailed and welcomed
-<a class="reference external" href="https://github.com/commitsun/roomdoo-modules/issues/new?body=module:%20roomdoo_host_link%0Aversion:%2016.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**">feedback</a>.</p>
+<a class="reference external" href="https://github.com/commitsun/roomdoo-modules/issues/new?body=module:%20roomdoo_host_link%0Aversion:%2019.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**">feedback</a>.</p>
 <p>Do not contact contributors directly about support or help with technical issues.</p>
 </div>
 <div class="section" id="credits">
@@ -433,7 +436,7 @@ If you spotted it first, help us to smash it by providing a detailed and welcome
 </div>
 <div class="section" id="maintainers">
 <h2><a class="toc-backref" href="#toc-entry-6">Maintainers</a></h2>
-<p>This module is part of the <a class="reference external" href="https://github.com/commitsun/roomdoo-modules/tree/16.0/roomdoo_host_link">commitsun/roomdoo-modules</a> project on GitHub.</p>
+<p>This module is part of the <a class="reference external" href="https://github.com/commitsun/roomdoo-modules/tree/19.0/roomdoo_host_link">commitsun/roomdoo-modules</a> project on GitHub.</p>
 <p>You are welcome to contribute.</p>
 </div>
 </div>
