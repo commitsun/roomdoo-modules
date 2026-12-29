@@ -5,8 +5,8 @@ from odoo.addons.pms_fastapi.tests.common import CommonTestPmsApi
 
 class TestContactIdNumberSupportNumber(CommonTestPmsApi):
     """The support number of Spanish identity documents, in the contact id
-    numbers endpoints. pms_fastapi keeps it in its contract and the Spanish
-    localization of the API (pms_api_rest_l10n_es) stores it."""
+    numbers endpoints. pms_fastapi keeps it in its contract and this module
+    stores it."""
 
     @classmethod
     def setUpClass(cls) -> None:

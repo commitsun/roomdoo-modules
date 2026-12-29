@@ -151,12 +151,14 @@ class TestInvoiceContactValidationL10nEsPortalUser(TestInvoiceContactValidationL
     must not depend on the caller's permissions (it raised AccessError, a 403).
     """
 
+    allow_inherited_tests_method = True
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         cls.test_user.write(
             {
-                "groups_id": [(6, 0, [cls.env.ref("base.group_portal").id])],
+                "group_ids": [(6, 0, [cls.env.ref("base.group_portal").id])],
                 "pms_api_user_role": "receptionist",
             }
         )

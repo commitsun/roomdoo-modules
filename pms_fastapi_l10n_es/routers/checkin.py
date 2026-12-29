@@ -1,4 +1,4 @@
-from odoo import _, models
+from odoo import models
 
 
 def find_opposite_relationship(relationship_code):
@@ -73,8 +73,8 @@ class PmsApiCheckinRouterHelper(models.AbstractModel):
                 self._raise_problem(
                     422,
                     "/errors/unknown-relationship",
-                    _("Unknown relationship"),
-                    _("The relationship code is not valid."),
+                    self.env._("Unknown relationship"),
+                    self.env._("The relationship code is not valid."),
                     field="relationship",
                 )
             # Stored from the guest's own perspective.
