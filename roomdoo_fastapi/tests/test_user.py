@@ -23,6 +23,7 @@ class CommonTestAuth(CommonTestPmsApi, MockEmail):
     def test_reset_password_mail(self):
         with self._create_test_client() as test_client:
             self.test_user.password = "a_different_password"
+            self.test_user.company_id.email = "hotel@example.org"
             payload = {"email": self.test_user.email}
             with self.mock_mail_gateway():
                 response = test_client.post("/send-mail-reset-password", json=payload)
