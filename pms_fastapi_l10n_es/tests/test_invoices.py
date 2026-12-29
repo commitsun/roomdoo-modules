@@ -142,6 +142,36 @@ class TestInvoiceContactValidationL10nEs(CommonTestPmsApi):
             {"/errors/missing-fiscal-id", "/errors/invalid-id-type-for-country"},
         )
 
+    def test_errors_are_in_the_language_of_the_request(self):
+        self.env["res.lang"]._activate_lang("es_ES")
+        partner = self.env["res.partner"].create(
+            {
+                "firstname": "Pass",
+                "lastname": "Lang",
+                "aeat_identification_type": "03",
+            }
+        )
+        self._add_passport_id_number(partner, self.country_es, "ES-PASS-003")
+        helper = self.env["pms_api_invoice.invoice_router.helper"]
+        expected = {
+            "en_US": {
+                "The contact has no fiscal identification number configured.",
+                "A Spanish citizen cannot be invoiced with a passport number.",
+            },
+            "es_ES": {
+                "El contacto no tiene configurado un número de identificación fiscal.",
+                "No se puede emitir factura a un ciudadano español con número"
+                " de pasaporte.",
+            },
+        }
+        for lang, details in expected.items():
+            errors = (
+                helper.with_context(lang=lang)
+                .new()
+                ._check_fiscal_id(partner, self.test_property)
+            )
+            self.assertEqual({error["detail"] for error in errors}, details, lang)
+
 
 class TestInvoiceContactValidationL10nEsPortalUser(TestInvoiceContactValidationL10nEs):
     """Same Spanish invoicing rules when the caller is a hotel receptionist.

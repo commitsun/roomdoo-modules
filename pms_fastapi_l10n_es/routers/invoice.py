@@ -25,10 +25,9 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             errors.append(
                 {
                     "type": "/errors/missing-fiscal-id",
-                    "title": "Missing fiscal identification number",
-                    "detail": (
-                        "El contacto no tiene número de identificación"
-                        " fiscal configurado."
+                    "title": self.env._("Missing fiscal identification number"),
+                    "detail": self.env._(
+                        "The contact has no fiscal identification number configured."
                     ),
                 }
             )
@@ -39,10 +38,9 @@ class PmsApiInvoiceRouterHelper(models.AbstractModel):
             errors.append(
                 {
                     "type": "/errors/invalid-id-type-for-country",
-                    "title": "Invalid identification type for country",
-                    "detail": (
-                        "No se puede emitir factura a un ciudadano español"
-                        " con número de pasaporte."
+                    "title": self.env._("Invalid identification type for country"),
+                    "detail": self.env._(
+                        "A Spanish citizen cannot be invoiced with a passport number."
                     ),
                 }
             )

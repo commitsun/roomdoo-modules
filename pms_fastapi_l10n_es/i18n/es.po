@@ -4,20 +4,65 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-29 10:09+0000\n"
+"PO-Revision-Date: 2026-12-29 10:09+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Plural-Forms: \n"
+
+#. module: pms_fastapi_l10n_es
+#. odoo-python
+#: code:addons/pms_fastapi_l10n_es/routers/invoice.py:0
+msgid "A Spanish citizen cannot be invoiced with a passport number."
+msgstr ""
+"No se puede emitir factura a un ciudadano español con número de pasaporte."
 
 #. module: pms_fastapi_l10n_es
 #: model:ir.model,name:pms_fastapi_l10n_es.model_res_partner
 msgid "Contact"
 msgstr "Contacto"
+
+#. module: pms_fastapi_l10n_es
+#: model:ir.model.fields,field_description:pms_fastapi_l10n_es.field_pms_api_checkin_checkin_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_l10n_es.field_pms_api_contact_contact_fiscal_document_type_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_l10n_es.field_pms_api_contact_contact_id_number_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_l10n_es.field_pms_api_contact_contact_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_l10n_es.field_pms_api_folio_folio_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_l10n_es.field_pms_api_invoice_invoice_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_l10n_es.field_res_partner__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_l10n_es.field_res_partner_id_number__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: pms_fastapi_l10n_es
+#: model:ir.model.fields,field_description:pms_fastapi_l10n_es.field_pms_api_checkin_checkin_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi_l10n_es.field_pms_api_contact_contact_fiscal_document_type_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi_l10n_es.field_pms_api_contact_contact_id_number_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi_l10n_es.field_pms_api_contact_contact_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi_l10n_es.field_pms_api_folio_folio_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi_l10n_es.field_pms_api_invoice_invoice_router_helper__id
+#: model:ir.model.fields,field_description:pms_fastapi_l10n_es.field_res_partner__id
+#: model:ir.model.fields,field_description:pms_fastapi_l10n_es.field_res_partner_id_number__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pms_fastapi_l10n_es
+#. odoo-python
+#: code:addons/pms_fastapi_l10n_es/routers/invoice.py:0
+msgid "Invalid identification type for country"
+msgstr "Tipo de identificación no válido para el país"
+
+#. module: pms_fastapi_l10n_es
+#. odoo-python
+#: code:addons/pms_fastapi_l10n_es/routers/invoice.py:0
+msgid "Missing fiscal identification number"
+msgstr "Falta el número de identificación fiscal"
 
 #. module: pms_fastapi_l10n_es
 #: model:ir.model,name:pms_fastapi_l10n_es.model_pms_api_contact_contact_fiscal_document_type_router_helper
@@ -30,9 +75,19 @@ msgid "PMS API Invoice Router Helper"
 msgstr "Helper de rutas de facturas (PMS API)"
 
 #. module: pms_fastapi_l10n_es
+#: model:ir.model,name:pms_fastapi_l10n_es.model_res_partner_id_number
+msgid "Partner ID Number"
+msgstr "Número de identificación del contacto"
+
+#. module: pms_fastapi_l10n_es
 #: model:ir.model,name:pms_fastapi_l10n_es.model_pms_api_checkin_checkin_router_helper
 msgid "Pms api check-in Service Helper"
 msgstr "Helper de servicio de check-in (PMS API)"
+
+#. module: pms_fastapi_l10n_es
+#: model:ir.model,name:pms_fastapi_l10n_es.model_pms_api_contact_contact_id_number_router_helper
+msgid "Pms api contact  id number Service Helper"
+msgstr "Helper de servicio de documentos de identidad de contacto (PMS API)"
 
 #. module: pms_fastapi_l10n_es
 #: model:ir.model,name:pms_fastapi_l10n_es.model_pms_api_contact_contact_router_helper
@@ -46,14 +101,18 @@ msgstr "Helper de servicio de folios (PMS API)"
 
 #. module: pms_fastapi_l10n_es
 #. odoo-python
+#: code:addons/pms_fastapi_l10n_es/routers/invoice.py:0
+msgid "The contact has no fiscal identification number configured."
+msgstr "El contacto no tiene configurado un número de identificación fiscal."
+
+#. module: pms_fastapi_l10n_es
+#. odoo-python
 #: code:addons/pms_fastapi_l10n_es/routers/checkin.py:0
-#, python-format
 msgid "The relationship code is not valid."
 msgstr "El código de parentesco no es válido."
 
 #. module: pms_fastapi_l10n_es
 #. odoo-python
 #: code:addons/pms_fastapi_l10n_es/routers/checkin.py:0
-#, python-format
 msgid "Unknown relationship"
 msgstr "Parentesco desconocido"
