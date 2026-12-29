@@ -1,9 +1,12 @@
+import re
+
 from fastapi import status
 
+from odoo.addons.mail.tests.common import MockEmail
 from odoo.addons.pms_fastapi.tests.common import CommonTestPmsApi
 
 
-class CommonTestAuth(CommonTestPmsApi):
+class CommonTestAuth(CommonTestPmsApi, MockEmail):
     def test_password_change(self):
         with self._create_test_client() as test_client:
             response = self._login(test_client)
@@ -19,15 +22,18 @@ class CommonTestAuth(CommonTestPmsApi):
 
     def test_reset_password_mail(self):
         with self._create_test_client() as test_client:
-            self.test_user.signup_token = None
             self.test_user.password = "a_different_password"
             payload = {"email": self.test_user.email}
-            response = test_client.post("/send-mail-reset-password", json=payload)
+            with self.mock_mail_gateway():
+                response = test_client.post("/send-mail-reset-password", json=payload)
             self.assertEqual(
                 response.status_code, status.HTTP_204_NO_CONTENT, response.text
             )
+            reset_token = re.search(
+                r"/reset-password\?token=([\w-]+)", self._mails[0]["body"]
+            ).group(1)
             reset_password_payload = {
-                "resetToken": self.test_user.signup_token,
+                "resetToken": reset_token,
                 "newPassword": "supersecret",
             }
             response = test_client.patch("/reset-password", json=reset_password_payload)

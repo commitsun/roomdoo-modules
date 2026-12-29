@@ -31,9 +31,7 @@ class FeatureFlag(models.Model):
             (ignored when active for entire instance).",
     )
 
-    _sql_constraints = [
-        ("unique_name", "unique(name)", "Feature flag key must be unique!"),
-    ]
+    _unique_name = models.Constraint("unique(name)", "Feature flag key must be unique!")
 
     @api.model_create_multi
     def create(self, vals_list):

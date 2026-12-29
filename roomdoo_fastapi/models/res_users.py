@@ -71,13 +71,7 @@ class FastapiUserRefreshToken(models.Model):
     token = fields.Char()
     expire = fields.Datetime()
 
-    _sql_constraints = [
-        (
-            "unique_token",
-            "unique(token)",
-            "The token must be unique!",
-        ),
-    ]
+    _unique_token = models.Constraint("unique(token)", "The token must be unique!")
 
     @api.autovacuum
     def _remove_expired_tokens(self):

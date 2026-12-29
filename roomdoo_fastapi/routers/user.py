@@ -1,5 +1,3 @@
-from datetime import datetime, timedelta
-
 from fastapi import HTTPException, Response, status
 
 from odoo.exceptions import AccessDenied, UserError
@@ -51,7 +49,10 @@ async def change_password(
     old_password = password_item.oldPassword.get_secret_value()
     new_password = password_item.newPassword.get_secret_value()
     try:
-        user._check_credentials(old_password, {"interactive": False})
+        user._check_credentials(
+            {"login": user.login, "password": old_password, "type": "password"},
+            {"interactive": False},
+        )
     except AccessDenied as e:
         raise HTTPException(status_code=401, detail="Wrong user/password") from e
 
@@ -70,12 +71,16 @@ async def change_password(
 async def send_mail_reset_password(userEmail: UserEmailInput, env: PublicEnv):
     user = env["res.users"].sudo().search([("email", "=", userEmail.email)])
     if user:
-        template_id = env.ref("pms_api_rest.pms_reset_password_email").id
+        template_id = env.ref("roomdoo_fastapi.reset_password_email").id
         template = env["mail.template"].sudo().browse(template_id)
-        expiration_datetime = datetime.now() + timedelta(minutes=15)
-        user.partner_id.sudo().signup_prepare(expiration=expiration_datetime)
+        partner = user.partner_id.sudo()
+        partner.signup_prepare(signup_type="reset")
+        # In hours: the 15 minutes the mail announces
+        reset_token = partner._generate_signup_token(expiration=0.25)
         app_url = env["ir.config_parameter"].sudo().get_param("roomdoo_app_url")
-        template.with_context(app_url=app_url).send_mail(user.id, force_send=True)
+        template.with_context(app_url=app_url, reset_token=reset_token).send_mail(
+            user.id, force_send=True
+        )
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

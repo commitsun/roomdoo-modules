@@ -3,7 +3,7 @@ from datetime import date
 
 from fastapi.responses import Response
 
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import MissingError
 
 from odoo.addons.pms_fastapi.dependencies import AuthenticatedEnv
@@ -94,7 +94,7 @@ async def services_report(
 ) -> Response:
     helper = env["roomdoo.report_router.helper"].new()
     result = helper.generate_sql_report(
-        "pms_api_rest.sql_export_services",
+        "pms_fastapi_legacy.sql_export_services",
         pmsPropertyId,
         date_from=dateFrom,
         date_to=dateTo,
@@ -121,7 +121,7 @@ async def departures_report(
 ) -> Response:
     helper = env["roomdoo.report_router.helper"].new()
     result = helper.generate_sql_report(
-        "pms_api_rest.sql_export_departures",
+        "pms_fastapi_legacy.sql_export_departures",
         pmsPropertyId,
         date_from=dateFrom,
     )
@@ -147,7 +147,7 @@ async def arrivals_report(
 ) -> Response:
     helper = env["roomdoo.report_router.helper"].new()
     result = helper.generate_sql_report(
-        "pms_api_rest.sql_export_arrivals",
+        "pms_fastapi_legacy.sql_export_arrivals",
         pmsPropertyId,
         date_from=dateFrom,
     )
@@ -192,7 +192,7 @@ class RoomdooReportRouterHelper(models.AbstractModel):
         self._check_property_access(pms_property_id)
         # The INE report belongs to the Spanish localization (pms_l10n_es)
         if "pms.ine.wizard" not in self.env:
-            raise MissingError(_("The INE report is not available"))
+            raise MissingError(self.env._("The INE report is not available"))
         report_wizard = (
             self.env["pms.ine.wizard"]
             .sudo()
@@ -230,7 +230,7 @@ class RoomdooReportRouterHelper(models.AbstractModel):
         self._check_property_access(pms_property_id)
         query = self.env.ref(xml_id).sudo()
         if not query:
-            raise MissingError(_("SQL query not found"))
+            raise MissingError(self.env._("SQL query not found"))
         report_wizard = (
             self.env["sql.file.wizard"].sudo().create({"sql_export_id": query.id})
         )
@@ -240,11 +240,13 @@ class RoomdooReportRouterHelper(models.AbstractModel):
         }
         if date_to:
             params["x_date_to"] = fields.Date.to_string(date_to)
-        vals = []
-        for item in report_wizard.query_properties:
-            if item["string"] in params:
-                vals.append({"name": item["name"], "value": params[item["string"]]})
-        report_wizard.write({"query_properties": vals})
+        # The values of the parameters are written by name
+        values = {
+            prop["name"]: params[prop["string"]]
+            for prop in query.query_properties_definition
+            if prop["string"] in params
+        }
+        report_wizard.write({"query_properties": values})
         report_wizard.export_sql()
         return {
             "file_name": report_wizard.file_name,

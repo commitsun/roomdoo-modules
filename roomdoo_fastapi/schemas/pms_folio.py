@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import Query
 
 from odoo import api, fields
-from odoo.osv import expression
+from odoo.fields import Domain
 
 from odoo.addons.pms_fastapi.schemas.pms_folio import (
     FolioSearch,
@@ -209,12 +209,12 @@ class FolioPendingSearch(FolioSearch):
         self._paymentStates = paymentStates
         self.invoiceState = invoiceState
 
-    def to_odoo_domain(self, env: api.Environment) -> list:
+    def to_odoo_domain(self, env: api.Environment) -> Domain:
         # super() skips paymentState and invoiceState (both None)
         domain = super().to_odoo_domain(env)
 
         today = fields.Date.context_today(env.user)
-        domain = expression.AND([domain, [("last_checkout", "<", today)]])
+        domain &= Domain("last_checkout", "<", today)
 
         pending_subdomains = []
         for state in self._paymentStates or []:
@@ -226,6 +226,6 @@ class FolioPendingSearch(FolioSearch):
             if subdomain:
                 pending_subdomains.append(subdomain)
         if pending_subdomains:
-            domain = expression.AND([domain, expression.OR(pending_subdomains)])
+            domain &= Domain.OR(pending_subdomains)
 
         return domain
