@@ -27,12 +27,14 @@ class ResUsers(models.Model):
             {"user_id": self.id, "token": token, "expire": expire_datetime}
         )
 
+    @api.private
     @api.model
     def invalidate_refresh_token(self, token):
         self.env["fastapi.user.refresh.token"].sudo().search(
             [("token", "=", token)], limit=1
         ).unlink()
 
+    @api.private
     @api.model
     def retire_refresh_token(self, token):
         # Every tab of the client shares the cookie and renews it on its own, so
@@ -44,10 +46,12 @@ class ResUsers(models.Model):
             [("token", "=", token), ("expire", ">", limit)], limit=1
         ).write({"expire": limit})
 
+    @api.private
     def invalidate_all_refresh_tokens(self):
         self.ensure_one()
         self.sudo().fastapi_refresh_token_ids.unlink()
 
+    @api.private
     @api.model
     def get_user_by_refresh_token(self, token):
         token_exists = (
