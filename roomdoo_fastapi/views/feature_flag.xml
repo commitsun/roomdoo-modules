@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
-
     <record id="view_feature_flag_tree" model="ir.ui.view">
         <field name="name">feature.flag.tree</field>
         <field name="model">feature.flag</field>
@@ -22,11 +21,11 @@
             <form>
                 <sheet>
                     <widget
-            name="web_ribbon"
-            title="Archived"
-            bg_color="bg-danger"
-            attrs="{'invisible': [('active', '=', True)]}"
-          />
+                        name="web_ribbon"
+                        title="Archived"
+                        bg_color="bg-danger"
+                        attrs="{'invisible': [('active', '=', True)]}"
+                    />
                     <group>
                         <field name="name" />
                         <field name="description" />
@@ -35,10 +34,10 @@
                     <group string="Activation">
                         <field name="is_active_instance" />
                         <field
-              name="user_ids"
-              widget="many2many_tags"
-              attrs="{'invisible': [('is_active_instance', '=', True)]}"
-            />
+                            name="user_ids"
+                            widget="many2many_tags"
+                            attrs="{'invisible': [('is_active_instance', '=', True)]}"
+                        />
                     </group>
                 </sheet>
             </form>
@@ -54,15 +53,15 @@
                 <field name="description" />
                 <field name="user_ids" />
                 <filter
-          string="Active for entire instance"
-          name="filter_active_instance"
-          domain="[('is_active_instance', '=', True)]"
-        />
+                    string="Active for entire instance"
+                    name="filter_active_instance"
+                    domain="[('is_active_instance', '=', True)]"
+                />
                 <filter
-          string="Archived"
-          name="filter_archived"
-          domain="[('active', '=', False)]"
-        />
+                    string="Archived"
+                    name="filter_archived"
+                    domain="[('active', '=', False)]"
+                />
             </search>
         </field>
     </record>
@@ -74,20 +73,19 @@
     </record>
 
     <menuitem
-    id="menu_feature_flags_settings"
-    name="Feature Flags"
-    parent="base.menu_users"
-    action="action_feature_flag"
-    groups="base.group_system"
-    sequence="99"
-  />
+        id="menu_feature_flags_settings"
+        name="Feature Flags"
+        parent="base.menu_users"
+        action="action_feature_flag"
+        groups="base.group_system"
+        sequence="99"
+    />
     <menuitem
-    id="menu_feature_flags_fastapi"
-    name="Feature Flags"
-    parent="fastapi.menu_fastapi_root"
-    action="action_feature_flag"
-    groups="base.group_system"
-    sequence="99"
-  />
-
+        id="menu_feature_flags_fastapi"
+        name="Feature Flags"
+        parent="fastapi.menu_fastapi_root"
+        action="action_feature_flag"
+        groups="base.group_system"
+        sequence="99"
+    />
 </odoo>

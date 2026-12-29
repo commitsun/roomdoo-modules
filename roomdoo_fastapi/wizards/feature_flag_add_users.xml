@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
-
     <record id="view_feature_flag_add_users_wizard_form" model="ir.ui.view">
         <field name="name">feature.flag.add.users.wizard.form</field>
         <field name="model">feature.flag.add.users.wizard</field>
@@ -12,11 +11,11 @@
                 </group>
                 <footer>
                     <button
-            name="action_add_flag"
-            string="Add Flag"
-            type="object"
-            class="btn-primary"
-          />
+                        name="action_add_flag"
+                        string="Add Flag"
+                        type="object"
+                        class="btn-primary"
+                    />
                     <button string="Cancel" class="btn-secondary" special="cancel" />
                 </footer>
             </form>
@@ -33,5 +32,4 @@
         <field name="context">{"default_user_ids": active_ids}</field>
         <field name="groups_id" eval="[(4, ref('base.group_system'))]" />
     </record>
-
 </odoo>
