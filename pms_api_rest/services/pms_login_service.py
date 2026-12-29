@@ -5,6 +5,7 @@ from jose import jwt
 
 from odoo import _
 from odoo.exceptions import AccessDenied
+from odoo.http import request
 
 from odoo.addons.base_rest import restapi
 from odoo.addons.base_rest_datamodel.restapi import Datamodel
@@ -51,7 +52,15 @@ class PmsLoginService(Component):
                 user.password, {"interactive": False}
             )
         except AccessDenied as e:
-            raise werkzeug.exceptions.Unauthorized(_("wrong user/pass")) from e
+            # A platform acting on behalf of the user may hold a key of its own
+            # instead of the user's password, tied to the platform's addresses.
+            # Only this login takes it.
+            if (
+                not self.env["pms.api.user.key"]
+                .sudo()
+                ._check_user_key(user_record, user.password, self._remote_address())
+            ):
+                raise werkzeug.exceptions.Unauthorized(_("wrong user/pass")) from e
         # Same answer as a wrong password, so that nobody learns from it which
         # accounts exist.
         if not user_record._pms_api_check_access():
@@ -97,3 +106,7 @@ class PmsLoginService(Component):
             availabilityRuleFields=avail_rule_names,
             userRole=user_record.pms_api_user_role or None,
         )
+
+    def _remote_address(self):
+        """The caller's address, as the proxy in front reports it."""
+        return request.httprequest.remote_addr if request else None

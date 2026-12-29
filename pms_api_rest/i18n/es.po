@@ -233,3 +233,46 @@ msgstr "Reserva no encontrada"
 #: code:addons/pms_api_rest/services/pms_reservation_service.py:0
 msgid "Reservation ready for checkout. You can check out directly from here."
 msgstr "Reserva lista para el checkout. Marca la salida directamente desde aquí."
+
+#. module: pms_api_rest
+#: model:ir.model,name:pms_api_rest.model_pms_api_user_key
+msgid "PMS API user keys"
+msgstr "Claves de usuario de la API del PMS"
+
+#. module: pms_api_rest
+#: model:ir.model.fields,field_description:pms_api_rest.field_pms_api_user_key__allowed_networks
+msgid "Allowed networks"
+msgstr "Redes permitidas"
+
+#. module: pms_api_rest
+#: model:ir.model.fields,help:pms_api_rest.field_pms_api_user_key__allowed_networks
+msgid "Addresses or ranges, separated by commas, the key is accepted from."
+msgstr "Direcciones o rangos, separados por comas, desde los que se acepta la clave."
+
+#. module: pms_api_rest
+#: code:addons/pms_api_rest/models/pms_api_user_key.py:0
+#, python-format
+msgid "%(network)s is not a valid address or range."
+msgstr "%(network)s no es una dirección ni un rango válidos."
+
+#. module: pms_api_rest
+#: code:addons/pms_api_rest/models/pms_api_user_key.py:0
+#, python-format
+msgid ""
+"%(network)s is too wide: a key can only be tied to fixed addresses or small "
+"ranges."
+msgstr ""
+"%(network)s es demasiado amplio: una clave solo puede ligarse a direcciones "
+"fijas o a rangos pequeños."
+
+#. module: pms_api_rest
+#: code:addons/pms_api_rest/models/pms_api_user_key.py:0
+#, python-format
+msgid "A key needs at least one address it is accepted from."
+msgstr "Una clave necesita al menos una dirección desde la que se acepte."
+
+#. module: pms_api_rest
+#: code:addons/pms_api_rest/models/pms_api_user_key.py:0
+#, python-format
+msgid "The key must be at least %(length)s hexadecimal characters."
+msgstr "La clave debe tener al menos %(length)s caracteres hexadecimales."
