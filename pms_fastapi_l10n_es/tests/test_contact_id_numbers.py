@@ -68,3 +68,26 @@ class TestContactIdNumberSupportNumber(CommonTestPmsApi):
             response = test_client.patch(url, json={"supportNumber": "SUP-999"})
             self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
             self.assertEqual(response.json().get("supportNumber"), "SUP-999")
+
+
+class TestDuplicateFiscalNumber(CommonTestPmsApi):
+    """The duplicate check of fiscal numbers also covers the Spanish
+    identification types other than the VAT."""
+
+    def test_passport_duplicate_is_found(self):
+        partner = self.env["res.partner"].create(
+            {
+                "firstname": "Pass",
+                "lastname": "Dup",
+                "aeat_identification_type": "03",
+                "aeat_identification": "DUP-PASS-001",
+            }
+        )
+        with self._create_test_client() as test_client:
+            self._login(test_client)
+            response = test_client.get(
+                "/contacts/duplicate/fiscal-number",
+                params={"type": "passport", "number": "DUP-PASS-001"},
+            )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.text)
+        self.assertEqual(response.json()["id"], partner.id)
