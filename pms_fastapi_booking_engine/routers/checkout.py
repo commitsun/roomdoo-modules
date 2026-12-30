@@ -158,9 +158,12 @@ async def payment_return(
 
 
 def _get_client_ip(request):
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
+    """Address of the guest as Odoo resolved it.
+
+    Behind a proxy, Odoo started with proxy_mode takes it from the value of
+    X-Forwarded-For the proxy added, before the app runs. The header itself is
+    never read here: its first value is whatever the client sent.
+    """
     return request.client.host if request.client else None
 
 

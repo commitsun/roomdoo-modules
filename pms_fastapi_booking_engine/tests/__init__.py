@@ -1,3 +1,4 @@
 from . import test_availability
 from . import test_checkout
 from . import test_calendar
+from . import test_client_address

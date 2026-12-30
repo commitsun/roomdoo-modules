@@ -108,12 +108,16 @@ class TestCheckout(BookingEngineCase):
         body.update(kwargs)
         return body
 
-    def _create(self, body, key="key-1"):
-        with self._create_test_client() as client:
+    def _create(self, body, key="key-1", headers=None, client_address=None):
+        """POST the booking; client_address is the address of the guest as
+        Odoo resolved it (the test client otherwise)."""
+        headers = {**({"Idempotency-Key": key} if key else {}), **(headers or {})}
+        testclient_kwargs = {"client": client_address} if client_address else None
+        with self._create_test_client(testclient_kwargs=testclient_kwargs) as client:
             return client.post(
                 f"/properties/{self.pms_property.id}/bookings",
                 json=body,
-                headers={"Idempotency-Key": key} if key else {},
+                headers=headers,
             )
 
     def _get(self, booking_id, token):
@@ -291,6 +295,18 @@ class TestCheckout(BookingEngineCase):
         )
         self.assertAlmostEqual(folio.amount_total, 206.0)
         self.assertTrue(booking.terms_accepted_at)
+
+    def test_terms_ip_is_the_address_odoo_resolved(self):
+        # A forwarded address sent by the guest is not taken for its own: the
+        # address is the one Odoo resolved, from the proxy with proxy_mode.
+        response = self._create(
+            self._booking_request([(self._flexible_double(), 1)], 206.0, 0.0),
+            headers={"X-Forwarded-For": "198.51.100.7"},
+            client_address=("203.0.113.5", 50000),
+        )
+
+        self.assertEqual(response.status_code, 201, response.text)
+        self.assertEqual(self._booking(response).terms_ip, "203.0.113.5")
 
     def test_create_with_board_bills_what_the_guest_was_shown(self):
         offer_id = self._offer_id(
