@@ -16,3 +16,10 @@ invoice no longer exists; amber ones, documents whose invoice has not been
 validated yet. Both need a look in InvoiceXpress. A discarded attempt whose
 note says that a draft may have been left in InvoiceXpress needs nothing else:
 that draft is not a legal document and can be deleted there.
+
+The accounting managers get an activity (*InvoiceXpress document without
+invoice*) for each document that no invoice holds. If the document is
+certified, either the sale is invoiced again with the same date, customer and
+lines (or its invoice still in draft is validated again), and the invoice gets
+the document; or the document is cancelled in InvoiceXpress. The activity is
+closed by itself once the document is linked or discarded.

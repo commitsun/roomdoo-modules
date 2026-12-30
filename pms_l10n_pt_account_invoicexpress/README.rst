@@ -62,6 +62,17 @@ was corrected is never linked to the corrected invoice. When the answer to the
 certification is lost, the message says so and asks to try again without
 changing the invoice.
 
+**Documents left without invoice.** When the validation fails after the
+certification (a later step of the same request, such as another invoice of
+the folio), the document is legal in InvoiceXpress while its invoice is rolled
+back or stays in draft. Validated again the same day, the invoice gets that
+document. Another day, a document with the same customer and lines is not
+issued again: the validation stops with a message that says how to link the
+document (with its date, or from the invoice still in draft) or to have it
+cancelled in InvoiceXpress first. Every hour, the accounting managers get an
+activity for each document that no invoice holds 15 minutes after it was
+created; it is closed once the document is linked or discarded.
+
 **The PDF of a certified invoice is the one from InvoiceXpress.** Downloading,
 printing several invoices, sending by email or opening the portal gives the
 document InvoiceXpress certified (its number, ATCUD and QR code), never Odoo's
@@ -118,6 +129,10 @@ The number of decimals of the unit prices sent to InvoiceXpress is the system
 parameter ``pms_l10n_pt_account_invoicexpress.unit_price_digits`` (4 by
 default).
 
+The scheduled action **InvoiceXpress: alert on documents without invoice** runs
+every hour. Its activities go to the accounting managers of the company or,
+if there are none, to its administrators.
+
 Usage
 =====
 
@@ -140,6 +155,13 @@ validated yet. Both need a look in InvoiceXpress. A discarded attempt whose
 note says that a draft may have been left in InvoiceXpress needs nothing else:
 that draft is not a legal document and can be deleted there.
 
+The accounting managers get an activity (*InvoiceXpress document without
+invoice*) for each document that no invoice holds. If the document is
+certified, either the sale is invoiced again with the same date, customer and
+lines (or its invoice still in draft is validated again), and the invoice gets
+the document; or the document is cancelled in InvoiceXpress. The activity is
+closed by itself once the document is linked or discarded.
+
 Known issues / Roadmap
 ======================
 
@@ -153,6 +175,10 @@ Known issues / Roadmap
   marked as copies (second copy).
 * Only one tax per line is sent to InvoiceXpress; invoices in a foreign
   currency are checked against the total converted to the company currency.
+* Replacing an edited invoice through the APIs of the PMS (``pms_api_rest``,
+  ``pms_fastapi``) issues the credit note before the replacement is checked:
+  a replacement that cannot be certified leaves the credit note certified.
+  Those flows should run the checks of this module on the replacement first.
 * The generic parts (net unit price, unique id per attempt, no paid state,
   errors) belong to ``l10n_pt_account_invoicexpress``.
 

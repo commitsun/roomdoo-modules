@@ -8,5 +8,9 @@
   marked as copies (second copy).
 * Only one tax per line is sent to InvoiceXpress; invoices in a foreign
   currency are checked against the total converted to the company currency.
+* Replacing an edited invoice through the APIs of the PMS (``pms_api_rest``,
+  ``pms_fastapi``) issues the credit note before the replacement is checked:
+  a replacement that cannot be certified leaves the credit note certified.
+  Those flows should run the checks of this module on the replacement first.
 * The generic parts (net unit price, unique id per attempt, no paid state,
   errors) belong to ``l10n_pt_account_invoicexpress``.

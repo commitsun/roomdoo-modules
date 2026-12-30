@@ -38,6 +38,17 @@ was corrected is never linked to the corrected invoice. When the answer to the
 certification is lost, the message says so and asks to try again without
 changing the invoice.
 
+**Documents left without invoice.** When the validation fails after the
+certification (a later step of the same request, such as another invoice of
+the folio), the document is legal in InvoiceXpress while its invoice is rolled
+back or stays in draft. Validated again the same day, the invoice gets that
+document. Another day, a document with the same customer and lines is not
+issued again: the validation stops with a message that says how to link the
+document (with its date, or from the invoice still in draft) or to have it
+cancelled in InvoiceXpress first. Every hour, the accounting managers get an
+activity for each document that no invoice holds 15 minutes after it was
+created; it is closed once the document is linked or discarded.
+
 **The PDF of a certified invoice is the one from InvoiceXpress.** Downloading,
 printing several invoices, sending by email or opening the portal gives the
 document InvoiceXpress certified (its number, ATCUD and QR code), never Odoo's

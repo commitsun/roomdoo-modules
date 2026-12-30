@@ -5,6 +5,7 @@ from psycopg2 import errors as pg_errors
 
 from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools.misc import format_date
 
 _logger = logging.getLogger(__name__)
 
@@ -16,6 +17,9 @@ BUSY_STATES = ("sending",) + ACTIVE_STATES
 # 15 seconds at most for InvoiceXpress and registers the answer at once: an
 # attempt older than this died on the way (worker stopped).
 SENDING_TIMEOUT = 120
+# Minutes after which a certified document that no invoice holds is reported
+# to the accounting managers (see _cron_alert_unlinked).
+ALERT_DELAY_MINUTES = 15
 ENTRY_FIELDS = [
     "move_id",
     "proprietary_uid",
@@ -39,14 +43,28 @@ def registry_env(env):
     """
     with env.registry.cursor() as cr:
         cr.execute("SET LOCAL lock_timeout = '10s'")
-        yield api.Environment(cr, SUPERUSER_ID, {})
+        yield api.Environment(
+            cr,
+            SUPERUSER_ID,
+            {
+                # Entries only carry the alerts of the accounting managers:
+                # no chatter messages nor followers for every write.
+                "tracking_disable": True,
+                "mail_create_nolog": True,
+                "mail_create_nosubscribe": True,
+            },
+        )
 
 
 class AccountInvoicexpressDocument(models.Model):
     _name = "account.invoicexpress.document"
+    _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = "InvoiceXpress document registry"
     _order = "id desc"
     _rec_name = "proprietary_uid"
+    # The accounting managers only read the registry: let them follow up the
+    # alerts (activities) all the same.
+    _mail_post_access = "read"
 
     company_id = fields.Many2one(
         comodel_name="res.company", required=True, readonly=True, index=True
@@ -76,6 +94,12 @@ class AccountInvoicexpressDocument(models.Model):
     )
     proprietary_uid = fields.Char(string="Unique ID", required=True, readonly=True)
     fingerprint = fields.Char(readonly=True, index=True)
+    content_fingerprint = fields.Char(
+        readonly=True,
+        index=True,
+        help="Fingerprint of the content without the dates: the same sale "
+        "invoiced again another day has the same one.",
+    )
     doc_type = fields.Selection(
         selection="_selection_doc_type", string="Document type", readonly=True
     )
@@ -99,6 +123,13 @@ class AccountInvoicexpressDocument(models.Model):
     )
     user_login = fields.Char(string="User", readonly=True)
     note = fields.Text(readonly=True)
+    alert_sent = fields.Boolean(
+        string="Reported",
+        readonly=True,
+        copy=False,
+        help="The accounting managers got an activity because no invoice holds "
+        "this document.",
+    )
 
     def init(self):
         # One attempt under way or one document per invoice: a second
@@ -220,7 +251,7 @@ class AccountInvoicexpressDocument(models.Model):
             raise self._ix_busy_error(move)
 
     @api.model
-    def _ix_start(self, move, fingerprint):
+    def _ix_start(self, move, fingerprint, content_fingerprint=None):
         """Register an attempt to create the document, before sending it.
 
         Returns the entry id and the unique id to send. Every attempt sends a
@@ -245,6 +276,7 @@ class AccountInvoicexpressDocument(models.Model):
                 "move_name": move.name,
                 "proprietary_uid": unique_id,
                 "fingerprint": fingerprint,
+                "content_fingerprint": content_fingerprint,
                 "doc_type": move.invoicexpress_doc_type,
                 "document_date": move.invoice_date,
                 "amount_total": abs(move.amount_total_signed),
@@ -344,15 +376,22 @@ class AccountInvoicexpressDocument(models.Model):
             )
             if entry:
                 return entry.read(ENTRY_FIELDS)[0]
-            candidates = entries.search(
-                [
-                    ("company_id", "=", company_id),
-                    ("fingerprint", "=", fingerprint),
-                    ("state", "in", ACTIVE_STATES),
-                    ("move_id", "!=", move.id),
-                ],
-                order="id",
+            # Only entries whose invoice no longer exists (committed state): the
+            # same content is frequent (the same product for the same
+            # customer), orphans are not.
+            env.cr.execute(
+                """
+                SELECT doc.id
+                  FROM account_invoicexpress_document doc
+                  LEFT JOIN account_move move ON move.id = doc.move_id
+                 WHERE doc.company_id = %s AND doc.fingerprint = %s
+                   AND doc.state IN %s AND doc.move_id != %s
+                   AND move.id IS NULL
+                 ORDER BY doc.id
+                """,
+                (company_id, fingerprint, ACTIVE_STATES, move.id),
             )
+            candidates = entries.browse([row[0] for row in env.cr.fetchall()])
             for candidate in candidates:
                 if not self._ix_is_orphan(candidate, env):
                     continue
@@ -386,6 +425,64 @@ class AccountInvoicexpressDocument(models.Model):
         return False
 
     @api.model
+    def _ix_unlinked_twins(self, move, content_fingerprint, doc_types):
+        """Documents with the content of the invoice, its dates apart, that
+        no invoice holds.
+
+        The validation of their invoice failed once they were created: the
+        invoice no longer exists, or it is still not validated. They may be
+        certified, even registered as drafts (the answer of the certification
+        was lost). Issuing the invoice again another day (another date, so
+        another fingerprint) would certify the same sale twice. As dicts, with
+        the invoice that still exists, if any, in "other".
+        """
+        if not content_fingerprint:
+            return []
+        with registry_env(self.env) as env:
+            env.cr.execute(
+                """
+                SELECT doc.id, doc.move_id, doc.move_name, doc.doc_type,
+                       doc.invoicexpress_id, doc.invoicexpress_number,
+                       doc.document_date, doc.state
+                  FROM account_invoicexpress_document doc
+                  LEFT JOIN account_move move ON move.id = doc.move_id
+                 WHERE doc.company_id = %s AND doc.content_fingerprint = %s
+                   AND doc.state IN %s AND doc.doc_type IN %s
+                   AND doc.move_id != %s
+                   AND (move.id IS NULL
+                        OR move.invoicexpress_id IS DISTINCT FROM
+                           doc.invoicexpress_id)
+                 ORDER BY doc.id
+                """,
+                (
+                    move.company_id.id,
+                    content_fingerprint,
+                    ACTIVE_STATES,
+                    tuple(doc_types),
+                    move.id,
+                ),
+            )
+            rows = env.cr.dictfetchall()
+            committed_moves = env["account.move"]
+            twins = []
+            for row in rows:
+                held = False
+                for model in (self.env["account.move"].sudo(), committed_moves):
+                    if model.search_count(
+                        [("invoicexpress_id", "=", row["invoicexpress_id"])], limit=1
+                    ):
+                        held = True
+                        break
+                if held:
+                    # Linked in the calling transaction (validated together),
+                    # or by another invoice than the registered one.
+                    continue
+                other = self.env["account.move"].sudo().browse(row["move_id"])
+                row["other"] = other.exists()
+                twins.append(row)
+        return twins
+
+    @api.model
     def _ix_is_orphan(self, candidate, env):
         """True when no invoice holds the candidate any more.
 
@@ -401,3 +498,109 @@ class AccountInvoicexpressDocument(models.Model):
             ):
                 return False
         return True
+
+    # -------------------------------------------------------------------------
+    # Alerts
+    # -------------------------------------------------------------------------
+
+    def _ix_alert_users(self):
+        """Accounting managers of the company, or its administrators."""
+        self.ensure_one()
+        for xmlid in ("account.group_account_manager", "base.group_system"):
+            users = self.env.ref(xmlid).users.filtered(
+                lambda user: not user.share
+                and user.id != SUPERUSER_ID
+                and self.company_id in user.company_ids
+            )
+            if users:
+                return users
+        return self.env["res.users"]
+
+    def _ix_alert_note(self, orphan):
+        self.ensure_one()
+        doc_types = dict(self._fields["doc_type"]._description_selection(self.env))
+        values = {
+            "document": doc_types.get(self.doc_type, self.doc_type or ""),
+            "number": self.invoicexpress_number or self.invoicexpress_id,
+            "date": format_date(self.env, self.document_date),
+            "invoice": self.move_name or self.move_id,
+        }
+        if orphan:
+            return _(
+                "InvoiceXpress document %(number)s (%(document)s of %(date)s) was "
+                "created for invoice %(invoice)s, which no longer exists in Odoo: "
+                "its validation failed afterwards. If the document is certified "
+                "in InvoiceXpress, invoice the sale again with the same date, "
+                "customer and lines and the new invoice gets it; if the sale is "
+                "not to be invoiced, cancel the document in InvoiceXpress. If it "
+                "is still a draft there, it is not a legal document and can be "
+                "deleted.",
+                **values,
+            )
+        return _(
+            "InvoiceXpress document %(number)s (%(document)s of %(date)s) was "
+            "created for invoice %(invoice)s, which is not validated in Odoo: "
+            "validating that invoice again links the document to it. If the "
+            "invoice is not needed, cancel the document in InvoiceXpress, or "
+            "delete it if it is still a draft there.",
+            **values,
+        )
+
+    @api.model
+    def _cron_alert_unlinked(self):
+        """Activity for the accounting managers on every document that no
+        invoice holds after ALERT_DELAY_MINUTES.
+
+        A certified document without its invoice is a sale certified in
+        InvoiceXpress that Odoo does not show: nobody would notice it in the
+        registry alone. Entries still registered as drafts are reported too:
+        the answer of their certification may have been lost. The alerts of
+        documents linked or discarded since are closed.
+        """
+        self.flush_model()
+        self.env["account.move"].flush_model(["invoicexpress_id"])
+        self.env.cr.execute(
+            """
+            SELECT doc.id, move.id IS NULL
+              FROM account_invoicexpress_document doc
+              LEFT JOIN account_move move ON move.id = doc.move_id
+             WHERE doc.state IN %s AND doc.alert_sent IS NOT TRUE
+               AND doc.write_date
+                   < now() at time zone 'UTC' - %s * interval '1 minute'
+               AND (move.id IS NULL
+                    OR move.invoicexpress_id IS DISTINCT FROM doc.invoicexpress_id)
+             ORDER BY doc.id
+            """,
+            (ACTIVE_STATES, ALERT_DELAY_MINUTES),
+        )
+        for entry_id, orphan in self.env.cr.fetchall():
+            entry = self.browse(entry_id)
+            users = entry._ix_alert_users()
+            if not users:
+                _logger.warning(
+                    "Nobody to alert about InvoiceXpress document %s without invoice",
+                    entry.invoicexpress_number or entry.invoicexpress_id,
+                )
+                continue
+            summary = _(
+                "InvoiceXpress document without invoice: %s",
+                entry.invoicexpress_number or entry.invoicexpress_id,
+            )
+            note = entry._ix_alert_note(orphan)
+            for user in users:
+                entry.activity_schedule(
+                    "mail.mail_activity_data_todo",
+                    user_id=user.id,
+                    summary=summary,
+                    note=note,
+                )
+            entry.alert_sent = True
+        solved = self.search(
+            [("alert_sent", "=", True), ("activity_ids", "!=", False)]
+        ).filtered(lambda entry: entry.link_state in ("linked", "discarded"))
+        if solved:
+            solved.activity_ids.action_feedback(
+                feedback=_(
+                    "Solved: the document is linked to its invoice or discarded."
+                )
+            )

@@ -4,9 +4,10 @@ import logging
 import re
 import time
 
-from odoo import SUPERUSER_ID, _, models
+from odoo import SUPERUSER_ID, _, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_repr, float_round
+from odoo.tools.misc import format_date
 
 from .account_invoicexpress import InvoiceXpressNoAnswer
 
@@ -26,6 +27,9 @@ IX_VOID_STATES = ("canceled", "deleted")
 # other one is found on a retry: the content is the same, only the receipt
 # part differs.
 IX_INVOICE_TYPES = ("invoice", "invoice_receipt")
+# Document types that certify a sale: one of them for the same content issued
+# twice is the same sale certified twice (see _pms_ix_check_twins).
+IX_SALE_TYPES = ("invoice", "invoice_receipt", "simplified_invoice")
 # Description of the attachment that keeps the PDF of InvoiceXpress.
 IX_PDF_DESCRIPTION = "InvoiceXpress PDF"
 # Requests for the PDF while InvoiceXpress answers 202 (still generating it).
@@ -46,6 +50,9 @@ IX_CUSTOMER_KEYS = (
 
 class AccountMove(models.Model):
     _inherit = "account.move"
+
+    # Looked up when a document of the registry is checked (orphans, twins).
+    invoicexpress_id = fields.Char(index="btree_not_null")
 
     # -------------------------------------------------------------------------
     # Posting
@@ -282,6 +289,12 @@ class AccountMove(models.Model):
         content = json.dumps(data, sort_keys=True, default=str)
         return hashlib.sha256(content.encode()).hexdigest()
 
+    def _pms_ix_content_fingerprint(self, payload):
+        """Hash of the content without the dates (see _pms_ix_check_twins)."""
+        self.ensure_one()
+        content = json.dumps(self._pms_ix_content(payload), sort_keys=True, default=str)
+        return hashlib.sha256(content.encode()).hexdigest()
+
     def _pms_ix_content(self, payload):
         """Legal content of the document, its dates apart.
 
@@ -333,11 +346,93 @@ class AccountMove(models.Model):
         entry = registry._ix_get_resumable(self, fingerprint)
         result = entry and self._pms_ix_resume(entry, fingerprint)
         if not result:
-            result = self._pms_ix_create_and_finalize(payload, fingerprint)
+            content_fingerprint = self._pms_ix_content_fingerprint(payload)
+            self._pms_ix_check_twins(content_fingerprint)
+            result = self._pms_ix_create_and_finalize(
+                payload, fingerprint, content_fingerprint
+            )
         ix_id, values = result
         self._pms_ix_link(ix_id, values)
 
-    def _pms_ix_create_and_finalize(self, payload, fingerprint):
+    def _pms_ix_check_twins(self, content_fingerprint):
+        """Refuse to certify a sale already certified for a lost invoice.
+
+        When the validation fails after the certification (a later step of
+        the same request), the invoice is rolled back or stays in draft while
+        its document is legal in InvoiceXpress. Validated again the same day,
+        the invoice gets that document; another day, its date and so its
+        fingerprint differ, and a second document would be issued for the
+        same sale. A document cancelled in InvoiceXpress no longer counts.
+        """
+        self.ensure_one()
+        registry = self.env["account.invoicexpress.document"]
+        doctype = self.invoicexpress_doc_type
+        doc_types = IX_SALE_TYPES if doctype in IX_SALE_TYPES else (doctype,)
+        twins = registry._ix_unlinked_twins(self, content_fingerprint, doc_types)
+        for twin in twins:
+            values = self._pms_ix_get_document(
+                twin["doc_type"], twin["invoicexpress_id"]
+            )
+            status = values.get("status") if values else None
+            if values is None or status in IX_VOID_STATES:
+                if status:
+                    note = _("Status in InvoiceXpress: %s", status)
+                else:
+                    note = _("Not found in InvoiceXpress.")
+                registry._ix_update_safe(
+                    twin["id"], {"state": "discarded", "note": note}
+                )
+                continue
+            if status == IX_DRAFT:
+                # Not a legal document: the retry of its own invoice resumes
+                # or discards it.
+                continue
+            number = (
+                values.get("inverted_sequence_number")
+                or twin["invoicexpress_number"]
+                or twin["invoicexpress_id"]
+            )
+            if twin["state"] != "finalized":
+                # Certified, but the answer was lost.
+                registry._ix_update_safe(
+                    twin["id"], {"state": "finalized", "invoicexpress_number": number}
+                )
+            date = format_date(self.env, twin["document_date"])
+            if twin["other"]:
+                raise UserError(
+                    _(
+                        "InvoiceXpress already certified document %(number)s of "
+                        "%(date)s, with the same customer and lines as %(invoice)s, "
+                        "for %(other)s, whose validation failed afterwards. Nothing "
+                        "was sent, so as not to certify the same sale twice. If it "
+                        "is the same sale, validate %(other)s again instead of this "
+                        "invoice: it gets that document. Otherwise validate "
+                        "%(other)s first, or ask accounting to cancel document "
+                        "%(number)s in InvoiceXpress.",
+                        number=number,
+                        date=date,
+                        invoice=self.display_name,
+                        other=twin["other"].display_name,
+                    )
+                )
+            raise UserError(
+                _(
+                    "InvoiceXpress already certified document %(number)s of "
+                    "%(date)s, with the same customer and lines as %(invoice)s, for "
+                    "an invoice whose validation failed afterwards and that no "
+                    "longer exists in Odoo. Nothing was sent, so as not to certify "
+                    "the same sale twice. If it is the same sale, set the invoice "
+                    "date to %(date)s and validate again: that document is linked "
+                    "to this invoice. Otherwise invoice that sale again first, "
+                    "dated %(date)s, or ask accounting to cancel document "
+                    "%(number)s in InvoiceXpress.",
+                    number=number,
+                    date=date,
+                    invoice=self.display_name,
+                )
+            )
+
+    def _pms_ix_create_and_finalize(self, payload, fingerprint, content_fingerprint):
         """Create the document as a draft, check it and finalize it.
 
         The attempt is registered before anything is sent: a second attempt
@@ -348,7 +443,7 @@ class AccountMove(models.Model):
         api = self.env["account.invoicexpress"]
         registry = self.env["account.invoicexpress.document"]
         doctype = self.invoicexpress_doc_type
-        entry_id, unique_id = registry._ix_start(self, fingerprint)
+        entry_id, unique_id = registry._ix_start(self, fingerprint, content_fingerprint)
         payload = dict(payload, proprietary_uid=unique_id)
         try:
             response = api.call(

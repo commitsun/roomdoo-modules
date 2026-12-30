@@ -14,6 +14,7 @@
     "data": [
         "security/ir.model.access.csv",
         "security/account_invoicexpress_document_security.xml",
+        "data/ir_cron.xml",
         "views/account_journal_views.xml",
         "views/account_invoicexpress_document_views.xml",
     ],

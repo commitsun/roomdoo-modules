@@ -16,3 +16,7 @@
 The number of decimals of the unit prices sent to InvoiceXpress is the system
 parameter ``pms_l10n_pt_account_invoicexpress.unit_price_digits`` (4 by
 default).
+
+The scheduled action **InvoiceXpress: alert on documents without invoice** runs
+every hour. Its activities go to the accounting managers of the company or,
+if there are none, to its administrators.

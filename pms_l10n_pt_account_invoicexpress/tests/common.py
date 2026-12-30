@@ -458,8 +458,21 @@ class InvoicexpressBridgeCase(common.TransactionCase):
 
     def _clean_registry(self):
         # The registry is committed from its own cursor: the test rollback
-        # does not undo it.
+        # does not undo it, nor the alerts of the accounting managers.
         with self.env.registry.cursor() as cr:
+            for table, model_column in (
+                ("mail_activity", "res_model"),
+                ("mail_message", "model"),
+                ("mail_followers", "res_model"),
+            ):
+                cr.execute(
+                    f"""
+                    DELETE FROM {table}
+                     WHERE {model_column} = 'account.invoicexpress.document'
+                       AND res_id > %s
+                    """,
+                    (self._registry_floor,),
+                )
             cr.execute(
                 "DELETE FROM account_invoicexpress_document WHERE id > %s",
                 (self._registry_floor,),

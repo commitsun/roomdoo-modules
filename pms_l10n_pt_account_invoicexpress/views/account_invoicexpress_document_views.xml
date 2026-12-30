@@ -24,7 +24,13 @@
                 <field name="invoicexpress_total" optional="hide" />
                 <field name="state" />
                 <field name="link_state" />
+                <field name="alert_sent" optional="hide" />
                 <field name="user_login" optional="hide" />
+                <field
+          name="activity_ids"
+          widget="list_activity"
+          optional="show"
+        />
             </tree>
         </field>
     </record>
@@ -63,10 +69,15 @@
                             <field name="amount_total" />
                             <field name="invoicexpress_total" />
                             <field name="proprietary_uid" />
+                            <field name="alert_sent" />
                         </group>
                     </group>
                     <field name="note" />
                 </sheet>
+                <div class="oe_chatter">
+                    <field name="activity_ids" />
+                    <field name="message_ids" />
+                </div>
             </form>
         </field>
     </record>
