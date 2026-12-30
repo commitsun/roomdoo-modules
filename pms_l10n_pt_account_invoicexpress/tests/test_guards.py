@@ -1,8 +1,8 @@
 import requests
 
-from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
+from odoo.tools import mute_logger
 
 from .common import FakeResponse, InvoicexpressBridgeCase
 
@@ -156,26 +156,7 @@ class TestInvoicexpressGuards(InvoicexpressBridgeCase):
     # -- the API key --------------------------------------------------------------
 
     def test_reception_user_certifies_without_reading_the_key(self):
-        main_property = self.env.ref("pms.main_pms_property")
-        user = self.env["res.users"].create(
-            {
-                "name": "Reception IX test",
-                "login": "reception_ix_test",
-                "company_id": self.company.id,
-                "company_ids": [Command.set(self.company.ids)],
-                "pms_property_ids": [Command.set(main_property.ids)],
-                "pms_property_id": main_property.id,
-                "groups_id": [
-                    Command.set(
-                        [
-                            self.env.ref("base.group_user").id,
-                            self.env.ref("account.group_account_invoice").id,
-                            self.env.ref("pms.group_pms_user").id,
-                        ]
-                    )
-                ],
-            }
-        )
+        user = self._reception_user()
         self.assertFalse(user.has_group("base.group_system"))
         # Without an email address the user cannot post in the chatter: the
         # message of the certification is posted by the system user.
@@ -199,6 +180,64 @@ class TestInvoicexpressGuards(InvoicexpressBridgeCase):
         self.assertEqual(
             self.company.with_user(admin).invoicexpress_api_key, "SECRETKEY"
         )
+
+    def test_credentials_cannot_be_guessed_by_searching_or_grouping(self):
+        """Groups only protect reading: searching, grouping or aggregating by
+        a stored field would give the key away, one character at a time."""
+        Company = self.env["res.company"].with_user(self._reception_user())
+        domain = [("id", "=", self.company.id)]
+        for field_name, value in (
+            ("invoicexpress_api_key", "SECRETKEY"),
+            ("invoicexpress_account_name", "test-account"),
+        ):
+            with self.subTest(field=field_name):
+                with self.assertRaises(UserError):
+                    Company.read_group(domain, [field_name], [field_name])
+                with self.assertRaises(UserError):
+                    Company.read_group(domain, [f"{field_name}:max"], ["country_id"])
+                with mute_logger("odoo.osv.expression"):
+                    right = Company.search_read(
+                        domain + [(field_name, "=like", value[:3] + "%")], ["id"]
+                    )
+                    wrong = Company.search_read(
+                        domain + [(field_name, "=like", "X%")], ["id"]
+                    )
+                    counts = [
+                        Company.search_count(domain + [(field_name, "=", guess)])
+                        for guess in (value, "not-the-value")
+                    ]
+                self.assertEqual(right, wrong)
+                self.assertEqual(counts[0], counts[1])
+
+    def test_settings_set_and_empty_the_credentials(self):
+        """Administrators still set them in the settings, kept in the columns
+        of l10n_pt_account_invoicexpress (where its fields read them)."""
+        Settings = self.env["res.config.settings"].with_user(
+            self.env.ref("base.user_admin")
+        )
+        Settings.create(
+            {
+                "invoicexpress_account_name": "other-account",
+                "invoicexpress_api_key": "OTHERKEY",
+            }
+        ).execute()
+        self.env.invalidate_all()
+        self.env.cr.execute(
+            "SELECT invoicexpress_account_name, invoicexpress_api_key"
+            "  FROM res_company WHERE id = %s",
+            (self.company.id,),
+        )
+        self.assertEqual(self.env.cr.fetchone(), ("other-account", "OTHERKEY"))
+        self.assertEqual(self.company.invoicexpress_api_key, "OTHERKEY")
+        self.assertTrue(self.company.has_invoicexpress)
+        Settings.create({"invoicexpress_api_key": False}).execute()
+        self.env.invalidate_all()
+        self.assertFalse(self.company.has_invoicexpress)
+        self.assertEqual(self.company.invoicexpress_account_name, "other-account")
+        invoice = self._surf_invoice()
+        invoice.action_post()
+        self.assertFalse(invoice.invoicexpress_id)
+        self.assertEqual(self.fake.calls, [])
 
     # -- email --------------------------------------------------------------------
 

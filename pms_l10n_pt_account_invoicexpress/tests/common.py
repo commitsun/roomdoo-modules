@@ -549,3 +549,26 @@ class InvoicexpressBridgeCase(common.TransactionCase):
 
     def _document(self, invoice):
         return self.fake.documents[int(invoice.invoicexpress_id)]
+
+    def _reception_user(self, login="reception_ix_test"):
+        """Invoicing user of the property, without administration rights."""
+        main_property = self.env.ref("pms.main_pms_property")
+        return self.env["res.users"].create(
+            {
+                "name": "Reception IX test",
+                "login": login,
+                "company_id": self.company.id,
+                "company_ids": [Command.set(self.company.ids)],
+                "pms_property_ids": [Command.set(main_property.ids)],
+                "pms_property_id": main_property.id,
+                "groups_id": [
+                    Command.set(
+                        [
+                            self.env.ref("base.group_user").id,
+                            self.env.ref("account.group_account_invoice").id,
+                            self.env.ref("pms.group_pms_user").id,
+                        ]
+                    )
+                ],
+            }
+        )

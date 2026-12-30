@@ -405,8 +405,11 @@ a message.</p>
 <ul class="simple">
 <li>The paid state is never pushed to InvoiceXpress: an invoice-receipt is
 settled when issued and asking again failed after the document was certified.</li>
-<li>The InvoiceXpress credentials are visible to administrators only. Any user
-allowed to validate an invoice can still certify it.</li>
+<li>The InvoiceXpress credentials are visible to administrators only, and no
+other user can search, group or sort companies by them (which would give
+the key away): they stay in the columns of <tt class="docutils literal">l10n_pt_account_invoicexpress</tt>
+but are no longer stored fields. Any user allowed to validate an invoice can
+still certify it.</li>
 <li>Timeouts, connection errors, error pages and the request limit end in a clear
 message instead of a server error, and the API key never appears in them.</li>
 <li>A certified invoice cannot be reset to draft: it is corrected with a credit
