@@ -1,6 +1,7 @@
 import requests
 
 from odoo.exceptions import AccessError, UserError
+from odoo.modules.neutralize import get_neutralization_queries
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
@@ -328,6 +329,24 @@ class TestInvoicexpressGuards(InvoicexpressBridgeCase):
         self.assertEqual(self.company.invoicexpress_account_name, "other-account")
         invoice = self._surf_invoice()
         invoice.action_post()
+        self.assertFalse(invoice.invoicexpress_id)
+        self.assertEqual(self.fake.calls, [])
+
+    def test_neutralized_copy_never_calls_invoicexpress(self):
+        """A copy of the database neutralized for testing (odoo-bin
+        neutralize) keeps no credentials: it never certifies anything."""
+        queries = list(
+            get_neutralization_queries(["pms_l10n_pt_account_invoicexpress"])
+        )
+        self.assertTrue(queries, "The module must bring data/neutralize.sql.")
+        for query in queries:
+            self.env.cr.execute(query)
+        self.env.invalidate_all()
+        self.assertFalse(self.company.has_invoicexpress)
+        self.assertFalse(self.company.invoicexpress_account_name)
+        invoice = self._surf_invoice()
+        invoice.action_post()
+        self.assertEqual(invoice.state, "posted")
         self.assertFalse(invoice.invoicexpress_id)
         self.assertEqual(self.fake.calls, [])
 

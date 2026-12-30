@@ -30,3 +30,10 @@ if there are none, to its administrators.
 The number of PDFs downloaded from InvoiceXpress by one print is the system
 parameter ``pms_l10n_pt_account_invoicexpress.pdf_downloads_per_request`` (20
 by default).
+
+Copies of the database: neutralizing a copy (``odoo-bin neutralize``) empties
+the InvoiceXpress account and key of every company. A copy that keeps them
+certifies real documents. The unique id sent with each document starts with
+the ``database.uuid`` system parameter, which a copy keeps: give a new one to
+any copy that calls InvoiceXpress (a test account, for instance), or its
+documents may take the unique ids of the original database.

@@ -506,6 +506,12 @@ if there are none, to its administrators.</p>
 <p>The number of PDFs downloaded from InvoiceXpress by one print is the system
 parameter <tt class="docutils literal">pms_l10n_pt_account_invoicexpress.pdf_downloads_per_request</tt> (20
 by default).</p>
+<p>Copies of the database: neutralizing a copy (<tt class="docutils literal"><span class="pre">odoo-bin</span> neutralize</tt>) empties
+the InvoiceXpress account and key of every company. A copy that keeps them
+certifies real documents. The unique id sent with each document starts with
+the <tt class="docutils literal">database.uuid</tt> system parameter, which a copy keeps: give a new one to
+any copy that calls InvoiceXpress (a test account, for instance), or its
+documents may take the unique ids of the original database.</p>
 </div>
 <div class="section" id="usage">
 <h1><a class="toc-backref" href="#toc-entry-2">Usage</a></h1>
