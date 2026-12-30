@@ -4,7 +4,7 @@ import logging
 import re
 import time
 
-from odoo import SUPERUSER_ID, _, fields, models
+from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_repr, float_round
 from odoo.tools.misc import format_date
@@ -34,6 +34,10 @@ IX_SALE_TYPES = ("invoice", "invoice_receipt", "simplified_invoice")
 IX_PDF_DESCRIPTION = "InvoiceXpress PDF"
 # Requests for the PDF while InvoiceXpress answers 202 (still generating it).
 IX_PDF_POLLS = 5
+# PDFs downloaded from InvoiceXpress in one print at most: each one takes two
+# requests or more, and InvoiceXpress allows 100 per minute and account.
+PDF_DOWNLOADS_PARAM = "pms_l10n_pt_account_invoicexpress.pdf_downloads_per_request"
+DEFAULT_PDF_DOWNLOADS = 20
 # Name held by the invoices of a batch until InvoiceXpress numbers them.
 IX_PENDING_NAME = "IX-PENDING/"
 # Customer data printed on the document (see _pms_ix_content).
@@ -829,80 +833,178 @@ class AccountMove(models.Model):
     # -------------------------------------------------------------------------
 
     def _pms_ix_pdf_attachment(self):
-        """Attachment with the PDF of the certified document.
+        """Attachment with the PDF of the certified document."""
+        self.ensure_one()
+        return self._pms_ix_pdf_attachments()[self.id]
+
+    def _pms_ix_pdf_attachments(self):
+        """Attachments with the PDF of these certified invoices, by invoice id.
 
         The legal document is the one InvoiceXpress certified (its number,
         ATCUD and QR code): it is downloaded the first time it is needed and
         kept on the invoice, under the name Odoo gives to the invoice PDF.
+        InvoiceXpress allows 100 requests per minute: a print downloads a few
+        PDFs at most (PDF_DOWNLOADS_PARAM). When it stops before having them
+        all (that limit, or an error), the PDFs downloaded until then are kept
+        all the same, and the message says to print again.
         """
-        self.ensure_one()
         Attachment = self.env["ir.attachment"].sudo()
-        attachment = Attachment.search(
+        attachments = {}
+        for attachment in Attachment.search(
             [
                 ("res_model", "=", self._name),
-                ("res_id", "=", self.id),
+                ("res_id", "in", self.ids),
                 ("description", "=", IX_PDF_DESCRIPTION),
             ],
             order="id desc",
-            limit=1,
-        )
-        if attachment:
-            return attachment
-        return Attachment.create(
-            {
-                "name": self._get_report_attachment_filename(),
-                "res_model": self._name,
-                "res_id": self.id,
-                "raw": self._pms_ix_download_pdf(),
-                "mimetype": "application/pdf",
-                "description": IX_PDF_DESCRIPTION,
-            }
-        )
-
-    def _pms_ix_download_pdf(self):
-        self.ensure_one()
-        if not self.company_id.sudo().has_invoicexpress:
+        ):
+            attachments.setdefault(attachment.res_id, attachment)
+        missing = self.filtered(lambda move: move.id not in attachments)
+        if not missing:
+            return attachments
+        missing._pms_ix_check_pdf_config()
+        limit = self._pms_ix_pdf_downloads_limit()
+        downloaded = {}
+        try:
+            missing[:limit]._pms_ix_download_pdfs(downloaded)
+        except UserError as error:
+            missing._pms_ix_keep_pdfs(downloaded)
+            if not downloaded:
+                raise
             raise UserError(
-                _(
-                    "%s is certified by InvoiceXpress and its PDF can only come "
-                    "from InvoiceXpress, which is not configured in the company.",
-                    self.display_name,
+                "\n".join(
+                    [error.args[0], missing._pms_ix_pdf_progress(len(downloaded))]
+                )
+            ) from None
+        if len(missing) > limit:
+            missing._pms_ix_keep_pdfs(downloaded)
+            raise UserError(
+                "\n".join(
+                    [
+                        _(
+                            "The PDFs of InvoiceXpress are downloaded a few at a "
+                            "time: it allows a limited number of requests per "
+                            "minute."
+                        ),
+                        missing._pms_ix_pdf_progress(len(downloaded)),
+                    ]
                 )
             )
+        for move in missing:
+            attachments[move.id] = Attachment.create(
+                move._pms_ix_pdf_attachment_vals(downloaded[move.id])
+            )
+        return attachments
+
+    def _pms_ix_pdf_attachment_vals(self, content):
+        self.ensure_one()
+        return {
+            "name": self._get_report_attachment_filename(),
+            "res_model": self._name,
+            "res_id": self.id,
+            "raw": content,
+            "mimetype": "application/pdf",
+            "description": IX_PDF_DESCRIPTION,
+        }
+
+    def _pms_ix_pdf_progress(self, done):
+        return _(
+            "%(done)s of the %(total)s PDFs missing were downloaded and kept: print "
+            "again in a minute for the next ones.",
+            done=done,
+            total=len(self),
+        )
+
+    def _pms_ix_pdf_downloads_limit(self):
+        value = self.env["ir.config_parameter"].sudo().get_param(PDF_DOWNLOADS_PARAM)
+        try:
+            return max(int(value), 1) if value else DEFAULT_PDF_DOWNLOADS
+        except ValueError:
+            return DEFAULT_PDF_DOWNLOADS
+
+    def _pms_ix_check_pdf_config(self):
+        for move in self:
+            if not move.company_id.sudo().has_invoicexpress:
+                raise UserError(
+                    _(
+                        "%s is certified by InvoiceXpress and its PDF can only come "
+                        "from InvoiceXpress, which is not configured in the company.",
+                        move.display_name,
+                    )
+                )
         self._pms_ix_check_account()
+
+    def _pms_ix_keep_pdfs(self, downloaded):
+        """Keep the PDFs downloaded by a print that stops: the transaction
+        that downloaded them is rolled back, and the next print would ask
+        InvoiceXpress for them again."""
+        if not downloaded:
+            return
+        vals_list = [
+            move._pms_ix_pdf_attachment_vals(downloaded[move.id])
+            for move in self
+            if move.id in downloaded
+        ]
+        try:
+            with self.env.registry.cursor() as cr:
+                env = api.Environment(cr, SUPERUSER_ID, {})
+                env["ir.attachment"].create(vals_list)
+        except Exception:
+            _logger.exception("Could not keep the PDFs of InvoiceXpress")
+
+    def _pms_ix_download_pdfs(self, downloaded):
+        """Download the PDFs of these invoices into ``downloaded`` (by id).
+
+        InvoiceXpress answers 202 while it generates a PDF: every invoice is
+        asked once per round, with a single pause between two rounds.
+        """
         api = self.env["account.invoicexpress"]
+        pending = self
         for attempt in range(IX_PDF_POLLS):
             if attempt:
                 self._pms_ix_pdf_wait(attempt)
-            response = api.call(
-                self.company_id,
-                f"api/pdf/{self.invoicexpress_id}.json",
-                "GET",
-                raise_errors=False,
-            )
-            if response.status_code == 202:
-                continue
-            if response.status_code == 404:
-                raise UserError(
-                    _("InvoiceXpress has no PDF for %s.", self.display_name)
-                )
-            api._check_http_status(response)
-            try:
-                url = response.json()["output"]["pdfUrl"]
-            except (ValueError, KeyError, TypeError):
-                url = None
-            if not url:
-                raise UserError(
-                    _("Something went wrong: the InvoiceXpress response looks empty.")
-                )
-            return api._pms_ix_download(url)
+            generating = self.browse()
+            for move in pending:
+                url = move._pms_ix_pdf_url()
+                if not url:
+                    generating |= move
+                    continue
+                downloaded[move.id] = api._pms_ix_download(url)
+            pending = generating
+            if not pending:
+                return downloaded
         raise UserError(
             _(
                 "InvoiceXpress is still preparing the PDF of %s. Try again in a "
                 "few seconds.",
-                self.display_name,
+                pending[0].display_name,
             )
         )
+
+    def _pms_ix_pdf_url(self):
+        """Where InvoiceXpress publishes the PDF, or None while generating it."""
+        self.ensure_one()
+        api = self.env["account.invoicexpress"]
+        response = api.call(
+            self.company_id,
+            f"api/pdf/{self.invoicexpress_id}.json",
+            "GET",
+            raise_errors=False,
+        )
+        if response.status_code == 202:
+            return None
+        if response.status_code == 404:
+            raise UserError(_("InvoiceXpress has no PDF for %s.", self.display_name))
+        api._check_http_status(response)
+        try:
+            url = response.json()["output"]["pdfUrl"]
+        except (ValueError, KeyError, TypeError):
+            url = None
+        if not url:
+            raise UserError(
+                _("Something went wrong: the InvoiceXpress response looks empty.")
+            )
+        return url
 
     def _pms_ix_pdf_wait(self, attempt):
         """Pause between two requests for a PDF that is being generated."""

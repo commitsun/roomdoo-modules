@@ -424,7 +424,10 @@ document InvoiceXpress certified (its number, ATCUD and QR code), never Odoo’s
 own PDF. It is downloaded the first time it is needed and kept in the
 attachments of the invoice. When several invoices are printed together, each
 one keeps its place. If InvoiceXpress cannot give the PDF, the print stops with
-a message.</p>
+a message. InvoiceXpress allows 100 requests per minute: a print downloads 20
+PDFs at most, and when it stops before having them all (that limit or an
+error), the PDFs downloaded until then are kept and the message says to print
+again.</p>
 <p><strong>Other safeguards:</strong></p>
 <ul class="simple">
 <li>The paid state is never pushed to InvoiceXpress: an invoice-receipt is
@@ -494,6 +497,9 @@ default).</p>
 <p>The scheduled action <strong>InvoiceXpress: alert on documents without invoice</strong> runs
 every hour. Its activities go to the accounting managers of the company or,
 if there are none, to its administrators.</p>
+<p>The number of PDFs downloaded from InvoiceXpress by one print is the system
+parameter <tt class="docutils literal">pms_l10n_pt_account_invoicexpress.pdf_downloads_per_request</tt> (20
+by default).</p>
 </div>
 <div class="section" id="usage">
 <h1><a class="toc-backref" href="#toc-entry-2">Usage</a></h1>
@@ -503,7 +509,9 @@ InvoiceXpress number replaces the Odoo number (<tt class="docutils literal">FT</
 in the <strong>InvoiceXpress</strong> tab.</p>
 <p>The PDF of a certified invoice comes from InvoiceXpress. The first print
 downloads it, which can take a few seconds while InvoiceXpress prepares it, and
-keeps it in the attachments of the invoice.</p>
+keeps it in the attachments of the invoice. Printing many invoices never printed
+before takes several prints, a minute apart: each one downloads 20 PDFs and
+keeps them.</p>
 <p>When the validation fails, the invoice stays in draft and the message says what
 to do. Trying again resumes the document already registered, if any.</p>
 <p><strong>Accounting &gt; Configuration &gt; InvoiceXpress documents</strong> lists every attempt
@@ -527,7 +535,10 @@ closed by itself once the document is linked or discarded.</p>
 <li>Lines with a negative price, such as commissions or down payments deducted
 from the final invoice, cannot be certified.</li>
 <li>A request refused because of the request limit (HTTP 429) is not retried by
-itself.</li>
+itself, and the <tt class="docutils literal"><span class="pre">Retry-After</span></tt> header is not read.</li>
+<li>The PDF of InvoiceXpress is downloaded when the invoice is printed. Downloading
+it in the background right after the certification (<tt class="docutils literal">queue_job</tt>) would make
+bulk prints immediate.</li>
 <li>Reprints give the original PDF of InvoiceXpress again: they are not
 marked as copies (second copy).</li>
 <li>Only one tax per line is sent to InvoiceXpress; invoices in a foreign

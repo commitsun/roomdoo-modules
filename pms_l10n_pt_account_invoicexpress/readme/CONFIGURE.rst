@@ -26,3 +26,7 @@ default).
 The scheduled action **InvoiceXpress: alert on documents without invoice** runs
 every hour. Its activities go to the accounting managers of the company or,
 if there are none, to its administrators.
+
+The number of PDFs downloaded from InvoiceXpress by one print is the system
+parameter ``pms_l10n_pt_account_invoicexpress.pdf_downloads_per_request`` (20
+by default).

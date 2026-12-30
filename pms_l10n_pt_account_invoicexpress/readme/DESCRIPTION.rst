@@ -58,7 +58,10 @@ document InvoiceXpress certified (its number, ATCUD and QR code), never Odoo's
 own PDF. It is downloaded the first time it is needed and kept in the
 attachments of the invoice. When several invoices are printed together, each
 one keeps its place. If InvoiceXpress cannot give the PDF, the print stops with
-a message.
+a message. InvoiceXpress allows 100 requests per minute: a print downloads 20
+PDFs at most, and when it stops before having them all (that limit or an
+error), the PDFs downloaded until then are kept and the message says to print
+again.
 
 **Other safeguards:**
 

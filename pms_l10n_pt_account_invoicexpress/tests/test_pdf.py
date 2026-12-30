@@ -141,6 +141,76 @@ class TestInvoicexpressPdf(InvoicexpressBridgeCase):
         self.assertEqual(rendered.call_args.kwargs["res_ids"], invoice.ids)
         self.assertFalse(self.fake.pdf_calls())
 
+    def _kept_pdfs(self):
+        """PDFs of InvoiceXpress committed, whatever happens to the print."""
+        with self.env.registry.cursor() as cr:
+            cr.execute(
+                """
+                SELECT res_id FROM ir_attachment
+                 WHERE res_model = 'account.move' AND description = %s
+                """,
+                ("InvoiceXpress PDF",),
+            )
+            return {row[0] for row in cr.fetchall()}
+
+    def _clean_kept_pdfs(self, invoices):
+        with self.env.registry.cursor() as cr:
+            cr.execute(
+                """
+                DELETE FROM ir_attachment
+                 WHERE res_model = 'account.move' AND description = %s
+                   AND res_id IN %s
+                """,
+                ("InvoiceXpress PDF", tuple(invoices.ids)),
+            )
+
+    def _many_certified(self, count):
+        invoices = self.env["account.move"]
+        for index in range(count):
+            invoices |= self._certified(10.0 + index)
+        self.addCleanup(self._clean_kept_pdfs, invoices)
+        self.fake.clear_calls()
+        return invoices
+
+    def test_many_pdfs_downloaded_a_few_at_a_time(self):
+        """InvoiceXpress allows 100 requests a minute: a print of many invoices
+        never printed downloads 20 of them, keeps them and says to print
+        again; the next print takes them from the invoices."""
+        invoices = self._many_certified(25)
+        with self.assertRaisesRegex(
+            UserError, "20 of the 25 PDFs .* were downloaded and kept"
+        ):
+            self.Report._render_qweb_pdf(REPORT, invoices.ids)
+        self.assertEqual(self._kept_pdfs() & set(invoices.ids), set(invoices[:20].ids))
+        api_calls = [path for path in self.fake.pdf_calls() if path.startswith("api/")]
+        # Asked once each, a single wait while InvoiceXpress generates them, and
+        # once again: far from the limit.
+        self.assertEqual(len(api_calls), 40)
+        self.assertEqual(self.wait.call_count, 1)
+
+    def test_request_limit_while_downloading_pdfs(self):
+        """The limit is reached half way (other requests of the account): the
+        PDFs downloaded until then are kept."""
+        self.env["ir.config_parameter"].sudo().set_param(
+            "pms_l10n_pt_account_invoicexpress.pdf_downloads_per_request", "30"
+        )
+        invoices = self._many_certified(30)
+        original = self.fake._pdf
+        calls = []
+
+        def pdf_with_limit(document_id):
+            calls.append(document_id)
+            if len(calls) > 40:
+                return FakeResponse(429, text="Too Many Requests")
+            return original(document_id)
+
+        with patch.object(self.fake, "_pdf", pdf_with_limit):
+            with self.assertRaisesRegex(
+                UserError, "(?s)too many requests.*10 of the 30 PDFs"
+            ):
+                self.Report._render_qweb_pdf(REPORT, invoices.ids)
+        self.assertEqual(self._kept_pdfs() & set(invoices.ids), set(invoices[:10].ids))
+
     def test_without_credentials_no_pdf_at_all(self):
         """The key was emptied after certifying: still no Odoo PDF."""
         invoice = self._certified()

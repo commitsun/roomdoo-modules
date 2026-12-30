@@ -5,7 +5,9 @@ in the **InvoiceXpress** tab.
 
 The PDF of a certified invoice comes from InvoiceXpress. The first print
 downloads it, which can take a few seconds while InvoiceXpress prepares it, and
-keeps it in the attachments of the invoice.
+keeps it in the attachments of the invoice. Printing many invoices never printed
+before takes several prints, a minute apart: each one downloads 20 PDFs and
+keeps them.
 
 When the validation fails, the invoice stays in draft and the message says what
 to do. Trying again resumes the document already registered, if any.

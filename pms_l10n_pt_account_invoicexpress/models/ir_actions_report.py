@@ -30,12 +30,13 @@ class IrActionsReport(models.Model):
             if others
             else {}
         )
+        attachments = certified._pms_ix_pdf_attachments()
         collected_streams = OrderedDict()
         for invoice in invoices:
             if invoice.id in collected_streams:
                 continue
             if invoice in certified:
-                attachment = invoice._pms_ix_pdf_attachment()
+                attachment = attachments[invoice.id]
                 collected_streams[invoice.id] = {
                     "stream": io.BytesIO(attachment.raw),
                     "attachment": attachment,

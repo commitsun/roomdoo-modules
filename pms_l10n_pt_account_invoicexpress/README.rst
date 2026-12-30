@@ -82,7 +82,10 @@ document InvoiceXpress certified (its number, ATCUD and QR code), never Odoo's
 own PDF. It is downloaded the first time it is needed and kept in the
 attachments of the invoice. When several invoices are printed together, each
 one keeps its place. If InvoiceXpress cannot give the PDF, the print stops with
-a message.
+a message. InvoiceXpress allows 100 requests per minute: a print downloads 20
+PDFs at most, and when it stops before having them all (that limit or an
+error), the PDFs downloaded until then are kept and the message says to print
+again.
 
 **Other safeguards:**
 
@@ -147,6 +150,10 @@ The scheduled action **InvoiceXpress: alert on documents without invoice** runs
 every hour. Its activities go to the accounting managers of the company or,
 if there are none, to its administrators.
 
+The number of PDFs downloaded from InvoiceXpress by one print is the system
+parameter ``pms_l10n_pt_account_invoicexpress.pdf_downloads_per_request`` (20
+by default).
+
 Usage
 =====
 
@@ -157,7 +164,9 @@ in the **InvoiceXpress** tab.
 
 The PDF of a certified invoice comes from InvoiceXpress. The first print
 downloads it, which can take a few seconds while InvoiceXpress prepares it, and
-keeps it in the attachments of the invoice.
+keeps it in the attachments of the invoice. Printing many invoices never printed
+before takes several prints, a minute apart: each one downloads 20 PDFs and
+keeps them.
 
 When the validation fails, the invoice stays in draft and the message says what
 to do. Trying again resumes the document already registered, if any.
@@ -184,7 +193,10 @@ Known issues / Roadmap
 * Lines with a negative price, such as commissions or down payments deducted
   from the final invoice, cannot be certified.
 * A request refused because of the request limit (HTTP 429) is not retried by
-  itself.
+  itself, and the ``Retry-After`` header is not read.
+* The PDF of InvoiceXpress is downloaded when the invoice is printed. Downloading
+  it in the background right after the certification (``queue_job``) would make
+  bulk prints immediate.
 * Reprints give the original PDF of InvoiceXpress again: they are not
   marked as copies (second copy).
 * Only one tax per line is sent to InvoiceXpress; invoices in a foreign
