@@ -3,6 +3,7 @@ import itertools
 import json
 import re
 from contextlib import ExitStack, contextmanager
+from datetime import datetime
 from unittest.mock import patch
 from urllib.parse import urlparse
 
@@ -53,7 +54,9 @@ class FakeInvoiceXpress:
     tax rate) and rounded once, plus ``total_offset`` to fake a difference.
     With ``rounding`` set, the documents also carry their base and taxes
     ("before_taxes", "taxes"), rounded line by line ("line") or on the sum of
-    each rate ("document"), and the total is their sum.
+    each rate ("document"), and the total is their sum. With
+    ``chronological``, a document dated before the last one finalized of its
+    type (its series) cannot be finalized, as the law requires.
     """
 
     series = "S"
@@ -75,6 +78,7 @@ class FakeInvoiceXpress:
         # Refuse (409) a unique id used before, as a strict InvoiceXpress would.
         self.refuse_used_uids = False
         self.rounding = None
+        self.chronological = False
 
     # -- test helpers ---------------------------------------------------------
 
@@ -263,6 +267,18 @@ class FakeInvoiceXpress:
         if not document or document["type"] != doctype:
             return FakeResponse(404)
         status = document["status"]
+        if state == "finalized" and status == "draft" and self._before_last(document):
+            return FakeResponse(
+                422,
+                {
+                    "errors": [
+                        {
+                            "error": "The date of the document is earlier than "
+                            "the date of the last document of the series."
+                        }
+                    ]
+                },
+            )
         if state == "finalized" and status == "draft":
             counter = self.counters.get(doctype, 0) + 1
             self.counters[doctype] = counter
@@ -287,6 +303,20 @@ class FakeInvoiceXpress:
                 },
             )
         return FakeResponse(200, {doctype: self._view(document)})
+
+    def _before_last(self, document):
+        if not self.chronological:
+            return False
+
+        def date_of(doc):
+            return datetime.strptime(doc["payload"]["invoice"]["date"], "%d/%m/%Y")
+
+        finalized = [
+            date_of(other)
+            for other in self.documents.values()
+            if other["type"] == document["type"] and other["number"]
+        ]
+        return bool(finalized) and date_of(document) < max(finalized)
 
     def _view(self, document):
         view = {

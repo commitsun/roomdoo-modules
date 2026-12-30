@@ -242,7 +242,12 @@ class TestInvoicexpressDocumentType(InvoicexpressBridgeCase):
         self.assertTrue(any(note in message.body for message in invoice.message_ids))
 
     def test_names_unique_in_one_journal(self):
-        """FR, FT, FR and one dated earlier, in one journal: no sequence error."""
+        """FR, FT, FR and one dated earlier, in one journal: no sequence error.
+
+        Only the names in Odoo: the fake does not apply the chronology of
+        the series here, and InvoiceXpress refuses the FT dated earlier (see
+        test_date_before_the_series_refused_by_invoicexpress).
+        """
         today = fields.Date.today()
         names = []
         for night, (paid, invoice_date) in enumerate(

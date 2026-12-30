@@ -628,6 +628,7 @@ class AccountMove(models.Model):
                 f"{doctype}s/{ix_id}/change-state.json",
                 "PUT",
                 payload={"invoice": {"state": "finalized"}},
+                raise_errors=False,
             )
         except InvoiceXpressNoAnswer as error:
             raise UserError(
@@ -639,6 +640,26 @@ class AccountMove(models.Model):
                     error.args[0],
                 )
             ) from None
+        if response.status_code not in (200, 201):
+            # Refused (a date before the last document of the series, for
+            # instance): nothing was certified, and the draft is of no use.
+            # The request limit and server errors were raised by call(): the
+            # draft is kept for the next attempt.
+            detail = api._get_error_detail(response)
+            self._pms_ix_discard(
+                entry_id, doctype, ix_id, f"HTTP {response.status_code}: {detail}"
+            )
+            raise UserError(
+                _(
+                    "InvoiceXpress refused to certify %(invoice)s (HTTP %(status)s): "
+                    "%(detail)s\nNothing was certified: correct what it says (a date "
+                    "before the last document of the series, for instance) and "
+                    "validate the invoice again.",
+                    invoice=self.display_name,
+                    status=response.status_code,
+                    detail=detail,
+                )
+            )
         values = self._pms_ix_response_values(response, doctype)
         if not values.get("inverted_sequence_number"):
             values = self._pms_ix_get_document(doctype, ix_id) or {}

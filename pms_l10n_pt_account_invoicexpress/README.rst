@@ -101,6 +101,9 @@ again.
   still certify it.
 * Timeouts, connection errors, error pages and the request limit end in a clear
   message instead of a server error, and the API key never appears in them.
+* A document InvoiceXpress refuses to finalize (dated before the last document
+  of its series, for instance) is deleted there and discarded at once: nothing
+  was certified, and the message says what InvoiceXpress answered.
 * A certified invoice cannot be reset to draft: it is corrected with a credit
   note.
 * The method that certifies an invoice by itself (its button is hidden) never

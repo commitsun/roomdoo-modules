@@ -1,7 +1,9 @@
+from datetime import timedelta
 from unittest.mock import patch
 
 import requests
 
+from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
@@ -198,6 +200,37 @@ class TestInvoicexpressResume(InvoicexpressBridgeCase):
         self.assertEqual(len(self.fake.doc_calls(kind="create")), 1)
         self.assertEqual(invoice.state, "draft")
         self.assertEqual(document["status"], "final")
+
+    def test_date_before_the_series_refused_by_invoicexpress(self):
+        """InvoiceXpress refuses to finalize a document dated before the last
+        one of its series: nothing was certified, so its draft is discarded
+        at once (no alert about it), and the invoice is validated once its
+        date is corrected."""
+        self.fake.chronological = True
+        today = fields.Date.context_today(self.env.user)
+        self._surf_invoice().action_post()
+        invoice = self._surf_invoice()
+        invoice.invoice_date = today - timedelta(days=3)
+        with self.assertRaisesRegex(UserError, "refused to certify") as caught:
+            invoice.action_post()
+        self.assertIn(
+            "earlier than the date of the last document", str(caught.exception)
+        )
+        self.assertIn("Nothing was certified", str(caught.exception))
+        self.assertEqual(invoice.state, "draft")
+        refused = self.fake.documents[max(self.fake.documents)]
+        self.assertEqual(refused["status"], "deleted")
+        self.assertEqual(
+            [row["state"] for row in self._registry_rows()], ["finalized", "discarded"]
+        )
+        invoice.invoice_date = today
+        invoice.action_post()
+        self.assertEqual(invoice.name, "FT S/2")
+        self.assertEqual(len(self.fake.doc_calls(kind="create")), 3)
+        self.assertEqual(
+            [row["state"] for row in self._registry_rows()],
+            ["finalized", "discarded", "finalized"],
+        )
 
     def test_draft_of_a_changed_invoice_is_replaced(self):
         invoice = self._surf_invoice()
