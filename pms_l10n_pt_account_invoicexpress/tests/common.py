@@ -51,6 +51,9 @@ class FakeInvoiceXpress:
 
     Totals are computed from the items (net unit price, quantity, discount,
     tax rate) and rounded once, plus ``total_offset`` to fake a difference.
+    With ``rounding`` set, the documents also carry their base and taxes
+    ("before_taxes", "taxes"), rounded line by line ("line") or on the sum of
+    each rate ("document"), and the total is their sum.
     """
 
     series = "S"
@@ -71,6 +74,7 @@ class FakeInvoiceXpress:
         self.pdf_pending_polls = 1
         # Refuse (409) a unique id used before, as a strict InvoiceXpress would.
         self.refuse_used_uids = False
+        self.rounding = None
 
     # -- test helpers ---------------------------------------------------------
 
@@ -214,15 +218,18 @@ class FakeInvoiceXpress:
             ):
                 return FakeResponse(422, {"errors": [{"error": "Invalid item"}]})
         total = 0.0
+        lines = []
         for item in items:
             net = (
                 item["unit_price"]
                 * item["quantity"]
                 * (1 - item.get("discount", 0) / 100.0)
             )
-            total += net * (1 + item["tax"]["value"] / 100.0)
+            rate = item["tax"]["value"]
+            total += net * (1 + rate / 100.0)
+            lines.append((net, rate))
         document_id = next(_IDS)
-        self.documents[document_id] = {
+        document = {
             "id": document_id,
             "type": doctype,
             "status": "draft",
@@ -230,6 +237,25 @@ class FakeInvoiceXpress:
             "number": None,
             "payload": payload,
         }
+        if self.rounding == "line":
+            before_taxes = sum(round(net, 2) for net, _rate in lines)
+            taxes = sum(round(net * rate / 100.0, 2) for net, rate in lines)
+        elif self.rounding == "document":
+            before_taxes = round(sum(net for net, _rate in lines), 2)
+            taxes = sum(
+                round(
+                    sum(net for net, line_rate in lines if line_rate == rate)
+                    * rate
+                    / 100.0,
+                    2,
+                )
+                for rate in {rate for _net, rate in lines}
+            )
+        if self.rounding:
+            document["before_taxes"] = round(before_taxes, 2)
+            document["taxes"] = round(taxes, 2)
+            document["total"] = round(before_taxes + taxes + self.total_offset, 2)
+        self.documents[document_id] = document
         return FakeResponse(201, {doctype: self._view(self.documents[document_id])})
 
     def _change_state(self, doctype, document_id, state):
@@ -270,6 +296,9 @@ class FakeInvoiceXpress:
         }
         if not self.omit_total:
             view["total"] = document["total"]
+            for key in ("before_taxes", "taxes"):
+                if key in document:
+                    view[key] = document[key]
         if document["number"]:
             view["sequence_number"] = f"{document['number']}/{self.series}"
             view["inverted_sequence_number"] = f"{self.series}/{document['number']}"

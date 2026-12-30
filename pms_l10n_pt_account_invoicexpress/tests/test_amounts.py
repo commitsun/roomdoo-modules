@@ -103,6 +103,42 @@ class TestInvoicexpressAmounts(InvoicexpressBridgeCase):
         (row,) = self._registry_rows()
         self.assertEqual(row["state"], "discarded")
 
+    def test_base_and_tax_of_invoicexpress_checked(self):
+        """Two nights of 45.00 at 6 %: Odoo rounds the tax line by line (base
+        84.90, tax 5.10). The total is the same if InvoiceXpress rounds the
+        sum (84.91 and 5.09), but the VAT it declares would not be."""
+        self.assertEqual(self.company.tax_calculation_rounding_method, "round_per_line")
+        lines = [(self.product_night, 1, 45.0), (self.product_night, 1, 45.0)]
+        self.fake.rounding = "document"
+        invoice = self._invoice(lines)
+        with self.assertRaisesRegex(
+            UserError, r"base of 84.91 and taxes of 5.09 .* base is 84.90 and .* 5.10"
+        ):
+            invoice.action_post()
+        self.assertEqual(invoice.state, "draft")
+        self.assertFalse(self.fake.doc_calls(kind="state:finalized"))
+        (document,) = self.fake.documents.values()
+        self.assertEqual((document["total"], document["status"]), (90.0, "deleted"))
+        (row,) = self._registry_rows()
+        self.assertEqual(row["state"], "discarded")
+
+        self.fake.rounding = "line"
+        invoice.action_post()
+        self.assertEqual(invoice.name, "FT S/1")
+        self.assertAlmostEqual(invoice.amount_untaxed, 84.90, places=2)
+        self.assertAlmostEqual(invoice.amount_tax, 5.10, places=2)
+
+    def test_base_and_tax_of_one_line_rounded_alike(self):
+        """One line of two nights: both ways of rounding give 84.91 and 5.09."""
+        for rounding in ("line", "document"):
+            with self.subTest(rounding=rounding):
+                self.fake.rounding = rounding
+                invoice = self._invoice([(self.product_night, 2, 45.0)])
+                invoice.action_post()
+                self.assertTrue(invoice.invoicexpress_id)
+                self.assertAlmostEqual(invoice.amount_untaxed, 84.91, places=2)
+                self.assertAlmostEqual(invoice.amount_tax, 5.09, places=2)
+
     def test_answer_without_total(self):
         """Without a total in the answers, the check made before calling stands."""
         self.fake.omit_total = True

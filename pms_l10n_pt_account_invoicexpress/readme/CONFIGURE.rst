@@ -13,6 +13,10 @@
 #. In the same section, leave the **InvoiceXpress Invoice Email Template**
    empty unless InvoiceXpress must email the documents to the customers.
 
+The taxes have to be rounded as InvoiceXpress rounds them (**Settings >
+Invoicing > Rounding Method**, line by line by default): a document whose base
+or taxes differ from the invoice is not finalized.
+
 The number of decimals of the unit prices sent to InvoiceXpress is the system
 parameter ``pms_l10n_pt_account_invoicexpress.unit_price_digits`` (4 by
 default).

@@ -13,7 +13,10 @@ credit notes (NC) tied to their invoice.
 price, so prices that include VAT are sent without it, with four decimals. If
 the total InvoiceXpress would compute differs from the invoice total, even by a
 cent, the invoice is not validated and nothing is sent. The total InvoiceXpress
-returns is checked again before the document is finalized.
+returns is checked again before the document is finalized, and so are its base
+and taxes when InvoiceXpress gives them: with the same total, they differ when
+InvoiceXpress rounds the taxes another way than the company, and the VAT it
+declares would not be the VAT in the accounting.
 
 **Lines InvoiceXpress does not accept are refused before calling it**: negative
 prices or quantities, and discounts outside 0-100 %.

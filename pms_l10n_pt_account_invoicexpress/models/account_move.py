@@ -213,10 +213,14 @@ class AccountMove(models.Model):
                 )
 
     def _pms_ix_total_error(self, values):
-        """Message when the total of an InvoiceXpress document is not ours.
+        """Message when the amounts of an InvoiceXpress document are not ours.
 
-        An answer without a total leaves the check made before calling
-        InvoiceXpress (_pms_ix_check_amounts) as the only one.
+        The total, and the base and taxes when InvoiceXpress gives them: with
+        the same total, they still differ when InvoiceXpress does not round
+        the taxes as the company does (line by line by default), and the VAT
+        it declares would not be the VAT in the accounting. An answer without
+        a total leaves the check made before calling InvoiceXpress
+        (_pms_ix_check_amounts) as the only one.
         """
         self.ensure_one()
         currency = self.company_currency_id
@@ -237,6 +241,30 @@ class AccountMove(models.Model):
                 ix_total=float_repr(ix_total, 2),
                 invoice=self.display_name,
                 total=float_repr(total, 2),
+            )
+        try:
+            ix_base = float(values.get("before_taxes"))
+            ix_taxes = float(values.get("taxes"))
+        except (TypeError, ValueError):
+            return False
+        base = abs(self.amount_untaxed_signed)
+        taxes = abs(self.amount_tax_signed)
+        if currency.compare_amounts(ix_base, base) or currency.compare_amounts(
+            ix_taxes, taxes
+        ):
+            return _(
+                "InvoiceXpress computed a base of %(ix_base)s and taxes of "
+                "%(ix_taxes)s for %(invoice)s, whose base is %(base)s and taxes "
+                "%(taxes)s: the same total, but InvoiceXpress rounds the taxes "
+                "another way, and the VAT declared would not be the VAT in the "
+                "accounting. The document was not finalized. Contact support (the "
+                "rounding of taxes of the company has to match the one of "
+                "InvoiceXpress).",
+                ix_base=float_repr(ix_base, 2),
+                ix_taxes=float_repr(ix_taxes, 2),
+                invoice=self.display_name,
+                base=float_repr(base, 2),
+                taxes=float_repr(taxes, 2),
             )
         return False
 
