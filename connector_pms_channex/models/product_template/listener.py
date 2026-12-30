@@ -17,9 +17,10 @@ _RATE_PLAN_FIELDS = {
 }
 
 
-#: What prices a product where no pricelist item does, and which guests a
-#: board service charges, children included.
-_PRICE_FIELDS = {"list_price", "per_person", "attribute_line_ids"}
+#: What prices a product where no pricelist item does, which rules of a
+#: category price it, and which guests a board service charges, children
+#: included.
+_PRICE_FIELDS = {"list_price", "categ_id", "per_person", "attribute_line_ids"}
 
 
 class ChannelChannexProductTemplateListener(Component):

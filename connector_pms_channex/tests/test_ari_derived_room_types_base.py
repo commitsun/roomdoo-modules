@@ -2,8 +2,9 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 """What moves the price of a base room type with no item of its own, and with
 it the prices of the room types priced from it: the list price of its
-product. An archived base moves them all the same: pms prices them from it,
-archived or not."""
+product, and the category of its product where a pricelist has a rule for it.
+An archived base moves them all the same: pms prices them from it, archived or
+not."""
 
 from odoo.tests import tagged
 
@@ -69,3 +70,37 @@ class TestChannexDerivedRoomTypesFollowTheBase(ChannexDerivedRoomTypesCase):
         self._list_price_of_the_double(150)
 
         self._assert_double_at_150((self.first, self.night, self.last))
+
+    def test_moving_the_base_to_a_category_with_a_rule_reprices_them(self):
+        """A pricelist with a rule for every product, + 12 %, and one at the
+        price of the first pricelist for a category."""
+        category = self.env["product.category"].create({"name": "Category CHX"})
+        category_pricelist = self._pricelist(
+            "Category PL",
+            {
+                **self._percentage(0),
+                "applied_on": "2_product_category",
+                "categ_id": category.id,
+            },
+            self._percentage(12),
+        )
+        self._sell(category_pricelist)
+        # 100 + 12 % = 112; 112 - 22 % = 87.36.
+        self.assertEqual(
+            self._price(self.room_type, category_pricelist, self.night), "112.00"
+        )
+        self.assertEqual(
+            self._price(self.studio, category_pricelist, self.night), "87.00"
+        )
+
+        self.room_type.product_id.product_tmpl_id.categ_id = category
+        self._publish()
+
+        # The rule of the category: 100; 100 - 22 % = 78.
+        for night in (self.first, self.night, self.last):
+            self.assertEqual(
+                self._price(self.room_type, category_pricelist, night), "100.00"
+            )
+            self.assertEqual(
+                self._price(self.studio, category_pricelist, night), "78.00"
+            )
