@@ -1,8 +1,13 @@
 # Copyright 2026 Roomdoo
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 from datetime import date, timedelta
+from unittest.mock import patch
 
 from odoo.tests import tagged
+
+from odoo.addons.pms_fastapi_booking_engine.routers import (
+    availability as availability_module,
+)
 
 from .common import BookingEngineCase
 
@@ -257,6 +262,68 @@ class TestCalendarErrors(BookingEngineCase):
 
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(len(response.json()["nights"]), 93)
+
+    def _cap_at(self, nights):
+        """Cap the cost of the calendar at that many nights of the property."""
+        helper = self.env["pms_booking_engine.calendar_router.helper"]
+        combinations = len(helper._get_room_types(self.pms_property)) * len(
+            helper._get_published_pricelists(self.pms_property)
+        )
+        self.assertTrue(combinations)
+        self.env["ir.config_parameter"].sudo().set_param(
+            "pms_fastapi_booking_engine.calendar_max_evaluations",
+            combinations * nights,
+        )
+
+    def test_window_too_costly_for_the_property(self):
+        self._cap_at(10)
+        start = date.today() + timedelta(days=5)
+
+        refused = self._get(to=(start + timedelta(days=11)).isoformat())
+        served = self._get(to=(start + timedelta(days=10)).isoformat())
+
+        self.assertEqual(refused.status_code, 400, refused.text)
+        self.assertEqual(refused.json()["type"], "/errors/window-too-long")
+        self.assertEqual(refused.json()["maxNights"], 10)
+        self.assertEqual(served.status_code, 200, served.text)
+        self.assertEqual(len(served.json()["nights"]), 10)
+
+    def test_a_single_night_is_always_served(self):
+        self.env["ir.config_parameter"].sudo().set_param(
+            "pms_fastapi_booking_engine.calendar_max_evaluations", 1
+        )
+        start = date.today() + timedelta(days=5)
+
+        served = self._get(to=(start + timedelta(days=1)).isoformat())
+        refused = self._get(to=(start + timedelta(days=2)).isoformat())
+
+        self.assertEqual(served.status_code, 200, served.text)
+        self.assertEqual(refused.json()["maxNights"], 1)
+
+    def test_below_the_cap_the_cache_answers(self):
+        self._cap_at(10)
+        self.env["ir.config_parameter"].sudo().set_param(
+            "pms_fastapi_booking_engine.availability_cache_ttl", 60
+        )
+        availability_module._availability_cache.clear()
+        self.addCleanup(availability_module._availability_cache.clear)
+        helper_class = type(self.env["pms_booking_engine.calendar_router.helper"])
+        compute = helper_class._get_calendar_response
+        computed = []
+
+        def counting(helper, window):
+            computed.append(window.check_in)
+            return compute(helper, window)
+
+        to = (date.today() + timedelta(days=15)).isoformat()
+        with patch.object(helper_class, "_get_calendar_response", counting):
+            first = self._get(to=to)
+            second = self._get(to=to)
+
+        self.assertEqual(second.status_code, 200, second.text)
+        self.assertEqual(second.json(), first.json())
+        self.assertEqual(len(computed), 1)
+        self.assertEqual(second.headers["Cache-Control"], "private, max-age=60")
 
     def test_unknown_property(self):
         response = self._get(property_id=999999)

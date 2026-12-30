@@ -29,6 +29,10 @@ from odoo.addons.pms_fastapi_booking_engine.schemas.calendar import (
 
 # Three months of the date picker: it asks again when the guest scrolls further.
 MAX_CALENDAR_NIGHTS = 93
+# Nights by room types by rates a calendar prices at once: three months of up
+# to 64 combinations of room type and rate.
+CALENDAR_MAX_EVALUATIONS_PARAM = "pms_fastapi_booking_engine.calendar_max_evaluations"
+DEFAULT_CALENDAR_MAX_EVALUATIONS = 6000
 
 
 @booking_engine_router.get(
@@ -37,7 +41,8 @@ MAX_CALENDAR_NIGHTS = 93
     responses={
         400: {
             "model": Problem,
-            "description": "Window or party not valid (application/problem+json).",
+            "description": "Window or party not valid, or a window longer than "
+            "the property can be priced for at once (application/problem+json).",
         },
         404: {
             "model": Problem,
@@ -108,9 +113,11 @@ class PmsBookingEngineCalendarRouterHelper(models.AbstractModel):
             return helper._property_not_found_problem(property_id)
         helper = helper.with_company(pms_property.company_id)
         today = helper._get_property_today(pms_property)
-        problem = helper._check_window(
-            today, date_from, date_to
-        ) or helper._check_occupancy(adults, children, rooms)
+        problem = (
+            helper._check_window(today, date_from, date_to)
+            or helper._check_occupancy(adults, children, rooms)
+            or helper._check_calendar_cost(pms_property, date_from, date_to)
+        )
         if problem:
             return problem
         window = CalendarWindow(
@@ -162,6 +169,41 @@ class PmsBookingEngineCalendarRouterHelper(models.AbstractModel):
                 maxDaysAhead=MAX_DAYS_AHEAD,
             )
         return None
+
+    def _check_calendar_cost(self, pms_property, date_from, date_to):
+        """Problem for a window that would price too many nights, room types
+        and rates at once, else None. The calendar is anonymous and each of
+        them multiplies its cost; a single night is always served."""
+        combinations = len(self._get_room_types(pms_property)) * len(
+            self._get_published_pricelists(pms_property)
+        )
+        max_nights = max(
+            1, self._get_calendar_max_evaluations() // max(combinations, 1)
+        )
+        if (date_to - date_from).days <= max_nights:
+            return None
+        return self._problem(
+            400,
+            "window-too-long",
+            _("Window too long"),
+            _("The calendar of this property covers up to %s nights at a time.")
+            % max_nights,
+            maxNights=max_nights,
+        )
+
+    def _get_calendar_max_evaluations(self):
+        """Nights by room types by rates a calendar can price at once."""
+        try:
+            evaluations = int(
+                self.env["ir.config_parameter"]
+                .sudo()
+                .get_param(
+                    CALENDAR_MAX_EVALUATIONS_PARAM, DEFAULT_CALENDAR_MAX_EVALUATIONS
+                )
+            )
+        except ValueError:
+            evaluations = DEFAULT_CALENDAR_MAX_EVALUATIONS
+        return evaluations if evaluations > 0 else DEFAULT_CALENDAR_MAX_EVALUATIONS
 
     def _get_calendar_response(self, window):
         with self._pricing(window):
