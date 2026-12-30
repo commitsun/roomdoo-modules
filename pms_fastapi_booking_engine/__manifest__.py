@@ -13,6 +13,7 @@
     "data": [
         "security/res_groups.xml",
         "security/ir.model.access.csv",
+        "security/pms_booking_engine_security.xml",
         "data/res_users.xml",
         "data/fastapi_endpoint.xml",
         "data/ir_cron.xml",

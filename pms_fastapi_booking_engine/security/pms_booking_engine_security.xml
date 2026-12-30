@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Roomdoo
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <!-- Like the folios they come with -->
+    <record id="pms_booking_engine_booking_company_rule" model="ir.rule">
+        <field name="name">PMS Booking Engine Booking Company Rule</field>
+        <field name="model_id" ref="model_pms_booking_engine_booking" />
+        <field name="global" eval="True" />
+        <field name="domain_force">
+            ['|',('pms_property_id','=',False),
+            ('pms_property_id.company_id','in',company_ids)]
+        </field>
+    </record>
+    <record id="pms_booking_engine_booking_property_rule" model="ir.rule">
+        <field name="name">PMS Booking Engine Booking Property Rule</field>
+        <field name="model_id" ref="model_pms_booking_engine_booking" />
+        <field name="global" eval="True" />
+        <field name="domain_force">
+            ['|',('pms_property_id','=',False),
+            ('pms_property_id','in',user.pms_property_ids.ids)]
+        </field>
+    </record>
+    <!-- Anonymous browsers open the photos of the engine: only those of the
+         companies of the public user -->
+    <record id="pms_room_type_image_public_rule" model="ir.rule">
+        <field name="name">PMS Room Type Image Public Company Rule</field>
+        <field name="model_id" ref="pms.model_pms_room_type_image" />
+        <field name="groups" eval="[(4, ref('base.group_public'))]" />
+        <field name="perm_read" eval="True" />
+        <field name="perm_write" eval="False" />
+        <field name="perm_create" eval="False" />
+        <field name="perm_unlink" eval="False" />
+        <field name="domain_force">
+            ['|',('room_type_id.company_id','=',False),
+            ('room_type_id.company_id','in',company_ids),
+            '|',('pms_property_id','=',False),
+            ('pms_property_id.company_id','in',company_ids)]
+        </field>
+    </record>
+</odoo>
