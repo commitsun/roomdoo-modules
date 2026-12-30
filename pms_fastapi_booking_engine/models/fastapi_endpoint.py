@@ -72,14 +72,18 @@ class FastapiEndpoint(models.Model):
         if self.app == APP_NAME:
             app.add_middleware(ProblemDetailsMiddleware)
             # Added last, so it wraps the problem responses too. The engine
-            # calls it from the browser on any hotel website, without cookies:
-            # a booking is read with the bearer token it was created with.
+            # calls it from the browser on the websites of the properties,
+            # without cookies: a booking is read with the bearer token it was
+            # created with. Only those websites can read the answers; the
+            # origins are read here, and the properties build the app again
+            # when theirs change.
+            origins = self.env["pms.property"]._get_booking_engine_cors_origins()
             app.add_middleware(
                 CORSMiddleware,
-                allow_origins=["*"],
+                allow_origins=origins,
                 allow_methods=["GET", "POST"],
                 allow_headers=["*"],
-                expose_headers=["Location"],
+                expose_headers=["Location", "Retry-After"],
             )
             app.openapi = self._get_problem_openapi(app)
         return app

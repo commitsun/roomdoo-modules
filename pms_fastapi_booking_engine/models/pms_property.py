@@ -1,5 +1,7 @@
 # Copyright 2026 Roomdoo
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+from urllib.parse import urlsplit
+
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
@@ -58,6 +60,26 @@ class PmsProperty(models.Model):
         default=30,
     )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        properties = super().create(vals_list)
+        if any(vals.get("booking_engine_allowed_origins") for vals in vals_list):
+            self._reset_booking_engine_app()
+        return properties
+
+    def write(self, vals):
+        res = super().write(vals)
+        if {"booking_engine_allowed_origins", "active"} & set(vals):
+            self._reset_booking_engine_app()
+        return res
+
+    def unlink(self):
+        had_origins = any(self.mapped("booking_engine_allowed_origins"))
+        res = super().unlink()
+        if had_origins:
+            self._reset_booking_engine_app()
+        return res
+
     @api.constrains("booking_engine_hold_minutes")
     def _check_booking_engine_hold_minutes(self):
         for record in self:
@@ -95,6 +117,28 @@ class PmsProperty(models.Model):
             for origin in (self.booking_engine_allowed_origins or "").splitlines()
             if origin.strip()
         }
+
+    @api.model
+    def _get_booking_engine_cors_origins(self):
+        """Origins the browser can call the booking engine from: the websites
+        of all the properties. A value that is no origin, such as "*", opens
+        nothing."""
+        origins = set()
+        for pms_property in self.sudo().search(
+            [("booking_engine_allowed_origins", "!=", False)]
+        ):
+            origins |= pms_property._get_booking_engine_allowed_origins()
+        return sorted(
+            origin
+            for origin in origins
+            if urlsplit(origin).scheme in ("http", "https") and urlsplit(origin).netloc
+        )
+
+    @api.model
+    def _reset_booking_engine_app(self):
+        """Build the app of the booking engine again, in every worker, so that
+        it answers the origins of the properties as they are now."""
+        self.env["fastapi.endpoint"].sudo()._reset_app()
 
     @api.constrains("booking_engine_sale_channel_id")
     def _check_booking_engine_sale_channel(self):

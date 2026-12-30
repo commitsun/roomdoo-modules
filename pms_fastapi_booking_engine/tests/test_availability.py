@@ -1049,6 +1049,7 @@ class TestAvailability(BookingEngineCase):
         self.assertEqual(totals[offer_id], 238.0)
 
     def test_invalid_parameter_readable_from_another_origin(self):
+        self.pms_property.booking_engine_allowed_origins = "https://www.hotel.example"
         endpoint = self.env.ref(
             "pms_fastapi_booking_engine.fastapi_endpoint_booking_engine"
         )
@@ -1078,11 +1079,15 @@ class TestAvailability(BookingEngineCase):
 
         self.assertEqual(response.status_code, 400, response.text)
         self.assertEqual(response.headers["content-type"], "application/problem+json")
-        self.assertEqual(response.headers["access-control-allow-origin"], "*")
+        self.assertEqual(
+            response.headers["access-control-allow-origin"], "https://www.hotel.example"
+        )
         self.assertEqual(response.json()["type"], "/errors/invalid-parameter")
         self.assertEqual(response.json()["field"], "checkIn")
         self.assertEqual(missing.status_code, 400, missing.text)
-        self.assertEqual(missing.headers["access-control-allow-origin"], "*")
+        self.assertEqual(
+            missing.headers["access-control-allow-origin"], "https://www.hotel.example"
+        )
 
     def test_openapi_schema(self):
         endpoint = self.env.ref(
