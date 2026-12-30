@@ -2,7 +2,7 @@ import logging
 
 from jwt import PyJWKClientError
 
-from odoo import _, api, models
+from odoo import api, models
 from odoo.exceptions import AccessDenied
 
 from odoo.addons.auth_jwt.exceptions import UnauthorizedInvalidToken
@@ -33,7 +33,7 @@ class RoomdooHostSso(models.AbstractModel):
         url = (icp.get_param(PARAM_URL) or "").rstrip("/")
         code = icp.get_param(PARAM_INSTANCE) or ""
         if not (url and code):
-            raise AccessDenied(_("This instance is not linked to host."))
+            raise AccessDenied(self.env._("This instance is not linked to host."))
         wanted = {
             "signature_type": "public_key",
             "public_key_jwk_uri": url + JWKS_PATH,
@@ -61,9 +61,9 @@ class RoomdooHostSso(models.AbstractModel):
             claims = validator._decode(token or "")
         except (UnauthorizedInvalidToken, PyJWKClientError) as exc:
             _logger.info("Refused an entry from host: %s", exc)
-            raise AccessDenied(_("This entry link is not valid.")) from exc
+            raise AccessDenied(self.env._("This entry link is not valid.")) from exc
         code = self.env["ir.config_parameter"].sudo().get_param(PARAM_INSTANCE)
         if claims.get("aud") != f"{code}-{door}" or not claims.get("jti"):
-            raise AccessDenied(_("This entry link is for another door."))
+            raise AccessDenied(self.env._("This entry link is for another door."))
         self.env["roomdoo.host.sso.token"]._spend(claims["jti"], claims["exp"])
         return self.env["res.users"]._host_sso_provision(claims)

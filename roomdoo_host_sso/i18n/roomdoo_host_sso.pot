@@ -1,0 +1,253 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* roomdoo_host_sso
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-30 10:02+0000\n"
+"PO-Revision-Date: 2026-12-30 10:02+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: roomdoo_host_sso
+#: model_terms:ir.ui.view,arch_db:roomdoo_host_sso.view_users_form
+msgid ""
+"<span>A person of the Roomdoo team, let in from host.</span>\n"
+"                    <span>Archived when the access ends:</span>"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model_terms:ir.ui.view,arch_db:roomdoo_host_sso.view_users_form
+msgid ""
+"<span>The portal user of a person of the Roomdoo team.</span>\n"
+"                    <span>While host lets them in, it is an internal user until:</span>"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model.fields,help:roomdoo_host_sso.field_res_users__host_sso_user
+msgid ""
+"A person of the Roomdoo team, let in from host. The user is archived when "
+"the access ends."
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model.constraint,message:roomdoo_host_sso.constraint_roomdoo_host_sso_token_jti_unique
+msgid "A token is only spent once."
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_roomdoo_host_sso_profile__code
+msgid "Code"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model,name:roomdoo_host_sso.model_res_partner
+msgid "Contact"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_roomdoo_host_sso_profile__create_uid
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_roomdoo_host_sso_token__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_res_users__host_sso_user
+msgid "Created by host"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_roomdoo_host_sso_profile__create_date
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_roomdoo_host_sso_token__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_res_partner__display_name
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_res_users__display_name
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_res_users_apikeys__display_name
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_roomdoo_host_sso__display_name
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_roomdoo_host_sso_profile__display_name
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_roomdoo_host_sso_token__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model,name:roomdoo_host_sso.model_roomdoo_host_sso
+msgid "Entry from Roomdoo host"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_roomdoo_host_sso_token__expires_at
+msgid "Expires At"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:roomdoo.host.sso.profile,name:roomdoo_host_sso.profile_full
+msgid "Full access"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_roomdoo_host_sso_profile__group_ids
+msgid "Groups"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_res_users__host_sso_portal_state
+msgid "Host Sso Portal State"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.actions.act_window,name:roomdoo_host_sso.roomdoo_host_sso_profile_action
+#: model:ir.ui.menu,name:roomdoo_host_sso.roomdoo_host_sso_profile_menu
+msgid "Host access profiles"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_res_users__host_sso_until
+msgid "Host access until"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_res_partner__id
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_res_users__id
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_res_users_apikeys__id
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_roomdoo_host_sso__id
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_roomdoo_host_sso_profile__id
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_roomdoo_host_sso_token__id
+msgid "ID"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_roomdoo_host_sso_profile__write_uid
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_roomdoo_host_sso_token__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_roomdoo_host_sso_profile__write_date
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_roomdoo_host_sso_token__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_roomdoo_host_sso_profile__name
+msgid "Name"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_res_users__host_sso_adopted
+msgid "Portal user taken over by host"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model.constraint,message:roomdoo_host_sso.constraint_roomdoo_host_sso_profile_code_unique
+msgid "Profile codes are unique."
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model,name:roomdoo_host_sso.model_roomdoo_host_sso_profile
+msgid "Profile of the users host creates"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model_terms:ir.ui.view,arch_db:roomdoo_host_sso.view_users_search
+msgid "Roomdoo team (host)"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.actions.server,name:roomdoo_host_sso.ir_cron_archive_host_access_ir_actions_server
+msgid "Roomdoo: archive the users of host whose access ended"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model,name:roomdoo_host_sso.model_roomdoo_host_sso_token
+msgid "Spent entry token from host"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#. odoo-python
+#: code:addons/roomdoo_host_sso/models/res_users.py:0
+msgid "The entry link asks for an unknown profile."
+msgstr ""
+
+#. module: roomdoo_host_sso
+#. odoo-python
+#: code:addons/roomdoo_host_sso/models/res_users.py:0
+msgid "The entry link does not say who enters."
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model.fields,help:roomdoo_host_sso.field_res_users__host_sso_adopted
+msgid ""
+"The person's own portal user of this instance. During an access from host it"
+" is an internal user that only host lets in; when the access ends it is "
+"given back as it was, password included."
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model.fields,help:roomdoo_host_sso.field_roomdoo_host_sso_profile__code
+msgid "The profile host sends in its tokens."
+msgstr ""
+
+#. module: roomdoo_host_sso
+#. odoo-python
+#: code:addons/roomdoo_host_sso/models/roomdoo_host_sso_token.py:0
+msgid "This entry link has already been used."
+msgstr ""
+
+#. module: roomdoo_host_sso
+#. odoo-python
+#: code:addons/roomdoo_host_sso/models/roomdoo_host_sso.py:0
+msgid "This entry link is for another door."
+msgstr ""
+
+#. module: roomdoo_host_sso
+#. odoo-python
+#: code:addons/roomdoo_host_sso/models/roomdoo_host_sso.py:0
+msgid "This entry link is not valid."
+msgstr ""
+
+#. module: roomdoo_host_sso
+#. odoo-python
+#: code:addons/roomdoo_host_sso/models/res_users.py:0
+msgid "This instance already has a user %(login)s of its own."
+msgstr ""
+
+#. module: roomdoo_host_sso
+#. odoo-python
+#: code:addons/roomdoo_host_sso/controllers/main.py:0
+msgid "This instance has no app address."
+msgstr ""
+
+#. module: roomdoo_host_sso
+#. odoo-python
+#: code:addons/roomdoo_host_sso/models/roomdoo_host_sso.py:0
+msgid "This instance is not linked to host."
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model.fields,field_description:roomdoo_host_sso.field_roomdoo_host_sso_token__jti
+msgid "Token ID"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model,name:roomdoo_host_sso.model_res_users
+msgid "User"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model,name:roomdoo_host_sso.model_res_users_apikeys
+msgid "Users API Keys"
+msgstr ""
+
+#. module: roomdoo_host_sso
+#: model:ir.model.fields,help:roomdoo_host_sso.field_res_users__host_sso_portal_state
+msgid "What the portal user had before the access, to give it back."
+msgstr ""

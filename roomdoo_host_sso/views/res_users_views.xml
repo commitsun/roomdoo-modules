@@ -6,12 +6,10 @@
         <field name="inherit_id" ref="base.view_users_form" />
         <field name="arch" type="xml">
             <xpath expr="//sheet" position="before">
-                <field name="host_sso_user" invisible="1" />
-                <field name="host_sso_adopted" invisible="1" />
                 <div
                     class="alert alert-info mb-0"
                     role="alert"
-                    attrs="{'invisible': ['|', ('host_sso_user', '=', False), ('host_sso_adopted', '=', True)]}"
+                    invisible="not host_sso_user or host_sso_adopted"
                 >
                     <span>A person of the Roomdoo team, let in from host.</span>
                     <span>Archived when the access ends:</span>
@@ -20,7 +18,7 @@
                 <div
                     class="alert alert-info mb-0"
                     role="alert"
-                    attrs="{'invisible': [('host_sso_adopted', '=', False)]}"
+                    invisible="not host_sso_adopted"
                 >
                     <span>The portal user of a person of the Roomdoo team.</span>
                     <span>While host lets them in, it is an internal user until:</span>

@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessDenied
 
 
@@ -13,13 +13,13 @@ class RoomdooHostSsoToken(models.Model):
     jti = fields.Char("Token ID", required=True, readonly=True, index=True)
     expires_at = fields.Datetime(required=True, readonly=True)
 
-    _sql_constraints = [("jti_unique", "unique(jti)", "A token is only spent once.")]
+    _jti_unique = models.Constraint("unique(jti)", "A token is only spent once.")
 
     @api.model
     def _spend(self, jti, exp):
         tokens = self.sudo()
         if tokens.search_count([("jti", "=", jti)]):
-            raise AccessDenied(_("This entry link has already been used."))
+            raise AccessDenied(self.env._("This entry link has already been used."))
         expires = datetime.fromtimestamp(exp, tz=timezone.utc).replace(tzinfo=None)
         tokens.create({"jti": jti, "expires_at": expires})
 

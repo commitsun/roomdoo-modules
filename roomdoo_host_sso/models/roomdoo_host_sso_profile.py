@@ -12,4 +12,4 @@ class RoomdooHostSsoProfile(models.Model):
     name = fields.Char(required=True, translate=True)
     group_ids = fields.Many2many("res.groups", string="Groups")
 
-    _sql_constraints = [("code_unique", "unique(code)", "Profile codes are unique.")]
+    _code_unique = models.Constraint("unique(code)", "Profile codes are unique.")

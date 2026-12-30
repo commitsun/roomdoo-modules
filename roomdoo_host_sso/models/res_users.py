@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 import pytz
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessDenied
 from odoo.fields import Command
 
@@ -16,7 +16,7 @@ DEFAULT_ADOPTABLE = "roomdoo.com"
 # What an adopted portal user had, to give it back as it was.
 PORTAL_FIELDS = ("name", "email", "lang", "tz", "active")
 PORTAL_RELATIONS = (
-    "groups_id",
+    "group_ids",
     "company_ids",
     "company_id",
     "pms_property_ids",
@@ -59,13 +59,13 @@ class ResUsers(models.Model):
         self.ensure_one()
         return self.host_sso_user and not (self.host_sso_adopted and self.share)
 
-    def _check_credentials(self, password, env):
+    def _check_credentials(self, credential, env):
         # The Roomdoo team only comes in through host: never with a password,
         # a key or anything else other modules may accept. An adopted portal
         # user is back to its own credentials once the access has ended.
         if self.env.user.sudo()._host_sso_in_access():
             raise AccessDenied()
-        return super()._check_credentials(password, env)
+        return super()._check_credentials(credential, env)
 
     def _host_sso_adoptable(self):
         """A portal user of a team login: host may take it over for an access."""
@@ -118,13 +118,13 @@ class ResUsers(models.Model):
         """The user of the person in the token, made or reactivated."""
         login = (claims.get("sub") or "").strip().lower()
         if not login:
-            raise AccessDenied(_("The entry link does not say who enters."))
+            raise AccessDenied(self.env._("The entry link does not say who enters."))
         users = self.sudo().with_context(active_test=False, no_reset_password=True)
         user = users.search([("login", "=", login)], limit=1)
         if user and not user.host_sso_user:
             if not user._host_sso_adoptable():
                 raise AccessDenied(
-                    _(
+                    self.env._(
                         "This instance already has a user %(login)s of its own.",
                         login=login,
                     )
@@ -139,7 +139,9 @@ class ResUsers(models.Model):
             .search([("code", "=", claims.get("profile"))], limit=1)
         )
         if not profile:
-            raise AccessDenied(_("The entry link asks for an unknown profile."))
+            raise AccessDenied(
+                self.env._("The entry link asks for an unknown profile.")
+            )
         until = _utc(min(claims["until"], claims["iat"] + MAX_HOURS * 3600))
         if user.active and user.host_sso_until and user.host_sso_until > until:
             until = user.host_sso_until
@@ -151,7 +153,7 @@ class ResUsers(models.Model):
             "active": True,
             "host_sso_user": True,
             "host_sso_until": until,
-            "groups_id": [Command.set(profile.group_ids.ids)],
+            "group_ids": [Command.set(profile.group_ids.ids)],
             "company_ids": [Command.set(companies.ids)],
             "company_id": (properties[:1].company_id or companies[:1]).id,
             "pms_property_ids": [Command.set(properties.ids)],

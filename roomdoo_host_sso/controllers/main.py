@@ -1,4 +1,4 @@
-from odoo import _, http
+from odoo import http
 from odoo.exceptions import AccessDenied
 from odoo.http import request
 
@@ -24,8 +24,8 @@ class HostEntry(http.Controller):
         # As /login_portal_token does: host already answered for who this is.
         # Not logged as a login of the instance, which counts as the
         # customer's use of it: host records who came in.
-        request.session.pre_login = user.login
-        request.session.pre_uid = user.id
+        request.session["pre_login"] = user.login
+        request.session["pre_uid"] = user.id
         request.session.finalize(request.env)
         request.update_env(user=request.session.uid)
         request.update_context(**request.session.context)
@@ -43,7 +43,7 @@ class HostEntry(http.Controller):
         icp = request.env["ir.config_parameter"].sudo()
         app_url = icp.get_param("roomdoo_app_url")
         if not app_url:
-            return self._refused(_("This instance has no app address."))
+            return self._refused(request.env._("This instance has no app address."))
         try:
             user = request.env["roomdoo.host.sso"].sudo()._enter(token, "front")
         except AccessDenied as exc:

@@ -7,7 +7,5 @@
         <field name="code">model._cron_archive_host_access()</field>
         <field name="interval_number">15</field>
         <field name="interval_type">minutes</field>
-        <field name="numbercall">-1</field>
-        <field name="doall" eval="False" />
     </record>
 </odoo>

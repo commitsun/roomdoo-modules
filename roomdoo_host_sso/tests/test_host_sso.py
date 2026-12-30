@@ -8,7 +8,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 
 import odoo
 from odoo import fields
-from odoo.exceptions import AccessDenied
+from odoo.exceptions import AccessDenied, UserError
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 from odoo.addons.roomdoo_host_link.models.host_link import PARAM_INSTANCE, PARAM_URL
@@ -59,12 +59,14 @@ class TestHostSso(HostTokens, TransactionCase):
         cls.addClassCleanup(patcher.stop)
 
     def test_the_team_comes_in_with_a_user_of_their_own(self):
+        # With a single company Odoo drops the multi-company group of the profile
+        self.env["res.company"].create({"name": "Second company"})
         user = self.sso._enter(self._token(), "back")
         self.assertEqual(user.login, WHO)
         self.assertTrue(user.host_sso_user)
         self.assertTrue(user.active)
         profile = self.env.ref("roomdoo_host_sso.profile_full")
-        self.assertTrue(profile.group_ids <= user.groups_id)
+        self.assertTrue(profile.group_ids <= user.group_ids)
         self.assertTrue(user.has_group("queue_job.group_queue_job_manager"))
         self.assertEqual(user.pms_property_ids, self.env["pms.property"].search([]))
         self.assertEqual(user.company_ids, self.env["res.company"].search([]))
@@ -141,10 +143,12 @@ class TestHostSso(HostTokens, TransactionCase):
     def test_the_team_never_logs_in_any_other_way(self):
         user = self.sso._enter(self._token(), "back")
         with self.assertRaises(AccessDenied):
-            user.with_user(user)._check_credentials("anything", {"interactive": True})
-        user.partner_id.signup_prepare()
-        self.assertTrue(user.partner_id.signup_token)
-        self.assertFalse(user.partner_id.signup_valid)
+            user.with_user(user)._check_credentials(
+                {"login": user.login, "password": "anything", "type": "password"},
+                {"interactive": True},
+            )
+        with self.assertRaises(UserError):
+            self.env["res.users"].signup({"password": "Chosen"}, self._reset(user))
 
     def _portal_of_the_team(self):
         """The person's own portal user, with one hotel and one company."""
@@ -173,6 +177,12 @@ class TestHostSso(HostTokens, TransactionCase):
         )
         return user
 
+    @staticmethod
+    def _reset(user):
+        """A reset password link, as the instance sends it."""
+        user.partner_id.signup_prepare(signup_type="reset")
+        return user.partner_id._generate_signup_token()
+
     def _end_access(self, user):
         user.host_sso_until = fields.Datetime.now() - timedelta(minutes=1)
         self.env["res.users"]._cron_archive_host_access()
@@ -180,7 +190,7 @@ class TestHostSso(HostTokens, TransactionCase):
     def test_a_portal_user_of_the_team_is_taken_over_and_given_back(self):
         portal = self._portal_of_the_team()
         before = {
-            "groups": portal.groups_id,
+            "groups": portal.group_ids,
             "companies": portal.company_ids,
             "hotels": portal.pms_property_ids,
             "name": portal.name,
@@ -192,18 +202,33 @@ class TestHostSso(HostTokens, TransactionCase):
         self.assertEqual(user.pms_property_ids, self.env["pms.property"].search([]))
         self.assertTrue(user._host_sso_in_access())
         with self.assertRaises(AccessDenied):
-            user.with_user(user)._check_credentials("anything", {"interactive": True})
+            user.with_user(user)._check_credentials(
+                {"login": user.login, "password": "anything", "type": "password"},
+                {"interactive": True},
+            )
 
         self._end_access(user)
         self.assertTrue(user.active)
         self.assertTrue(user.share)
-        self.assertEqual(user.groups_id, before["groups"])
+        self.assertEqual(user.group_ids, before["groups"])
         self.assertEqual(user.company_ids, before["companies"])
         self.assertEqual(user.pms_property_ids, before["hotels"])
         self.assertEqual(user.name, before["name"])
         self.assertFalse(user._host_sso_in_access())
-        user.partner_id.signup_prepare()
-        self.assertTrue(user.partner_id.signup_valid)
+        login, _password = self.env["res.users"].signup(
+            {"password": "Their own"}, self._reset(user)
+        )
+        self.assertEqual(login, user.login)
+
+    def test_a_key_of_the_portal_user_opens_nothing_during_the_access(self):
+        portal = self._portal_of_the_team()
+        keys = self.env["res.users.apikeys"]
+        key = keys.with_user(portal).sudo()._generate(None, "Their own", None)
+        self.assertEqual(keys._check_credentials(scope="rpc", key=key), portal.id)
+        self.sso._enter(self._token(), "back")
+        self.assertFalse(keys._check_credentials(scope="rpc", key=key))
+        self._end_access(portal)
+        self.assertEqual(keys._check_credentials(scope="rpc", key=key), portal.id)
 
     def test_the_next_entry_takes_the_portal_side_as_it_is_then(self):
         portal = self._portal_of_the_team()
