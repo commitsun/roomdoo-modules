@@ -1,0 +1,468 @@
+import itertools
+import json
+import re
+from contextlib import ExitStack, contextmanager
+from unittest.mock import patch
+from urllib.parse import urlparse
+
+import requests
+
+from odoo import Command, fields
+from odoo.tests import common
+
+# Shared by every fake so that InvoiceXpress ids never repeat in one database.
+_IDS = itertools.count(91000)
+
+REASONS = {
+    200: "OK",
+    201: "Created",
+    202: "Accepted",
+    404: "Not Found",
+    409: "Conflict",
+    422: "Unprocessable Entity",
+    429: "Too Many Requests",
+    502: "Bad Gateway",
+    503: "Service Unavailable",
+}
+
+
+class FakeResponse:
+    def __init__(self, status_code=200, data=None, text=None, content=None):
+        self.status_code = status_code
+        self.reason = REASONS.get(status_code, "")
+        self._data = data
+        if text is None:
+            text = "" if data is None else json.dumps(data)
+        self.text = text
+        self.content = content if content is not None else text.encode()
+
+    def json(self):
+        if self._data is not None:
+            return self._data
+        return json.loads(self.text)
+
+
+class FakeInvoiceXpress:
+    """In-memory InvoiceXpress, enough of the API v2 for the bridge.
+
+    Totals are computed from the items (net unit price, quantity, discount,
+    tax rate) and rounded once, plus ``total_offset`` to fake a difference.
+    """
+
+    series = "S"
+
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.calls = []
+        self.documents = {}
+        self.clients = {}
+        self.taxes = {}
+        self.counters = {}
+        self.failures = []
+        self.total_offset = 0.0
+        self.omit_total = False
+
+    # -- test helpers ---------------------------------------------------------
+
+    def clear_calls(self):
+        """Forget the calls and pending failures, keep the documents."""
+        self.calls = []
+        self.failures = []
+
+    def fail(self, verb, pattern, error, apply_first=False):
+        """Make the next call matching verb and path pattern fail.
+
+        ``error`` is an exception to raise or a FakeResponse to return. With
+        ``apply_first`` the call takes effect in InvoiceXpress before the
+        error reaches Odoo, like an answer lost on the way back.
+        """
+        self.failures.append(
+            {
+                "verb": verb,
+                "pattern": re.compile(pattern),
+                "error": error,
+                "apply_first": apply_first,
+            }
+        )
+
+    def doc_calls(self, verb=None, kind=None):
+        """Calls on documents: kind is 'create', 'state:<state>' or 'get'."""
+        result = []
+        for call_verb, path, payload in self.calls:
+            if verb and call_verb != verb:
+                continue
+            if re.fullmatch(r"\w+s\.json", path) and path not in (
+                "clients.json",
+                "taxes.json",
+            ):
+                call_kind = "create"
+            elif path.endswith("/change-state.json"):
+                call_kind = f"state:{payload['invoice']['state']}"
+            elif re.fullmatch(r"\w+s/\d+\.json", path) and not path.startswith(
+                ("clients/", "taxes/")
+            ):
+                call_kind = "get"
+            else:
+                continue
+            if kind and call_kind != kind:
+                continue
+            result.append((call_verb, path, payload))
+        return result
+
+    def created_paths(self):
+        return [path for _verb, path, _payload in self.doc_calls(kind="create")]
+
+    # -- requests.request -----------------------------------------------------
+
+    def request(self, verb, url, params=None, data=None, headers=None, timeout=None):
+        path = urlparse(url).path.lstrip("/")
+        payload = json.loads(data) if data else None
+        self.calls.append((verb, path, payload))
+        failure = self._pop_failure(verb, path)
+        if failure and not failure["apply_first"]:
+            return self._failure_result(failure)
+        response = self._dispatch(verb, path, payload, params or {})
+        if failure:
+            return self._failure_result(failure)
+        return response
+
+    def _pop_failure(self, verb, path):
+        for failure in self.failures:
+            if failure["verb"] == verb and failure["pattern"].search(path):
+                self.failures.remove(failure)
+                return failure
+        return None
+
+    def _failure_result(self, failure):
+        if isinstance(failure["error"], Exception):
+            raise failure["error"]
+        return failure["error"]
+
+    def _dispatch(self, verb, path, payload, params):
+        if path == "clients.json" and verb == "POST":
+            client_id = next(_IDS)
+            self.clients[client_id] = payload["client"]
+            return FakeResponse(201, {"client": {"id": client_id}})
+        if path == "clients/find-by-code.json":
+            for client_id, client in self.clients.items():
+                if client["code"] == params.get("client_code"):
+                    return FakeResponse(200, {"client": {"id": client_id}})
+            return FakeResponse(404)
+        if re.fullmatch(r"clients/\d+\.json", path):
+            return FakeResponse(200, {"client": {}})
+        if path == "taxes.json" and verb == "POST":
+            tax_id = next(_IDS)
+            self.taxes[tax_id] = payload["tax"]
+            return FakeResponse(201, {"tax": {"id": tax_id}})
+        if path == "taxes.json":
+            return FakeResponse(
+                200, {"taxes": [dict(tax, id=key) for key, tax in self.taxes.items()]}
+            )
+        match = re.fullmatch(r"(\w+)s\.json", path)
+        if match and verb == "POST":
+            return self._create(match.group(1), payload)
+        match = re.fullmatch(r"(\w+)s/(\d+)/change-state\.json", path)
+        if match:
+            return self._change_state(
+                match.group(1), int(match.group(2)), payload["invoice"]["state"]
+            )
+        match = re.fullmatch(r"(\w+)s/(\d+)/email-document\.json", path)
+        if match:
+            return FakeResponse(200, {})
+        match = re.fullmatch(r"(\w+)s/(\d+)\.json", path)
+        if match and verb == "GET":
+            document = self.documents.get(int(match.group(2)))
+            if not document or document["type"] != match.group(1):
+                return FakeResponse(404)
+            return FakeResponse(200, {document["type"]: self._view(document)})
+        return FakeResponse(404)
+
+    def _create(self, doctype, payload):
+        items = payload["invoice"]["items"]
+        for item in items:
+            if (
+                item["unit_price"] < 0
+                or item["quantity"] < 0
+                or not 0 <= item.get("discount", 0) <= 100
+            ):
+                return FakeResponse(422, {"errors": [{"error": "Invalid item"}]})
+        total = 0.0
+        for item in items:
+            net = (
+                item["unit_price"]
+                * item["quantity"]
+                * (1 - item.get("discount", 0) / 100.0)
+            )
+            total += net * (1 + item["tax"]["value"] / 100.0)
+        document_id = next(_IDS)
+        self.documents[document_id] = {
+            "id": document_id,
+            "type": doctype,
+            "status": "draft",
+            "total": round(total + self.total_offset, 2),
+            "number": None,
+            "payload": payload,
+        }
+        return FakeResponse(201, {doctype: self._view(self.documents[document_id])})
+
+    def _change_state(self, doctype, document_id, state):
+        document = self.documents.get(document_id)
+        if not document or document["type"] != doctype:
+            return FakeResponse(404)
+        status = document["status"]
+        if state == "finalized" and status == "draft":
+            counter = self.counters.get(doctype, 0) + 1
+            self.counters[doctype] = counter
+            document["number"] = counter
+            document["status"] = "settled" if doctype == "invoice_receipt" else "final"
+        elif state == "deleted" and status == "draft":
+            document["status"] = "deleted"
+        elif state == "settled" and status == "final":
+            document["status"] = "settled"
+        elif state == "canceled" and status in ("final", "settled"):
+            document["status"] = "canceled"
+        else:
+            return FakeResponse(
+                422,
+                {
+                    "errors": [
+                        {
+                            "error": f"State transition from {status} to "
+                            f"{state} is not allowed."
+                        }
+                    ]
+                },
+            )
+        return FakeResponse(200, {doctype: self._view(document)})
+
+    def _view(self, document):
+        view = {
+            "id": document["id"],
+            "status": document["status"],
+            "permalink": f"https://fake.invoicexpress.test/documents/{document['id']}",
+        }
+        if not self.omit_total:
+            view["total"] = document["total"]
+        if document["number"]:
+            view["sequence_number"] = f"{document['number']}/{self.series}"
+            view["inverted_sequence_number"] = f"{self.series}/{document['number']}"
+        return view
+
+
+class InvoicexpressBridgeCase(common.TransactionCase):
+    """Main company configured for InvoiceXpress, with a fake API."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.fake = FakeInvoiceXpress()
+        patcher = patch.object(requests, "request", side_effect=cls.fake.request)
+        cls.mock_request = patcher.start()
+        cls.addClassCleanup(patcher.stop)
+
+        cls.company = cls.env.ref("base.main_company")
+        cls.env = cls.env(
+            context=dict(cls.env.context, allowed_company_ids=[cls.company.id])
+        )
+        cls.company.write(
+            {
+                "country_id": cls.env.ref("base.pt").id,
+                "invoicexpress_account_name": "test-account",
+                "invoicexpress_api_key": "SECRETKEY",
+                "invoicexpress_template_id": False,
+                "check_min_partner_data_invoice": False,
+            }
+        )
+        cls.currency = cls.company.currency_id
+        cls.income_account = cls.env["account.account"].search(
+            [("company_id", "=", cls.company.id), ("account_type", "=", "income")],
+            limit=1,
+        )
+        cls.iva6 = cls._create_tax("IVA6 test", 6.0)
+        cls.iva13 = cls._create_tax("IVA13 test", 13.0)
+        cls.iva23 = cls._create_tax("IVA23 test", 23.0)
+
+        Journal = cls.env["account.journal"]
+        cls.journal_ft = Journal.create(
+            {
+                "name": "Test invoices",
+                "code": "TXFT",
+                "type": "sale",
+                "company_id": cls.company.id,
+                "default_account_id": cls.income_account.id,
+                "refund_sequence": True,
+                "invoicexpress_doc_type": "invoice",
+            }
+        )
+        cls.journal_fs = Journal.create(
+            {
+                "name": "Test simplified invoices",
+                "code": "TXFS",
+                "type": "sale",
+                "company_id": cls.company.id,
+                "default_account_id": cls.income_account.id,
+                "refund_sequence": True,
+                "is_simplified_invoice": True,
+                "invoicexpress_doc_type": "simplified_invoice",
+            }
+        )
+        # Other sale journals of the company must declare a document type
+        # once InvoiceXpress is enabled (l10n_pt_account_invoicexpress).
+        Journal.search(
+            [
+                ("company_id", "=", cls.company.id),
+                ("type", "=", "sale"),
+                ("invoicexpress_doc_type", "=", False),
+            ]
+        ).write({"invoicexpress_doc_type": "none"})
+        cls.bank_journal = Journal.search(
+            [("company_id", "=", cls.company.id), ("type", "=", "bank")], limit=1
+        )
+
+        Product = cls.env["product.product"]
+        cls.product_surf = Product.create(
+            {
+                "name": "Surf lesson",
+                "type": "service",
+                "list_price": 45.0,
+                "taxes_id": [Command.set(cls.iva23.ids)],
+            }
+        )
+        cls.product_night = Product.create(
+            {
+                "name": "Night",
+                "type": "service",
+                "list_price": 45.0,
+                "taxes_id": [Command.set(cls.iva6.ids)],
+            }
+        )
+        cls.product_meal = Product.create(
+            {
+                "name": "Meal",
+                "type": "service",
+                "list_price": 12.0,
+                "taxes_id": [Command.set(cls.iva13.ids)],
+            }
+        )
+
+        Partner = cls.env["res.partner"]
+        cls.partner_pt = Partner.create(
+            {
+                "name": "Cliente Teste",
+                "country_id": cls.env.ref("base.pt").id,
+                "vat": "PT123456789",
+                "city": "Lisboa",
+                "zip": "1000-001",
+                "street": "Rua Teste 1",
+            }
+        )
+        cls.partner_es = Partner.create(
+            {
+                "name": "Cliente Prueba",
+                "country_id": cls.env.ref("base.es").id,
+                "vat": "ES12345678Z",
+                "city": "Madrid",
+                "zip": "28001",
+                "street": "Calle Prueba 1",
+            }
+        )
+        cls.partner_anonymous = cls.env.ref("pms.various_pms_partner")
+
+    @classmethod
+    def _create_tax(cls, name, amount):
+        return cls.env["account.tax"].create(
+            {
+                "name": name,
+                "amount": amount,
+                "amount_type": "percent",
+                "type_tax_use": "sale",
+                "price_include": True,
+                "company_id": cls.company.id,
+            }
+        )
+
+    def setUp(self):
+        super().setUp()
+        self.fake.reset()
+
+    def assertRaisesRegex(self, expected_exception, expected_regex, *args, **kwargs):
+        """Like assertRaises in Odoo: what the failed call did is rolled back.
+
+        The application rolls back a failed validation; the standard
+        assertRaisesRegex would keep its half-done changes in the test.
+        """
+        if args:
+            return super().assertRaisesRegex(
+                expected_exception, expected_regex, *args, **kwargs
+            )
+        return self._assert_raises_regex_rollback(
+            expected_exception, expected_regex, **kwargs
+        )
+
+    @contextmanager
+    def _assert_raises_regex_rollback(self, exception, regex, msg=None):
+        with ExitStack() as init:
+            init.enter_context(self.env.cr.savepoint())
+            with ExitStack() as inner:
+                context = inner.enter_context(
+                    super().assertRaisesRegex(exception, regex, msg=msg)
+                )
+                # The savepoint is rolled back before the exception is checked.
+                inner.push(init.pop_all())
+                yield context
+
+    # -- helpers --------------------------------------------------------------
+
+    def _invoice(
+        self,
+        lines,
+        journal=None,
+        partner=None,
+        move_type="out_invoice",
+        invoice_date=None,
+    ):
+        """Draft invoice; lines are (product, quantity, price_unit[, discount])."""
+        line_vals = []
+        for line in lines:
+            product, quantity, price_unit = line[:3]
+            discount = line[3] if len(line) > 3 else 0.0
+            line_vals.append(
+                Command.create(
+                    {
+                        "product_id": product.id,
+                        "quantity": quantity,
+                        "price_unit": price_unit,
+                        "discount": discount,
+                        "tax_ids": [Command.set(product.taxes_id.ids)],
+                    }
+                )
+            )
+        return self.env["account.move"].create(
+            {
+                "move_type": move_type,
+                "partner_id": (partner or self.partner_pt).id,
+                "journal_id": (journal or self.journal_ft).id,
+                "invoice_date": invoice_date
+                or fields.Date.context_today(self.env.user),
+                "invoice_line_ids": line_vals,
+            }
+        )
+
+    def _pay(self, invoice, amount=None):
+        """Register a payment for a posted invoice (reconciled at once)."""
+        wizard = (
+            self.env["account.payment.register"]
+            .with_context(active_model="account.move", active_ids=invoice.ids)
+            .create(
+                {
+                    "journal_id": self.bank_journal.id,
+                    "amount": amount if amount is not None else invoice.amount_residual,
+                }
+            )
+        )
+        wizard.action_create_payments()
+
+    def _document(self, invoice):
+        return self.fake.documents[int(invoice.invoicexpress_id)]

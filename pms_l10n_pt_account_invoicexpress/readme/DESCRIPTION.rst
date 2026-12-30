@@ -1,0 +1,26 @@
+Bridge between the PMS and ``l10n_pt_account_invoicexpress``: PMS invoices of a
+Portuguese company are certified by InvoiceXpress without the surprises of the
+plain connector.
+
+**Net unit prices.** InvoiceXpress adds the tax of each item on top of its unit
+price, so prices that include VAT are sent without it, with four decimals. If
+the total InvoiceXpress would compute differs from the invoice total, even by a
+cent, the invoice is not validated and nothing is sent. The total InvoiceXpress
+returns is checked again before the document is finalized.
+
+**Lines InvoiceXpress does not accept are refused before calling it**: negative
+prices or quantities, and discounts outside 0-100 %.
+
+**Other safeguards:**
+
+* The paid state is never pushed to InvoiceXpress: an invoice-receipt is
+  settled when issued and asking again failed after the document was certified.
+* The InvoiceXpress credentials are visible to administrators only. Any user
+  allowed to validate an invoice can still certify it.
+* Timeouts, connection errors, error pages and the request limit end in a clear
+  message instead of a server error, and the API key never appears in them.
+* A certified invoice cannot be reset to draft: it is corrected with a credit
+  note.
+* An InvoiceXpress email that fails does not undo the certification.
+
+Without InvoiceXpress credentials on the company the module changes nothing.

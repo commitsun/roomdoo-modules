@@ -1,0 +1,15 @@
+#. In **Settings > General Settings**, section **InvoiceXpress**, set the
+   account name and the API key of the company (administrators only). They are
+   the last thing to set: until both are filled in nothing is sent to
+   InvoiceXpress, and emptying the key turns it off again.
+#. In each sales journal, set the **InvoiceXpress document type**: *Invoice*
+   for normal invoices, *Simplified Invoice* for simplified ones and *No
+   InvoiceXpress document* for journals that must not be certified.
+#. In InvoiceXpress, have a default series for each document type (invoice,
+   simplified invoice and credit note).
+#. In the same section, leave the **InvoiceXpress Invoice Email Template**
+   empty unless InvoiceXpress must email the documents to the customers.
+
+The number of decimals of the unit prices sent to InvoiceXpress is the system
+parameter ``pms_l10n_pt_account_invoicexpress.unit_price_digits`` (4 by
+default).
