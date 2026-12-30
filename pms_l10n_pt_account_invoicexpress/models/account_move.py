@@ -8,6 +8,8 @@ from odoo import SUPERUSER_ID, _, models
 from odoo.exceptions import UserError
 from odoo.tools import float_repr, float_round
 
+from .account_invoicexpress import InvoiceXpressNoAnswer
+
 _logger = logging.getLogger(__name__)
 
 # While set, l10n_pt_account_invoicexpress does not create the document inside
@@ -30,6 +32,16 @@ IX_PDF_DESCRIPTION = "InvoiceXpress PDF"
 IX_PDF_POLLS = 5
 # Name held by the invoices of a batch until InvoiceXpress numbers them.
 IX_PENDING_NAME = "IX-PENDING/"
+# Customer data printed on the document (see _pms_ix_content).
+IX_CUSTOMER_KEYS = (
+    "code",
+    "name",
+    "fiscal_id",
+    "country",
+    "address",
+    "postal_code",
+    "city",
+)
 
 
 class AccountMove(models.Model):
@@ -256,17 +268,36 @@ class AccountMove(models.Model):
         """
         self.ensure_one()
         invoice = payload.get("invoice") or {}
-        data = {
+        data = dict(
+            self._pms_ix_content(payload),
+            date=invoice.get("date"),
+            due_date=invoice.get("due_date"),
+        )
+        content = json.dumps(data, sort_keys=True, default=str)
+        return hashlib.sha256(content.encode()).hexdigest()
+
+    def _pms_ix_content(self, payload):
+        """Legal content of the document, its dates apart.
+
+        The payload only names the customer: InvoiceXpress takes the rest of
+        the customer data (tax id, address) from its client record, which
+        every attempt updates. A document certified for the old data must
+        never be linked to an invoice whose customer was corrected since.
+        """
+        self.ensure_one()
+        invoice = payload.get("invoice") or {}
+        customer = self.sudo()._get_invoicexpress_partner()
+        customer_vals = customer._prepare_invoicexpress_vals()
+        return {
             "company": self.company_id.id,
-            "date": invoice.get("date"),
-            "client": (invoice.get("client") or {}).get("code"),
+            "client": {key: customer_vals.get(key) for key in IX_CUSTOMER_KEYS},
             "items": invoice.get("items"),
             "owner": invoice.get("owner_invoice_id"),
             "tax_exemption": invoice.get("tax_exemption"),
             "currency": invoice.get("currency_code"),
+            "reference": invoice.get("reference"),
+            "observations": invoice.get("observations"),
         }
-        content = json.dumps(data, sort_keys=True, default=str)
-        return hashlib.sha256(content.encode()).hexdigest()
 
     # -------------------------------------------------------------------------
     # Document in InvoiceXpress
@@ -305,9 +336,15 @@ class AccountMove(models.Model):
         api = self.env["account.invoicexpress"]
         registry = self.env["account.invoicexpress.document"]
         doctype = self.invoicexpress_doc_type
-        response = api.call(
-            self.company_id, f"{doctype}s.json", "POST", payload=payload
-        )
+        try:
+            response = api.call(
+                self.company_id, f"{doctype}s.json", "POST", payload=payload
+            )
+        except InvoiceXpressNoAnswer as error:
+            # At most a draft was created: a draft is not a legal document.
+            raise UserError(
+                _("The invoice was not validated: %s", error.args[0])
+            ) from None
         values = self._pms_ix_response_values(response, doctype)
         if not values.get("id"):
             raise UserError(
@@ -338,12 +375,23 @@ class AccountMove(models.Model):
         """Finalize a draft document: from here on it is a legal document."""
         self.ensure_one()
         api = self.env["account.invoicexpress"]
-        response = api.call(
-            self.company_id,
-            f"{doctype}s/{ix_id}/change-state.json",
-            "PUT",
-            payload={"invoice": {"state": "finalized"}},
-        )
+        try:
+            response = api.call(
+                self.company_id,
+                f"{doctype}s/{ix_id}/change-state.json",
+                "PUT",
+                payload={"invoice": {"state": "finalized"}},
+            )
+        except InvoiceXpressNoAnswer as error:
+            raise UserError(
+                _(
+                    "It is not known whether InvoiceXpress certified the invoice: "
+                    "%s\nTry again without changing the invoice: if it was "
+                    "certified, that document is linked to the invoice instead of "
+                    "issuing another one.",
+                    error.args[0],
+                )
+            ) from None
         values = self._pms_ix_response_values(response, doctype)
         if not values.get("inverted_sequence_number"):
             values = self._pms_ix_get_document(doctype, ix_id) or {}

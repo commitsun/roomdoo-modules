@@ -18,6 +18,11 @@ API_KEY_RE = re.compile(r"(api_key=)[^&\s)'\"]+")
 DOWNLOAD_TIMEOUT = 30
 
 
+class InvoiceXpressNoAnswer(UserError):
+    """No usable answer: InvoiceXpress may or may not have done what it was
+    asked (timeout, connection lost, server error, unreadable answer)."""
+
+
 class AccountInvoicexpress(models.AbstractModel):
     _inherit = "account.invoicexpress"
 
@@ -65,7 +70,7 @@ class AccountInvoicexpress(models.AbstractModel):
                 )
             )
         if status >= 500:
-            raise UserError(
+            raise InvoiceXpressNoAnswer(
                 _(
                     "InvoiceXpress is not available right now (HTTP %(status)s). "
                     "Try again in a few minutes.\n%(detail)s",
@@ -117,21 +122,18 @@ class AccountInvoicexpress(models.AbstractModel):
                 endpoint,
                 self._hide_api_key(str(error)),
             )
-            raise UserError(
-                _(
-                    "InvoiceXpress did not answer in time. Nothing was validated: "
-                    "try again in a few minutes."
-                )
+            raise InvoiceXpressNoAnswer(
+                _("InvoiceXpress did not answer in time. Try again in a few minutes.")
             ) from None
         except requests.exceptions.RequestException as error:
             message = self._hide_api_key(str(error))
             _logger.warning(
                 "InvoiceXpress connection error on %s %s: %s", verb, endpoint, message
             )
-            raise UserError(
+            raise InvoiceXpressNoAnswer(
                 _(
-                    "Could not connect to InvoiceXpress. Nothing was validated: "
-                    "check the connection and try again.\n%(detail)s",
+                    "Could not connect to InvoiceXpress: check the connection and "
+                    "try again.\n%(detail)s",
                     detail=message[:ERROR_DETAIL_LIMIT],
                 )
             ) from None
@@ -140,7 +142,7 @@ class AccountInvoicexpress(models.AbstractModel):
             _logger.warning(
                 "InvoiceXpress answer to %s %s could not be read", verb, endpoint
             )
-            raise UserError(
+            raise InvoiceXpressNoAnswer(
                 _(
                     "InvoiceXpress sent an answer that could not be read. "
                     "Try again in a few minutes."

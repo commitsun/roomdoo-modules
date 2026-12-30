@@ -133,6 +133,49 @@ class TestInvoicexpressResume(InvoicexpressBridgeCase):
             invoice.action_post()
         self.assertEqual(len(self.fake.doc_calls(kind="create")), 1)
 
+    def test_lost_finalization_does_not_say_nothing_was_validated(self):
+        """The finalization may have reached InvoiceXpress: the user is told
+        to try again as it is, never that nothing was validated."""
+        invoice = self._surf_invoice()
+        self.fake.fail(
+            "PUT", r"change-state", requests.exceptions.Timeout(), apply_first=True
+        )
+        with self.assertRaisesRegex(
+            UserError, "It is not known whether InvoiceXpress certified"
+        ) as caught:
+            invoice.action_post()
+        self.assertNotIn("Nothing was validated", str(caught.exception))
+        self.assertIn("Try again without changing the invoice", str(caught.exception))
+
+    def test_customer_corrected_after_a_lost_finalization(self):
+        """The document was certified with the old customer data: the
+        corrected invoice must not be linked to it."""
+        invoice = self._surf_invoice()
+        self.fake.fail(
+            "PUT", r"change-state", requests.exceptions.Timeout(), apply_first=True
+        )
+        with self.assertRaises(UserError):
+            invoice.action_post()
+        (document,) = self.fake.documents.values()
+        self.assertEqual(document["status"], "final")
+        self.partner_pt.write({"name": "Cliente Corrigido", "vat": "PT999999990"})
+        with self.assertRaisesRegex(UserError, "already certified document S/1"):
+            invoice.action_post()
+        self.assertFalse(invoice.invoicexpress_id)
+        self.assertEqual(len(self.fake.doc_calls(kind="create")), 1)
+
+    def test_reference_changed_after_a_lost_finalization(self):
+        invoice = self._surf_invoice()
+        self.fake.fail(
+            "PUT", r"change-state", requests.exceptions.Timeout(), apply_first=True
+        )
+        with self.assertRaises(UserError):
+            invoice.action_post()
+        invoice.ref = "Booking 42"
+        with self.assertRaisesRegex(UserError, "already certified document S/1"):
+            invoice.action_post()
+        self.assertEqual(len(self.fake.doc_calls(kind="create")), 1)
+
     def test_registered_document_not_found(self):
         invoice = self._surf_invoice()
         self.fake.fail("PUT", r"change-state", requests.exceptions.Timeout())

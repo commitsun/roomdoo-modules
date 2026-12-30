@@ -393,7 +393,12 @@ the database and the invoice instead of being random. When a validation fails
 half way (timeout, lost answer, error after certifying) and is tried again, the
 registered document is finalized or linked to the invoice; another one is never
 issued for the same content. This holds even for invoices created and validated
-in one request, which get a new id on the retry.</p>
+in one request, which get a new id on the retry. The content compared is
+everything the document says: lines, dates, reference, notes and the customer
+data (name, tax id and address), so a document certified before the customer
+was corrected is never linked to the corrected invoice. When the answer to the
+certification is lost, the message says so and asks to try again without
+changing the invoice.</p>
 <p><strong>The PDF of a certified invoice is the one from InvoiceXpress.</strong> Downloading,
 printing several invoices, sending by email or opening the portal gives the
 document InvoiceXpress certified (its number, ATCUD and QR code), never Odoo’s
