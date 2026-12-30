@@ -207,6 +207,32 @@ class TestInvoicexpressGuards(InvoicexpressBridgeCase):
                     invoice.action_post()
                 self.assertFalse(self.fake.doc_calls())
 
+    # -- the button of l10n_pt_account_invoicexpress ---------------------------
+
+    def test_create_document_only_for_validated_invoices(self):
+        """The method is public: a draft is never certified, and an invoice
+        validated before the key was set is certified by an administrator only,
+        through the whole flow (document type, email)."""
+        draft = self._surf_invoice()
+        with self.assertRaisesRegex(UserError, "only validated invoices"):
+            draft.action_create_invoicexpress_invoice()
+        self.assertFalse(self.fake.doc_calls())
+        self.assertFalse(draft.invoicexpress_id)
+
+        self._remove_key()
+        posted = self._surf_invoice()
+        posted.action_post()
+        self._pay(posted)
+        self.company.invoicexpress_api_key = "SECRETKEY"
+        self.env.invalidate_all()
+        user = self._reception_user()
+        with self.assertRaisesRegex(UserError, "Only administrators"):
+            posted.with_user(user).action_create_invoicexpress_invoice()
+        self.assertFalse(self.fake.doc_calls())
+        posted.action_create_invoicexpress_invoice()
+        self.assertEqual(self.fake.created_paths(), ["invoice_receipts.json"])
+        self.assertEqual(posted.name, "FR S/1")
+
     # -- certified invoices stay as they are ------------------------------------
 
     def test_reset_to_draft_blocked_once_certified(self):

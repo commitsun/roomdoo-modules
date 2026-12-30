@@ -1015,14 +1015,42 @@ class AccountMove(models.Model):
     # -------------------------------------------------------------------------
 
     def action_create_invoicexpress_invoice(self):
+        """Certify invoices validated without InvoiceXpress (before the key
+        was set, for instance).
+
+        The button is hidden in l10n_pt_account_invoicexpress, but the method
+        is public: a draft is never certified (it could be changed or deleted
+        afterwards), and only an administrator certifies a validated invoice,
+        through the same flow as the validation.
+        """
         if self.env.context.get(DEFER_CTX):
             # Called from _post: the document is created after the folio
             # payments are reconciled, see _post above.
             return
-        for invoice in self.filtered(lambda move: move._pms_ix_must_certify()):
-            invoice._pms_ix_check_lines()
-            invoice._pms_ix_check_amounts()
-            invoice._pms_ix_create_document()
+        to_certify = self.filtered(lambda move: move._pms_ix_must_certify())
+        if not to_certify:
+            return
+        not_posted = to_certify.filtered(lambda move: move.state != "posted")
+        if not_posted:
+            raise UserError(
+                _(
+                    "InvoiceXpress certifies only validated invoices: validate "
+                    "%s and it is certified at once.",
+                    ", ".join(not_posted.mapped("display_name")),
+                )
+            )
+        if not self.env.is_system():
+            raise UserError(
+                _(
+                    "Only administrators can certify invoices validated without "
+                    "InvoiceXpress: their date may be earlier than the last "
+                    "document of the series."
+                )
+            )
+        to_certify._pms_ix_check_lines()
+        to_certify._pms_ix_check_amounts()
+        for invoice in to_certify:
+            invoice._pms_ix_certify()
 
     def action_send_invoicexpress_email(self, ignore_no_config=False):
         if self.env.context.get(DEFER_CTX):

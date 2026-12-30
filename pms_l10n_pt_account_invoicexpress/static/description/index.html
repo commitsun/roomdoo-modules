@@ -441,6 +441,9 @@ still certify it.</li>
 message instead of a server error, and the API key never appears in them.</li>
 <li>A certified invoice cannot be reset to draft: it is corrected with a credit
 note.</li>
+<li>The method that certifies an invoice by itself (its button is hidden) never
+certifies a draft, and only administrators can use it, on invoices validated
+without InvoiceXpress, through the same flow as the validation.</li>
 <li>Every invoice keeps the InvoiceXpress account that certified it. Once the
 company uses another account (from the test account to the real one, for
 instance), the document is never asked to the new account: its PDF, email or
