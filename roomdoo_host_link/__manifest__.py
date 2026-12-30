@@ -8,7 +8,7 @@
     "license": "AGPL-3",
     "website": "https://github.com/roomdoo/roomdoo-modules",
     "category": "Hidden",
-    "depends": ["pms", "queue_job", "roomdoo_fastapi"],
+    "depends": ["account", "pms", "product", "queue_job", "roomdoo_fastapi"],
     "external_dependencies": {"python": ["requests"]},
     "data": [
         "security/roomdoo_host_link_security.xml",
