@@ -55,15 +55,18 @@ InvoiceXpress, which is not a legal document: the next attempt is not refused
 for reusing its id. Only one attempt per invoice can be under way: validating
 the same invoice twice at the same time (a double click) is refused before
 calling InvoiceXpress, and an attempt that died on the way is given up after
-two minutes. When a validation fails half way (timeout, lost answer, error after certifying) and is tried again, the
-registered document is finalized or linked to the invoice; another one is never
-issued for the same content. This holds even for invoices created and validated
-in one request, which get a new id on the retry. The content compared is
-everything the document says: lines, dates, reference, notes and the customer
-data (name, tax id and address), so a document certified before the customer
-was corrected is never linked to the corrected invoice. When the answer to the
-certification is lost, the message says so and asks to try again without
-changing the invoice.
+two minutes. When a validation fails half way (timeout, lost answer, error
+after certifying) and is tried again, the registered document is finalized or
+linked to the invoice; another one is never issued for the same content. This
+holds even for invoices created and validated in one request, which get a new
+id on the retry. The content compared is everything the document says: lines,
+dates, reference, notes and the customer data (name, tax id and address), so a
+document certified before the customer was corrected is never linked to the
+corrected invoice. When the answer to the certification is lost, the message
+says so and asks to try again without changing the invoice. If the payment
+changed in between, the certified type stays (an invoice-receipt never becomes
+an invoice): the chatter of the invoice and the registry say so, for accounting
+to apply the payment again or to correct the document with a credit note.
 
 **Documents left without invoice.** When the validation fails after the
 certification (a later step of the same request, such as another invoice of

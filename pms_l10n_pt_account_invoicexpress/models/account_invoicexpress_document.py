@@ -28,6 +28,7 @@ ENTRY_FIELDS = [
     "invoicexpress_id",
     "invoicexpress_number",
     "state",
+    "note",
 ]
 
 

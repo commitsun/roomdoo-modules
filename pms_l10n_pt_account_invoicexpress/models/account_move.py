@@ -713,16 +713,37 @@ class AccountMove(models.Model):
         total_error = self._pms_ix_total_error(values, certified=True)
         if total_error:
             raise UserError(total_error)
+        registry_values = {
+            "state": "finalized",
+            "invoicexpress_number": values.get("inverted_sequence_number"),
+        }
         if not same_type:
+            # The payment changed since the earlier attempt: the certified
+            # type stays, and accounting is told why.
+            type_note = self._pms_ix_type_note(doctype)
             self.invoicexpress_doc_type = doctype
-        registry._ix_update_safe(
-            entry["id"],
-            {
-                "state": "finalized",
-                "invoicexpress_number": values.get("inverted_sequence_number"),
-            },
-        )
+            self._pms_ix_message_post(type_note)
+            registry_values["note"] = "\n".join(
+                note for note in (entry.get("note"), type_note) if note
+            )
+        registry._ix_update_safe(entry["id"], registry_values)
         return ix_id, values
+
+    def _pms_ix_type_note(self, certified_type):
+        """Why the certified document has not the type of the invoice now."""
+        self.ensure_one()
+        if certified_type == "invoice_receipt":
+            return _(
+                "InvoiceXpress certified this invoice as an invoice-receipt in "
+                "an earlier attempt, when it was paid, and it is not paid now. "
+                "An invoice-receipt states that the invoice was paid: apply the "
+                "payment to it again, or correct it with a credit note."
+            )
+        return _(
+            "InvoiceXpress certified this invoice as an invoice in an earlier "
+            "attempt, before it was paid: it stays an invoice, not an "
+            "invoice-receipt."
+        )
 
     def _pms_ix_link(self, ix_id, values):
         self.ensure_one()

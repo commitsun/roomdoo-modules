@@ -1,6 +1,9 @@
 from datetime import timedelta
 
+import requests
+
 from odoo import Command, fields
+from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from .common import InvoicexpressBridgeCase
@@ -188,6 +191,55 @@ class TestInvoicexpressDocumentType(InvoicexpressBridgeCase):
         invoice.action_post()
         self.env.cr.flush()
         self.assertFalse(self.fake.doc_calls(kind="state:settled"))
+
+    def test_invoice_receipt_certified_before_its_payment_was_undone(self):
+        """The answer to the certification of an FR was lost, and the payment
+        is no longer applied when trying again: the FR is linked (it is a
+        legal document), and the invoice tells that it is not paid."""
+        folio = self._reservation(self.room_type_a).folio_id
+        payment = self._folio_payment(folio, folio.amount_total)
+        invoice = self._invoice_folio(folio)
+        self.fake.fail(
+            "PUT", r"change-state", requests.exceptions.Timeout(), apply_first=True
+        )
+        with self.assertRaises(UserError):
+            invoice.action_post()
+        (document,) = self.fake.documents.values()
+        self.assertEqual(document["status"], "settled")
+        payment.action_draft()
+        payment.action_cancel()
+        invoice.action_post()
+        self.assertEqual(invoice.payment_state, "not_paid")
+        self.assertEqual(invoice.invoicexpress_id, str(document["id"]))
+        self.assertEqual(invoice.invoicexpress_doc_type, "invoice_receipt")
+        self.assertEqual(len(self.fake.doc_calls(kind="create")), 1)
+        note = "as an invoice-receipt in an earlier attempt, when it was paid"
+        self.assertTrue(
+            any(note in message.body for message in invoice.message_ids),
+            "The chatter of the invoice must tell that the FR is not paid.",
+        )
+        (row,) = self._registry_rows()
+        self.assertEqual(row["state"], "finalized")
+        self.assertIn(note, row["note"] or "")
+
+    def test_invoice_certified_before_it_was_paid(self):
+        """The reverse: an FT certified in a lost attempt stays an FT when
+        the invoice is paid before trying again, and the invoice says so."""
+        folio = self._reservation(self.room_type_a).folio_id
+        invoice = self._invoice_folio(folio)
+        self.fake.fail(
+            "PUT", r"change-state", requests.exceptions.Timeout(), apply_first=True
+        )
+        with self.assertRaises(UserError):
+            invoice.action_post()
+        self._folio_payment(folio, folio.amount_total)
+        invoice.action_post()
+        self.assertEqual(invoice.payment_state, "paid")
+        self.assertEqual(invoice.invoicexpress_doc_type, "invoice")
+        self.assertEqual(self.fake.created_paths(), ["invoices.json"])
+        self.assertEqual(invoice.name, "FT S/1")
+        note = "as an invoice in an earlier attempt, before it was paid"
+        self.assertTrue(any(note in message.body for message in invoice.message_ids))
 
     def test_names_unique_in_one_journal(self):
         """FR, FT, FR and one dated earlier, in one journal: no sequence error."""
