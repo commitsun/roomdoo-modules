@@ -127,6 +127,23 @@ class PmsBookingEngineBooking(models.Model):
             name for name in (self.holder_first_name, self.holder_last_name) if name
         )
 
+    @api.model
+    def _get_unpaid_bookings(self, pms_property, since):
+        """Bookings of the property created since then that keep rooms without
+        a payment: the holds waiting for it, those that expired, and the ones
+        with nothing to pay online."""
+        bookings = self.search(
+            [
+                ("pms_property_id", "=", pms_property.id),
+                ("create_date", ">=", since),
+            ]
+        )
+        return bookings.filtered(
+            lambda booking: not booking.transaction_ids.filtered(
+                lambda tx: tx.state in ("authorized", "done")
+            )
+        )
+
     # Payment
 
     def _create_transaction(self, provider, amount, idempotency_key=False):

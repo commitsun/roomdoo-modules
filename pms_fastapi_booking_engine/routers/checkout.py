@@ -3,6 +3,7 @@
 import hashlib
 import json
 import logging
+import math
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import timedelta
@@ -56,6 +57,19 @@ PROBLEM_RESPONSES = {
     409: {"model": Problem, "description": "The selection cannot be booked."},
     "default": {"description": "Other errors."},
 }
+CREATE_RESPONSES = {
+    **PROBLEM_RESPONSES,
+    429: {
+        "model": Problem,
+        "description": "Too many bookings without payment: try again later.",
+        "headers": {
+            "Retry-After": {
+                "description": "Seconds to wait before booking again.",
+                "schema": {"type": "integer"},
+            }
+        },
+    },
+}
 IdempotencyKey = Annotated[str | None, Header(alias="Idempotency-Key")]
 Authorization = Annotated[str | None, Header()]
 
@@ -77,7 +91,7 @@ async def preview_booking(
     "/properties/{propertyId}/bookings",
     status_code=201,
     response_model=CreateBookingResponse,
-    responses=PROBLEM_RESPONSES,
+    responses=CREATE_RESPONSES,
 )
 async def create_booking(
     env: PublicEnv,
@@ -549,6 +563,11 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
             )
         if not self._is_return_url_allowed(pms_property, request.returnUrl):
             return self._return_url_problem()
+        problem = self._check_booking_quota(
+            pms_property, request.holder.email, client_ip
+        )
+        if problem:
+            return problem
         quote = self._get_quote(pms_property, request)
         if not isinstance(quote, Quote):
             return quote
@@ -624,6 +643,58 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
         transaction = booking._create_transaction(quote.providers[method], due_now)
         return self._to_create_response(
             booking, transaction._get_booking_engine_next_action()
+        )
+
+    def _check_booking_quota(self, pms_property, email, client_ip):
+        """Problem when the bookings without payment of the property reach one
+        of its limits in the period: by email, by IP address or in all. They
+        keep rooms without a payment, so a robot could take the whole
+        inventory with them."""
+        window = timedelta(minutes=pms_property.booking_engine_quota_minutes or 60)
+        now = fields.Datetime.now()
+        bookings = self.env["pms.booking.engine.booking"]._get_unpaid_bookings(
+            pms_property, now - window
+        )
+        email = (email or "").strip().lower()
+        scopes = (
+            (
+                "email",
+                pms_property.booking_engine_quota_per_email,
+                bookings.filtered(
+                    lambda booking: (booking.holder_email or "").strip().lower()
+                    == email
+                ),
+            ),
+            (
+                "IP address",
+                pms_property.booking_engine_quota_per_ip if client_ip else 0,
+                bookings.filtered(lambda booking: booking.terms_ip == client_ip),
+            ),
+            ("property", pms_property.booking_engine_quota_per_property, bookings),
+        )
+        free_at = None
+        for scope, limit, counted in scopes:
+            if not limit or len(counted) < limit:
+                continue
+            # Below the limit again once enough of them leave the period
+            leaving = counted.sorted("create_date")[len(counted) - limit]
+            free_at = max(free_at or leaving.create_date, leaving.create_date)
+            _logger.info(
+                "Booking engine: limit of unpaid bookings by %s reached at "
+                "property %s",
+                scope,
+                pms_property.id,
+            )
+        if not free_at:
+            return None
+        retry_after = max(1, math.ceil((free_at + window - now).total_seconds()))
+        return self._problem(
+            429,
+            "too-many-bookings",
+            _("Too many bookings"),
+            _("Too many bookings without payment were made. Try again later."),
+            headers={"Retry-After": str(retry_after)},
+            retryAfter=retry_after,
         )
 
     def _create_folio(self, quote, request):

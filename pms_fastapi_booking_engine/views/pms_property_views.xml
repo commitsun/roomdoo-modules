@@ -18,6 +18,12 @@
               placeholder="https://www.example.com"
             />
                     </group>
+                    <group string="Unpaid Bookings" name="booking_engine_quota">
+                        <field name="booking_engine_quota_minutes" />
+                        <field name="booking_engine_quota_per_email" />
+                        <field name="booking_engine_quota_per_ip" />
+                        <field name="booking_engine_quota_per_property" />
+                    </group>
                 </page>
             </page>
         </field>

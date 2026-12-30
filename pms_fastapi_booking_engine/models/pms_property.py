@@ -31,6 +31,32 @@ class PmsProperty(models.Model):
         help="Origins of the websites the guest can come back to from the payment "
         "gateway, one per line, e.g. https://www.example.com",
     )
+    booking_engine_quota_minutes = fields.Integer(
+        string="Unpaid Bookings Period (minutes)",
+        help="Period the booking engine counts the bookings without payment in: "
+        "the holds waiting for their payment and the bookings with nothing to "
+        "pay online. A booking stops counting once it is paid.",
+        default=60,
+    )
+    booking_engine_quota_per_email = fields.Integer(
+        string="Unpaid Bookings per Email",
+        help="Bookings without payment the property takes from one email in the "
+        "period. 0 means no limit.",
+        default=3,
+    )
+    booking_engine_quota_per_ip = fields.Integer(
+        string="Unpaid Bookings per IP Address",
+        help="Bookings without payment the property takes from one IP address in "
+        "the period. 0 means no limit. Behind a proxy, Odoo needs proxy_mode to "
+        "tell the guests apart.",
+        default=10,
+    )
+    booking_engine_quota_per_property = fields.Integer(
+        string="Unpaid Bookings of the Property",
+        help="Bookings without payment the property takes in the period, from "
+        "all guests. 0 means no limit.",
+        default=30,
+    )
 
     @api.constrains("booking_engine_hold_minutes")
     def _check_booking_engine_hold_minutes(self):
@@ -38,6 +64,28 @@ class PmsProperty(models.Model):
             if record.booking_engine_hold_minutes < 1:
                 raise ValidationError(
                     _("The booking engine hold must last at least one minute.")
+                )
+
+    @api.constrains(
+        "booking_engine_quota_minutes",
+        "booking_engine_quota_per_email",
+        "booking_engine_quota_per_ip",
+        "booking_engine_quota_per_property",
+    )
+    def _check_booking_engine_quota(self):
+        for record in self:
+            if record.booking_engine_quota_minutes < 1:
+                raise ValidationError(
+                    _("The unpaid bookings period must last at least one minute.")
+                )
+            limits = (
+                record.booking_engine_quota_per_email,
+                record.booking_engine_quota_per_ip,
+                record.booking_engine_quota_per_property,
+            )
+            if min(limits) < 0:
+                raise ValidationError(
+                    _("The limits of unpaid bookings cannot be negative.")
                 )
 
     def _get_booking_engine_allowed_origins(self):
