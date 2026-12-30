@@ -79,6 +79,7 @@ class TestInvoicexpressGuards(InvoicexpressBridgeCase):
         draft.button_draft()
         self.assertEqual(draft.state, "draft")
         self.assertEqual(self.fake.calls, [])
+        self.assertFalse(self._registry_rows())
 
     # -- errors of the connection and of InvoiceXpress --------------------------
 
@@ -114,6 +115,7 @@ class TestInvoicexpressGuards(InvoicexpressBridgeCase):
                 if exception.__context__ is not None:
                     self.assertTrue(exception.__suppress_context__)
                 self.assertEqual(invoice.state, "draft")
+                self.assertFalse(self._registry_rows())
 
     def test_api_key_masked_in_connection_error(self):
         invoice = self._surf_invoice()
@@ -126,6 +128,18 @@ class TestInvoicexpressGuards(InvoicexpressBridgeCase):
             with self.assertRaisesRegex(UserError, r"api_key=\*\*\*"):
                 invoice.action_post()
         self.assertNotIn("SECRETKEY", "\n".join(logs.output))
+
+    def test_errors_while_resuming_are_user_errors(self):
+        invoice = self._surf_invoice()
+        self.fake.fail("PUT", r"change-state", requests.exceptions.Timeout())
+        with self.assertRaisesRegex(UserError, "did not answer in time"):
+            invoice.action_post()
+        self.fake.fail("GET", r"^invoices/\d+\.json$", FakeResponse(502, text=""))
+        with self.assertRaisesRegex(UserError, r"not available right now"):
+            invoice.action_post()
+        invoice.action_post()
+        self.assertEqual(len(self.fake.doc_calls(kind="create")), 1)
+        self.assertEqual(invoice.name, "FT S/1")
 
     # -- certified invoices stay as they are ------------------------------------
 
@@ -171,6 +185,8 @@ class TestInvoicexpressGuards(InvoicexpressBridgeCase):
         self.assertEqual(invoice.name, "FT S/1")
         bodies = "\n".join(invoice.message_ids.mapped("body"))
         self.assertIn("InvoiceXpress record has been created", bodies)
+        (row,) = self._registry_rows()
+        self.assertEqual(row["state"], "finalized")
 
         company = self.company.with_user(user)
         self.assertTrue(company.has_invoicexpress)

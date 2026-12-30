@@ -1,4 +1,7 @@
+import hashlib
+import json
 import logging
+import re
 
 from odoo import SUPERUSER_ID, _, models
 from odoo.exceptions import UserError
@@ -13,6 +16,13 @@ DEFER_CTX = "pms_ix_defer_document"
 # Decimals of the unit price sent to InvoiceXpress (its answers carry 4).
 UNIT_PRICE_DIGITS_PARAM = "pms_l10n_pt_account_invoicexpress.unit_price_digits"
 DEFAULT_UNIT_PRICE_DIGITS = 4
+# InvoiceXpress document statuses.
+IX_DRAFT = "draft"
+IX_VOID_STATES = ("canceled", "deleted")
+# Document types that may replace each other when a certified document of the
+# other one is found on a retry: the content is the same, only the receipt
+# part differs.
+IX_INVOICE_TYPES = ("invoice", "invoice_receipt")
 
 
 class AccountMove(models.Model):
@@ -192,12 +202,55 @@ class AccountMove(models.Model):
             item["unit_price"] = self._pms_ix_round_unit_price(item["unit_price"])
         return items
 
+    def _prepare_invoicexpress_vals(self):
+        vals = super()._prepare_invoicexpress_vals()
+        vals["proprietary_uid"] = self._pms_ix_proprietary_uid()
+        return vals
+
+    def _pms_ix_proprietary_uid(self):
+        """Stable id of the invoice in InvoiceXpress: database and invoice id.
+
+        The original one is random, so a retry looked like a new document.
+        """
+        self.ensure_one()
+        db_uuid = self.env["ir.config_parameter"].sudo().get_param("database.uuid")
+        db_part = re.sub(r"[^0-9a-z]", "", (db_uuid or "").lower())[:20]
+        return f"ODOO{db_part}{self.id:012d}"
+
+    def _pms_ix_fingerprint(self, payload):
+        """Hash of what makes the legal content of the document.
+
+        Two attempts with the same fingerprint would certify the same thing:
+        a document registered by a failed attempt can then be finalized or
+        linked instead of creating another one. The document type is compared
+        apart (see _pms_ix_resume).
+        """
+        self.ensure_one()
+        invoice = payload.get("invoice") or {}
+        data = {
+            "company": self.company_id.id,
+            "date": invoice.get("date"),
+            "client": (invoice.get("client") or {}).get("code"),
+            "items": invoice.get("items"),
+            "owner": invoice.get("owner_invoice_id"),
+            "tax_exemption": invoice.get("tax_exemption"),
+            "currency": invoice.get("currency_code"),
+        }
+        content = json.dumps(data, sort_keys=True, default=str)
+        return hashlib.sha256(content.encode()).hexdigest()
+
     # -------------------------------------------------------------------------
     # Document in InvoiceXpress
     # -------------------------------------------------------------------------
 
     def _pms_ix_create_document(self):
-        """Create the document, check its total and finalize it."""
+        """Certify the invoice, resuming a document registered before if any.
+
+        Every document created or finalized is registered at once in its own
+        transaction (account.invoicexpress.document), which survives a
+        rollback of this one. A retry finalizes or links the registered
+        document and never creates a second one for the same content.
+        """
         self.ensure_one()
         if not self.invoicexpress_doc_type:
             raise UserError(
@@ -209,7 +262,19 @@ class AccountMove(models.Model):
         # The customer and the taxes are created in InvoiceXpress on the way and
         # their ids written back: a receptionist may not write taxes.
         payload = self.sudo()._prepare_invoicexpress_vals()
+        fingerprint = self._pms_ix_fingerprint(payload)
+        registry = self.env["account.invoicexpress.document"]
+        entry = registry._ix_get_resumable(self, fingerprint)
+        result = entry and self._pms_ix_resume(entry, fingerprint)
+        if not result:
+            result = self._pms_ix_create_and_finalize(payload, fingerprint)
+        ix_id, values = result
+        self._pms_ix_link(ix_id, values)
+
+    def _pms_ix_create_and_finalize(self, payload, fingerprint):
+        self.ensure_one()
         api = self.env["account.invoicexpress"]
+        registry = self.env["account.invoicexpress.document"]
         doctype = self.invoicexpress_doc_type
         response = api.call(
             self.company_id, f"{doctype}s.json", "POST", payload=payload
@@ -220,15 +285,27 @@ class AccountMove(models.Model):
                 _("Something went wrong: the InvoiceXpress response looks empty.")
             )
         ix_id = str(values["id"])
+        try:
+            entry_id = registry._ix_register(self, payload, fingerprint, ix_id, values)
+        except Exception as error:
+            _logger.exception("Could not register InvoiceXpress document %s", ix_id)
+            self._pms_ix_delete_draft(doctype, ix_id)
+            raise UserError(
+                _(
+                    "The InvoiceXpress document of %s could not be registered, "
+                    "so it was not finalized. Try again.",
+                    self.display_name,
+                )
+            ) from error
         if values.get("total") in (None, ""):
             values = self._pms_ix_get_document(doctype, ix_id) or values
         total_error = self._pms_ix_total_error(values)
         if total_error:
-            self._pms_ix_delete_draft(doctype, ix_id)
+            self._pms_ix_discard(entry_id, doctype, ix_id, total_error)
             raise UserError(total_error)
-        self._pms_ix_link(ix_id, self._pms_ix_finalize(doctype, ix_id))
+        return ix_id, self._pms_ix_finalize(entry_id, doctype, ix_id)
 
-    def _pms_ix_finalize(self, doctype, ix_id):
+    def _pms_ix_finalize(self, entry_id, doctype, ix_id):
         """Finalize a draft document: from here on it is a legal document."""
         self.ensure_one()
         api = self.env["account.invoicexpress"]
@@ -241,7 +318,87 @@ class AccountMove(models.Model):
         values = self._pms_ix_response_values(response, doctype)
         if not values.get("inverted_sequence_number"):
             values = self._pms_ix_get_document(doctype, ix_id) or {}
+        self.env["account.invoicexpress.document"]._ix_update_safe(
+            entry_id,
+            {
+                "state": "finalized",
+                "invoicexpress_number": values.get("inverted_sequence_number"),
+            },
+        )
         return values
+
+    def _pms_ix_resume(self, entry, fingerprint):
+        """Finalize or link the document registered by an earlier attempt.
+
+        Returns (InvoiceXpress id, document values), or False when the
+        registered document cannot be used and a new one has to be created.
+        """
+        self.ensure_one()
+        registry = self.env["account.invoicexpress.document"]
+        doctype = entry["doc_type"]
+        ix_id = entry["invoicexpress_id"]
+        values = self._pms_ix_get_document(doctype, ix_id)
+        if values is None:
+            registry._ix_update_safe(
+                entry["id"],
+                {"state": "discarded", "note": _("Not found in InvoiceXpress.")},
+            )
+            return False
+        status = values.get("status")
+        if status in IX_VOID_STATES:
+            registry._ix_update_safe(
+                entry["id"],
+                {
+                    "state": "discarded",
+                    "note": _("Status in InvoiceXpress: %s", status),
+                },
+            )
+            return False
+        same_content = entry["fingerprint"] == fingerprint
+        same_type = doctype == self.invoicexpress_doc_type
+        if status == IX_DRAFT:
+            if not (same_content and same_type):
+                self._pms_ix_discard(
+                    entry["id"],
+                    doctype,
+                    ix_id,
+                    _("The invoice changed after the draft was created."),
+                )
+                return False
+            total_error = self._pms_ix_total_error(values)
+            if total_error:
+                self._pms_ix_discard(entry["id"], doctype, ix_id, total_error)
+                raise UserError(total_error)
+            return ix_id, self._pms_ix_finalize(entry["id"], doctype, ix_id)
+        # Certified: it can only be linked, never issued again.
+        compatible_type = same_type or (
+            doctype in IX_INVOICE_TYPES
+            and self.invoicexpress_doc_type in IX_INVOICE_TYPES
+        )
+        if not (same_content and compatible_type):
+            raise UserError(
+                _(
+                    "InvoiceXpress already certified document %(number)s for "
+                    "%(invoice)s in an earlier attempt, with a different content or "
+                    "type. It cannot be issued again: put the invoice back as it "
+                    "was (date, customer and lines) or contact support.",
+                    number=values.get("inverted_sequence_number") or ix_id,
+                    invoice=self.display_name,
+                )
+            )
+        total_error = self._pms_ix_total_error(values)
+        if total_error:
+            raise UserError(total_error)
+        if not same_type:
+            self.invoicexpress_doc_type = doctype
+        registry._ix_update_safe(
+            entry["id"],
+            {
+                "state": "finalized",
+                "invoicexpress_number": values.get("inverted_sequence_number"),
+            },
+        )
+        return ix_id, values
 
     def _pms_ix_link(self, ix_id, values):
         self.ensure_one()
@@ -282,6 +439,15 @@ class AccountMove(models.Model):
             )
             return False
         return True
+
+    def _pms_ix_discard(self, entry_id, doctype, ix_id, reason):
+        deleted = self._pms_ix_delete_draft(doctype, ix_id)
+        note = reason
+        if not deleted:
+            note = "\n".join([reason, _("The draft could not be deleted.")])
+        self.env["account.invoicexpress.document"]._ix_update_safe(
+            entry_id, {"state": "discarded", "note": note}
+        )
 
     def _pms_ix_response_values(self, response, doctype):
         """The document inside an InvoiceXpress answer, or an empty dict."""

@@ -42,6 +42,15 @@ returns is checked again before the document is finalized.
 **Lines InvoiceXpress does not accept are refused before calling it**: negative
 prices or quantities, and discounts outside 0-100 %.
 
+**No duplicated legal documents.** Every document created or finalized in
+InvoiceXpress is registered at once in its own transaction, which survives a
+rollback of the validation. Its unique id (``proprietary_uid``) is built from
+the database and the invoice instead of being random. When a validation fails
+half way (timeout, lost answer, error after certifying) and is tried again, the
+registered document is finalized or linked to the invoice; another one is never
+issued for the same content. This holds even for invoices created and validated
+in one request, which get a new id on the retry.
+
 **Other safeguards:**
 
 * The paid state is never pushed to InvoiceXpress: an invoice-receipt is
@@ -92,7 +101,12 @@ InvoiceXpress number replaces the Odoo number (``FT``, ``FR``, ``FS`` or
 in the **InvoiceXpress** tab.
 
 When the validation fails, the invoice stays in draft and the message says what
-to do.
+to do. Trying again resumes the document already registered, if any.
+
+**Accounting > Configuration > InvoiceXpress documents** lists every document
+created in InvoiceXpress. Red lines are documents whose invoice no longer
+exists; amber ones, documents whose invoice has not been validated yet. Both
+need a look in InvoiceXpress.
 
 Known issues / Roadmap
 ======================
@@ -105,8 +119,8 @@ Known issues / Roadmap
   itself.
 * Only one tax per line is sent to InvoiceXpress; invoices in a foreign
   currency are checked against the total converted to the company currency.
-* The generic parts (net unit price, no paid state, errors) belong to
-  ``l10n_pt_account_invoicexpress``.
+* The generic parts (net unit price, stable unique id, no paid state, errors)
+  belong to ``l10n_pt_account_invoicexpress``.
 
 Bug Tracker
 ===========

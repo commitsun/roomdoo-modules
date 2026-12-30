@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="account_invoicexpress_document_view_tree" model="ir.ui.view">
+        <field name="name">account.invoicexpress.document.tree</field>
+        <field name="model">account.invoicexpress.document</field>
+        <field name="arch" type="xml">
+            <tree
+        create="false"
+        edit="false"
+        delete="false"
+        decoration-danger="link_state == 'orphan'"
+        decoration-warning="link_state == 'pending'"
+        decoration-muted="link_state == 'discarded'"
+      >
+                <field name="create_date" />
+                <field name="company_id" groups="base.group_multi_company" />
+                <field name="move_name" />
+                <field name="invoice_id" />
+                <field name="doc_type" />
+                <field name="invoicexpress_number" />
+                <field name="invoicexpress_id" optional="hide" />
+                <field name="document_date" />
+                <field name="amount_total" />
+                <field name="invoicexpress_total" optional="hide" />
+                <field name="state" />
+                <field name="link_state" />
+                <field name="user_login" optional="hide" />
+            </tree>
+        </field>
+    </record>
+
+    <record id="account_invoicexpress_document_view_form" model="ir.ui.view">
+        <field name="name">account.invoicexpress.document.form</field>
+        <field name="model">account.invoicexpress.document</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false">
+                <header>
+                    <field name="state" widget="statusbar" />
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="move_name" />
+                            <field name="invoice_id" />
+                            <field name="move_id" />
+                            <field name="link_state" />
+                            <field
+                name="company_id"
+                groups="base.group_multi_company"
+              />
+                            <field name="user_login" />
+                            <field name="create_date" />
+                        </group>
+                        <group>
+                            <field name="doc_type" />
+                            <field name="invoicexpress_number" />
+                            <field name="invoicexpress_id" />
+                            <field
+                name="invoicexpress_permalink"
+                widget="url"
+              />
+                            <field name="document_date" />
+                            <field name="amount_total" />
+                            <field name="invoicexpress_total" />
+                            <field name="proprietary_uid" />
+                        </group>
+                    </group>
+                    <field name="note" />
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="account_invoicexpress_document_view_search" model="ir.ui.view">
+        <field name="name">account.invoicexpress.document.search</field>
+        <field name="model">account.invoicexpress.document</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="move_name" />
+                <field name="invoicexpress_number" />
+                <field name="invoicexpress_id" />
+                <field name="proprietary_uid" />
+                <filter
+          name="orphan"
+          string="Invoice no longer exists"
+          domain="[('link_state', '=', 'orphan')]"
+        />
+                <filter
+          name="pending"
+          string="Invoice not validated yet"
+          domain="[('link_state', '=', 'pending')]"
+        />
+                <separator />
+                <filter
+          name="draft"
+          string="Draft in InvoiceXpress"
+          domain="[('state', '=', 'draft')]"
+        />
+                <filter
+          name="finalized"
+          string="Certified"
+          domain="[('state', '=', 'finalized')]"
+        />
+                <filter
+          name="discarded"
+          string="Discarded"
+          domain="[('state', '=', 'discarded')]"
+        />
+                <group expand="0" string="Group By">
+                    <filter
+            name="group_doc_type"
+            string="Document type"
+            context="{'group_by': 'doc_type'}"
+          />
+                    <filter
+            name="group_state"
+            string="Status"
+            context="{'group_by': 'state'}"
+          />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record
+    id="action_account_invoicexpress_document"
+    model="ir.actions.act_window"
+  >
+        <field name="name">InvoiceXpress documents</field>
+        <field name="res_model">account.invoicexpress.document</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No document has been sent to InvoiceXpress yet
+            </p>
+            <p>
+                Every document created or certified in InvoiceXpress is registered
+                here, even when the validation of its invoice failed afterwards.
+                Red lines are documents whose invoice no longer exists: review them
+                in InvoiceXpress.
+            </p>
+        </field>
+    </record>
+
+    <menuitem
+    id="menu_account_invoicexpress_document"
+    name="InvoiceXpress documents"
+    parent="account.menu_finance_configuration"
+    action="action_account_invoicexpress_document"
+    groups="account.group_account_manager"
+    sequence="200"
+  />
+</odoo>

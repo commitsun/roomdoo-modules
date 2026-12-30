@@ -18,6 +18,15 @@ returns is checked again before the document is finalized.
 **Lines InvoiceXpress does not accept are refused before calling it**: negative
 prices or quantities, and discounts outside 0-100 %.
 
+**No duplicated legal documents.** Every document created or finalized in
+InvoiceXpress is registered at once in its own transaction, which survives a
+rollback of the validation. Its unique id (``proprietary_uid``) is built from
+the database and the invoice instead of being random. When a validation fails
+half way (timeout, lost answer, error after certifying) and is tried again, the
+registered document is finalized or linked to the invoice; another one is never
+issued for the same content. This holds even for invoices created and validated
+in one request, which get a new id on the retry.
+
 **Other safeguards:**
 
 * The paid state is never pushed to InvoiceXpress: an invoice-receipt is

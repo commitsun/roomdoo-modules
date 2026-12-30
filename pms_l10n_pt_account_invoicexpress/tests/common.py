@@ -252,7 +252,11 @@ class FakeInvoiceXpress:
 
 
 class InvoicexpressBridgeCase(common.TransactionCase):
-    """Main company configured for InvoiceXpress, with a fake API."""
+    """Main company configured for InvoiceXpress, with a fake API.
+
+    The main company is used on purpose: the bridge registers documents from
+    its own transaction, which needs a committed company row.
+    """
 
     @classmethod
     def setUpClass(cls):
@@ -387,6 +391,21 @@ class InvoicexpressBridgeCase(common.TransactionCase):
     def setUp(self):
         super().setUp()
         self.fake.reset()
+        with self.env.registry.cursor() as cr:
+            cr.execute(
+                "SELECT COALESCE(MAX(id), 0) FROM account_invoicexpress_document"
+            )
+            self._registry_floor = cr.fetchone()[0]
+        self.addCleanup(self._clean_registry)
+
+    def _clean_registry(self):
+        # The registry is committed from its own cursor: the test rollback
+        # does not undo it.
+        with self.env.registry.cursor() as cr:
+            cr.execute(
+                "DELETE FROM account_invoicexpress_document WHERE id > %s",
+                (self._registry_floor,),
+            )
 
     def assertRaisesRegex(self, expected_exception, expected_regex, *args, **kwargs):
         """Like assertRaises in Odoo: what the failed call did is rolled back.
@@ -415,6 +434,19 @@ class InvoicexpressBridgeCase(common.TransactionCase):
                 yield context
 
     # -- helpers --------------------------------------------------------------
+
+    def _registry_rows(self):
+        with self.env.registry.cursor() as cr:
+            cr.execute(
+                """
+                SELECT id, move_id, invoicexpress_id, state, doc_type, fingerprint,
+                       proprietary_uid, note
+                  FROM account_invoicexpress_document
+                 WHERE id > %s ORDER BY id
+                """,
+                (self._registry_floor,),
+            )
+            return cr.dictfetchall()
 
     def _invoice(
         self,

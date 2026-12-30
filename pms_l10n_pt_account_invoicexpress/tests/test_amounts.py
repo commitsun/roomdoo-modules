@@ -100,6 +100,8 @@ class TestInvoicexpressAmounts(InvoicexpressBridgeCase):
         self.assertFalse(self.fake.doc_calls(kind="state:finalized"))
         (document,) = self.fake.documents.values()
         self.assertEqual(document["status"], "deleted")
+        (row,) = self._registry_rows()
+        self.assertEqual(row["state"], "discarded")
 
     def test_answer_without_total(self):
         """Without a total in the answers, the check made before calling stands."""

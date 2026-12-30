@@ -1,7 +1,7 @@
 {
     "name": "PMS Portugal InvoiceXpress",
     "summary": "Certify PMS invoices with InvoiceXpress safely: net unit prices, "
-    "invoice-receipt when the folio is paid, clear errors.",
+    "invoice-receipt when the folio is paid, no duplicated documents on retries.",
     "version": "16.0.1.0.0",
     "category": "Generic Modules/Property Management System",
     "author": "Commit [Sun]",
@@ -12,7 +12,10 @@
         "pms_autoreconcile_folio_payments",
     ],
     "data": [
+        "security/ir.model.access.csv",
+        "security/account_invoicexpress_document_security.xml",
         "views/account_journal_views.xml",
+        "views/account_invoicexpress_document_views.xml",
     ],
     "installable": True,
     "auto_install": True,

@@ -386,6 +386,14 @@ cent, the invoice is not validated and nothing is sent. The total InvoiceXpress
 returns is checked again before the document is finalized.</p>
 <p><strong>Lines InvoiceXpress does not accept are refused before calling it</strong>: negative
 prices or quantities, and discounts outside 0-100 %.</p>
+<p><strong>No duplicated legal documents.</strong> Every document created or finalized in
+InvoiceXpress is registered at once in its own transaction, which survives a
+rollback of the validation. Its unique id (<tt class="docutils literal">proprietary_uid</tt>) is built from
+the database and the invoice instead of being random. When a validation fails
+half way (timeout, lost answer, error after certifying) and is tried again, the
+registered document is finalized or linked to the invoice; another one is never
+issued for the same content. This holds even for invoices created and validated
+in one request, which get a new id on the retry.</p>
 <p><strong>Other safeguards:</strong></p>
 <ul class="simple">
 <li>The paid state is never pushed to InvoiceXpress: an invoice-receipt is
@@ -443,7 +451,11 @@ InvoiceXpress number replaces the Odoo number (<tt class="docutils literal">FT</
 <tt class="docutils literal">NC</tt> followed by the number of the series) and the link to the document is
 in the <strong>InvoiceXpress</strong> tab.</p>
 <p>When the validation fails, the invoice stays in draft and the message says what
-to do.</p>
+to do. Trying again resumes the document already registered, if any.</p>
+<p><strong>Accounting &gt; Configuration &gt; InvoiceXpress documents</strong> lists every document
+created in InvoiceXpress. Red lines are documents whose invoice no longer
+exists; amber ones, documents whose invoice has not been validated yet. Both
+need a look in InvoiceXpress.</p>
 </div>
 <div class="section" id="known-issues-roadmap">
 <h1><a class="toc-backref" href="#toc-entry-3">Known issues / Roadmap</a></h1>
@@ -456,8 +468,8 @@ from the final invoice, cannot be certified.</li>
 itself.</li>
 <li>Only one tax per line is sent to InvoiceXpress; invoices in a foreign
 currency are checked against the total converted to the company currency.</li>
-<li>The generic parts (net unit price, no paid state, errors) belong to
-<tt class="docutils literal">l10n_pt_account_invoicexpress</tt>.</li>
+<li>The generic parts (net unit price, stable unique id, no paid state, errors)
+belong to <tt class="docutils literal">l10n_pt_account_invoicexpress</tt>.</li>
 </ul>
 </div>
 <div class="section" id="bug-tracker">
