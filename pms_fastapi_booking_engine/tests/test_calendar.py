@@ -288,6 +288,21 @@ class TestCalendarErrors(BookingEngineCase):
         self.assertEqual(served.status_code, 200, served.text)
         self.assertEqual(len(served.json()["nights"]), 10)
 
+    def test_window_too_costly_for_the_rooms_searched(self):
+        # Every night, the cheapest way to lodge the party tries the
+        # combinations of room types for the rooms searched: two rooms cost
+        # twice as much as one
+        self._cap_at(10)
+        start = date.today() + timedelta(days=5)
+
+        refused = self._get(to=(start + timedelta(days=6)).isoformat(), rooms=2)
+        served = self._get(to=(start + timedelta(days=5)).isoformat(), rooms=2)
+
+        self.assertEqual(refused.status_code, 400, refused.text)
+        self.assertEqual(refused.json()["maxNights"], 5)
+        self.assertEqual(served.status_code, 200, served.text)
+        self.assertEqual(len(served.json()["nights"]), 5)
+
     def test_a_single_night_is_always_served(self):
         self.env["ir.config_parameter"].sudo().set_param(
             "pms_fastapi_booking_engine.calendar_max_evaluations", 1
