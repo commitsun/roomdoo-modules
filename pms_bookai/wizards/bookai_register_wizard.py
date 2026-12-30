@@ -3,7 +3,7 @@ import logging
 
 import requests
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
@@ -36,7 +36,7 @@ class BookaiRegisterWizard(models.TransientModel):
     def default_get(self, fields_list):
         # Default values skip the model's access rights: check them before
         # loading the stored credentials.
-        self.check_access_rights("create")
+        self.check_access("create")
         res = super().default_get(fields_list)
         icp = self.env["ir.config_parameter"].sudo()
         res["bookai_base_url"] = icp.get_param("pms_bookai.api_endpoint", "")
@@ -72,13 +72,13 @@ class BookaiRegisterWizard(models.TransientModel):
             data = resp.json()
         except requests.exceptions.ConnectionError as exc:
             raise UserError(
-                _("Cannot connect to BooKAI at %s") % self.bookai_base_url
+                self.env._("Cannot connect to BooKAI at %s") % self.bookai_base_url
             ) from exc
         except requests.exceptions.Timeout as exc:
-            raise UserError(_("Registration timed out.")) from exc
+            raise UserError(self.env._("Registration timed out.")) from exc
         except requests.exceptions.HTTPError as exc:
             raise UserError(
-                _("BooKAI returned HTTP %s: %s")
+                self.env._("BooKAI returned HTTP %s: %s")
                 % (
                     exc.response.status_code,
                     exc.response.text[:500],
@@ -108,10 +108,14 @@ class BookaiRegisterWizard(models.TransientModel):
         parts = []
         for step in steps:
             if step["step"] == "sync_properties":
-                parts.append(_("Properties: %s synced") % step.get("synced", 0))
+                parts.append(
+                    self.env._("Properties: %s synced") % step.get("synced", 0)
+                )
             elif step["step"] == "load_agents":
-                parts.append(_("Agents: %s loaded") % step.get("agents_loaded", 0))
-        msg = _("Registration successful!")
+                parts.append(
+                    self.env._("Agents: %s loaded") % step.get("agents_loaded", 0)
+                )
+        msg = self.env._("Registration successful!")
         if parts:
             msg += "\n" + "\n".join(parts)
 
@@ -121,18 +125,19 @@ class BookaiRegisterWizard(models.TransientModel):
                 details = "\n".join(
                     f"- {s['step']}: {s.get('detail', 'failed')}" for s in failed
                 )
-                msg += _("\n\nSome steps failed:\n%s") % details
+                msg += self.env._("\n\nSome steps failed:\n%s") % details
 
         if status == "error":
             raise UserError(
-                _("Registration failed: %s") % data.get("detail", "Unknown error")
+                self.env._("Registration failed: %s")
+                % data.get("detail", "Unknown error")
             )
 
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "title": _("BooKAI"),
+                "title": self.env._("BooKAI"),
                 "message": msg,
                 "type": ("success" if status == "ok" else "warning"),
                 "sticky": True,

@@ -102,6 +102,7 @@ class TestBookaiNotificationTemplate(TestBookaiCommon):
             )
 
     def test_a_code_in_meta_does_not_sync_a_language_it_has_no_text_in(self):
+        self.env["res.lang"]._activate_lang("en_US")
         self.env["res.lang"]._activate_lang("es_ES")
         self.env["res.lang"]._activate_lang("gl_ES")
         self._in_meta("en", "es")  # es is in Meta although the body has no es text
@@ -139,6 +140,7 @@ class TestBookaiNotificationTemplate(TestBookaiCommon):
 
     def _textless_copy(self):
         """Another hotel's copy of a code already in Meta, with no text in Odoo."""
+        self.env["res.lang"]._activate_lang("en_US")
         self.env["res.lang"]._activate_lang("es_ES")
         self._in_meta("en", "es")
         self.bookai_template.pms_property_ids = [(6, 0, [self.pms_property1.id])]
@@ -307,6 +309,12 @@ class TestBookaiNotificationTemplate(TestBookaiCommon):
         )
         payload = tmpl_empty._build_bookai_template_payload()
         self.assertEqual(len(payload["translations"]), 0)
+
+    def test_a_language_not_active_in_odoo_goes_without_text(self):
+        self._in_meta("gl")  # gl_ES is not active
+        payload = self.bookai_template._build_bookai_template_payload()
+        (gl,) = [t for t in payload["translations"] if t["language"] == "gl"]
+        self.assertNotIn("body_text", gl)
 
     def test_build_payload_includes_optional_fields(self):
         self.bookai_template.write(

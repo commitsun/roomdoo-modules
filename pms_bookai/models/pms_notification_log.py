@@ -6,7 +6,7 @@ from datetime import date, datetime
 import phonenumbers
 import requests
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from odoo.addons.phone_validation.tools import phone_validation
@@ -192,14 +192,14 @@ class PmsNotificationLog(models.Model):
             return (
                 False,
                 "skipped",
-                _("BookAI disabled for property '%s'.") % prop.display_name,
+                self.env._("BookAI disabled for property '%s'.") % prop.display_name,
             )
 
         if prop.bookai_mode == "manual" and self.rule_id:
             return (
                 False,
                 "skipped",
-                _(
+                self.env._(
                     "BookAI is in MANUAL mode for property '%s'; "
                     "rule sending is disabled."
                 )
@@ -230,13 +230,15 @@ class PmsNotificationLog(models.Model):
                 token = log._bookai_get_api_token()
                 if not endpoint or not token:
                     raise ValidationError(
-                        _("BookAI API endpoint/token is not configured.")
+                        self.env._("BookAI API endpoint/token is not configured.")
                     )
 
                 template = log.template_id
                 if not template or not getattr(template, "bookai_template_code", False):
                     raise ValidationError(
-                        _("Missing BookAI template code on notification template.")
+                        self.env._(
+                            "Missing BookAI template code on notification template."
+                        )
                     )
 
                 record = log._get_record_to_notify()
@@ -266,7 +268,8 @@ class PmsNotificationLog(models.Model):
                 )
                 if not country:
                     raise ValidationError(
-                        _("Cannot determine recipient country for phone '%s'.") % phone
+                        self.env._("Cannot determine recipient country for phone '%s'.")
+                        % phone
                     )
 
                 folio = log._bookai_resolve_origin_folio(
@@ -339,7 +342,9 @@ class PmsNotificationLog(models.Model):
             template.bookai_recipient_phone_tmpl, record
         ).strip()
         if not phone:
-            raise ValidationError(_("BookAI recipient phone is empty after rendering."))
+            raise ValidationError(
+                self.env._("BookAI recipient phone is empty after rendering.")
+            )
 
         display_name = template._bookai_render_inline(
             template.bookai_recipient_name_tmpl, record
@@ -495,20 +500,20 @@ class PmsNotificationLog(models.Model):
 
         p = (phone or "").strip()
         if not p:
-            raise ValidationError(_("Recipient phone is missing."))
+            raise ValidationError(self.env._("Recipient phone is missing."))
 
         country_code, country_phone_code = self._bookai_get_country_context(
             default_country
         )
 
-        sanitize_res = phone_validation.phone_sanitize_numbers(
-            [p],
+        sanitized = phone_validation.phone_format(
+            p,
             country_code,
             country_phone_code,
             force_format="E164",
+            raise_exception=False,
         )
-        sanitized = sanitize_res.get(p, {}).get("sanitized")
-        if sanitized and self._bookai_is_e164(sanitized):
+        if self._bookai_is_e164(sanitized):
             return sanitized
 
         parsed = self._bookai_parse_phone_with_phonenumbers(p, default_country)
@@ -526,19 +531,22 @@ class PmsNotificationLog(models.Model):
             p = "+" + str(country_phone_code) + p.lstrip("0")
 
         if p.startswith("+"):
-            sanitize_res = phone_validation.phone_sanitize_numbers(
-                [p],
+            sanitized = phone_validation.phone_format(
+                p,
                 country_code,
                 country_phone_code,
                 force_format="E164",
+                raise_exception=False,
             )
-            sanitized = sanitize_res.get(p, {}).get("sanitized")
-            if sanitized and self._bookai_is_e164(sanitized):
+            if self._bookai_is_e164(sanitized):
                 return sanitized
 
         if not self._bookai_is_e164(p):
             raise ValidationError(
-                _("Phone must be in international format (e.g. +346...). Got: %s") % p
+                self.env._(
+                    "Phone must be in international format (e.g. +346...). Got: %s"
+                )
+                % p
             )
 
         return p
@@ -582,22 +590,28 @@ class PmsNotificationLog(models.Model):
 
         src = (template.bookai_origin_folio_id_tmpl or "").strip()
         if not src:
-            raise ValidationError(_("Missing Origin Folio ID template expression."))
+            raise ValidationError(
+                self.env._("Missing Origin Folio ID template expression.")
+            )
 
         rendered = template._bookai_render_inline(src, record).strip()
         if not rendered:
-            raise ValidationError(_("Origin Folio ID template rendered empty."))
+            raise ValidationError(
+                self.env._("Origin Folio ID template rendered empty.")
+            )
 
         try:
             folio_id = int(float(rendered))
         except Exception as err:
             raise ValidationError(
-                _("Origin Folio ID must be an integer. Got: %s") % rendered
+                self.env._("Origin Folio ID must be an integer. Got: %s") % rendered
             ) from err
 
         folio = self.env["pms.folio"].browse(folio_id).exists()
         if not folio:
-            raise ValidationError(_("Origin folio not found: id=%s") % folio_id)
+            raise ValidationError(
+                self.env._("Origin folio not found: id=%s") % folio_id
+            )
         return folio
 
     # -------------------------------------------------------------------------
@@ -647,7 +661,7 @@ class PmsNotificationLog(models.Model):
 
                 if not log.whatsapp_phone or not log.whatsapp_country:
                     raise ValidationError(
-                        _("Missing recipient phone/country on the log.")
+                        self.env._("Missing recipient phone/country on the log.")
                     )
 
                 template = log.template_id
@@ -817,7 +831,8 @@ class PmsNotificationLog(models.Model):
                 detail = str(e)
 
             raise UserError(
-                _("BookAI API request failed with status %s: %s") % (status, detail)
+                self.env._("BookAI API request failed with status %s: %s")
+                % (status, detail)
             ) from e
 
         except requests.exceptions.RequestException as e:
@@ -836,4 +851,6 @@ class PmsNotificationLog(models.Model):
                 }
             )
 
-            raise UserError(_("BookAI API connection error: %s") % str(e)) from e
+            raise UserError(
+                self.env._("BookAI API connection error: %s") % str(e)
+            ) from e

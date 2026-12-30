@@ -5,11 +5,11 @@
         <field name="name">bookai.wa.phone.tree</field>
         <field name="model">bookai.wa.phone</field>
         <field name="arch" type="xml">
-            <tree string="Phone Numbers" editable="bottom">
+            <list string="Phone Numbers" editable="bottom">
                 <field name="phone_number_id" />
                 <field name="display_number" />
-                <field name="active" invisible="1" />
-            </tree>
+                <field name="active" column_invisible="1" />
+            </list>
         </field>
     </record>
 
@@ -38,7 +38,7 @@
                     <notebook>
                         <page string="Phone Numbers">
                             <field name="phone_ids">
-                                <tree ref="pms_bookai.view_bookai_wa_phone_tree" />
+                                <list ref="pms_bookai.view_bookai_wa_phone_tree" />
                             </field>
                         </page>
                         <page string="Notes">
@@ -55,11 +55,11 @@
         <field name="name">bookai.wa.account.tree</field>
         <field name="model">bookai.wa.account</field>
         <field name="arch" type="xml">
-            <tree string="WhatsApp Accounts">
+            <list string="WhatsApp Accounts">
                 <field name="name" />
                 <field name="waba_id" />
-                <field name="active" invisible="1" />
-            </tree>
+                <field name="active" column_invisible="1" />
+            </list>
         </field>
     </record>
 
@@ -67,6 +67,6 @@
     <record id="action_bookai_wa_account" model="ir.actions.act_window">
         <field name="name">WA Accounts</field>
         <field name="res_model">bookai.wa.account</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
 </odoo>

@@ -40,13 +40,10 @@ class BookaiAgentKbBinding(models.Model):
         readonly=True,
     )
 
-    _sql_constraints = [
-        (
-            "agent_document_unique",
-            "unique(agent_id, document_id)",
-            "A document can only be bound once to the same agent.",
-        ),
-    ]
+    _agent_document_unique = models.Constraint(
+        "unique(agent_id, document_id)",
+        "A document can only be bound once to the same agent.",
+    )
 
     # ------------------------------------------------------------------
     # CRUD — fan out to parent agent's webhook so BookAI reloads.

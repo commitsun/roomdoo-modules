@@ -5,8 +5,8 @@
         <field name="name">pms.notification.template.bookai.param.tree</field>
         <field name="model">pms.notification.template.bookai.param</field>
         <field name="arch" type="xml">
-            <tree string="BookAI Parameters" editable="bottom">
-                <field name="target_model_name" invisible="1" />
+            <list string="BookAI Parameters" editable="bottom">
+                <field name="target_model_name" column_invisible="1" />
                 <field name="sequence" widget="handle" />
                 <field name="key" />
                 <field name="description" />
@@ -14,10 +14,8 @@
                 <field name="value_type" />
                 <field
                     name="field_id"
-                    attrs="{
-                        'invisible': [('value_type', '!=', 'field')],
-                        'required': [('value_type', '=', 'field')]
-                    }"
+                    invisible="value_type != 'field'"
+                    required="value_type == 'field'"
                     domain="[
                         ('model', '=', target_model_name),
                         ('ttype', 'not in', ('one2many', 'many2many', 'binary'))
@@ -25,19 +23,15 @@
                 />
                 <field
                     name="value_inline_tmpl"
-                    attrs="{
-                        'invisible': [('value_type', 'not in', ('inline', 'qweb'))],
-                        'required': [('value_type', 'in', ('inline', 'qweb'))]
-                    }"
+                    invisible="value_type not in ('inline', 'qweb')"
+                    required="value_type in ('inline', 'qweb')"
                 />
                 <field
                     name="value_literal"
-                    attrs="{
-                        'invisible': [('value_type', '!=', 'literal')],
-                        'required': [('value_type', '=', 'literal')]
-                    }"
+                    invisible="value_type != 'literal'"
+                    required="value_type == 'literal'"
                 />
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -46,7 +40,7 @@
         <field name="name">bookai.whatsapp.translation.tree</field>
         <field name="model">bookai.whatsapp.translation</field>
         <field name="arch" type="xml">
-            <tree
+            <list
                 string="WhatsApp Translations"
                 create="false"
                 delete="false"
@@ -64,7 +58,7 @@
                     decoration-muted="meta_status == 'draft'"
                 />
                 <field name="meta_template_id" optional="show" />
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -152,9 +146,9 @@
                         <group string="Template Parameters">
                             <field
                                 name="bookai_param_ids"
-                                context="{'default_template_id': active_id}"
+                                context="{'default_template_id': id}"
                             >
-                                <tree
+                                <list
                                     ref="pms_bookai.view_pms_notification_template_bookai_param_tree"
                                 />
                             </field>
@@ -173,7 +167,7 @@
                                     string="Generate Examples"
                                     class="btn-primary"
                                     icon="fa-magic"
-                                    attrs="{'invisible': [('bookai_example_record_id', '=', 0)]}"
+                                    invisible="bookai_example_record_id == 0"
                                 />
                             </group>
                         </group>
@@ -181,7 +175,7 @@
                         <!-- Body example preview -->
                         <group
                             string="Body Example Preview"
-                            attrs="{'invisible': [('bookai_body_example', '=', False)]}"
+                            invisible="not bookai_body_example"
                         >
                             <field name="bookai_body_example" readonly="1" />
                         </group>
@@ -190,19 +184,16 @@
                         <group string="WhatsApp Translations (auto-managed on sync)">
                             <field
                                 name="bookai_translation_ids"
-                                context="{'default_template_id': active_id}"
+                                context="{'default_template_id': id}"
                             >
-                                <tree
+                                <list
                                     ref="pms_bookai.view_bookai_whatsapp_translation_tree"
                                 />
                             </field>
                         </group>
 
                         <!-- Sync buttons -->
-                        <div
-                            class="mt16 mb16"
-                            attrs="{'invisible': [('bookai_template_code', '=', False)]}"
-                        >
+                        <div class="mt16 mb16" invisible="not bookai_template_code">
                             <button
                                 name="action_sync_to_bookai"
                                 type="object"

@@ -33,13 +33,10 @@ class BookaiWaAccount(models.Model):
     active = fields.Boolean(default=True)
     notes = fields.Text()
 
-    _sql_constraints = [
-        (
-            "waba_id_unique",
-            "unique(waba_id)",
-            "A WhatsApp Business Account with this WABA ID already exists.",
-        ),
-    ]
+    _waba_id_unique = models.Constraint(
+        "unique(waba_id)",
+        "A WhatsApp Business Account with this WABA ID already exists.",
+    )
 
     # ------------------------------------------------------------------
     # Webhook payload

@@ -5,14 +5,14 @@
         <field name="name">bookai.llm.account.tree</field>
         <field name="model">bookai.llm.account</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name" />
                 <field name="provider" />
                 <field name="default_model" />
                 <field name="tokens_used_month" />
                 <field name="monthly_token_limit" />
-                <field name="active" invisible="1" />
-            </tree>
+                <field name="active" column_invisible="1" />
+            </list>
         </field>
     </record>
 
@@ -28,7 +28,7 @@
                         name="web_ribbon"
                         title="Archived"
                         bg_color="bg-danger"
-                        attrs="{'invisible': [('active', '=', True)]}"
+                        invisible="active"
                     />
                     <div class="oe_title">
                         <h1>
@@ -60,6 +60,6 @@
     <record id="action_bookai_llm_account" model="ir.actions.act_window">
         <field name="name">LLM Accounts</field>
         <field name="res_model">bookai.llm.account</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
 </odoo>

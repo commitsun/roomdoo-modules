@@ -3,7 +3,7 @@
     "summary": """
         WhatsApp notifications via BookAI API for PMS
     """,
-    "version": "16.0.5.12.0",
+    "version": "19.0.1.0.0",
     "category": "PMS Management",
     "author": "Commitsun",
     "website": "https://github.com/commitsun/roomdoo-modules",

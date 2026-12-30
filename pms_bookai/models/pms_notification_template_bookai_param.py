@@ -1,6 +1,6 @@
 import logging
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -79,13 +79,10 @@ class PmsNotificationTemplateBookaiParam(models.Model):
         "(object.partner_id and object.partner_id.name) or '' }}",
     )
 
-    _sql_constraints = [
-        (
-            "bookai_param_key_uniq",
-            "unique(template_id, key)",
-            "Parameter key must be unique per template.",
-        ),
-    ]
+    _bookai_param_key_uniq = models.Constraint(
+        "unique(template_id, key)",
+        "Parameter key must be unique per template.",
+    )
 
     @api.onchange("template_id")
     def _onchange_template_id_reset_field(self):
@@ -97,18 +94,20 @@ class PmsNotificationTemplateBookaiParam(models.Model):
         for rec in self:
             if rec.value_type == "field" and not rec.field_id:
                 raise ValidationError(
-                    _("BookAI param '%s': field is required.") % rec.key
+                    self.env._("BookAI param '%s': field is required.") % rec.key
                 )
             if (
                 rec.value_type in ("inline", "qweb")
                 and not (rec.value_inline_tmpl or "").strip()
             ):
                 raise ValidationError(
-                    _("BookAI param '%s': template source is required.") % rec.key
+                    self.env._("BookAI param '%s': template source is required.")
+                    % rec.key
                 )
             if rec.value_type == "literal" and not (rec.value_literal or "").strip():
                 raise ValidationError(
-                    _("BookAI param '%s': literal value is required.") % rec.key
+                    self.env._("BookAI param '%s': literal value is required.")
+                    % rec.key
                 )
 
     def get_value_for_record(self, record, lang=None, tz=None):

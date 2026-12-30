@@ -5,7 +5,7 @@
         <field name="name">bookai.kb.document.tree</field>
         <field name="model">bookai.kb.document</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name" />
                 <field name="description" optional="show" />
                 <field name="source_type" />
@@ -18,8 +18,8 @@
                 <field name="inject_always" />
                 <field name="vectorize" />
                 <field name="vector_status" />
-                <field name="active" invisible="1" />
-            </tree>
+                <field name="active" column_invisible="1" />
+            </list>
         </field>
     </record>
 
@@ -28,11 +28,11 @@
         <field name="name">bookai.kb.document.binding.tree</field>
         <field name="model">bookai.agent.kb.binding</field>
         <field name="arch" type="xml">
-            <tree string="Agent Bindings" editable="bottom">
+            <list string="Agent Bindings" editable="bottom">
                 <field name="agent_id" />
                 <field name="description_override" optional="show" />
                 <field name="active" />
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -48,7 +48,7 @@
                         name="web_ribbon"
                         title="Archived"
                         bg_color="bg-danger"
-                        attrs="{'invisible': [('active', '=', True)]}"
+                        invisible="active"
                     />
                     <div class="oe_title">
                         <h1>
@@ -85,22 +85,19 @@
                             name="content"
                             nolabel="1"
                             colspan="2"
-                            attrs="{'invisible': [('source_type', '!=', 'markdown')]}"
+                            invisible="source_type != 'markdown'"
                         />
-                        <field
-                            name="attachment_id"
-                            attrs="{'invisible': [('source_type', '!=', 'pdf')]}"
-                        />
+                        <field name="attachment_id" invisible="source_type != 'pdf'" />
                         <field
                             name="source_url"
                             widget="url"
-                            attrs="{'invisible': [('source_type', '!=', 'url')]}"
+                            invisible="source_type != 'url'"
                         />
                     </group>
                     <notebook>
                         <page string="Agents" name="agents">
                             <field name="kb_binding_ids">
-                                <tree
+                                <list
                                     ref="pms_bookai.view_bookai_kb_document_binding_tree"
                                 />
                             </field>
@@ -115,6 +112,6 @@
     <record id="action_bookai_kb_document" model="ir.actions.act_window">
         <field name="name">KB Documents</field>
         <field name="res_model">bookai.kb.document</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
 </odoo>

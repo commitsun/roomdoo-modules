@@ -52,13 +52,10 @@ class BookaiWhatsappTranslation(models.Model):
         default="draft",
     )
 
-    _sql_constraints = [
-        (
-            "template_lang_account_unique",
-            "unique(template_id, language, wa_account_id)",
-            "Translation must be unique per template, language and WA account.",
-        ),
-    ]
+    _template_lang_account_unique = models.Constraint(
+        "unique(template_id, language, wa_account_id)",
+        "Translation must be unique per template, language and WA account.",
+    )
 
     # ------------------------------------------------------------------
     # Webhook payload

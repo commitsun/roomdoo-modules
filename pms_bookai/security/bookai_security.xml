@@ -9,14 +9,20 @@
         <field name="sequence">50</field>
     </record>
 
+    <record id="privilege_bookai" model="res.groups.privilege">
+        <field name="name">BooKAI</field>
+        <field name="sequence">50</field>
+        <field name="category_id" ref="module_category_bookai" />
+    </record>
+
     <record id="group_bookai_user" model="res.groups">
         <field name="name">User</field>
-        <field name="category_id" ref="module_category_bookai" />
+        <field name="privilege_id" ref="privilege_bookai" />
     </record>
 
     <record id="group_bookai_admin" model="res.groups">
         <field name="name">Administrator</field>
-        <field name="category_id" ref="module_category_bookai" />
+        <field name="privilege_id" ref="privilege_bookai" />
         <field name="implied_ids" eval="[(4, ref('group_bookai_user'))]" />
     </record>
 

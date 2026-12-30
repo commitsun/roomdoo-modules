@@ -3,7 +3,7 @@ import logging
 
 import requests
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
@@ -66,7 +66,7 @@ class ResConfigSettings(models.TransientModel):
         token = self.bookai_bearer_token or icp.get_param("pms_bookai.api_token", "")
         if not base_url or not token:
             raise UserError(
-                _(
+                self.env._(
                     "Please configure BooKAI Base URL and "
                     "Bearer Token before connecting."
                 )
@@ -79,7 +79,7 @@ class ResConfigSettings(models.TransientModel):
         )
         if not odoo_username or not odoo_api_key:
             raise UserError(
-                _(
+                self.env._(
                     "Please configure Odoo Username and API Key "
                     "for BooKAI before connecting."
                 )
@@ -107,16 +107,20 @@ class ResConfigSettings(models.TransientModel):
             resp.raise_for_status()
             data = resp.json()
         except requests.exceptions.ConnectionError as exc:
-            raise UserError(_("Cannot connect to BooKAI at %s") % base_url) from exc
+            raise UserError(
+                self.env._("Cannot connect to BooKAI at %s") % base_url
+            ) from exc
         except requests.exceptions.Timeout as exc:
-            raise UserError(_("BooKAI setup timed out. Try again later.")) from exc
+            raise UserError(
+                self.env._("BooKAI setup timed out. Try again later.")
+            ) from exc
         except requests.exceptions.HTTPError as exc:
             raise UserError(
-                _("BooKAI returned HTTP %s: %s")
+                self.env._("BooKAI returned HTTP %s: %s")
                 % (exc.response.status_code, exc.response.text[:500])
             ) from exc
         except Exception as exc:
-            raise UserError(_("BooKAI setup failed: %s") % str(exc)) from exc
+            raise UserError(self.env._("BooKAI setup failed: %s") % str(exc)) from exc
 
         # Reconnect MCP servers after setup
         self._reconnect_mcp_servers()
@@ -141,13 +145,17 @@ class ResConfigSettings(models.TransientModel):
             parts = []
             for step in steps:
                 if step["step"] == "sync_properties":
-                    parts.append(_("Properties synced: %s") % step.get("synced", 0))
+                    parts.append(
+                        self.env._("Properties synced: %s") % step.get("synced", 0)
+                    )
                 elif step["step"] == "load_agents":
-                    parts.append(_("Agents loaded: %s") % step.get("agents_loaded", 0))
-            message = _("BooKAI setup completed successfully.")
+                    parts.append(
+                        self.env._("Agents loaded: %s") % step.get("agents_loaded", 0)
+                    )
+            message = self.env._("BooKAI setup completed successfully.")
             if parts:
                 message += "\n" + "\n".join(parts)
-            return self._show_notification(_("Success"), message, "success")
+            return self._show_notification(self.env._("Success"), message, "success")
 
         if status == "partial":
             failed = [s for s in steps if s.get("status") != "ok"]
@@ -155,14 +163,14 @@ class ResConfigSettings(models.TransientModel):
                 f"- {s['step']}: {s.get('detail', 'failed')}" for s in failed
             )
             return self._show_notification(
-                _("Partial Setup"),
-                _("Some steps failed:\n%s") % details,
+                self.env._("Partial Setup"),
+                self.env._("Some steps failed:\n%s") % details,
                 "warning",
             )
 
         # status == "error"
         detail = data.get("detail", "Unknown error")
-        raise UserError(_("BooKAI setup failed: %s") % detail)
+        raise UserError(self.env._("BooKAI setup failed: %s") % detail)
 
     @staticmethod
     def _show_notification(title, message, notification_type):

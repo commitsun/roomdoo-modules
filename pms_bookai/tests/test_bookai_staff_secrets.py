@@ -40,14 +40,14 @@ class TestBookaiStaffSecrets(TestBookaiCommon):
             {
                 "name": "Customer",
                 "login": "customer@example.org",
-                "groups_id": [Command.set([portal.id])],
+                "group_ids": [Command.set([portal.id])],
             }
         )
         cls.receptionist = users.create(
             {
                 "name": "Receptionist",
                 "login": "receptionist@example.org",
-                "groups_id": [Command.set([portal.id])],
+                "group_ids": [Command.set([portal.id])],
                 "company_id": cls.pms_property1.company_id.id,
                 "company_ids": [Command.set([cls.pms_property1.company_id.id])],
                 "pms_property_ids": [Command.set([cls.pms_property1.id])],
@@ -58,7 +58,7 @@ class TestBookaiStaffSecrets(TestBookaiCommon):
             {
                 "name": "Employee",
                 "login": "employee@example.org",
-                "groups_id": [
+                "group_ids": [
                     Command.set(
                         [
                             cls.env.ref("base.group_user").id,

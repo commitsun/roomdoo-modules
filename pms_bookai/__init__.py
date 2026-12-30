@@ -17,5 +17,5 @@ def add_folio_push_columns(cr):
     )
 
 
-def pre_init_hook(cr):
-    add_folio_push_columns(cr)
+def pre_init_hook(env):
+    add_folio_push_columns(env.cr)

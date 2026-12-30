@@ -5,7 +5,7 @@
         <field name="name">bookai.mcp.server.tree</field>
         <field name="model">bookai.mcp.server</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name" />
                 <field name="transport_type" />
                 <field
@@ -16,8 +16,8 @@
                     decoration-muted="connection_status == 'disconnected'"
                 />
                 <field name="last_discovery_at" />
-                <field name="active" invisible="1" />
-            </tree>
+                <field name="active" column_invisible="1" />
+            </list>
         </field>
     </record>
 
@@ -34,7 +34,7 @@
                         string="Connect"
                         class="btn-primary"
                         icon="fa-plug"
-                        attrs="{'invisible': [('connection_status', '=', 'connected')]}"
+                        invisible="connection_status == 'connected'"
                     />
                     <button
                         name="action_discover_tools"
@@ -54,7 +54,7 @@
                         type="object"
                         string="Disconnect"
                         icon="fa-power-off"
-                        attrs="{'invisible': [('connection_status', '!=', 'connected')]}"
+                        invisible="connection_status != 'connected'"
                     />
                     <field
                         name="connection_status"
@@ -67,7 +67,7 @@
                         name="web_ribbon"
                         title="Archived"
                         bg_color="bg-danger"
-                        attrs="{'invisible': [('active', '=', True)]}"
+                        invisible="active"
                     />
                     <div class="oe_title">
                         <h1>
@@ -81,32 +81,34 @@
                             <field
                                 name="command"
                                 placeholder="npx"
-                                attrs="{'invisible': [('transport_type', '!=', 'stdio')], 'required': [('transport_type', '=', 'stdio')]}"
+                                invisible="transport_type != 'stdio'"
+                                required="transport_type == 'stdio'"
                             />
                             <field
                                 name="args"
                                 placeholder="@anthropic/mcp-server-brave-search"
-                                attrs="{'invisible': [('transport_type', '!=', 'stdio')]}"
+                                invisible="transport_type != 'stdio'"
                             />
                             <field
                                 name="env_vars"
                                 placeholder='{"API_KEY": "xxx"}'
-                                attrs="{'invisible': [('transport_type', '!=', 'stdio')]}"
+                                invisible="transport_type != 'stdio'"
                             />
                             <!-- http fields -->
                             <field
                                 name="url"
                                 placeholder="https://mcp-server.example.com"
-                                attrs="{'invisible': [('transport_type', '!=', 'http')], 'required': [('transport_type', '=', 'http')]}"
+                                invisible="transport_type != 'http'"
+                                required="transport_type == 'http'"
                             />
                             <field
                                 name="auth_type"
-                                attrs="{'invisible': [('transport_type', '!=', 'http')]}"
+                                invisible="transport_type != 'http'"
                             />
                             <field
                                 name="api_key"
                                 password="True"
-                                attrs="{'invisible': ['|', ('transport_type', '!=', 'http'), ('auth_type', '=', 'none')]}"
+                                invisible="transport_type != 'http' or auth_type == 'none'"
                             />
                         </group>
                         <group string="Status">
@@ -121,11 +123,11 @@
                     <notebook>
                         <page string="Tools" name="tools">
                             <field name="tool_ids" readonly="1">
-                                <tree>
+                                <list>
                                     <field name="name" />
                                     <field name="description" />
                                     <field name="active" />
-                                </tree>
+                                </list>
                             </field>
                         </page>
                     </notebook>
@@ -138,6 +140,6 @@
     <record id="action_bookai_mcp_server" model="ir.actions.act_window">
         <field name="name">MCP Servers</field>
         <field name="res_model">bookai.mcp.server</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
 </odoo>

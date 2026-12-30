@@ -16,7 +16,8 @@
                             <field name="bookai_online_selling" />
                             <field
                                 name="bookai_sale_channel_id"
-                                attrs="{'invisible': [('bookai_online_selling', '=', False)], 'required': [('bookai_online_selling', '=', True)]}"
+                                invisible="not bookai_online_selling"
+                                required="bookai_online_selling"
                             />
                         </group>
                     </group>
@@ -56,7 +57,7 @@
         <!-- Adjust this inherit_id too -->
         <field name="inherit_id" ref="pms.pms_property_views_tree" />
         <field name="arch" type="xml">
-            <xpath expr="//tree" position="inside">
+            <xpath expr="//list" position="inside">
                 <field name="bookai_mode" />
             </xpath>
         </field>

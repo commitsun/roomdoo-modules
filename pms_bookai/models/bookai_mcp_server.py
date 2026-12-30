@@ -3,7 +3,7 @@ import logging
 
 import requests
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
@@ -103,11 +103,13 @@ class BookaiMcpServer(models.Model):
 
     def _bookai_request(self, method, path, payload=None):
         if method not in ("get", "post", "patch", "put", "delete"):
-            raise ValueError("Invalid HTTP method: %s" % method)
+            raise ValueError(f"Invalid HTTP method: {method}")
         base_url, token = self._get_bookai_config()
         if not base_url or not token:
             raise UserError(
-                _("Configure BooKAI Base URL and Bearer Token in Settings first.")
+                self.env._(
+                    "Configure BooKAI Base URL and Bearer Token in Settings first."
+                )
             )
         url = base_url.rstrip("/") + path
         headers = {
@@ -124,12 +126,12 @@ class BookaiMcpServer(models.Model):
             resp.raise_for_status()
             return resp.json()
         except requests.exceptions.ConnectionError as exc:
-            raise UserError(_("Cannot connect to BooKAI.")) from exc
+            raise UserError(self.env._("Cannot connect to BooKAI.")) from exc
         except requests.exceptions.Timeout as exc:
-            raise UserError(_("BooKAI request timed out.")) from exc
+            raise UserError(self.env._("BooKAI request timed out.")) from exc
         except requests.exceptions.HTTPError as exc:
             raise UserError(
-                _("BooKAI returned HTTP %s: %s")
+                self.env._("BooKAI returned HTTP %s: %s")
                 % (exc.response.status_code, exc.response.text[:500])
             ) from exc
 
@@ -231,8 +233,8 @@ class BookaiMcpServer(models.Model):
         )
 
         return self._reload_with_notification(
-            _("MCP Discovery Complete"),
-            _("%d tools created, %d updated, %d archived.")
+            self.env._("MCP Discovery Complete"),
+            self.env._("%d tools created, %d updated, %d archived.")
             % (created, updated, archived),
         )
 
@@ -272,7 +274,9 @@ class BookaiMcpServer(models.Model):
                 "status_message": "",
             }
         )
-        return self._reload_with_notification(self.name, _("Disconnected."), "info")
+        return self._reload_with_notification(
+            self.name, self.env._("Disconnected."), "info"
+        )
 
     def action_check_status(self):
         """Check health of this MCP server via BooKAI."""
@@ -290,7 +294,7 @@ class BookaiMcpServer(models.Model):
                 }
             )
             return self._reload_with_notification(
-                self.name, _("BooKAI unreachable"), "danger"
+                self.name, self.env._("BooKAI unreachable"), "danger"
             )
         connected = data.get("connected", False)
         self.write(
@@ -301,10 +305,10 @@ class BookaiMcpServer(models.Model):
         )
         if not connected:
             return self._reload_with_notification(
-                self.name, _("Server disconnected"), "warning"
+                self.name, self.env._("Server disconnected"), "warning"
             )
         return self._reload_with_notification(
-            self.name, _("Server connected"), "success"
+            self.name, self.env._("Server connected"), "success"
         )
 
     @api.model

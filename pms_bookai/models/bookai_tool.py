@@ -103,13 +103,10 @@ class BookaiTool(models.Model):
         help="Internal BooKAI function reference.",
     )
 
-    _sql_constraints = [
-        (
-            "name_type_unique",
-            "unique(name, tool_type)",
-            "Tool name must be unique per type.",
-        ),
-    ]
+    _name_type_unique = models.Constraint(
+        "unique(name, tool_type)",
+        "Tool name must be unique per type.",
+    )
 
     # ------------------------------------------------------------------
     # Webhook payload

@@ -75,7 +75,7 @@ class BookaiLlmAccount(models.Model):
             return
         first_of_month = fields.Date.today().replace(day=1)
         first_of_month_dt = datetime.combine(first_of_month, datetime.min.time())
-        usage_data = self.env["bookai.agent.usage"].read_group(
+        usage_data = self.env["bookai.agent.usage"]._read_group(
             domain=[
                 ("llm_account_id", "in", self.ids),
                 (
@@ -84,14 +84,12 @@ class BookaiLlmAccount(models.Model):
                     fields.Datetime.to_string(first_of_month_dt),
                 ),
             ],
-            fields=["llm_account_id", "tokens_in:sum", "tokens_out:sum"],
             groupby=["llm_account_id"],
+            aggregates=["tokens_in:sum", "tokens_out:sum"],
         )
-        usage_map = {}
-        for group in usage_data:
-            account_id = group["llm_account_id"][0]
-            usage_map[account_id] = (group["tokens_in"] or 0) + (
-                group["tokens_out"] or 0
-            )
+        usage_map = {
+            account.id: (tokens_in or 0) + (tokens_out or 0)
+            for account, tokens_in, tokens_out in usage_data
+        }
         for rec in self:
             rec.tokens_used_month = usage_map.get(rec.id, 0)

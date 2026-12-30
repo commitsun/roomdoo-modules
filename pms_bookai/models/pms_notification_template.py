@@ -10,7 +10,7 @@ try:
 except ImportError:  # pragma: no cover
     convert_html_to_whatsapp = None
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -146,12 +146,12 @@ class PmsNotificationTemplate(models.Model):
         against the selected example record."""
         self.ensure_one()
         if not self.bookai_example_record_id or not self.model_id:
-            raise UserError(_("Select an Example Record first."))
+            raise UserError(self.env._("Select an Example Record first."))
         model_name = self.model_id.model
         record = self.env[model_name].browse(self.bookai_example_record_id).exists()
         if not record:
             raise UserError(
-                _("Record %s(%s) not found.")
+                self.env._("Record %s(%s) not found.")
                 % (model_name, self.bookai_example_record_id)
             )
         lang = self._bookai_get_active_lang_code()
@@ -364,7 +364,7 @@ class PmsNotificationTemplate(models.Model):
         token = icp.get_param("pms_bookai.api_token", "")
         if not base_url or not token:
             raise UserError(
-                _(
+                self.env._(
                     "Configure BooKAI Base URL and Bearer Token "
                     "in Settings before syncing."
                 )
@@ -379,7 +379,7 @@ class PmsNotificationTemplate(models.Model):
         """Sync this WhatsApp template to BookAI."""
         self.ensure_one()
         if not self.bookai_template_code:
-            raise UserError(_("Set a BookAI Template Code before syncing."))
+            raise UserError(self.env._("Set a BookAI Template Code before syncing."))
         # Auto-create/sync translations from body i18n
         self._sync_translations_from_i18n()
         base_url, headers = self._get_bookai_headers()
@@ -414,12 +414,14 @@ class PmsNotificationTemplate(models.Model):
             resp.raise_for_status()
             data = resp.json()
         except requests.exceptions.ConnectionError as exc:
-            raise UserError(_("Cannot connect to BooKAI at %s") % base_url) from exc
+            raise UserError(
+                self.env._("Cannot connect to BooKAI at %s") % base_url
+            ) from exc
         except requests.exceptions.Timeout as exc:
-            raise UserError(_("BooKAI sync timed out.")) from exc
+            raise UserError(self.env._("BooKAI sync timed out.")) from exc
         except requests.exceptions.HTTPError as exc:
             raise UserError(
-                _("BooKAI returned HTTP %s: %s")
+                self.env._("BooKAI returned HTTP %s: %s")
                 % (exc.response.status_code, exc.response.text[:500])
             ) from exc
 
@@ -428,8 +430,8 @@ class PmsNotificationTemplate(models.Model):
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "title": _("Success"),
-                "message": _("Template '%s' synced to BooKAI.")
+                "title": self.env._("Success"),
+                "message": self.env._("Template '%s' synced to BooKAI.")
                 % self.bookai_template_code,
                 "type": "success",
                 "sticky": False,
@@ -451,10 +453,12 @@ class PmsNotificationTemplate(models.Model):
             resp.raise_for_status()
             data = resp.json()
         except requests.exceptions.ConnectionError as exc:
-            raise UserError(_("Cannot connect to BooKAI at %s") % base_url) from exc
+            raise UserError(
+                self.env._("Cannot connect to BooKAI at %s") % base_url
+            ) from exc
         except requests.exceptions.HTTPError as exc:
             raise UserError(
-                _("BooKAI returned HTTP %s: %s")
+                self.env._("BooKAI returned HTTP %s: %s")
                 % (exc.response.status_code, exc.response.text[:500])
             ) from exc
 
@@ -463,8 +467,8 @@ class PmsNotificationTemplate(models.Model):
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "title": _("Status Updated"),
-                "message": _("Template '%s' status refreshed.")
+                "title": self.env._("Status Updated"),
+                "message": self.env._("Template '%s' status refreshed.")
                 % self.bookai_template_code,
                 "type": "info",
                 "sticky": False,
@@ -669,7 +673,9 @@ class PmsNotificationTemplate(models.Model):
             lang_code = trans.language
             odoo_lang = self._resolve_odoo_lang(lang_code)
             tmpl_lang = self.with_context(lang=odoo_lang)
-            body_text = (tmpl_lang.body or "").strip()
+            # A language not active in Odoo has no text of its own here: reading
+            # it would give the English one, and that would replace Meta's.
+            body_text = (tmpl_lang.body or "").strip() if odoo_lang else ""
             if not body_text:
                 if lang_code in in_meta:
                     # The text lives only in Meta and BookAI: send the bindings
@@ -717,7 +723,10 @@ class PmsNotificationTemplate(models.Model):
         }
 
     def _resolve_odoo_lang(self, short_code):
-        """Resolve 'es' → 'es_ES', 'en' → 'en_US', etc."""
+        """Resolve 'es' → 'es_ES', 'en' → 'en_US', etc.
+
+        False when no active language matches.
+        """
         lang = self.env["res.lang"].search(
             [
                 ("active", "=", True),
@@ -727,7 +736,7 @@ class PmsNotificationTemplate(models.Model):
             ],
             limit=1,
         )
-        return lang.code if lang else short_code
+        return lang.code
 
     def _update_translation_status(self, data):
         """Update meta_status and meta_template_id from BookAI response.
@@ -792,8 +801,8 @@ class PmsNotificationTemplate(models.Model):
         if len(self.pms_property_ids) > 1:
             return {
                 "warning": {
-                    "title": _("Multi-property template"),
-                    "message": _(
+                    "title": self.env._("Multi-property template"),
+                    "message": self.env._(
                         "This template is linked to %d properties. "
                         "Changes will affect all of them when synced."
                     )
@@ -828,17 +837,17 @@ class PmsNotificationTemplate(models.Model):
 
             missing = []
             if not tmpl.bookai_template_code:
-                missing.append(_("BookAI Template Code"))
+                missing.append(self.env._("BookAI Template Code"))
             if not (tmpl.bookai_recipient_phone_tmpl or "").strip():
-                missing.append(_("Recipient Phone (Template)"))
+                missing.append(self.env._("Recipient Phone (Template)"))
             if not (tmpl.bookai_language_tmpl or "").strip():
-                missing.append(_("Language (Template)"))
+                missing.append(self.env._("Language (Template)"))
             if not (tmpl.bookai_origin_folio_id_tmpl or "").strip():
-                missing.append(_("Origin Folio ID (Template)"))
+                missing.append(self.env._("Origin Folio ID (Template)"))
 
             if missing:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "Template '%s' is used by BookAI "
                         "WhatsApp rules but is missing:\n- %s"
                     )
@@ -857,7 +866,7 @@ class PmsNotificationTemplate(models.Model):
             unknown_keys = sorted(keys_in_body - available_keys)
             if unknown_keys:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "Template '%(template)s' has unknown placeholders in body: "
                         "%(keys)s. Define those keys in BookAI Parameters."
                     )

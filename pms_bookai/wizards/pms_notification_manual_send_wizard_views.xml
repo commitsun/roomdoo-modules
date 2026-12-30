@@ -15,17 +15,12 @@
         <field name="arch" type="xml">
             <!-- Hide emails for WhatsApp -->
             <xpath expr="//field[@name='recipient_emails']" position="attributes">
-                <attribute
-                    name="attrs"
-                >{'invisible': [('channel','=','bookai_whatsapp')]}</attribute>
+                <attribute name="invisible">channel == 'bookai_whatsapp'</attribute>
             </xpath>
 
             <!-- Add helper text under partners field when WhatsApp -->
             <xpath expr="//field[@name='recipient_partner_ids']" position="after">
-                <div
-                    class="oe_inline"
-                    attrs="{'invisible': [('channel','!=','bookai_whatsapp')]}"
-                >
+                <div class="oe_inline" invisible="channel != 'bookai_whatsapp'">
                     <span class="text-muted">
                         WhatsApp will be sent as one request per partner (one log per partner).
                     </span>

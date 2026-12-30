@@ -1,7 +1,7 @@
 import logging
 import re
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -304,7 +304,7 @@ class BookaiAgent(models.Model):
         if protected & set(vals.keys()):
             if self.filtered("is_supervisor"):
                 raise ValidationError(
-                    _("Cannot modify protected fields of supervisor agents.")
+                    self.env._("Cannot modify protected fields of supervisor agents.")
                 )
         result = super().write(vals)
         self._notify_bookai_webhook("upsert")
@@ -312,26 +312,23 @@ class BookaiAgent(models.Model):
 
     def unlink(self):
         if any(rec.is_supervisor for rec in self):
-            raise ValidationError(_("Supervisor agents cannot be deleted."))
+            raise ValidationError(self.env._("Supervisor agents cannot be deleted."))
         webhook_data = self._bookai_webhook_payload()
         result = super().unlink()
         self._notify_bookai_webhook_delete(webhook_data)
         return result
 
-    _sql_constraints = [
-        (
-            "technical_name_unique",
-            "unique(technical_name)",
-            "Technical name must be unique.",
-        ),
-    ]
+    _technical_name_unique = models.Constraint(
+        "unique(technical_name)",
+        "Technical name must be unique.",
+    )
 
     @api.constrains("technical_name")
     def _check_technical_name(self):
         for rec in self:
             if rec.technical_name and not TECHNICAL_NAME_RE.match(rec.technical_name):
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "Technical name '%(name)s' is invalid. "
                         "Only lowercase letters, numbers and "
                         "hyphens are allowed.",
@@ -347,7 +344,7 @@ class BookaiAgent(models.Model):
                 "any",
             ):
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "Identity mode 'Caller Identity' cannot "
                         "be used with caller_type '%s'. External "
                         "guests do not have an Odoo user."
@@ -360,7 +357,7 @@ class BookaiAgent(models.Model):
         for rec in self:
             if rec.god_mode and rec.identity_mode != "technical_user":
                 raise ValidationError(
-                    _("God mode requires identity_mode 'Technical User'.")
+                    self.env._("God mode requires identity_mode 'Technical User'.")
                 )
 
     @api.onchange("sensitive_data", "llm_account_id")
@@ -372,8 +369,8 @@ class BookaiAgent(models.Model):
         ):
             return {
                 "warning": {
-                    "title": _("Sensitive Data Warning"),
-                    "message": _(
+                    "title": self.env._("Sensitive Data Warning"),
+                    "message": self.env._(
                         "This agent handles sensitive data but "
                         "the LLM account provider is not Ollama "
                         "(local). Consider using a local provider "

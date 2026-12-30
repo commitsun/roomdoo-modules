@@ -36,18 +36,14 @@ class BookaiAgentDelegation(models.Model):
         readonly=True,
     )
 
-    _sql_constraints = [
-        (
-            "agent_delegate_unique",
-            "unique(agent_id, delegate_agent_id)",
-            "A delegate can only be bound once to the same agent.",
-        ),
-        (
-            "agent_delegate_no_self",
-            "CHECK(agent_id <> delegate_agent_id)",
-            "An agent cannot delegate to itself.",
-        ),
-    ]
+    _agent_delegate_unique = models.Constraint(
+        "unique(agent_id, delegate_agent_id)",
+        "A delegate can only be bound once to the same agent.",
+    )
+    _agent_delegate_no_self = models.Constraint(
+        "CHECK(agent_id <> delegate_agent_id)",
+        "An agent cannot delegate to itself.",
+    )
 
     # ------------------------------------------------------------------
     # CRUD — fan out to parent agent's webhook so BookAI reloads.

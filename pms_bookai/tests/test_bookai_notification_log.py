@@ -194,6 +194,11 @@ class TestBookaiNotificationLog(TestBookaiCommon):
         result = log._bookai_normalize_phone("0034600000000", default_country="ES")
         self.assertTrue(result.startswith("+34"))
 
+    def test_normalize_phone_unformattable_keeps_the_cleaned_number(self):
+        log = self._create_log()
+        result = log._bookai_normalize_phone("+34 600 000 00", default_country="ES")
+        self.assertEqual(result, "+3460000000")
+
     def test_normalize_phone_empty_raises(self):
         log = self._create_log()
         with self.assertRaises(ValidationError):

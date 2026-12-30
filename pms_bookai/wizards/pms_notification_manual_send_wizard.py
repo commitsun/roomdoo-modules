@@ -1,4 +1,4 @@
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import UserError
 
 
@@ -17,10 +17,12 @@ class PmsNotificationManualSendWizard(models.TransientModel):
             return super().action_send()
 
         if (self.recipient_emails or "").strip():
-            raise UserError(_("BookAI WhatsApp does not support raw email recipients."))
+            raise UserError(
+                self.env._("BookAI WhatsApp does not support raw email recipients.")
+            )
         if not self.recipient_partner_ids:
             raise UserError(
-                _("Please select at least one recipient partner for WhatsApp.")
+                self.env._("Please select at least one recipient partner for WhatsApp.")
             )
 
         origin = self._get_origin_record()

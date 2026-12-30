@@ -36,13 +36,10 @@ class BookaiWaPhone(models.Model):
     )
     active = fields.Boolean(default=True)
 
-    _sql_constraints = [
-        (
-            "phone_number_id_unique",
-            "unique(phone_number_id)",
-            "A phone with this phone_number_id already exists.",
-        ),
-    ]
+    _phone_number_id_unique = models.Constraint(
+        "unique(phone_number_id)",
+        "A phone with this phone_number_id already exists.",
+    )
 
     @api.depends("display_number", "phone_number_id")
     def _compute_name(self):
