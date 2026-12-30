@@ -9,13 +9,18 @@
     "website": "https://github.com/commitsun/roomdoo-modules",
     "license": "AGPL-3",
     "depends": [
-        "pms_notifications",
+        "account",
+        "fastapi",
+        "fastapi_auth_jwt",
+        "mail",
+        "phone_validation",
         "pms",
         "pms_fastapi",
-        "phone_validation",
+        "pms_notifications",
+        "product",
     ],
     "external_dependencies": {
-        "python": ["phonenumbers", "whatsapp_formatter"],
+        "python": ["phonenumbers", "py-whatsapp-formatter"],
     },
     "data": [
         "security/bookai_security.xml",
