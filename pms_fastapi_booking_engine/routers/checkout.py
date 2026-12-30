@@ -708,7 +708,8 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
         if not exceeded:
             return None
         for scope, _free_at in exceeded:
-            _logger.info(
+            # Above INFO: a robot at work, or limits too low for the property
+            _logger.warning(
                 "Booking engine: limit of unpaid bookings by %s reached at "
                 "property %s",
                 scope,
@@ -818,7 +819,9 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
         confirmation it has no tourist tax."""
         expected = quote.currency.round(sum(unit.room_amount for unit in quote.units))
         if quote.currency.compare_amounts(folio.amount_total, expected):
-            _logger.warning(
+            # An error: the guest cannot book until the engine and the PMS
+            # price the rate alike again
+            _logger.error(
                 "Booking engine: the folio of %s at property %s would bill %s "
                 "but the guest was shown %s",
                 [unit.offer.id for unit in quote.units],

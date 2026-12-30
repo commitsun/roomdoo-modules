@@ -473,9 +473,10 @@ class TestCheckout(BookingEngineCase):
             for model in ("pms.folio", "pms.reservation", "payment.transaction")
         }
         with patch.object(helper_class, "_create_folio", priced_otherwise):
+            # Logged as an error: somebody has to look at the rate
             with self.assertLogs(
                 "odoo.addons.pms_fastapi_booking_engine.routers.checkout",
-                level="WARNING",
+                level="ERROR",
             ):
                 response = self._create(
                     self._booking_request(
@@ -718,6 +719,24 @@ class TestCheckout(BookingEngineCase):
         # Another guest books
         response = self._book_unpaid("key-3", email="marta@example.com", days=6)
         self.assertEqual(response.status_code, 201, response.text)
+
+    def test_unpaid_bookings_limit_is_logged(self):
+        # Above INFO, where somebody watches: a robot at work, or limits too
+        # low for the property
+        self.pms_property.booking_engine_quota_per_email = 1
+        self._book_unpaid("key-0")
+
+        with self.assertLogs(
+            "odoo.addons.pms_fastapi_booking_engine.routers.checkout",
+            level="WARNING",
+        ) as logs:
+            self._assert_too_many(self._book_unpaid("key-1", days=3))
+
+        self.assertIn(
+            f"limit of unpaid bookings by email reached at property "
+            f"{self.pms_property.id}",
+            logs.output[0],
+        )
 
     def test_unpaid_bookings_per_ip_address(self):
         self.pms_property.booking_engine_quota_per_ip = 2
