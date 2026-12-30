@@ -9,7 +9,17 @@
     "license": "AGPL-3",
     "website": "https://github.com/roomdoo/roomdoo-modules",
     "category": "Hidden",
-    "depends": ["auth_jwt", "auth_signup", "roomdoo_fastapi", "roomdoo_host_link"],
+    "depends": [
+        "account",
+        "auth_jwt",
+        "auth_signup",
+        "pms",
+        "pms_fastapi",
+        "queue_job",
+        "roomdoo_fastapi",
+        "roomdoo_host_link",
+    ],
+    "external_dependencies": {"python": ["pyjwt"]},
     "data": [
         "security/ir.model.access.csv",
         "data/roomdoo_host_sso_profile_data.xml",
