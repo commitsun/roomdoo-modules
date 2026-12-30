@@ -414,6 +414,10 @@ still certify it.</li>
 message instead of a server error, and the API key never appears in them.</li>
 <li>A certified invoice cannot be reset to draft: it is corrected with a credit
 note.</li>
+<li>Invoices validated together (several invoices or credit notes at once) hold
+a temporary name of their own until InvoiceXpress numbers them, so a series
+that is ahead of the journal (two journals sharing the credit note series)
+does not stop the batch.</li>
 <li>An InvoiceXpress email that fails does not undo the certification.</li>
 </ul>
 <p>Without InvoiceXpress credentials on the company the module changes nothing.</p>

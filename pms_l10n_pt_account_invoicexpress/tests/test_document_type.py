@@ -237,6 +237,44 @@ class TestInvoicexpressDocumentType(InvoicexpressBridgeCase):
             sorted(invoices.mapped("name")), ["FR S/2", "FT S/1", "FT S/2"]
         )
 
+    def test_batch_with_the_invoicexpress_series_ahead(self):
+        """The series of InvoiceXpress is ahead of the journal (a document
+        issued elsewhere): the numbers coming back are the temporary names of
+        the next invoices of the batch, which must not stop it."""
+        first = self._invoice([(self.product_surf, 1, 45.0)])
+        first.action_post()
+        self.assertEqual(first.name, "FT S/1")
+        self.fake.counters["invoice"] += 1
+        second = self._invoice([(self.product_surf, 1, 45.0)])
+        third = self._invoice([(self.product_surf, 2, 45.0)])
+        (second | third).action_post()
+        self.assertEqual((second.name, third.name), ("FT S/3", "FT S/4"))
+        self.assertEqual(second.payment_reference, "FT S/3")
+        self.assertEqual(len(self.fake.doc_calls(kind="create")), 3)
+
+    def test_batch_reversal_when_journals_share_the_credit_note_series(self):
+        """Both journals issue credit notes in one InvoiceXpress series: the
+        cancellation of several invoices at once (down payments of a folio,
+        the wizard) gets numbers ahead of the journal."""
+        first, second, third = (
+            self._invoice([(self.product_surf, quantity, 45.0)])
+            for quantity in (1, 2, 3)
+        )
+        (first | second | third).action_post()
+        self.assertEqual(first._reverse_moves(cancel=True).name, "NC S/1")
+        simplified = self._invoice(
+            [(self.product_surf, 1, 45.0)], journal=self.journal_fs
+        )
+        simplified.action_post()
+        self.assertEqual(simplified._reverse_moves(cancel=True).name, "NC S/2")
+        credit_notes = (second | third)._reverse_moves(cancel=True)
+        self.assertEqual(credit_notes.mapped("name"), ["NC S/3", "NC S/4"])
+        self.assertEqual(
+            credit_notes.mapped("reversed_entry_id.invoicexpress_id"),
+            [second.invoicexpress_id, third.invoicexpress_id],
+        )
+        self.assertEqual({second.payment_state, third.payment_state}, {"reversed"})
+
     def test_simplified_journal_gives_simplified_invoice(self):
         invoice = self._invoice(
             [(self.product_surf, 1, 2.5)],

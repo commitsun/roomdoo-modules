@@ -28,6 +28,8 @@ IX_INVOICE_TYPES = ("invoice", "invoice_receipt")
 IX_PDF_DESCRIPTION = "InvoiceXpress PDF"
 # Requests for the PDF while InvoiceXpress answers 202 (still generating it).
 IX_PDF_POLLS = 5
+# Name held by the invoices of a batch until InvoiceXpress numbers them.
+IX_PENDING_NAME = "IX-PENDING/"
 
 
 class AccountMove(models.Model):
@@ -53,15 +55,37 @@ class AccountMove(models.Model):
             soft=soft
         )
         posted = posted.with_env(self.env)
-        # Same order as the names given by _post, so that a number coming back
-        # from InvoiceXpress never collides with the temporary name of an
-        # invoice of the same batch that has not been renamed yet.
-        to_certify = posted.filtered(lambda move: move._pms_ix_must_certify())
-        for move in to_certify.sorted(
+        # Same order as the names given by _post.
+        to_certify = posted.filtered(lambda move: move._pms_ix_must_certify()).sorted(
             lambda move: (move.date, move.ref or "", move.id)
-        ):
+        )
+        if len(to_certify) > 1:
+            to_certify._pms_ix_hold_names()
+        for move in to_certify:
             move._pms_ix_certify()
         return posted
+
+    def _pms_ix_hold_names(self):
+        """Give every invoice of a batch its own name until it is certified.
+
+        _post names a batch from the last number of each journal, before
+        InvoiceXpress numbers it. When the series of InvoiceXpress is ahead of
+        the journal (two journals share the credit note series, or documents
+        were issued elsewhere), the number of one invoice is the name still
+        held by the next invoice of the batch, and the unique name index
+        refuses it after the first one was certified. The invoices are
+        posted together all the same: the folio payments are matched with
+        the whole batch, as without InvoiceXpress.
+        """
+        for move in self:
+            placeholder = f"{IX_PENDING_NAME}{move.id}"
+            vals = {"name": placeholder}
+            if move.payment_reference == move.name:
+                vals["payment_reference"] = placeholder
+            move.write(vals)
+        # In the database before any number comes back: the unique index is
+        # checked statement by statement, in the order the ORM flushes them.
+        self.flush_recordset()
 
     def _pms_ix_must_certify(self):
         self.ensure_one()
