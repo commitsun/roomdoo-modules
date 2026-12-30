@@ -23,6 +23,7 @@
                         <field name="booking_engine_quota_per_email" />
                         <field name="booking_engine_quota_per_ip" />
                         <field name="booking_engine_quota_per_property" />
+                        <field name="booking_engine_quota_room_nights" />
                     </group>
                 </page>
             </page>

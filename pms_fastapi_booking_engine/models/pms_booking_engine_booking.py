@@ -4,9 +4,11 @@ import ipaddress
 import logging
 import re
 import secrets
+from datetime import datetime, time
 from urllib.parse import urlencode, urlsplit, urlunsplit
 
 import psycopg2
+import pytz
 
 from odoo import _, api, fields, models
 from odoo.tools import consteq
@@ -186,20 +188,53 @@ class PmsBookingEngineBooking(models.Model):
         )
 
     @api.model
-    def _get_unpaid_bookings(self, pms_property, since):
-        """Bookings of the property created since then that keep rooms without
-        a payment: the holds waiting for it, those that expired, and the ones
-        with nothing to pay online."""
+    def _get_unpaid_bookings(self, pms_property, today, domain=None):
+        """Bookings of the property, among those of the domain, that keep rooms
+        without a payment: the holds waiting for it, and the bookings with
+        nothing paid online whose stay has not ended. Expired holds, paid
+        bookings and cancelled reservations keep nothing."""
         bookings = self.search(
             [
                 ("pms_property_id", "=", pms_property.id),
-                ("create_date", ">=", since),
+                ("state", "in", ("pending_payment", "confirmed")),
+                ("folio_id.last_checkout", ">", today),
             ]
+            + (domain or [])
         )
         return bookings.filtered(
             lambda booking: not booking.transaction_ids.filtered(
                 lambda tx: tx.state in ("authorized", "done")
             )
+            and booking._get_unpaid_room_nights(today)
+        )
+
+    def _get_unpaid_room_nights(self, today):
+        """Room-nights the booking still keeps: the nights to come of its
+        reservations not cancelled."""
+        self.ensure_one()
+        return sum(
+            (reservation.checkout - max(reservation.checkin, today)).days
+            for reservation in self.folio_id.reservation_ids
+            if reservation.state != "cancel" and reservation.checkout > today
+        )
+
+    def _get_unpaid_release(self):
+        """When the booking stops keeping its rooms if nothing else happens:
+        the end of its hold, or the first moment of the day its stay ends at
+        the property."""
+        self.ensure_one()
+        if self.state == "pending_payment":
+            return self.expires_at or fields.Datetime.now()
+        checkout = max(
+            reservation.checkout
+            for reservation in self.folio_id.reservation_ids
+            if reservation.state != "cancel"
+        )
+        tz = pytz.timezone(self.pms_property_id.tz or "UTC")
+        return (
+            tz.localize(datetime.combine(checkout, time.min))
+            .astimezone(pytz.utc)
+            .replace(tzinfo=None)
         )
 
     # Payment

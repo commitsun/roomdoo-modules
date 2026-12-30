@@ -16,6 +16,7 @@ from fastapi import Header, Request, Response
 from fastapi.responses import RedirectResponse
 
 from odoo import _, fields, models
+from odoo.osv import expression
 
 from odoo.addons.pms_fastapi.dependencies import PublicEnv
 from odoo.addons.pms_fastapi_booking_engine.models.fastapi_endpoint import (
@@ -567,9 +568,7 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
             )
         if not self._is_return_url_allowed(pms_property, request.returnUrl):
             return self._return_url_problem()
-        problem = self._check_booking_quota(
-            pms_property, request.holder.email, client_ip
-        )
+        problem = self._check_booking_quota(pms_property, request, client_ip)
         if problem:
             return problem
         quote = self._get_quote(pms_property, request)
@@ -660,49 +659,60 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
             booking, transaction._get_booking_engine_next_action()
         )
 
-    def _check_booking_quota(self, pms_property, email, client_ip):
-        """Problem when the bookings without payment of the property reach one
-        of its limits in the period: by email, by IP address or in all. They
-        keep rooms without a payment, so a robot could take the whole
-        inventory with them."""
-        window = timedelta(minutes=pms_property.booking_engine_quota_minutes or 60)
-        now = fields.Datetime.now()
+    def _check_booking_quota(self, pms_property, request, client_ip):
+        """Problem when the booking would pass a limit of the property on the
+        bookings without payment, else None.
+
+        They keep rooms without a payment, so a robot could take the whole
+        inventory with them. The bookings made in the period are limited by
+        email, by IP address and in all, and so are the room-nights one email
+        or one IP address keeps, whenever they were booked. Only what still
+        keeps rooms counts: an expired hold, a paid booking or a stay
+        cancelled or ended locks nobody out.
+        """
         Booking = self.env["pms.booking.engine.booking"]
-        bookings = Booking._get_unpaid_bookings(pms_property, now - window)
+        today = self._get_property_today(pms_property)
+        now = fields.Datetime.now()
+        window = timedelta(minutes=pms_property.booking_engine_quota_minutes or 60)
         # Counted by mailbox and by client, not by the text that came
-        email_key = Booking._get_email_key(email)
+        email_key = Booking._get_email_key(request.holder.email)
         address_key = Booking._get_address_key(client_ip)
-        scopes = (
+        recent = Booking._get_unpaid_bookings(
+            pms_property, today, [("create_date", ">=", now - window)]
+        )
+        exceeded = []
+        for scope, limit, counted in (
             (
                 "email",
                 pms_property.booking_engine_quota_per_email,
-                bookings.filtered(
-                    lambda booking: booking.holder_email_key == email_key
-                ),
+                recent.filtered(lambda booking: booking.holder_email_key == email_key),
             ),
             (
                 "IP address",
                 pms_property.booking_engine_quota_per_ip if address_key else 0,
-                bookings.filtered(lambda booking: booking.terms_ip_key == address_key),
+                recent.filtered(lambda booking: booking.terms_ip_key == address_key),
             ),
-            ("property", pms_property.booking_engine_quota_per_property, bookings),
-        )
-        free_at = None
-        for scope, limit, counted in scopes:
+            ("property", pms_property.booking_engine_quota_per_property, recent),
+        ):
             if not limit or len(counted) < limit:
                 continue
             # Below the limit again once enough of them leave the period
             leaving = counted.sorted("create_date")[len(counted) - limit]
-            free_at = max(free_at or leaving.create_date, leaving.create_date)
+            exceeded.append((scope, leaving.create_date + window))
+        exceeded += self._check_room_nights_kept(
+            pms_property, request, today, email_key, address_key
+        )
+        if not exceeded:
+            return None
+        for scope, _free_at in exceeded:
             _logger.info(
                 "Booking engine: limit of unpaid bookings by %s reached at "
                 "property %s",
                 scope,
                 pms_property.id,
             )
-        if not free_at:
-            return None
-        retry_after = max(1, math.ceil((free_at + window - now).total_seconds()))
+        free_at = max(free_at for _scope, free_at in exceeded)
+        retry_after = max(1, math.ceil((free_at - now).total_seconds()))
         return self._problem(
             429,
             "too-many-bookings",
@@ -711,6 +721,47 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
             headers={"Retry-After": str(retry_after)},
             retryAfter=retry_after,
         )
+
+    def _check_room_nights_kept(
+        self, pms_property, request, today, email_key, address_key
+    ):
+        """(scope, when it frees) of each guest, by email and by IP address,
+        that would keep more room-nights without payment than the property
+        takes from one guest with this booking. A booking alone always fits:
+        the limit is at least the largest one."""
+        limit = pms_property.booking_engine_quota_room_nights
+        if not limit:
+            return []
+        Booking = self.env["pms.booking.engine.booking"]
+        domain = [("holder_email_key", "=", email_key)]
+        if address_key:
+            domain = expression.OR([domain, [("terms_ip_key", "=", address_key)]])
+        kept = Booking._get_unpaid_bookings(pms_property, today, domain)
+        room_nights = (request.checkOut - request.checkIn).days * sum(
+            item.quantity for item in request.rooms
+        )
+        exceeded = []
+        for scope, counted in (
+            (
+                "email",
+                kept.filtered(lambda booking: booking.holder_email_key == email_key),
+            ),
+            (
+                "IP address",
+                kept.filtered(
+                    lambda booking: address_key and booking.terms_ip_key == address_key
+                ),
+            ),
+        ):
+            kept_nights = sum(
+                booking._get_unpaid_room_nights(today) for booking in counted
+            )
+            if counted and kept_nights + room_nights > limit:
+                # The first of them that stops keeping its rooms
+                exceeded.append(
+                    (scope, min(booking._get_unpaid_release() for booking in counted))
+                )
+        return exceeded
 
     def _create_folio(self, quote, request):
         """Folio of the selection, its reservations held as pre-reservations."""

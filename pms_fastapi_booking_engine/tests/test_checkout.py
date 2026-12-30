@@ -847,6 +847,127 @@ class TestCheckout(BookingEngineCase):
         response = self._book_unpaid("key-1", days=3)
         self.assertEqual(response.status_code, 201, response.text)
 
+    def _whole_property_body(self, check_in, nights, email):
+        """The four rooms with prices for that many nights, paid at the
+        property: 4 rooms by 30 nights at most are 120 room-nights."""
+        rooms = [
+            (self._flexible_double(), 2),
+            (self._offer_id(self.pricelist_flexible, self.single), 1),
+            (self._offer_id(self.pricelist_flexible, self.triple), 1),
+        ]
+        dates = {
+            "checkIn": check_in.isoformat(),
+            "checkOut": (check_in + timedelta(days=nights)).isoformat(),
+        }
+        selection = {**self._selection(rooms, adults=4), **dates}
+        with self._create_test_client() as client:
+            preview = client.post(
+                f"/properties/{self.pms_property.id}/bookings/preview",
+                json=selection,
+            )
+        self.assertEqual(preview.status_code, 200, preview.text)
+        body = self._booking_request(
+            rooms,
+            preview.json()["price"]["total"],
+            preview.json()["payment"]["dueNow"],
+            adults=4,
+            **dates,
+        )
+        body["holder"]["email"] = email
+        return body
+
+    def test_unpaid_room_nights_kept_by_ip_address(self):
+        # Booking after booking, one address cannot keep the whole property
+        # without paying: what it keeps counts, not only what it made in the
+        # period
+        guest = ("203.0.113.9", 50000)
+        first = self._create(
+            self._whole_property_body(self.check_in, 30, "guest1@example.com"),
+            key="key-1",
+            client_address=guest,
+        )
+        self.assertEqual(first.status_code, 201, first.text)
+        self._make_older(self._booking(first), 61)
+        later = self.check_in + timedelta(days=30)
+
+        second = self._create(
+            self._whole_property_body(later, 30, "guest2@example.com"),
+            key="key-2",
+            client_address=guest,
+        )
+
+        retry_after = self._assert_too_many(second)
+        # Free again when the first stay ends, not when it leaves the period
+        self.assertGreater(retry_after, 30 * 24 * 3600)
+        response = self._create(
+            self._whole_property_body(later, 30, "guest3@example.com"),
+            key="key-3",
+            client_address=("198.51.100.20", 50000),
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+
+    def test_unpaid_room_nights_kept_by_email(self):
+        first = self._create(
+            self._whole_property_body(self.check_in, 30, "lucia@example.com"),
+            key="key-1",
+            client_address=("203.0.113.1", 50000),
+        )
+        self.assertEqual(first.status_code, 201, first.text)
+        body = self._whole_property_body(
+            self.check_in + timedelta(days=30), 30, "Lucia+again@example.com"
+        )
+        another_address = ("203.0.113.2", 50000)
+
+        self._assert_too_many(
+            self._create(body, key="key-2", client_address=another_address)
+        )
+
+        # Rooms the property released keep nothing
+        self._booking(first).folio_id.reservation_ids.with_context(
+            modified=True
+        ).action_cancel()
+        response = self._create(body, key="key-2", client_address=another_address)
+        self.assertEqual(response.status_code, 201, response.text)
+
+    def test_unpaid_bookings_expired_holds_lock_nobody_out(self):
+        # A hold that ran out keeps nothing: not the guest who comes back after
+        # a failed payment, nor anybody else, paying or not
+        self.pms_property.booking_engine_quota_per_property = 2
+        self.pms_property.booking_engine_quota_per_email = 1
+
+        def hold(number, days=0):
+            check_in = self.check_in + timedelta(days=days)
+            body = self._booking_request(
+                [(self._non_refundable_double(), 1)],
+                186.0,
+                186.0,
+                checkIn=check_in.isoformat(),
+                checkOut=(check_in + timedelta(days=2)).isoformat(),
+            )
+            body["holder"]["email"] = f"guest{number}@example.com"
+            return self._create(
+                body,
+                key=f"key-{number}-{days}",
+                client_address=(f"203.0.113.{number}", 50000),
+            )
+
+        holds = self.env["pms.booking.engine.booking"]
+        for number in (1, 2):
+            response = hold(number)
+            self.assertEqual(response.status_code, 201, response.text)
+            holds |= self._booking(response)
+        self._assert_too_many(hold(3, days=3))
+        holds.write({"expires_at": fields.Datetime.now() - timedelta(minutes=1)})
+        self.env["pms.booking.engine.booking"]._cron_expire_holds()
+        self.assertEqual(set(holds.mapped("state")), {"expired"})
+
+        response = hold(3, days=3)
+        self.assertEqual(response.status_code, 201, response.text)
+        response = hold(1, days=6)
+        self.assertEqual(response.status_code, 201, response.text)
+        # Two live holds again: the limit of the property still holds
+        self._assert_too_many(hold(4, days=9))
+
     def test_unpaid_bookings_limits_are_checked(self):
         with self.assertRaises(ValidationError):
             self.pms_property.booking_engine_quota_minutes = 0
@@ -854,6 +975,10 @@ class TestCheckout(BookingEngineCase):
         with self.assertRaises(ValidationError):
             self.pms_property.booking_engine_quota_minutes = 1441
         self.pms_property.booking_engine_quota_minutes = 1440
+        # Any booking fits alone: 5 rooms by 30 nights
+        with self.assertRaises(ValidationError):
+            self.pms_property.booking_engine_quota_room_nights = 149
+        self.pms_property.booking_engine_quota_room_nights = 0
         with self.assertRaises(ValidationError):
             self.pms_property.booking_engine_quota_per_ip = -1
 

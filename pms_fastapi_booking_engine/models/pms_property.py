@@ -63,6 +63,15 @@ class PmsProperty(models.Model):
         "all guests. 0 means no limit.",
         default=30,
     )
+    booking_engine_quota_room_nights = fields.Integer(
+        string="Unpaid Room-Nights per Guest",
+        help="Room-nights one email or one IP address can keep without payment, "
+        "whenever they were booked: the holds waiting for their payment and the "
+        "bookings with nothing paid online whose stay has not ended, the new one "
+        "included. At least the largest booking the engine takes, so that any "
+        "booking fits alone; 0 means no limit.",
+        default=150,
+    )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -97,8 +106,13 @@ class PmsProperty(models.Model):
         "booking_engine_quota_per_email",
         "booking_engine_quota_per_ip",
         "booking_engine_quota_per_property",
+        "booking_engine_quota_room_nights",
     )
     def _check_booking_engine_quota(self):
+        # The limits of a single search, which the routers own
+        from ..routers.availability import MAX_NIGHTS, MAX_ROOMS
+
+        largest = MAX_ROOMS * MAX_NIGHTS
         for record in self:
             if record.booking_engine_quota_minutes < 1:
                 raise ValidationError(
@@ -117,6 +131,14 @@ class PmsProperty(models.Model):
             if min(limits) < 0:
                 raise ValidationError(
                     _("The limits of unpaid bookings cannot be negative.")
+                )
+            if 0 < record.booking_engine_quota_room_nights < largest:
+                raise ValidationError(
+                    _(
+                        "The unpaid room-nights per guest must be 0 or at least "
+                        "%s, the largest booking the engine takes."
+                    )
+                    % largest
                 )
 
     def _get_booking_engine_allowed_origins(self):
