@@ -4,6 +4,8 @@
   from the final invoice, cannot be certified.
 * A request refused because of the request limit (HTTP 429) is not retried by
   itself.
+* Reprints give the original PDF of InvoiceXpress again: they are not
+  marked as copies (second copy).
 * Only one tax per line is sent to InvoiceXpress; invoices in a foreign
   currency are checked against the total converted to the company currency.
 * The generic parts (net unit price, stable unique id, no paid state, errors)

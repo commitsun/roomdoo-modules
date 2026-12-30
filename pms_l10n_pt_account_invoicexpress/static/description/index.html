@@ -394,6 +394,13 @@ half way (timeout, lost answer, error after certifying) and is tried again, the
 registered document is finalized or linked to the invoice; another one is never
 issued for the same content. This holds even for invoices created and validated
 in one request, which get a new id on the retry.</p>
+<p><strong>The PDF of a certified invoice is the one from InvoiceXpress.</strong> Downloading,
+printing several invoices, sending by email or opening the portal gives the
+document InvoiceXpress certified (its number, ATCUD and QR code), never Odoo’s
+own PDF. It is downloaded the first time it is needed and kept in the
+attachments of the invoice. When several invoices are printed together, each
+one keeps its place. If InvoiceXpress cannot give the PDF, the print stops with
+a message.</p>
 <p><strong>Other safeguards:</strong></p>
 <ul class="simple">
 <li>The paid state is never pushed to InvoiceXpress: an invoice-receipt is
@@ -450,6 +457,9 @@ default).</p>
 InvoiceXpress number replaces the Odoo number (<tt class="docutils literal">FT</tt>, <tt class="docutils literal">FR</tt>, <tt class="docutils literal">FS</tt> or
 <tt class="docutils literal">NC</tt> followed by the number of the series) and the link to the document is
 in the <strong>InvoiceXpress</strong> tab.</p>
+<p>The PDF of a certified invoice comes from InvoiceXpress. The first print
+downloads it, which can take a few seconds while InvoiceXpress prepares it, and
+keeps it in the attachments of the invoice.</p>
 <p>When the validation fails, the invoice stays in draft and the message says what
 to do. Trying again resumes the document already registered, if any.</p>
 <p><strong>Accounting &gt; Configuration &gt; InvoiceXpress documents</strong> lists every document
@@ -466,6 +476,8 @@ need a look in InvoiceXpress.</p>
 from the final invoice, cannot be certified.</li>
 <li>A request refused because of the request limit (HTTP 429) is not retried by
 itself.</li>
+<li>Reprints give the original PDF of InvoiceXpress again: they are not
+marked as copies (second copy).</li>
 <li>Only one tax per line is sent to InvoiceXpress; invoices in a foreign
 currency are checked against the total converted to the company currency.</li>
 <li>The generic parts (net unit price, stable unique id, no paid state, errors)

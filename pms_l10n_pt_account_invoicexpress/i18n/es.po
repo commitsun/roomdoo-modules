@@ -61,6 +61,17 @@ msgid "%s has no InvoiceXpress document type."
 msgstr "%s no tiene tipo de documento de InvoiceXpress."
 
 #. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"%s is certified by InvoiceXpress and its PDF can only come from "
+"InvoiceXpress, which is not configured in the company."
+msgstr ""
+"%s está certificada por InvoiceXpress y su PDF solo puede salir de "
+"InvoiceXpress, que no está configurado en la compañía."
+
+#. module: pms_l10n_pt_account_invoicexpress
 #: model:ir.model.fields.selection,name:pms_l10n_pt_account_invoicexpress.selection__account_invoicexpress_document__state__finalized
 #: model_terms:ir.ui.view,arch_db:pms_l10n_pt_account_invoicexpress.account_invoicexpress_document_view_search
 msgid "Certified"
@@ -282,6 +293,13 @@ msgstr "Documentos de InvoiceXpress"
 
 #. module: pms_l10n_pt_account_invoicexpress
 #. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid "InvoiceXpress has no PDF for %s."
+msgstr "InvoiceXpress no tiene el PDF de %s."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
 #: code:addons/pms_l10n_pt_account_invoicexpress/models/account_invoicexpress.py:0
 #, python-format
 msgid ""
@@ -290,6 +308,16 @@ msgid ""
 msgstr ""
 "InvoiceXpress no está disponible ahora mismo (HTTP %(status)s). Vuelva a intentarlo en unos minutos.\n"
 "%(detail)s"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"InvoiceXpress is still preparing the PDF of %s. Try again in a few seconds."
+msgstr ""
+"InvoiceXpress todavía está preparando el PDF de %s. Vuelva a intentarlo en "
+"unos segundos."
 
 #. module: pms_l10n_pt_account_invoicexpress
 #: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__invoicexpress_permalink
@@ -399,6 +427,7 @@ msgstr "Nota"
 #. module: pms_l10n_pt_account_invoicexpress
 #. odoo-python
 #: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
 #, python-format
 msgid "Something went wrong: the InvoiceXpress response looks empty."
 msgstr "Algo ha ido mal: la respuesta de InvoiceXpress parece vacía."
@@ -437,6 +466,17 @@ msgid ""
 msgstr ""
 "El documento de InvoiceXpress de %s no se ha podido registrar, así que no se"
 " ha finalizado. Vuelva a intentarlo."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_invoicexpress.py:0
+#, python-format
+msgid ""
+"The PDF of InvoiceXpress could not be downloaded. Try again in a few "
+"minutes."
+msgstr ""
+"No se ha podido descargar el PDF de InvoiceXpress. Vuelva a intentarlo en "
+"unos minutos."
 
 #. module: pms_l10n_pt_account_invoicexpress
 #. odoo-python

@@ -27,6 +27,14 @@ registered document is finalized or linked to the invoice; another one is never
 issued for the same content. This holds even for invoices created and validated
 in one request, which get a new id on the retry.
 
+**The PDF of a certified invoice is the one from InvoiceXpress.** Downloading,
+printing several invoices, sending by email or opening the portal gives the
+document InvoiceXpress certified (its number, ATCUD and QR code), never Odoo's
+own PDF. It is downloaded the first time it is needed and kept in the
+attachments of the invoice. When several invoices are printed together, each
+one keeps its place. If InvoiceXpress cannot give the PDF, the print stops with
+a message.
+
 **Other safeguards:**
 
 * The paid state is never pushed to InvoiceXpress: an invoice-receipt is

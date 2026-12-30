@@ -14,6 +14,8 @@ ERROR_DETAIL_LIMIT = 300
 # requests and urllib3 put the full URL, query string included, in their
 # exception messages: the API key travels in the query string.
 API_KEY_RE = re.compile(r"(api_key=)[^&\s)'\"]+")
+# Seconds to wait for a file published by InvoiceXpress (the PDF).
+DOWNLOAD_TIMEOUT = 30
 
 
 class AccountInvoicexpress(models.AbstractModel):
@@ -149,3 +151,30 @@ class AccountInvoicexpress(models.AbstractModel):
         if raise_errors:
             self._check_http_status(response)
         return response
+
+    def _pms_ix_download(self, url):
+        """Content of a file published by InvoiceXpress, such as a PDF.
+
+        The URL is the one InvoiceXpress gives in its answer: it carries no
+        API key, but it is not shown either.
+        """
+        try:
+            response = requests.request("GET", url, timeout=DOWNLOAD_TIMEOUT)
+        except requests.exceptions.RequestException as error:
+            _logger.warning(
+                "InvoiceXpress file download failed: %s",
+                self._hide_api_key(str(error)),
+            )
+            response = None
+        if (
+            response is None
+            or response.status_code != 200
+            or not (response.content or b"").startswith(b"%PDF")
+        ):
+            raise UserError(
+                _(
+                    "The PDF of InvoiceXpress could not be downloaded. "
+                    "Try again in a few minutes."
+                )
+            ) from None
+        return response.content

@@ -2,6 +2,7 @@ import hashlib
 import json
 import logging
 import re
+import time
 
 from odoo import SUPERUSER_ID, _, models
 from odoo.exceptions import UserError
@@ -23,6 +24,10 @@ IX_VOID_STATES = ("canceled", "deleted")
 # other one is found on a retry: the content is the same, only the receipt
 # part differs.
 IX_INVOICE_TYPES = ("invoice", "invoice_receipt")
+# Description of the attachment that keeps the PDF of InvoiceXpress.
+IX_PDF_DESCRIPTION = "InvoiceXpress PDF"
+# Requests for the PDF while InvoiceXpress answers 202 (still generating it).
+IX_PDF_POLLS = 5
 
 
 class AccountMove(models.Model):
@@ -502,6 +507,89 @@ class AccountMove(models.Model):
                 self.message_post(body=body)
         except UserError:
             self.with_user(SUPERUSER_ID).message_post(body=body)
+
+    # -------------------------------------------------------------------------
+    # PDF of InvoiceXpress
+    # -------------------------------------------------------------------------
+
+    def _pms_ix_pdf_attachment(self):
+        """Attachment with the PDF of the certified document.
+
+        The legal document is the one InvoiceXpress certified (its number,
+        ATCUD and QR code): it is downloaded the first time it is needed and
+        kept on the invoice, under the name Odoo gives to the invoice PDF.
+        """
+        self.ensure_one()
+        Attachment = self.env["ir.attachment"].sudo()
+        attachment = Attachment.search(
+            [
+                ("res_model", "=", self._name),
+                ("res_id", "=", self.id),
+                ("description", "=", IX_PDF_DESCRIPTION),
+            ],
+            order="id desc",
+            limit=1,
+        )
+        if attachment:
+            return attachment
+        return Attachment.create(
+            {
+                "name": self._get_report_attachment_filename(),
+                "res_model": self._name,
+                "res_id": self.id,
+                "raw": self._pms_ix_download_pdf(),
+                "mimetype": "application/pdf",
+                "description": IX_PDF_DESCRIPTION,
+            }
+        )
+
+    def _pms_ix_download_pdf(self):
+        self.ensure_one()
+        if not self.company_id.sudo().has_invoicexpress:
+            raise UserError(
+                _(
+                    "%s is certified by InvoiceXpress and its PDF can only come "
+                    "from InvoiceXpress, which is not configured in the company.",
+                    self.display_name,
+                )
+            )
+        api = self.env["account.invoicexpress"]
+        for attempt in range(IX_PDF_POLLS):
+            if attempt:
+                self._pms_ix_pdf_wait(attempt)
+            response = api.call(
+                self.company_id,
+                f"api/pdf/{self.invoicexpress_id}.json",
+                "GET",
+                raise_errors=False,
+            )
+            if response.status_code == 202:
+                continue
+            if response.status_code == 404:
+                raise UserError(
+                    _("InvoiceXpress has no PDF for %s.", self.display_name)
+                )
+            api._check_http_status(response)
+            try:
+                url = response.json()["output"]["pdfUrl"]
+            except (ValueError, KeyError, TypeError):
+                url = None
+            if not url:
+                raise UserError(
+                    _("Something went wrong: the InvoiceXpress response looks empty.")
+                )
+            return api._pms_ix_download(url)
+        raise UserError(
+            _(
+                "InvoiceXpress is still preparing the PDF of %s. Try again in a "
+                "few seconds.",
+                self.display_name,
+            )
+        )
+
+    def _pms_ix_pdf_wait(self, attempt):
+        """Pause between two requests for a PDF that is being generated."""
+        time.sleep(min(attempt, 3))
 
     # -------------------------------------------------------------------------
     # Overrides of l10n_pt_account_invoicexpress

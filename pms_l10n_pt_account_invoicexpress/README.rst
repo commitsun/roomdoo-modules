@@ -51,6 +51,14 @@ registered document is finalized or linked to the invoice; another one is never
 issued for the same content. This holds even for invoices created and validated
 in one request, which get a new id on the retry.
 
+**The PDF of a certified invoice is the one from InvoiceXpress.** Downloading,
+printing several invoices, sending by email or opening the portal gives the
+document InvoiceXpress certified (its number, ATCUD and QR code), never Odoo's
+own PDF. It is downloaded the first time it is needed and kept in the
+attachments of the invoice. When several invoices are printed together, each
+one keeps its place. If InvoiceXpress cannot give the PDF, the print stops with
+a message.
+
 **Other safeguards:**
 
 * The paid state is never pushed to InvoiceXpress: an invoice-receipt is
@@ -100,6 +108,10 @@ InvoiceXpress number replaces the Odoo number (``FT``, ``FR``, ``FS`` or
 ``NC`` followed by the number of the series) and the link to the document is
 in the **InvoiceXpress** tab.
 
+The PDF of a certified invoice comes from InvoiceXpress. The first print
+downloads it, which can take a few seconds while InvoiceXpress prepares it, and
+keeps it in the attachments of the invoice.
+
 When the validation fails, the invoice stays in draft and the message says what
 to do. Trying again resumes the document already registered, if any.
 
@@ -117,6 +129,8 @@ Known issues / Roadmap
   from the final invoice, cannot be certified.
 * A request refused because of the request limit (HTTP 429) is not retried by
   itself.
+* Reprints give the original PDF of InvoiceXpress again: they are not
+  marked as copies (second copy).
 * Only one tax per line is sent to InvoiceXpress; invoices in a foreign
   currency are checked against the total converted to the company currency.
 * The generic parts (net unit price, stable unique id, no paid state, errors)

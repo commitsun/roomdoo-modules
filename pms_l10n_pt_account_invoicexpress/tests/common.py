@@ -1,3 +1,4 @@
+import io
 import itertools
 import json
 import re
@@ -9,9 +10,12 @@ import requests
 
 from odoo import Command, fields
 from odoo.tests import common
+from odoo.tools.pdf import PdfFileWriter
 
 # Shared by every fake so that InvoiceXpress ids never repeat in one database.
 _IDS = itertools.count(91000)
+# Where the fake publishes the PDF of its documents.
+PDF_HOST = "fake.invoicexpress.test"
 
 REASONS = {
     200: "OK",
@@ -63,6 +67,8 @@ class FakeInvoiceXpress:
         self.failures = []
         self.total_offset = 0.0
         self.omit_total = False
+        self.pdf_polls = {}
+        self.pdf_pending_polls = 1
 
     # -- test helpers ---------------------------------------------------------
 
@@ -117,7 +123,15 @@ class FakeInvoiceXpress:
     # -- requests.request -----------------------------------------------------
 
     def request(self, verb, url, params=None, data=None, headers=None, timeout=None):
-        path = urlparse(url).path.lstrip("/")
+        parsed = urlparse(url)
+        path = parsed.path.lstrip("/")
+        if parsed.hostname == PDF_HOST:
+            self.calls.append((verb, url, None))
+            failure = self._pop_failure(verb, url)
+            if failure:
+                return self._failure_result(failure)
+            document_id = int(path.split(".")[0])
+            return FakeResponse(200, content=fake_pdf(self.pdf_width(document_id)))
         payload = json.loads(data) if data else None
         self.calls.append((verb, path, payload))
         failure = self._pop_failure(verb, path)
@@ -160,6 +174,9 @@ class FakeInvoiceXpress:
             return FakeResponse(
                 200, {"taxes": [dict(tax, id=key) for key, tax in self.taxes.items()]}
             )
+        match = re.fullmatch(r"api/pdf/(\d+)\.json", path)
+        if match:
+            return self._pdf(int(match.group(1)))
         match = re.fullmatch(r"(\w+)s\.json", path)
         if match and verb == "POST":
             return self._create(match.group(1), payload)
@@ -249,6 +266,39 @@ class FakeInvoiceXpress:
             view["sequence_number"] = f"{document['number']}/{self.series}"
             view["inverted_sequence_number"] = f"{self.series}/{document['number']}"
         return view
+
+    def _pdf(self, document_id):
+        """202 while the PDF is being generated, then its URL."""
+        if document_id not in self.documents:
+            return FakeResponse(404)
+        polls = self.pdf_polls.get(document_id, 0)
+        self.pdf_polls[document_id] = polls + 1
+        if polls < self.pdf_pending_polls:
+            return FakeResponse(202, {})
+        return FakeResponse(
+            200, {"output": {"pdfUrl": f"https://{PDF_HOST}/{document_id}.pdf"}}
+        )
+
+    @staticmethod
+    def pdf_width(document_id):
+        """Width of the page of the fake PDF of a document, to recognise it."""
+        return document_id % 1000 + 100
+
+    def pdf_calls(self):
+        return [
+            path
+            for _verb, path, _payload in self.calls
+            if path.startswith("api/pdf/") or PDF_HOST in path
+        ]
+
+
+def fake_pdf(width):
+    """One blank page whose width tells where it comes from."""
+    writer = PdfFileWriter()
+    writer.addBlankPage(width=width, height=100)
+    stream = io.BytesIO()
+    writer.write(stream)
+    return stream.getvalue()
 
 
 class InvoicexpressBridgeCase(common.TransactionCase):
