@@ -35,11 +35,11 @@
     </record>
 
     <menuitem
-    id="roomdoo_host_sso_profile_menu"
-    name="Host access profiles"
-    parent="base.menu_users"
-    sequence="90"
-    action="roomdoo_host_sso_profile_action"
-    groups="base.group_system"
-  />
+        id="roomdoo_host_sso_profile_menu"
+        name="Host access profiles"
+        parent="base.menu_users"
+        sequence="90"
+        action="roomdoo_host_sso_profile_action"
+        groups="base.group_system"
+    />
 </odoo>

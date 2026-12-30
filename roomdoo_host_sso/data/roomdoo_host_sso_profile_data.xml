@@ -5,8 +5,8 @@
         <field name="code">full</field>
         <field name="name">Full access</field>
         <field
-      name="group_ids"
-      eval="[(6, 0, [
+            name="group_ids"
+            eval="[(6, 0, [
                 ref('base.group_user'),
                 ref('base.group_system'),
                 ref('base.group_multi_company'),
@@ -14,6 +14,6 @@
                 ref('account.group_account_manager'),
                 ref('queue_job.group_queue_job_manager'),
             ])]"
-    />
+        />
     </record>
 </odoo>
