@@ -190,10 +190,14 @@ class TestInvoicexpressResume(InvoicexpressBridgeCase):
             invoice.action_post()
         (document,) = self.fake.documents.values()
         document["total"] = 50.0
-        with self.assertRaisesRegex(UserError, "computed a total of 50.00"):
+        with self.assertRaisesRegex(UserError, "computed a total of 50.00") as caught:
             invoice.action_post()
+        # It is certified: the message must not say it was not finalized.
+        self.assertIn("already certified", str(caught.exception))
+        self.assertNotIn("not finalized", str(caught.exception))
         self.assertEqual(len(self.fake.doc_calls(kind="create")), 1)
         self.assertEqual(invoice.state, "draft")
+        self.assertEqual(document["status"], "final")
 
     def test_draft_of_a_changed_invoice_is_replaced(self):
         invoice = self._surf_invoice()
