@@ -578,6 +578,30 @@ class TestCheckout(BookingEngineCase):
             )
         )
 
+    def test_create_returns_to_the_origin_with_its_default_port(self):
+        # The same website, with the port the scheme has anyway
+        response = self._create(
+            self._booking_request(
+                [(self._flexible_double(), 1)],
+                206.0,
+                0.0,
+                returnUrl="https://booking.example.com:443/confirmation",
+            )
+        )
+
+        self.assertEqual(response.status_code, 201, response.text)
+
+        response = self._create(
+            self._booking_request(
+                [(self._flexible_double(), 1)],
+                206.0,
+                0.0,
+                returnUrl="https://guest@booking.example.com/confirmation",
+            ),
+            key="key-2",
+        )
+        self.assertEqual(response.json()["type"], "/errors/return-url-not-allowed")
+
     def test_create_takes_one_email_address(self):
         # The confirmation goes where the holder says: one address, never a
         # list the property would mail all at once

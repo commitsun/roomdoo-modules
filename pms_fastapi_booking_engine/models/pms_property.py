@@ -7,6 +7,41 @@ from odoo.exceptions import ValidationError
 
 # Every booking made in the period is read to count them: a day at most
 MAX_QUOTA_MINUTES = 1440
+DEFAULT_PORTS = {"http": 80, "https": 443}
+
+
+def normalize_origin(value):
+    """The origin of a website as browsers send it in the Origin header:
+    scheme://host[:port], in lowercase, the host in IDNA and without the
+    default port of the scheme. None when the value is no origin, such as
+    a URL with a path or "*"."""
+    value = (value or "").strip().rstrip("/")
+    try:
+        parts = urlsplit(value)
+        port = parts.port
+    except ValueError:
+        return None
+    scheme = parts.scheme.lower()
+    if (
+        scheme not in DEFAULT_PORTS
+        or not parts.hostname
+        or "@" in parts.netloc
+        or parts.path
+        or parts.query
+        or parts.fragment
+    ):
+        return None
+    host = parts.hostname
+    if ":" in host:
+        host = f"[{host}]"
+    else:
+        try:
+            host = host.encode("idna").decode("ascii")
+        except UnicodeError:
+            return None
+    if port and port != DEFAULT_PORTS[scheme]:
+        return f"{scheme}://{host}:{port}"
+    return f"{scheme}://{host}"
 
 
 class PmsProperty(models.Model):
@@ -75,12 +110,24 @@ class PmsProperty(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get("booking_engine_allowed_origins"):
+                vals["booking_engine_allowed_origins"] = self._normalize_origins(
+                    vals["booking_engine_allowed_origins"]
+                )
         properties = super().create(vals_list)
         if any(vals.get("booking_engine_allowed_origins") for vals in vals_list):
             self._reset_booking_engine_app()
         return properties
 
     def write(self, vals):
+        if vals.get("booking_engine_allowed_origins"):
+            vals = dict(
+                vals,
+                booking_engine_allowed_origins=self._normalize_origins(
+                    vals["booking_engine_allowed_origins"]
+                ),
+            )
         res = super().write(vals)
         if {"booking_engine_allowed_origins", "active"} & set(vals):
             self._reset_booking_engine_app()
@@ -141,29 +188,56 @@ class PmsProperty(models.Model):
                     % largest
                 )
 
+    @api.constrains("booking_engine_allowed_origins")
+    def _check_booking_engine_allowed_origins(self):
+        """An origin the browser never sends would never match: a path, a
+        default port written out or "*" would leave the website without CORS
+        and without its return URL, with nothing to tell why."""
+        for record in self:
+            for line in (record.booking_engine_allowed_origins or "").splitlines():
+                if line.strip() and not normalize_origin(line):
+                    raise ValidationError(
+                        _(
+                            "%s is not the origin of a website. Write the scheme, "
+                            "the host and, only when it is not the default one, "
+                            "the port, e.g. https://www.example.com"
+                        )
+                        % line.strip()
+                    )
+
+    @api.model
+    def _normalize_origins(self, value):
+        """The origins of the text, one per line, as browsers send them. A line
+        that is no origin stays as it came, for the constraint to refuse it."""
+        origins = []
+        for line in (value or "").splitlines():
+            if line.strip():
+                origin = normalize_origin(line) or line.strip()
+                if origin not in origins:
+                    origins.append(origin)
+        return "\n".join(origins)
+
     def _get_booking_engine_allowed_origins(self):
+        """Origins of the websites of the property. What is no origin, such as
+        a value saved before they were checked, allows nothing."""
         self.ensure_one()
-        return {
-            origin.strip().rstrip("/").lower()
-            for origin in (self.booking_engine_allowed_origins or "").splitlines()
-            if origin.strip()
+        origins = {
+            normalize_origin(line)
+            for line in (self.booking_engine_allowed_origins or "").splitlines()
         }
+        origins.discard(None)
+        return origins
 
     @api.model
     def _get_booking_engine_cors_origins(self):
         """Origins the browser can call the booking engine from: the websites
-        of all the properties. A value that is no origin, such as "*", opens
-        nothing."""
+        of all the properties."""
         origins = set()
         for pms_property in self.sudo().search(
             [("booking_engine_allowed_origins", "!=", False)]
         ):
             origins |= pms_property._get_booking_engine_allowed_origins()
-        return sorted(
-            origin
-            for origin in origins
-            if urlsplit(origin).scheme in ("http", "https") and urlsplit(origin).netloc
-        )
+        return sorted(origins)
 
     @api.model
     def _reset_booking_engine_app(self):

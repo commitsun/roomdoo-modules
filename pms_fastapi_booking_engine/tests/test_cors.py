@@ -6,6 +6,7 @@ payment gateway."""
 
 from unittest.mock import patch
 
+from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 
 from .common import BookingEngineCase
@@ -137,12 +138,61 @@ class TestCors(BookingEngineCase):
         )
 
     def test_a_wildcard_opens_nothing(self):
-        self.pms_property.booking_engine_allowed_origins = "*"
+        with self.assertRaises(ValidationError):
+            self.pms_property.booking_engine_allowed_origins = "*"
+        # Saved before the origins were checked
+        self.env.flush_all()
+        self.env.cr.execute(
+            "UPDATE pms_property SET booking_engine_allowed_origins = '*' "
+            "WHERE id = %s",
+            (self.pms_property.id,),
+        )
+        self.pms_property.invalidate_recordset(["booking_engine_allowed_origins"])
 
         with self._client() as client:
             response = self._search(client, UNLISTED)
 
         self.assertNotIn("Access-Control-Allow-Origin", response.headers)
+
+    def test_origins_are_checked_when_saved(self):
+        # The browser sends scheme://host[:port] and nothing else: anything
+        # else would never match, and nothing would tell why
+        for value in (
+            "https://booking.example.com/booking",
+            "https://booking.example.com/?lang=pt",
+            "booking.example.com",
+            "ftp://booking.example.com",
+            "https://user@booking.example.com",
+            "https://booking.example.com:99999",
+            f"{WEBSITE}\n*",
+        ):
+            with self.subTest(value=value), self.assertRaises(ValidationError):
+                self.pms_property.booking_engine_allowed_origins = value
+
+        # Saved as the browser sends them
+        self.pms_property.booking_engine_allowed_origins = (
+            "HTTPS://Booking.Example.com:443/\n"
+            "https://booking.example.com\n"
+            "http://LOCALHOST:5173\n"
+            "https://booking.example.com:8443\n"
+            "https://reservas.ñandú.example"
+        )
+
+        self.assertEqual(
+            self.pms_property.booking_engine_allowed_origins.splitlines(),
+            [
+                WEBSITE,
+                LOCAL,
+                "https://booking.example.com:8443",
+                "https://reservas.xn--and-6ma2c.example",
+            ],
+        )
+        with self._client() as client:
+            response = self._search(client, "https://reservas.xn--and-6ma2c.example")
+        self.assertEqual(
+            response.headers.get("Access-Control-Allow-Origin"),
+            "https://reservas.xn--and-6ma2c.example",
+        )
 
     def test_new_origins_build_the_app_again(self):
         endpoint_class = type(self.env["fastapi.endpoint"])

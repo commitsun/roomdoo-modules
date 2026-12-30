@@ -22,6 +22,9 @@ from odoo.addons.pms_fastapi.dependencies import PublicEnv
 from odoo.addons.pms_fastapi_booking_engine.models.fastapi_endpoint import (
     booking_engine_router,
 )
+from odoo.addons.pms_fastapi_booking_engine.models.pms_property import (
+    normalize_origin,
+)
 from odoo.addons.pms_fastapi_booking_engine.schemas.availability import (
     CancellationType,
     Problem,
@@ -847,10 +850,10 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
 
     def _is_return_url_allowed(self, pms_property, url):
         parts = urlsplit(url or "")
-        if parts.scheme not in ("https", "http") or not parts.netloc:
-            return False
-        origin = f"{parts.scheme}://{parts.netloc}".lower()
-        return origin in pms_property._get_booking_engine_allowed_origins()
+        origin = normalize_origin(f"{parts.scheme}://{parts.netloc}")
+        return bool(origin) and (
+            origin in pms_property._get_booking_engine_allowed_origins()
+        )
 
     def _get_replay_action(self, booking):
         """Next action of a creation retried: the same payment while it can
