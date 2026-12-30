@@ -729,6 +729,73 @@ class TestCheckout(BookingEngineCase):
         )
         self.assertEqual(response.status_code, 201, response.text)
 
+    def test_unpaid_bookings_per_email_whatever_its_form(self):
+        # One mailbox counts once, however the guest writes it
+        self.pms_property.booking_engine_quota_per_email = 1
+        response = self._book_unpaid("key-0", email="lucia.perez@gmail.com")
+        self.assertEqual(response.status_code, 201, response.text)
+        for number, email in enumerate(
+            (
+                "Lucia.Perez@Gmail.com",
+                "lucia.perez+booking@gmail.com",
+                "luciaperez@gmail.com",
+                "l.u.c.i.a.perez@googlemail.com",
+            ),
+            start=1,
+        ):
+            response = self._book_unpaid(f"key-{number}", email=email, days=3 * number)
+            self._assert_too_many(response)
+
+        # Elsewhere a dot makes another mailbox; a tag does not
+        response = self._book_unpaid("key-5", email="lucia.perez@example.com", days=15)
+        self.assertEqual(response.status_code, 201, response.text)
+        response = self._book_unpaid("key-6", email="luciaperez@example.com", days=18)
+        self.assertEqual(response.status_code, 201, response.text)
+        response = self._book_unpaid(
+            "key-7", email="Lucia.Perez+1@Example.com", days=21
+        )
+        self._assert_too_many(response)
+
+    def test_unpaid_bookings_per_ip_address_by_client(self):
+        # A client usually has a whole IPv6 /64, and an IPv4 address can come
+        # in its IPv6 form
+        self.pms_property.booking_engine_quota_per_ip = 1
+        response = self._book_unpaid(
+            "key-0", email="guest0@example.com", client_address=("2001:db8::1", 50000)
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+        # The conditions keep the address as it came
+        self.assertEqual(self._booking(response).terms_ip, "2001:db8::1")
+        response = self._book_unpaid(
+            "key-1",
+            email="guest1@example.com",
+            days=3,
+            client_address=("2001:db8::2", 50000),
+        )
+        self._assert_too_many(response)
+        response = self._book_unpaid(
+            "key-2",
+            email="guest2@example.com",
+            days=6,
+            client_address=("2001:db8:0:1::1", 50000),
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+
+        response = self._book_unpaid(
+            "key-3",
+            email="guest3@example.com",
+            days=9,
+            client_address=("192.0.2.1", 50000),
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+        response = self._book_unpaid(
+            "key-4",
+            email="guest4@example.com",
+            days=12,
+            client_address=("::ffff:192.0.2.1", 50000),
+        )
+        self._assert_too_many(response)
+
     def test_unpaid_bookings_per_property(self):
         self.pms_property.booking_engine_quota_per_property = 2
         for number in range(2):
@@ -783,6 +850,10 @@ class TestCheckout(BookingEngineCase):
     def test_unpaid_bookings_limits_are_checked(self):
         with self.assertRaises(ValidationError):
             self.pms_property.booking_engine_quota_minutes = 0
+        # Every booking of the period is read: a day at most
+        with self.assertRaises(ValidationError):
+            self.pms_property.booking_engine_quota_minutes = 1441
+        self.pms_property.booking_engine_quota_minutes = 1440
         with self.assertRaises(ValidationError):
             self.pms_property.booking_engine_quota_per_ip = -1
 

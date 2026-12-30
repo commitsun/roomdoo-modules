@@ -5,6 +5,9 @@ from urllib.parse import urlsplit
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
+# Every booking made in the period is read to count them: a day at most
+MAX_QUOTA_MINUTES = 1440
+
 
 class PmsProperty(models.Model):
     _inherit = "pms.property"
@@ -35,22 +38,23 @@ class PmsProperty(models.Model):
     )
     booking_engine_quota_minutes = fields.Integer(
         string="Unpaid Bookings Period (minutes)",
-        help="Period the booking engine counts the bookings without payment in: "
-        "the holds waiting for their payment and the bookings with nothing to "
-        "pay online. A booking stops counting once it is paid.",
+        help="Period the booking engine counts the bookings without payment in, "
+        "up to a day: the holds waiting for their payment and the bookings with "
+        "nothing to pay online. A booking stops counting once it is paid.",
         default=60,
     )
     booking_engine_quota_per_email = fields.Integer(
         string="Unpaid Bookings per Email",
         help="Bookings without payment the property takes from one email in the "
-        "period. 0 means no limit.",
+        "period, counted by mailbox: case, +tags and the dots of Gmail do not "
+        "make another one. 0 means no limit.",
         default=3,
     )
     booking_engine_quota_per_ip = fields.Integer(
         string="Unpaid Bookings per IP Address",
         help="Bookings without payment the property takes from one IP address in "
-        "the period. 0 means no limit. Behind a proxy, Odoo needs proxy_mode to "
-        "tell the guests apart.",
+        "the period, an IPv6 address by its /64 network. 0 means no limit. "
+        "Behind a proxy, Odoo needs proxy_mode to tell the guests apart.",
         default=10,
     )
     booking_engine_quota_per_property = fields.Integer(
@@ -99,6 +103,11 @@ class PmsProperty(models.Model):
             if record.booking_engine_quota_minutes < 1:
                 raise ValidationError(
                     _("The unpaid bookings period must last at least one minute.")
+                )
+            if record.booking_engine_quota_minutes > MAX_QUOTA_MINUTES:
+                raise ValidationError(
+                    _("The unpaid bookings period can last up to a day (%s minutes).")
+                    % MAX_QUOTA_MINUTES
                 )
             limits = (
                 record.booking_engine_quota_per_email,

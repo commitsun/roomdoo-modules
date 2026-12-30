@@ -1,5 +1,6 @@
 # Copyright 2026 Roomdoo
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+import ipaddress
 import logging
 import re
 import secrets
@@ -13,6 +14,8 @@ from odoo.tools import consteq
 _logger = logging.getLogger(__name__)
 
 BOOKING_ENGINE_ENDPOINT = "pms_fastapi_booking_engine.fastapi_endpoint_booking_engine"
+# Domains whose mailboxes ignore the dots of the local part
+DOTLESS_DOMAINS = {"gmail.com": "gmail.com", "googlemail.com": "gmail.com"}
 
 
 class PmsBookingEngineBooking(models.Model):
@@ -93,6 +96,20 @@ class PmsBookingEngineBooking(models.Model):
     marketing_opt_in = fields.Boolean(string="Accepts Marketing")
     terms_accepted_at = fields.Datetime(readonly=True)
     terms_ip = fields.Char(string="Terms Accepted From", readonly=True)
+    holder_email_key = fields.Char(
+        help="Mailbox of the holder, as the limits of unpaid bookings count it.",
+        compute="_compute_holder_email_key",
+        store=True,
+        index=True,
+    )
+    terms_ip_key = fields.Char(
+        string="Terms Accepted From (Key)",
+        help="Client of the address the conditions were accepted from, as the "
+        "limits of unpaid bookings count it.",
+        compute="_compute_terms_ip_key",
+        store=True,
+        index=True,
+    )
     preview_data = fields.Text(
         help="Price, rooms and payment plan the guest booked, as JSON.",
         readonly=True,
@@ -112,6 +129,47 @@ class PmsBookingEngineBooking(models.Model):
             "The idempotency key was already used for this property.",
         ),
     ]
+
+    @api.depends("holder_email")
+    def _compute_holder_email_key(self):
+        for booking in self:
+            booking.holder_email_key = self._get_email_key(booking.holder_email)
+
+    @api.depends("terms_ip")
+    def _compute_terms_ip_key(self):
+        for booking in self:
+            booking.terms_ip_key = self._get_address_key(booking.terms_ip)
+
+    @api.model
+    def _get_email_key(self, email):
+        """The mailbox an address reaches, for the limits to count it once
+        however the guest writes it: in lowercase, without the +tag of the
+        local part and, in the domains that ignore them, without its dots."""
+        email = (email or "").strip().lower()
+        local, at, domain = email.rpartition("@")
+        if not at:
+            return email or False
+        local = local.split("+", 1)[0]
+        if domain in DOTLESS_DOMAINS:
+            local = local.replace(".", "")
+            domain = DOTLESS_DOMAINS[domain]
+        return f"{local}@{domain}"
+
+    @api.model
+    def _get_address_key(self, address):
+        """The client an IP address stands for, for the limits: an IPv4
+        address, also in its IPv6 form, and the /64 network of an IPv6 one,
+        which a client usually has whole."""
+        address = (address or "").strip()
+        try:
+            ip = ipaddress.ip_address(address)
+        except ValueError:
+            return address or False
+        if ip.version == 6 and ip.ipv4_mapped:
+            ip = ip.ipv4_mapped
+        if ip.version == 6:
+            return str(ipaddress.ip_network(f"{ip}/64", strict=False))
+        return str(ip)
 
     @api.model
     def _find_by_token(self, public_id, token):

@@ -667,23 +667,23 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
         inventory with them."""
         window = timedelta(minutes=pms_property.booking_engine_quota_minutes or 60)
         now = fields.Datetime.now()
-        bookings = self.env["pms.booking.engine.booking"]._get_unpaid_bookings(
-            pms_property, now - window
-        )
-        email = (email or "").strip().lower()
+        Booking = self.env["pms.booking.engine.booking"]
+        bookings = Booking._get_unpaid_bookings(pms_property, now - window)
+        # Counted by mailbox and by client, not by the text that came
+        email_key = Booking._get_email_key(email)
+        address_key = Booking._get_address_key(client_ip)
         scopes = (
             (
                 "email",
                 pms_property.booking_engine_quota_per_email,
                 bookings.filtered(
-                    lambda booking: (booking.holder_email or "").strip().lower()
-                    == email
+                    lambda booking: booking.holder_email_key == email_key
                 ),
             ),
             (
                 "IP address",
-                pms_property.booking_engine_quota_per_ip if client_ip else 0,
-                bookings.filtered(lambda booking: booking.terms_ip == client_ip),
+                pms_property.booking_engine_quota_per_ip if address_key else 0,
+                bookings.filtered(lambda booking: booking.terms_ip_key == address_key),
             ),
             ("property", pms_property.booking_engine_quota_per_property, bookings),
         )
