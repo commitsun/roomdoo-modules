@@ -440,19 +440,41 @@ for all of them, and set the size of the rooms.</li>
 rooms of a property.</li>
 </ol>
 <p>The module creates the <em>PMS Booking Engine API</em> endpoint, run by the
-<em>PMS Booking Engine</em> user. Its documentation is at
+<em>PMS Booking Engine</em> user. It does not publish its documentation: to read it on
+a test database, check <em>Expose FastAPI docs</em> on the endpoint and open
 <tt class="docutils literal"><span class="pre">/booking-engine/v1/docs</span></tt>.</p>
+<p>The photos are opened by anonymous browsers as the public user, who reads only
+those of its companies: in a database that sells the hotels of several
+companies online, add all of them to the public user.</p>
 <p>To take bookings:</p>
 <ol class="arabic simple">
 <li>In the <em>Booking Engine</em> tab, list in <em>Booking Engine Allowed Origins</em> the
-websites the guest comes back to from the payment gateway, one per line,
-e.g. <tt class="docutils literal"><span class="pre">https://www.example.com</span></tt>. A return URL elsewhere is refused.</li>
+websites that show the engine and that the guest comes back to from the
+payment gateway, one per line, e.g. <tt class="docutils literal"><span class="pre">https://www.example.com</span></tt>. A return
+URL elsewhere is refused, and only the origins of all the properties can
+call the engine from the browser (CORS).</li>
 <li>Set how many minutes the rooms stay held while the guest pays in
 <em>Booking Engine Hold (minutes)</em>; 15 by default.</li>
+<li>Under <em>Unpaid Bookings</em>, limit the bookings without payment the property
+takes in a period, 60 minutes by default: per email (3), per IP address
+(10) and in all (30), where 0 means no limit. They are the holds waiting
+for their payment and the bookings with nothing to pay online; past a
+limit, the creation answers <tt class="docutils literal">429</tt> with <tt class="docutils literal"><span class="pre">Retry-After</span></tt>.</li>
 <li>Publish the payment providers of the property (<em>Published</em>, in test or
 enabled state). A gateway takes part through its own bridge module, e.g.
 <em>PMS FastAPI Booking Engine - Redsys</em>.</li>
 </ol>
+<p>Behind a reverse proxy, run Odoo with <tt class="docutils literal">proxy_mode</tt>: the IP address of the
+guest, the one the booking conditions are accepted from and the one the limit
+per IP address counts, is then the address the proxy adds to
+<tt class="docutils literal"><span class="pre">X-Forwarded-For</span></tt>. Odoo takes it only when the proxy sends
+<tt class="docutils literal"><span class="pre">X-Forwarded-Host</span></tt> too; otherwise every guest comes from the address of the
+proxy. The address the client itself sends in <tt class="docutils literal"><span class="pre">X-Forwarded-For</span></tt> is never
+used.</p>
+<p>The calendar prices at most 6000 nights by room types by rates at once; a
+longer window answers <tt class="docutils literal"><span class="pre">window-too-long</span></tt> with the <tt class="docutils literal">maxNights</tt> of the
+property. The system parameter
+<tt class="docutils literal">pms_fastapi_booking_engine.calendar_max_evaluations</tt> changes that cap.</p>
 </div>
 <div class="section" id="usage">
 <h1><a class="toc-backref" href="#toc-entry-2">Usage</a></h1>
@@ -474,6 +496,11 @@ selection with the holder to <tt class="docutils literal">POST <span class="pre"
 payment gateway. The rooms are held as pre-reservations until the payment
 arrives; the folio is confirmed when the gateway notifies it, and the holds not
 paid in time are released by a cron, without penalty.</p>
+<p>The creation answers <tt class="docutils literal">409 <span class="pre">price-changed</span></tt> in two cases: the price is no longer
+the one shown, and the answer brings the new <tt class="docutils literal">preview</tt>; or the folio would not
+bill the price shown, and the guest has to search again. Past the limits of
+bookings without payment of the property, it answers <tt class="docutils literal">429 <span class="pre">too-many-bookings</span></tt>
+with the seconds to wait in <tt class="docutils literal"><span class="pre">Retry-After</span></tt> and <tt class="docutils literal">retryAfter</tt>.</p>
 <p>The gateway sends the guest back to <tt class="docutils literal"><span class="pre">returnUrl?bookingId=…&amp;payment=ok|ko</span></tt>.
 That result only guides: the engine reads the status with
 <tt class="docutils literal">GET <span class="pre">/booking-engine/v1/bookings/{bookingId}</span></tt> and

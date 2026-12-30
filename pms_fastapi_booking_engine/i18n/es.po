@@ -524,3 +524,85 @@ msgstr "El final del periodo debe ser posterior a su primera noche."
 #: code:addons/pms_fastapi_booking_engine/routers/calendar.py:0
 msgid "The first night is earlier than today at the property."
 msgstr "La primera noche es anterior a hoy en la propiedad."
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_property__booking_engine_quota_minutes
+msgid "Unpaid Bookings Period (minutes)"
+msgstr "Periodo de las reservas sin pago (minutos)"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_property__booking_engine_quota_minutes
+msgid "Period the booking engine counts the bookings without payment in: the holds waiting for their payment and the bookings with nothing to pay online. A booking stops counting once it is paid."
+msgstr "Periodo en el que el motor de reservas cuenta las reservas sin pago: las retenciones que esperan su pago y las reservas sin nada que pagar en línea. Una reserva deja de contar en cuanto se paga."
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_property__booking_engine_quota_per_email
+msgid "Unpaid Bookings per Email"
+msgstr "Reservas sin pago por correo electrónico"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_property__booking_engine_quota_per_email
+msgid "Bookings without payment the property takes from one email in the period. 0 means no limit."
+msgstr "Reservas sin pago que la propiedad acepta de un mismo correo electrónico en el periodo. 0 significa sin límite."
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_property__booking_engine_quota_per_ip
+msgid "Unpaid Bookings per IP Address"
+msgstr "Reservas sin pago por dirección IP"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_property__booking_engine_quota_per_ip
+msgid "Bookings without payment the property takes from one IP address in the period. 0 means no limit. Behind a proxy, Odoo needs proxy_mode to tell the guests apart."
+msgstr "Reservas sin pago que la propiedad acepta de una misma dirección IP en el periodo. 0 significa sin límite. Detrás de un proxy, Odoo necesita proxy_mode para distinguir a los huéspedes."
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_property__booking_engine_quota_per_property
+msgid "Unpaid Bookings of the Property"
+msgstr "Reservas sin pago de la propiedad"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_property__booking_engine_quota_per_property
+msgid "Bookings without payment the property takes in the period, from all guests. 0 means no limit."
+msgstr "Reservas sin pago que la propiedad acepta en el periodo, de todos los huéspedes. 0 significa sin límite."
+
+#. module: pms_fastapi_booking_engine
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_booking_engine.pms_property_views_form
+msgid "Unpaid Bookings"
+msgstr "Reservas sin pago"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/models/pms_property.py:0
+msgid "The unpaid bookings period must last at least one minute."
+msgstr "El periodo de las reservas sin pago tiene que durar al menos un minuto."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/models/pms_property.py:0
+msgid "The limits of unpaid bookings cannot be negative."
+msgstr "Los límites de reservas sin pago no pueden ser negativos."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "Too many bookings"
+msgstr "Demasiadas reservas"
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "Too many bookings without payment were made. Try again later."
+msgstr "Se han hecho demasiadas reservas sin pago. Inténtalo de nuevo más tarde."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/checkout.py:0
+msgid "The booking cannot be made at the price shown: search again."
+msgstr "La reserva no se puede hacer al precio mostrado: vuelve a buscar."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/routers/calendar.py:0
+#, python-format
+msgid "The calendar of this property covers up to %s nights at a time."
+msgstr "El calendario de esta propiedad abarca como máximo %s noches cada vez."

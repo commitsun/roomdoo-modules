@@ -19,6 +19,12 @@ payment gateway. The rooms are held as pre-reservations until the payment
 arrives; the folio is confirmed when the gateway notifies it, and the holds not
 paid in time are released by a cron, without penalty.
 
+The creation answers ``409 price-changed`` in two cases: the price is no longer
+the one shown, and the answer brings the new ``preview``; or the folio would not
+bill the price shown, and the guest has to search again. Past the limits of
+bookings without payment of the property, it answers ``429 too-many-bookings``
+with the seconds to wait in ``Retry-After`` and ``retryAfter``.
+
 The gateway sends the guest back to ``returnUrl?bookingId=…&payment=ok|ko``.
 That result only guides: the engine reads the status with
 ``GET /booking-engine/v1/bookings/{bookingId}`` and
