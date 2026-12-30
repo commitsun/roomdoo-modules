@@ -16,7 +16,7 @@ class ResConfigSettings(models.TransientModel):
 
     bookai_base_url = fields.Char(
         string="BooKAI Base URL",
-        help="Base URL of the BooKAI service " "(e.g. https://bookai.example.com).",
+        help="Base URL of the BooKAI service (e.g. https://bookai.example.com).",
     )
     bookai_bearer_token = fields.Char(
         string="BooKAI Bearer Token",
@@ -30,8 +30,7 @@ class ResConfigSettings(models.TransientModel):
     )
     bookai_odoo_api_key = fields.Char(
         string="Odoo API Key for BooKAI",
-        help="API Key generated for the BooKAI user in Odoo "
-        "(Preferences → API Keys).",
+        help="API Key generated for the BooKAI user in Odoo (Preferences → API Keys).",
     )
 
     @api.model

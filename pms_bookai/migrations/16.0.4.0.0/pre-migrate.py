@@ -16,8 +16,7 @@ def migrate(cr, version):
         return
 
     _logger.info(
-        "pms_bookai 16.0.4.0.0 pre-migrate: "
-        "renaming legacy WA columns on pms_property"
+        "pms_bookai 16.0.4.0.0 pre-migrate: renaming legacy WA columns on pms_property"
     )
     for old_name, new_name in _LEGACY_COLUMNS:
         cr.execute(
@@ -31,7 +30,7 @@ def migrate(cr, version):
         )
         if cr.fetchone():
             cr.execute(
-                f"ALTER TABLE pms_property " f"RENAME COLUMN {old_name} TO {new_name}"
+                f"ALTER TABLE pms_property RENAME COLUMN {old_name} TO {new_name}"
             )
             _logger.info("  Renamed %s → %s", old_name, new_name)
         else:

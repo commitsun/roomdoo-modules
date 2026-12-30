@@ -315,7 +315,7 @@ class TestBookaiNotificationLog(TestBookaiCommon):
         mock_resp.text = '{"message_id":"msg-123"}'
         mock_resp.raise_for_status = MagicMock()
         with patch(
-            "odoo.addons.pms_bookai.models." "pms_notification_log.requests.post",
+            "odoo.addons.pms_bookai.models.pms_notification_log.requests.post",
             return_value=mock_resp,
         ):
             result = log._send_bookai_request({"test": True})
@@ -335,7 +335,7 @@ class TestBookaiNotificationLog(TestBookaiCommon):
             response=mock_resp
         )
         with patch(
-            "odoo.addons.pms_bookai.models." "pms_notification_log.requests.post",
+            "odoo.addons.pms_bookai.models.pms_notification_log.requests.post",
             return_value=mock_resp,
         ):
             with self.assertRaises(UserError):
@@ -346,7 +346,7 @@ class TestBookaiNotificationLog(TestBookaiCommon):
 
         log = self._create_log()
         with patch(
-            "odoo.addons.pms_bookai.models." "pms_notification_log.requests.post",
+            "odoo.addons.pms_bookai.models.pms_notification_log.requests.post",
             side_effect=req.exceptions.Timeout(),
         ):
             with self.assertRaises(UserError):
@@ -361,7 +361,7 @@ class TestBookaiNotificationLog(TestBookaiCommon):
         mock_resp.text = "{}"
         mock_resp.raise_for_status = MagicMock()
         with patch(
-            "odoo.addons.pms_bookai.models." "pms_notification_log.requests.post",
+            "odoo.addons.pms_bookai.models.pms_notification_log.requests.post",
             return_value=mock_resp,
         ):
             log._send_bookai_request({"payload": "data"})
@@ -373,7 +373,7 @@ class TestBookaiNotificationLog(TestBookaiCommon):
         log = self._create_log()
         log.write({"state": "sent"})
         with patch(
-            "odoo.addons.pms_bookai.models." "pms_notification_log.requests.post"
+            "odoo.addons.pms_bookai.models.pms_notification_log.requests.post"
         ) as mock_post:
             log.action_send_bookai_whatsapp()
         mock_post.assert_not_called()
@@ -382,7 +382,7 @@ class TestBookaiNotificationLog(TestBookaiCommon):
         log = self._create_log()
         log.write({"state": "error"})
         with patch(
-            "odoo.addons.pms_bookai.models." "pms_notification_log.requests.post"
+            "odoo.addons.pms_bookai.models.pms_notification_log.requests.post"
         ) as mock_post:
             log.action_send_bookai_whatsapp()
         mock_post.assert_not_called()
@@ -419,7 +419,7 @@ class TestBookaiNotificationLog(TestBookaiCommon):
         mock_resp.json.return_value = {"message_id": "wamid.test", "status": "ok"}
         mock_resp.raise_for_status = MagicMock()
         with patch(
-            "odoo.addons.pms_bookai.models." "pms_notification_log.requests.post",
+            "odoo.addons.pms_bookai.models.pms_notification_log.requests.post",
             return_value=mock_resp,
         ) as mock_post:
             log.action_send_bookai_whatsapp()
@@ -440,7 +440,7 @@ class TestBookaiNotificationLog(TestBookaiCommon):
         self.bookai_template.write({"bookai_template_code": False})
 
         with patch(
-            "odoo.addons.pms_bookai.models." "pms_notification_log.requests.post"
+            "odoo.addons.pms_bookai.models.pms_notification_log.requests.post"
         ) as mock_post:
             log.action_send_bookai_whatsapp()
 

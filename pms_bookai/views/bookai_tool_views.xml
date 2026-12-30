@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-
     <!-- Tree -->
     <record id="view_bookai_tool_tree" model="ir.ui.view">
         <field name="name">bookai.tool.tree</field>
@@ -25,11 +24,11 @@
             <form string="Tool">
                 <sheet>
                     <widget
-            name="web_ribbon"
-            title="Archived"
-            bg_color="bg-danger"
-            attrs="{'invisible': [('active', '=', True)]}"
-          />
+                        name="web_ribbon"
+                        title="Archived"
+                        bg_color="bg-danger"
+                        attrs="{'invisible': [('active', '=', True)]}"
+                    />
                     <div class="oe_title">
                         <h1>
                             <field name="name" placeholder="Tool name..." />
@@ -44,41 +43,41 @@
                         <group>
                             <!-- SDK -->
                             <field
-                name="sdk_method"
-                attrs="{'invisible': [('tool_type', '!=', 'sdk')]}"
-              />
+                                name="sdk_method"
+                                attrs="{'invisible': [('tool_type', '!=', 'sdk')]}"
+                            />
                             <!-- MCP -->
                             <field
-                name="mcp_server_id"
-                attrs="{'invisible': [('tool_type', '!=', 'mcp')]}"
-              />
+                                name="mcp_server_id"
+                                attrs="{'invisible': [('tool_type', '!=', 'mcp')]}"
+                            />
                             <field
-                name="mcp_tool_name"
-                attrs="{'invisible': [('tool_type', '!=', 'mcp')]}"
-              />
+                                name="mcp_tool_name"
+                                attrs="{'invisible': [('tool_type', '!=', 'mcp')]}"
+                            />
                             <!-- Webhook / HTTP -->
                             <field
-                name="endpoint_url"
-                attrs="{'invisible': [('tool_type', 'not in', ['webhook', 'http'])]}"
-              />
+                                name="endpoint_url"
+                                attrs="{'invisible': [('tool_type', 'not in', ['webhook', 'http'])]}"
+                            />
                             <field
-                name="endpoint_headers"
-                attrs="{'invisible': [('tool_type', 'not in', ['webhook', 'http'])]}"
-              />
+                                name="endpoint_headers"
+                                attrs="{'invisible': [('tool_type', 'not in', ['webhook', 'http'])]}"
+                            />
                             <!-- Odoo Action -->
                             <field
-                name="odoo_model"
-                attrs="{'invisible': [('tool_type', '!=', 'odoo_action')]}"
-              />
+                                name="odoo_model"
+                                attrs="{'invisible': [('tool_type', '!=', 'odoo_action')]}"
+                            />
                             <field
-                name="odoo_method"
-                attrs="{'invisible': [('tool_type', '!=', 'odoo_action')]}"
-              />
+                                name="odoo_method"
+                                attrs="{'invisible': [('tool_type', '!=', 'odoo_action')]}"
+                            />
                             <!-- Function -->
                             <field
-                name="function_ref"
-                attrs="{'invisible': [('tool_type', '!=', 'function')]}"
-              />
+                                name="function_ref"
+                                attrs="{'invisible': [('tool_type', '!=', 'function')]}"
+                            />
                         </group>
                     </group>
                     <group string="Description">
@@ -89,11 +88,11 @@
                     </group>
                     <group string="Used by Agents">
                         <field
-              name="agent_binding_ids"
-              nolabel="1"
-              colspan="2"
-              readonly="1"
-            >
+                            name="agent_binding_ids"
+                            nolabel="1"
+                            colspan="2"
+                            readonly="1"
+                        >
                             <tree>
                                 <field name="agent_id" />
                                 <field name="action_sensitivity_override" />
@@ -115,32 +114,32 @@
                 <field name="name" />
                 <field name="mcp_server_id" />
                 <filter
-          name="filter_sdk"
-          string="SDK"
-          domain="[('tool_type', '=', 'sdk')]"
-        />
+                    name="filter_sdk"
+                    string="SDK"
+                    domain="[('tool_type', '=', 'sdk')]"
+                />
                 <filter
-          name="filter_mcp"
-          string="MCP"
-          domain="[('tool_type', '=', 'mcp')]"
-        />
+                    name="filter_mcp"
+                    string="MCP"
+                    domain="[('tool_type', '=', 'mcp')]"
+                />
                 <filter
-          name="filter_inactive"
-          string="Archived"
-          domain="[('active', '=', False)]"
-        />
+                    name="filter_inactive"
+                    string="Archived"
+                    domain="[('active', '=', False)]"
+                />
                 <separator />
                 <group expand="0" string="Group By">
                     <filter
-            name="group_type"
-            string="Type"
-            context="{'group_by': 'tool_type'}"
-          />
+                        name="group_type"
+                        string="Type"
+                        context="{'group_by': 'tool_type'}"
+                    />
                     <filter
-            name="group_server"
-            string="MCP Server"
-            context="{'group_by': 'mcp_server_id'}"
-          />
+                        name="group_server"
+                        string="MCP Server"
+                        context="{'group_by': 'mcp_server_id'}"
+                    />
                 </group>
             </search>
         </field>
@@ -153,5 +152,4 @@
         <field name="view_mode">tree,form</field>
         <field name="search_view_id" ref="view_bookai_tool_search" />
     </record>
-
 </odoo>

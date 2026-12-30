@@ -33,7 +33,7 @@ class TestBookaiWebhookMixin(TestBookaiCommon):
 
     def test_notify_webhook_posts_payload(self):
         with patch(
-            "odoo.addons.pms_bookai.models.bookai_webhook_mixin." "requests.post"
+            "odoo.addons.pms_bookai.models.bookai_webhook_mixin.requests.post"
         ) as mock_post:
             self.agent._notify_bookai_webhook("upsert")
         mock_post.assert_called_once()
@@ -43,7 +43,7 @@ class TestBookaiWebhookMixin(TestBookaiCommon):
     def test_notify_webhook_delete_sends_action_delete(self):
         data = [{"agent_id": 99, "technical_name": "deleted"}]
         with patch(
-            "odoo.addons.pms_bookai.models.bookai_webhook_mixin." "requests.post"
+            "odoo.addons.pms_bookai.models.bookai_webhook_mixin.requests.post"
         ) as mock_post:
             self.agent._notify_bookai_webhook_delete(data)
         mock_post.assert_called_once()
@@ -56,7 +56,7 @@ class TestBookaiWebhookMixin(TestBookaiCommon):
     @mute_logger(WEBHOOK_LOGGER)
     def test_post_webhook_catches_connection_error(self):
         with patch(
-            "odoo.addons.pms_bookai.models.bookai_webhook_mixin." "requests.post",
+            "odoo.addons.pms_bookai.models.bookai_webhook_mixin.requests.post",
             side_effect=requests.exceptions.ConnectionError,
         ):
             # Should not raise
@@ -69,7 +69,7 @@ class TestBookaiWebhookMixin(TestBookaiCommon):
     @mute_logger(WEBHOOK_LOGGER)
     def test_post_webhook_catches_timeout(self):
         with patch(
-            "odoo.addons.pms_bookai.models.bookai_webhook_mixin." "requests.post",
+            "odoo.addons.pms_bookai.models.bookai_webhook_mixin.requests.post",
             side_effect=requests.exceptions.Timeout,
         ):
             self.agent._bookai_post_webhook(
@@ -87,7 +87,7 @@ class TestBookaiWebhookMixin(TestBookaiCommon):
             }
         )
         with patch(
-            "odoo.addons.pms_bookai.models.bookai_webhook_mixin." "requests.post"
+            "odoo.addons.pms_bookai.models.bookai_webhook_mixin.requests.post"
         ) as mock_post:
             server.write({"connection_status": "connected"})
         mock_post.assert_not_called()
@@ -101,7 +101,7 @@ class TestBookaiWebhookMixin(TestBookaiCommon):
             }
         )
         with patch(
-            "odoo.addons.pms_bookai.models.bookai_webhook_mixin." "requests.post"
+            "odoo.addons.pms_bookai.models.bookai_webhook_mixin.requests.post"
         ) as mock_post:
             server.write({"name": "Renamed MCP"})
         self.assertTrue(mock_post.called)

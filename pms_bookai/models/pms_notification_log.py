@@ -59,7 +59,7 @@ class PmsNotificationLog(models.Model):
     bookai_last_request_headers = fields.Text(
         string="BookAI Request Headers (JSON)",
         help=(
-            "Headers sent to BookAI in the last send attempt " "(Authorization masked)."
+            "Headers sent to BookAI in the last send attempt (Authorization masked)."
         ),
     )
     bookai_last_response_body = fields.Text(
@@ -189,15 +189,22 @@ class PmsNotificationLog(models.Model):
             return True, False, False
 
         if prop.bookai_mode in (False, "disabled"):
-            return False, "skipped", _(
-                "BookAI disabled for property '%s'."
-            ) % prop.display_name
+            return (
+                False,
+                "skipped",
+                _("BookAI disabled for property '%s'.") % prop.display_name,
+            )
 
         if prop.bookai_mode == "manual" and self.rule_id:
-            return False, "skipped", _(
-                "BookAI is in MANUAL mode for property '%s'; "
-                "rule sending is disabled."
-            ) % prop.display_name
+            return (
+                False,
+                "skipped",
+                _(
+                    "BookAI is in MANUAL mode for property '%s'; "
+                    "rule sending is disabled."
+                )
+                % prop.display_name,
+            )
 
         return True, False, False
 

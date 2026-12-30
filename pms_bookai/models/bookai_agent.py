@@ -304,7 +304,7 @@ class BookaiAgent(models.Model):
         if protected & set(vals.keys()):
             if self.filtered("is_supervisor"):
                 raise ValidationError(
-                    _("Cannot modify protected fields of " "supervisor agents.")
+                    _("Cannot modify protected fields of supervisor agents.")
                 )
         result = super().write(vals)
         self._notify_bookai_webhook("upsert")
@@ -360,7 +360,7 @@ class BookaiAgent(models.Model):
         for rec in self:
             if rec.god_mode and rec.identity_mode != "technical_user":
                 raise ValidationError(
-                    _("God mode requires identity_mode " "'Technical User'.")
+                    _("God mode requires identity_mode 'Technical User'.")
                 )
 
     @api.onchange("sensitive_data", "llm_account_id")

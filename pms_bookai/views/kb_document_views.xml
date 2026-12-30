@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-
     <!-- Tree -->
     <record id="view_bookai_kb_document_tree" model="ir.ui.view">
         <field name="name">bookai.kb.document.tree</field>
@@ -12,10 +11,10 @@
                 <field name="source_type" />
                 <field name="doc_type" />
                 <field
-          name="pms_property_ids"
-          widget="many2many_tags"
-          optional="show"
-        />
+                    name="pms_property_ids"
+                    widget="many2many_tags"
+                    optional="show"
+                />
                 <field name="inject_always" />
                 <field name="vectorize" />
                 <field name="vector_status" />
@@ -46,19 +45,19 @@
                 <sheet>
                     <div class="oe_button_box" name="button_box" />
                     <widget
-            name="web_ribbon"
-            title="Archived"
-            bg_color="bg-danger"
-            attrs="{'invisible': [('active', '=', True)]}"
-          />
+                        name="web_ribbon"
+                        title="Archived"
+                        bg_color="bg-danger"
+                        attrs="{'invisible': [('active', '=', True)]}"
+                    />
                     <div class="oe_title">
                         <h1>
                             <field name="name" placeholder="Document name..." />
                         </h1>
                         <field
-              name="description"
-              placeholder="Short description for agents..."
-            />
+                            name="description"
+                            placeholder="Short description for agents..."
+                        />
                     </div>
                     <group>
                         <group string="Identity">
@@ -74,36 +73,36 @@
                     </group>
                     <group string="Property Scope">
                         <field
-              name="pms_property_ids"
-              widget="many2many_tags"
-              nolabel="1"
-              colspan="2"
-              placeholder="Empty = available for all properties"
-            />
+                            name="pms_property_ids"
+                            widget="many2many_tags"
+                            nolabel="1"
+                            colspan="2"
+                            placeholder="Empty = available for all properties"
+                        />
                     </group>
                     <group string="Content">
                         <field
-              name="content"
-              nolabel="1"
-              colspan="2"
-              attrs="{'invisible': [('source_type', '!=', 'markdown')]}"
-            />
+                            name="content"
+                            nolabel="1"
+                            colspan="2"
+                            attrs="{'invisible': [('source_type', '!=', 'markdown')]}"
+                        />
                         <field
-              name="attachment_id"
-              attrs="{'invisible': [('source_type', '!=', 'pdf')]}"
-            />
+                            name="attachment_id"
+                            attrs="{'invisible': [('source_type', '!=', 'pdf')]}"
+                        />
                         <field
-              name="source_url"
-              widget="url"
-              attrs="{'invisible': [('source_type', '!=', 'url')]}"
-            />
+                            name="source_url"
+                            widget="url"
+                            attrs="{'invisible': [('source_type', '!=', 'url')]}"
+                        />
                     </group>
                     <notebook>
                         <page string="Agents" name="agents">
                             <field name="kb_binding_ids">
                                 <tree
-                  ref="pms_bookai.view_bookai_kb_document_binding_tree"
-                />
+                                    ref="pms_bookai.view_bookai_kb_document_binding_tree"
+                                />
                             </field>
                         </page>
                     </notebook>
@@ -118,5 +117,4 @@
         <field name="res_model">bookai.kb.document</field>
         <field name="view_mode">tree,form</field>
     </record>
-
 </odoo>

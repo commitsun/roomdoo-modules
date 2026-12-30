@@ -43,7 +43,7 @@ class BookaiMcpServer(models.Model):
         help='Executable: "npx", "uvx", "python", etc.',
     )
     args = fields.Char(
-        help="Arguments, e.g. " '"@anthropic/mcp-server-brave-search".',
+        help='Arguments, e.g. "@anthropic/mcp-server-brave-search".',
     )
     env_vars = fields.Text(
         help='JSON: {"BRAVE_API_KEY": "xxx", "...": "..."}',
@@ -107,7 +107,7 @@ class BookaiMcpServer(models.Model):
         base_url, token = self._get_bookai_config()
         if not base_url or not token:
             raise UserError(
-                _("Configure BooKAI Base URL and Bearer Token " "in Settings first.")
+                _("Configure BooKAI Base URL and Bearer Token in Settings first.")
             )
         url = base_url.rstrip("/") + path
         headers = {

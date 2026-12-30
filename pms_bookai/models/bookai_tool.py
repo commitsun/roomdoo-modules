@@ -216,7 +216,7 @@ class BookaiTool(models.Model):
             archived = len(stale)
 
         _logger.info(
-            "SDK tools sync: %d created, %d updated, " "%d archived.",
+            "SDK tools sync: %d created, %d updated, %d archived.",
             created,
             updated,
             archived,

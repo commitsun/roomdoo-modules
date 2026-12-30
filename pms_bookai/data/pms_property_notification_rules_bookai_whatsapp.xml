@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
     <data noupdate="1">
-
         <!--
           NOTE: this file used to start with two <delete> elements, meant as a
           one-off cleanup of the layout this matrix replaced. They are gone on
@@ -53,25 +52,25 @@
 
         <!-- 1) booking_confirmation_v1 -->
         <record
-      id="pms_property_notification_rule_folio_booking_confirmation_bookai_whatsapp_v2"
-      model="pms.property.notification.rule"
-    >
+            id="pms_property_notification_rule_folio_booking_confirmation_bookai_whatsapp_v2"
+            model="pms.property.notification.rule"
+        >
             <field name="name">Booking Confirmation (BookAI WhatsApp)</field>
             <field name="active">False</field>
             <field name="pms_property_ids" eval="[(6, 0, [])]" />
             <field
-        name="template_id"
-        ref="pms_bookai.pms_notification_template_folio_booking_confirmation_whatsapp"
-      />
+                name="template_id"
+                ref="pms_bookai.pms_notification_template_folio_booking_confirmation_whatsapp"
+            />
             <field name="target_model_id" ref="pms.model_pms_folio" />
             <field name="rule_type">event</field>
             <field name="event_type">on_write</field>
             <field name="event_pre_domain">[('state', '!=', 'confirm')]</field>
             <field name="event_domain">[('state', '=', 'confirm')]</field>
             <field
-        name="on_write_field_ids"
-        eval="[(6, 0, [ref('pms.field_pms_folio__state')])]"
-      />
+                name="on_write_field_ids"
+                eval="[(6, 0, [ref('pms.field_pms_folio__state')])]"
+            />
             <field name="channel">bookai_whatsapp</field>
             <field name="send_immediately">True</field>
             <field name="max_sends_per_record">1</field>
@@ -79,27 +78,27 @@
 
         <!-- 2) booking_modification_v1 -->
         <record
-      id="pms_property_notification_rule_folio_booking_modification_bookai_whatsapp"
-      model="pms.property.notification.rule"
-    >
+            id="pms_property_notification_rule_folio_booking_modification_bookai_whatsapp"
+            model="pms.property.notification.rule"
+        >
             <field name="name">Booking Modification (BookAI WhatsApp)</field>
             <field name="active">False</field>
             <field name="pms_property_ids" eval="[(6, 0, [])]" />
             <field
-        name="template_id"
-        ref="pms_bookai.pms_notification_template_folio_booking_modification_whatsapp"
-      />
+                name="template_id"
+                ref="pms_bookai.pms_notification_template_folio_booking_modification_whatsapp"
+            />
             <field name="target_model_id" ref="pms.model_pms_folio" />
             <field name="rule_type">event</field>
             <field name="event_type">on_write</field>
             <field name="event_pre_domain">[('state', '=', 'confirm')]</field>
             <field
-        name="event_domain"
-      >[('state', '=', 'confirm'), ('days_to_checkout', '&gt;', 0)]</field>
+                name="event_domain"
+            >[('state', '=', 'confirm'), ('days_to_checkout', '&gt;', 0)]</field>
             <field
-        name="on_write_field_ids"
-        eval="[(6, 0, [ref('pms.field_pms_folio__first_checkin'), ref('pms.field_pms_folio__last_checkout'), ref('pms.field_pms_folio__reservation_ids')])]"
-      />
+                name="on_write_field_ids"
+                eval="[(6, 0, [ref('pms.field_pms_folio__first_checkin'), ref('pms.field_pms_folio__last_checkout'), ref('pms.field_pms_folio__reservation_ids')])]"
+            />
             <field name="channel">bookai_whatsapp</field>
             <field name="send_immediately">True</field>
             <field name="max_sends_per_record">0</field>
@@ -107,27 +106,27 @@
 
         <!-- 3) booking_cancellation_v1 -->
         <record
-      id="pms_property_notification_rule_folio_booking_cancellation_bookai_whatsapp_v2"
-      model="pms.property.notification.rule"
-    >
+            id="pms_property_notification_rule_folio_booking_cancellation_bookai_whatsapp_v2"
+            model="pms.property.notification.rule"
+        >
             <field name="name">Booking Cancellation (BookAI WhatsApp)</field>
             <field name="active">False</field>
             <field name="pms_property_ids" eval="[(6, 0, [])]" />
             <field
-        name="template_id"
-        ref="pms_bookai.pms_notification_template_folio_booking_cancellation_whatsapp"
-      />
+                name="template_id"
+                ref="pms_bookai.pms_notification_template_folio_booking_cancellation_whatsapp"
+            />
             <field name="target_model_id" ref="pms.model_pms_folio" />
             <field name="rule_type">event</field>
             <field name="event_type">on_write</field>
             <field name="event_pre_domain">[('state', '!=', 'cancel')]</field>
             <field
-        name="event_domain"
-      >[('state', '=', 'cancel'), ('days_to_checkout', '&gt;', 0)]</field>
+                name="event_domain"
+            >[('state', '=', 'cancel'), ('days_to_checkout', '&gt;', 0)]</field>
             <field
-        name="on_write_field_ids"
-        eval="[(6, 0, [ref('pms.field_pms_folio__state')])]"
-      />
+                name="on_write_field_ids"
+                eval="[(6, 0, [ref('pms.field_pms_folio__state')])]"
+            />
             <field name="channel">bookai_whatsapp</field>
             <field name="send_immediately">True</field>
             <field name="max_sends_per_record">1</field>
@@ -135,16 +134,16 @@
 
         <!-- 8) precheckin_payment_reminder_initial_v1 -->
         <record
-      id="pms_property_notification_rule_folio_precheckin_payment_reminder_initial_bookai_whatsapp"
-      model="pms.property.notification.rule"
-    >
+            id="pms_property_notification_rule_folio_precheckin_payment_reminder_initial_bookai_whatsapp"
+            model="pms.property.notification.rule"
+        >
             <field name="name">Precheck-in Payment Initial (BookAI WhatsApp)</field>
             <field name="active">False</field>
             <field name="pms_property_ids" eval="[(6, 0, [])]" />
             <field
-        name="template_id"
-        ref="pms_bookai.pms_notification_template_folio_precheckin_payment_reminder_initial_whatsapp"
-      />
+                name="template_id"
+                ref="pms_bookai.pms_notification_template_folio_precheckin_payment_reminder_initial_whatsapp"
+            />
             <field name="target_model_id" ref="pms.model_pms_folio" />
             <field name="rule_type">scheduled</field>
             <field name="time_field_name">first_checkin</field>
@@ -154,8 +153,8 @@
             <field name="scheduled_run_hour">20</field>
             <field name="time_window_minutes">60</field>
             <field
-        name="scheduled_domain"
-      >[('state', '=', 'confirm'), ('checkin_partner_ids.state', 'in', ['dummy', 'draft']), ('pending_amount', '&gt;', 0), '|', ('agency_id', '=', False), ('agency_id.bookai_exclude_payment_reminders', '=', False)]</field>
+                name="scheduled_domain"
+            >[('state', '=', 'confirm'), ('checkin_partner_ids.state', 'in', ['dummy', 'draft']), ('pending_amount', '&gt;', 0), '|', ('agency_id', '=', False), ('agency_id.bookai_exclude_payment_reminders', '=', False)]</field>
             <field name="channel">bookai_whatsapp</field>
             <field name="send_immediately">True</field>
             <field name="max_sends_per_record">1</field>
@@ -163,16 +162,16 @@
 
         <!-- 9) precheckin_payment_reminder_urgent_v1 -->
         <record
-      id="pms_property_notification_rule_folio_precheckin_payment_reminder_urgent_bookai_whatsapp"
-      model="pms.property.notification.rule"
-    >
+            id="pms_property_notification_rule_folio_precheckin_payment_reminder_urgent_bookai_whatsapp"
+            model="pms.property.notification.rule"
+        >
             <field name="name">Precheck-in Payment Urgent (BookAI WhatsApp)</field>
             <field name="active">False</field>
             <field name="pms_property_ids" eval="[(6, 0, [])]" />
             <field
-        name="template_id"
-        ref="pms_bookai.pms_notification_template_folio_precheckin_payment_reminder_urgent_whatsapp"
-      />
+                name="template_id"
+                ref="pms_bookai.pms_notification_template_folio_precheckin_payment_reminder_urgent_whatsapp"
+            />
             <field name="target_model_id" ref="pms.model_pms_folio" />
             <field name="rule_type">scheduled</field>
             <field name="time_field_name">first_checkin</field>
@@ -182,8 +181,8 @@
             <field name="scheduled_run_hour">20</field>
             <field name="time_window_minutes">60</field>
             <field
-        name="scheduled_domain"
-      >[('state', '=', 'confirm'), ('checkin_partner_ids.state', 'in', ['dummy', 'draft']), ('pending_amount', '&gt;', 0), '|', ('agency_id', '=', False), ('agency_id.bookai_exclude_payment_reminders', '=', False)]</field>
+                name="scheduled_domain"
+            >[('state', '=', 'confirm'), ('checkin_partner_ids.state', 'in', ['dummy', 'draft']), ('pending_amount', '&gt;', 0), '|', ('agency_id', '=', False), ('agency_id.bookai_exclude_payment_reminders', '=', False)]</field>
             <field name="channel">bookai_whatsapp</field>
             <field name="send_immediately">True</field>
             <field name="max_sends_per_record">1</field>
@@ -191,16 +190,16 @@
 
         <!-- 10) precheckin_reminder_initial_v1 -->
         <record
-      id="pms_property_notification_rule_folio_precheckin_reminder_initial_bookai_whatsapp"
-      model="pms.property.notification.rule"
-    >
+            id="pms_property_notification_rule_folio_precheckin_reminder_initial_bookai_whatsapp"
+            model="pms.property.notification.rule"
+        >
             <field name="name">Precheck-in Initial (BookAI WhatsApp)</field>
             <field name="active">False</field>
             <field name="pms_property_ids" eval="[(6, 0, [])]" />
             <field
-        name="template_id"
-        ref="pms_bookai.pms_notification_template_folio_precheckin_reminder_initial_whatsapp"
-      />
+                name="template_id"
+                ref="pms_bookai.pms_notification_template_folio_precheckin_reminder_initial_whatsapp"
+            />
             <field name="target_model_id" ref="pms.model_pms_folio" />
             <field name="rule_type">scheduled</field>
             <field name="time_field_name">first_checkin</field>
@@ -210,8 +209,8 @@
             <field name="scheduled_run_hour">20</field>
             <field name="time_window_minutes">60</field>
             <field
-        name="scheduled_domain"
-      >[('state', '=', 'confirm'), ('checkin_partner_ids.state', 'not in', ['dummy', 'draft']), '|', '|', ('pending_amount', '&lt;=', 0), ('agency_id', '=', False), ('agency_id.bookai_exclude_payment_reminders', '=', True)]</field>
+                name="scheduled_domain"
+            >[('state', '=', 'confirm'), ('checkin_partner_ids.state', 'not in', ['dummy', 'draft']), '|', '|', ('pending_amount', '&lt;=', 0), ('agency_id', '=', False), ('agency_id.bookai_exclude_payment_reminders', '=', True)]</field>
             <field name="channel">bookai_whatsapp</field>
             <field name="send_immediately">True</field>
             <field name="max_sends_per_record">1</field>
@@ -219,16 +218,16 @@
 
         <!-- 11) precheckin_reminder_urgent_v1 -->
         <record
-      id="pms_property_notification_rule_folio_precheckin_reminder_urgent_bookai_whatsapp"
-      model="pms.property.notification.rule"
-    >
+            id="pms_property_notification_rule_folio_precheckin_reminder_urgent_bookai_whatsapp"
+            model="pms.property.notification.rule"
+        >
             <field name="name">Precheck-in Urgent (BookAI WhatsApp)</field>
             <field name="active">False</field>
             <field name="pms_property_ids" eval="[(6, 0, [])]" />
             <field
-        name="template_id"
-        ref="pms_bookai.pms_notification_template_folio_precheckin_reminder_urgent_whatsapp"
-      />
+                name="template_id"
+                ref="pms_bookai.pms_notification_template_folio_precheckin_reminder_urgent_whatsapp"
+            />
             <field name="target_model_id" ref="pms.model_pms_folio" />
             <field name="rule_type">scheduled</field>
             <field name="time_field_name">first_checkin</field>
@@ -238,8 +237,8 @@
             <field name="scheduled_run_hour">20</field>
             <field name="time_window_minutes">60</field>
             <field
-        name="scheduled_domain"
-      >[('state', '=', 'confirm'), ('checkin_partner_ids.state', 'not in', ['dummy', 'draft']), '|', '|', ('pending_amount', '&lt;=', 0), ('agency_id', '=', False), ('agency_id.bookai_exclude_payment_reminders', '=', True)]</field>
+                name="scheduled_domain"
+            >[('state', '=', 'confirm'), ('checkin_partner_ids.state', 'not in', ['dummy', 'draft']), '|', '|', ('pending_amount', '&lt;=', 0), ('agency_id', '=', False), ('agency_id.bookai_exclude_payment_reminders', '=', True)]</field>
             <field name="channel">bookai_whatsapp</field>
             <field name="send_immediately">True</field>
             <field name="max_sends_per_record">1</field>
@@ -247,16 +246,16 @@
 
         <!-- 12) payment_reminder_initial_v1 -->
         <record
-      id="pms_property_notification_rule_folio_payment_reminder_initial_bookai_whatsapp"
-      model="pms.property.notification.rule"
-    >
+            id="pms_property_notification_rule_folio_payment_reminder_initial_bookai_whatsapp"
+            model="pms.property.notification.rule"
+        >
             <field name="name">Payment Initial (BookAI WhatsApp)</field>
             <field name="active">False</field>
             <field name="pms_property_ids" eval="[(6, 0, [])]" />
             <field
-        name="template_id"
-        ref="pms_bookai.pms_notification_template_folio_payment_reminder_initial_whatsapp"
-      />
+                name="template_id"
+                ref="pms_bookai.pms_notification_template_folio_payment_reminder_initial_whatsapp"
+            />
             <field name="target_model_id" ref="pms.model_pms_folio" />
             <field name="rule_type">scheduled</field>
             <field name="time_field_name">first_checkin</field>
@@ -266,8 +265,8 @@
             <field name="scheduled_run_hour">20</field>
             <field name="time_window_minutes">60</field>
             <field
-        name="scheduled_domain"
-      >[('state', '=', 'confirm'), ('checkin_partner_ids.state', 'in', ['precheckin', 'onboard', 'done']), ('pending_amount', '&gt;', 0), '|', ('agency_id', '=', False), ('agency_id.bookai_exclude_payment_reminders', '=', False)]</field>
+                name="scheduled_domain"
+            >[('state', '=', 'confirm'), ('checkin_partner_ids.state', 'in', ['precheckin', 'onboard', 'done']), ('pending_amount', '&gt;', 0), '|', ('agency_id', '=', False), ('agency_id.bookai_exclude_payment_reminders', '=', False)]</field>
             <field name="channel">bookai_whatsapp</field>
             <field name="send_immediately">True</field>
             <field name="max_sends_per_record">1</field>
@@ -275,16 +274,16 @@
 
         <!-- 13) payment_reminder_urgent_v1 -->
         <record
-      id="pms_property_notification_rule_folio_payment_reminder_urgent_bookai_whatsapp"
-      model="pms.property.notification.rule"
-    >
+            id="pms_property_notification_rule_folio_payment_reminder_urgent_bookai_whatsapp"
+            model="pms.property.notification.rule"
+        >
             <field name="name">Payment Urgent (BookAI WhatsApp)</field>
             <field name="active">False</field>
             <field name="pms_property_ids" eval="[(6, 0, [])]" />
             <field
-        name="template_id"
-        ref="pms_bookai.pms_notification_template_folio_payment_reminder_urgent_whatsapp"
-      />
+                name="template_id"
+                ref="pms_bookai.pms_notification_template_folio_payment_reminder_urgent_whatsapp"
+            />
             <field name="target_model_id" ref="pms.model_pms_folio" />
             <field name="rule_type">scheduled</field>
             <field name="time_field_name">first_checkin</field>
@@ -294,12 +293,11 @@
             <field name="scheduled_run_hour">20</field>
             <field name="time_window_minutes">60</field>
             <field
-        name="scheduled_domain"
-      >[('state', '=', 'confirm'), ('checkin_partner_ids.state', 'in', ['precheckin', 'onboard', 'done']), ('pending_amount', '&gt;', 0), '|', ('agency_id', '=', False), ('agency_id.bookai_exclude_payment_reminders', '=', False)]</field>
+                name="scheduled_domain"
+            >[('state', '=', 'confirm'), ('checkin_partner_ids.state', 'in', ['precheckin', 'onboard', 'done']), ('pending_amount', '&gt;', 0), '|', ('agency_id', '=', False), ('agency_id.bookai_exclude_payment_reminders', '=', False)]</field>
             <field name="channel">bookai_whatsapp</field>
             <field name="send_immediately">True</field>
             <field name="max_sends_per_record">1</field>
         </record>
-
     </data>
 </odoo>

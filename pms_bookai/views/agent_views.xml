@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-
     <!-- Tree -->
     <record id="view_bookai_agent_tree" model="ir.ui.view">
         <field name="name">bookai.agent.tree</field>
@@ -74,23 +73,23 @@
                 <sheet>
                     <div class="oe_button_box" name="button_box" />
                     <widget
-            name="web_ribbon"
-            title="Archived"
-            bg_color="bg-danger"
-            attrs="{'invisible': [('active', '=', True)]}"
-          />
+                        name="web_ribbon"
+                        title="Archived"
+                        bg_color="bg-danger"
+                        attrs="{'invisible': [('active', '=', True)]}"
+                    />
                     <widget
-            name="web_ribbon"
-            title="GOD MODE"
-            bg_color="bg-warning"
-            attrs="{'invisible': [('god_mode', '=', False)]}"
-          />
+                        name="web_ribbon"
+                        title="GOD MODE"
+                        bg_color="bg-warning"
+                        attrs="{'invisible': [('god_mode', '=', False)]}"
+                    />
                     <field
-            name="image_128"
-            widget="image"
-            class="oe_avatar"
-            options="{'preview_image': 'image_128'}"
-          />
+                        name="image_128"
+                        widget="image"
+                        class="oe_avatar"
+                        options="{'preview_image': 'image_128'}"
+                    />
                     <div class="oe_title">
                         <h1>
                             <field name="name" placeholder="Agent name..." />
@@ -123,46 +122,46 @@
                         <page string="Knowledge Base" name="kb">
                             <field name="kb_binding_ids">
                                 <tree
-                  ref="pms_bookai.view_bookai_agent_kb_binding_tree"
-                />
+                                    ref="pms_bookai.view_bookai_agent_kb_binding_tree"
+                                />
                             </field>
                         </page>
                         <page string="Access Control" name="access">
                             <group string="Layer 1 — Who can invoke?">
                                 <group>
                                     <field
-                    name="allowed_user_ids"
-                    widget="many2many_tags"
-                  />
+                                        name="allowed_user_ids"
+                                        widget="many2many_tags"
+                                    />
                                     <field
-                    name="allowed_group_ids"
-                    widget="many2many_tags"
-                  />
+                                        name="allowed_group_ids"
+                                        widget="many2many_tags"
+                                    />
                                 </group>
                                 <group>
                                     <field
-                    name="property_scope_ids"
-                    widget="many2many_tags"
-                  />
+                                        name="property_scope_ids"
+                                        widget="many2many_tags"
+                                    />
                                 </group>
                             </group>
                             <group string="Layer 2 — Execution identity">
                                 <group>
                                     <field name="identity_mode" />
                                     <field
-                    name="technical_user_id"
-                    attrs="{'invisible': [('identity_mode', '=', 'caller_identity')], 'required': [('identity_mode', '!=', 'caller_identity')]}"
-                  />
+                                        name="technical_user_id"
+                                        attrs="{'invisible': [('identity_mode', '=', 'caller_identity')], 'required': [('identity_mode', '!=', 'caller_identity')]}"
+                                    />
                                 </group>
                                 <group>
                                     <field name="god_mode" />
                                 </group>
                             </group>
                             <div
-                class="alert alert-warning"
-                role="alert"
-                attrs="{'invisible': [('god_mode', '=', False)]}"
-              >
+                                class="alert alert-warning"
+                                role="alert"
+                                attrs="{'invisible': [('god_mode', '=', False)]}"
+                            >
                                 <strong>Warning:</strong>
                                 This agent has full unrestricted
                                 access to the Odoo database.
@@ -182,15 +181,15 @@
                         <page string="Tools" name="tools">
                             <field name="tool_binding_ids">
                                 <tree
-                  ref="pms_bookai.view_bookai_agent_tool_binding_tree"
-                />
+                                    ref="pms_bookai.view_bookai_agent_tool_binding_tree"
+                                />
                             </field>
                         </page>
                         <page string="Agents" name="agents">
                             <field name="delegation_ids">
                                 <tree
-                  ref="pms_bookai.view_bookai_agent_delegation_tree"
-                />
+                                    ref="pms_bookai.view_bookai_agent_delegation_tree"
+                                />
                             </field>
                         </page>
                     </notebook>
@@ -222,35 +221,35 @@
                 <templates>
                     <t t-name="kanban-box">
                         <div
-              class="oe_kanban_global_click o_kanban_record_has_image_fill d-flex"
-              style="min-height: 140px;"
-            >
+                            class="oe_kanban_global_click o_kanban_record_has_image_fill d-flex"
+                            style="min-height: 140px;"
+                        >
                             <div
-                class="o_kanban_image_fill_left d-none d-md-block"
-                t-attf-style="background-image: url('/web/image/bookai.agent/#{record.id.raw_value}/image_128'); background-size: cover;"
-                role="img"
-              />
+                                class="o_kanban_image_fill_left d-none d-md-block"
+                                t-attf-style="background-image: url('/web/image/bookai.agent/#{record.id.raw_value}/image_128'); background-size: cover;"
+                                role="img"
+                            />
                             <div class="oe_kanban_details d-flex flex-column">
                                 <div class="o_kanban_record_top">
                                     <div class="o_kanban_record_headings">
                                         <strong class="o_kanban_record_title">
                                             <t t-if="record.god_mode.raw_value">
                                                 <span
-                          class="fa fa-bolt text-danger float-end"
-                          title="God Mode"
-                        />
+                                                    class="fa fa-bolt text-danger float-end"
+                                                    title="God Mode"
+                                                />
                                             </t>
                                             <t t-if="record.is_supervisor.raw_value">
                                                 <span
-                          class="fa fa-shield text-primary float-end"
-                          title="Supervisor"
-                        />
+                                                    class="fa fa-shield text-primary float-end"
+                                                    title="Supervisor"
+                                                />
                                             </t>
                                             <field name="name" />
                                         </strong>
                                         <span
-                      class="o_kanban_record_subtitle text-muted"
-                    >
+                                            class="o_kanban_record_subtitle text-muted"
+                                        >
                                             <field name="technical_name" />
                                         </span>
                                     </div>
@@ -259,24 +258,21 @@
                                 <ul class="flex-grow-1">
                                     <li>
                                         <span class="text-muted">
-                                            <i class="fa fa-wrench" /> <field
-                        name="tool_count"
-                      />
+                                            <i class="fa fa-wrench" />
+                                            <field name="tool_count" />
                                             <span class="mx-1">·</span>
-                                            <i class="fa fa-users" /> <field
-                        name="allowed_agent_count"
-                      />
+                                            <i class="fa fa-users" />
+                                            <field name="allowed_agent_count" />
                                             <span class="mx-1">·</span>
-                                            <i class="fa fa-book" /> <field
-                        name="kb_document_count"
-                      />
+                                            <i class="fa fa-book" />
+                                            <field name="kb_document_count" />
                                         </span>
                                     </li>
                                     <li class="o_text_overflow">
                                         <field name="execution_role" />
                                         <t
-                      t-if="record.confirmation_policy.raw_value != 'never'"
-                    >
+                                            t-if="record.confirmation_policy.raw_value != 'never'"
+                                        >
                                             <span class="mx-1">·</span>
                                             <field name="confirmation_policy" />
                                         </t>
@@ -310,5 +306,4 @@
         <field name="view_mode">kanban,tree,form</field>
         <field name="context">{'group_by': 'caller_type'}</field>
     </record>
-
 </odoo>

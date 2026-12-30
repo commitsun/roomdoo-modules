@@ -167,12 +167,15 @@ class TestBookaiNotificationTemplate(TestBookaiCommon):
         _other_prop, other = self._textless_copy()
         ok = MagicMock(status_code=200, raise_for_status=MagicMock())
         ok.json.return_value = {"translations": []}
-        with patch(
-            "odoo.addons.pms_bookai.models.pms_notification_template.requests.post"
-        ) as mock_post, patch(
-            "odoo.addons.pms_bookai.models.pms_notification_template.requests.patch",
-            return_value=ok,
-        ) as mock_patch:
+        with (
+            patch(
+                "odoo.addons.pms_bookai.models.pms_notification_template.requests.post"
+            ) as mock_post,
+            patch(
+                "odoo.addons.pms_bookai.models.pms_notification_template.requests.patch",
+                return_value=ok,
+            ) as mock_patch,
+        ):
             other.action_sync_to_bookai()
         posted = [c.args[0] for c in mock_post.call_args_list if c.args]
         self.assertFalse(
@@ -414,12 +417,16 @@ class TestBookaiNotificationTemplate(TestBookaiCommon):
         mock_resp_ok.json.return_value = {"translations": []}
         mock_resp_ok.raise_for_status = MagicMock()
 
-        with patch(
-            "odoo.addons.pms_bookai.models." "pms_notification_template.requests.post",
-            return_value=mock_resp_409,
-        ), patch(
-            "odoo.addons.pms_bookai.models." "pms_notification_template.requests.patch",
-            return_value=mock_resp_ok,
-        ) as mock_patch:
+        with (
+            patch(
+                "odoo.addons.pms_bookai.models.pms_notification_template.requests.post",
+                return_value=mock_resp_409,
+            ),
+            patch(
+                "odoo.addons.pms_bookai.models."
+                "pms_notification_template.requests.patch",
+                return_value=mock_resp_ok,
+            ) as mock_patch,
+        ):
             self.bookai_template.action_sync_to_bookai()
         self.assertTrue(mock_patch.called)

@@ -136,12 +136,15 @@ class TestBookaiMcpServer(TestBookaiCommon):
             "message": "",
         }
         mock_connect_resp.raise_for_status = MagicMock()
-        with patch(
-            f"{MCP_REQUEST_PATH}.get",
-            return_value=mock_status_resp,
-        ), patch(
-            f"{MCP_REQUEST_PATH}.post",
-            return_value=mock_connect_resp,
+        with (
+            patch(
+                f"{MCP_REQUEST_PATH}.get",
+                return_value=mock_status_resp,
+            ),
+            patch(
+                f"{MCP_REQUEST_PATH}.post",
+                return_value=mock_connect_resp,
+            ),
         ):
             self.env["bookai.mcp.server"].action_health_check_all()
         self.server_stdio.invalidate_recordset()

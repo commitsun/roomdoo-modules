@@ -48,7 +48,7 @@ class PmsProperty(models.Model):
 
     external_code = fields.Char(
         string="External Hotel Code",
-        help="External hotel code for BookAI integration " "(e.g., 'EXT_TEST').",
+        help="External hotel code for BookAI integration (e.g., 'EXT_TEST').",
     )
     bookai_online_selling = fields.Boolean(
         string="BooKAI Online Selling",
@@ -75,12 +75,12 @@ class PmsProperty(models.Model):
     bookai_escalation_timeout = fields.Integer(
         string="Escalation Timeout (min)",
         default=30,
-        help="Minutes before notifying contacts. " "0 = disabled.",
+        help="Minutes before notifying contacts. 0 = disabled.",
     )
     bookai_escalation_template_id = fields.Many2one(
         "pms.notification.template",
         string="Escalation Template",
-        help="WhatsApp notification template for " "escalation alerts.",
+        help="WhatsApp notification template for escalation alerts.",
     )
 
     # App URL (per property override)

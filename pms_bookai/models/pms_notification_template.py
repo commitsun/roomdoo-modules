@@ -45,7 +45,7 @@ class PmsNotificationTemplate(models.Model):
         ],
         string="WhatsApp Category",
         default="UTILITY",
-        help="Meta template category. Cannot be changed after " "first sync.",
+        help="Meta template category. Cannot be changed after first sync.",
     )
     bookai_translation_ids = fields.One2many(
         "bookai.whatsapp.translation",

@@ -176,12 +176,16 @@ class TestBookaiFolioPush(TestBookaiCommon):
                 "bookai_origin_folio_id": folio.id,
             }
         )
-        with patch(
-            f"{LOG_CLASS_PATH}._bookai_check_property_mode",
-            return_value=(True, False, False),
-        ), patch(f"{LOG_CLASS_PATH}._bookai_prepare_payload_fields"), patch(
-            f"{LOG_CLASS_PATH}._send_bookai_request",
-            return_value={"message_id": "msg-1", "status": "sent"},
+        with (
+            patch(
+                f"{LOG_CLASS_PATH}._bookai_check_property_mode",
+                return_value=(True, False, False),
+            ),
+            patch(f"{LOG_CLASS_PATH}._bookai_prepare_payload_fields"),
+            patch(
+                f"{LOG_CLASS_PATH}._send_bookai_request",
+                return_value={"message_id": "msg-1", "status": "sent"},
+            ),
         ):
             log.action_send_bookai_whatsapp()
 

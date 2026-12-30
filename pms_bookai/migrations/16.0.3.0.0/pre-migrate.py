@@ -23,10 +23,9 @@ def migrate(cr, version):
         return
 
     _logger.info(
-        "Pre-migrate: renaming bookai_agent_tool → "
-        "bookai_agent_tool_old for migration."
+        "Pre-migrate: renaming bookai_agent_tool → bookai_agent_tool_old for migration."
     )
-    cr.execute("ALTER TABLE bookai_agent_tool " "RENAME TO bookai_agent_tool_old")
+    cr.execute("ALTER TABLE bookai_agent_tool RENAME TO bookai_agent_tool_old")
 
     # Clean up ORM references to the old model
     cr.execute(
@@ -53,5 +52,5 @@ def migrate(cr, version):
         "  WHERE model = 'bookai.agent.tool'"
         ")"
     )
-    cr.execute("DELETE FROM ir_model " "WHERE model = 'bookai.agent.tool'")
+    cr.execute("DELETE FROM ir_model WHERE model = 'bookai.agent.tool'")
     _logger.info("Pre-migrate complete.")

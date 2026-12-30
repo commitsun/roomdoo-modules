@@ -1,6 +1,8 @@
 # generated from manifests external_dependencies
+phonenumbers
 pyinstrument
 pyjwt
 pyquerystring
 requests
 thefuzz
+whatsapp_formatter

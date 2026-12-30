@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo noupdate="1">
-
     <!-- BookAI: base endpoint (default) -->
     <record id="pms_bookai_icp_api_endpoint" model="ir.config_parameter">
         <field name="key">pms_bookai.api_endpoint</field>
@@ -25,5 +24,4 @@
         <field name="channel_type">direct</field>
         <field name="is_on_line" eval="True" />
     </record>
-
 </odoo>

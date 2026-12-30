@@ -18,7 +18,7 @@ def migrate(cr, version):
         return
 
     _logger.info(
-        "Post-migrate: populating bookai_tool + bindings " "from bookai_agent_tool_old."
+        "Post-migrate: populating bookai_tool + bindings from bookai_agent_tool_old."
     )
 
     # Create global tool entries only if not already created

@@ -29,9 +29,7 @@ class BookaiAgentUsage(models.Model):
     cost_usd = fields.Float(
         string="Cost (USD)",
         digits=(10, 6),
-        help=(
-            "Estimated cost in USD calculated by BookAI " "using litellm pricing data."
-        ),
+        help=("Estimated cost in USD calculated by BookAI using litellm pricing data."),
     )
     call_count = fields.Integer(
         string="Call Count",

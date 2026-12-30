@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-
     <!-- Tree -->
     <record id="view_bookai_audit_log_tree" model="ir.ui.view">
         <field name="name">bookai.agent.audit.log.tree</field>
@@ -48,9 +47,9 @@
                         <field name="args_summary" nolabel="1" colspan="2" />
                     </group>
                     <group
-            string="Error"
-            attrs="{'invisible': [('status', '!=', 'error')]}"
-          >
+                        string="Error"
+                        attrs="{'invisible': [('status', '!=', 'error')]}"
+                    >
                         <field name="error_message" nolabel="1" colspan="2" />
                     </group>
                 </sheet>
@@ -68,37 +67,37 @@
                 <field name="model_name" />
                 <field name="conversation_id" />
                 <filter
-          name="filter_writes"
-          string="Writes"
-          domain="[('operation', 'in', ['create','write','unlink'])]"
-        />
+                    name="filter_writes"
+                    string="Writes"
+                    domain="[('operation', 'in', ['create','write','unlink'])]"
+                />
                 <filter
-          name="filter_errors"
-          string="Errors"
-          domain="[('status', '=', 'error')]"
-        />
+                    name="filter_errors"
+                    string="Errors"
+                    domain="[('status', '=', 'error')]"
+                />
                 <separator />
                 <group expand="0" string="Group By">
                     <filter
-            name="group_agent"
-            string="Agent"
-            context="{'group_by': 'agent_id'}"
-          />
+                        name="group_agent"
+                        string="Agent"
+                        context="{'group_by': 'agent_id'}"
+                    />
                     <filter
-            name="group_operation"
-            string="Operation"
-            context="{'group_by': 'operation'}"
-          />
+                        name="group_operation"
+                        string="Operation"
+                        context="{'group_by': 'operation'}"
+                    />
                     <filter
-            name="group_model"
-            string="Model"
-            context="{'group_by': 'model_name'}"
-          />
+                        name="group_model"
+                        string="Model"
+                        context="{'group_by': 'model_name'}"
+                    />
                     <filter
-            name="group_status"
-            string="Status"
-            context="{'group_by': 'status'}"
-          />
+                        name="group_status"
+                        string="Status"
+                        context="{'group_by': 'status'}"
+                    />
                 </group>
             </search>
         </field>
@@ -111,5 +110,4 @@
         <field name="view_mode">tree,form</field>
         <field name="search_view_id" ref="view_bookai_audit_log_search" />
     </record>
-
 </odoo>

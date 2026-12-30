@@ -119,7 +119,7 @@ class BookaiRegisterWizard(models.TransientModel):
             failed = [s for s in steps if s.get("status") != "ok"]
             if failed:
                 details = "\n".join(
-                    f"- {s['step']}: " f"{s.get('detail', 'failed')}" for s in failed
+                    f"- {s['step']}: {s.get('detail', 'failed')}" for s in failed
                 )
                 msg += _("\n\nSome steps failed:\n%s") % details
 

@@ -7,7 +7,7 @@ from odoo.tests import tagged
 
 from .common import TestBookaiCommon
 
-REQUESTS_POST = "odoo.addons.pms_bookai.wizards." "bookai_register_wizard.requests.post"
+REQUESTS_POST = "odoo.addons.pms_bookai.wizards.bookai_register_wizard.requests.post"
 
 
 @tagged("post_install", "-at_install")
