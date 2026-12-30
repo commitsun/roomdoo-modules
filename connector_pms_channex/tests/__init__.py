@@ -21,3 +21,4 @@ from . import test_sync_all
 from . import test_webhook
 from . import test_ari_derived_room_types
 from . import test_ari_derived_room_types_pricelists
+from . import test_ari_derived_room_types_base

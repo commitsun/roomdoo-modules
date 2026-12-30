@@ -53,7 +53,11 @@ class ChannelChannexProductTemplateListener(Component):
                 []
             )._channex_schedule_rate_plans()
             return
-        for room_type in self.env["pms.room.type"].search(
+        room_types = self.env["pms.room.type"].search(
             [("product_id.product_tmpl_id", "=", record.id)]
-        ):
-            room_type._channex_stage_restrictions()
+        )
+        # The room types priced from these ones, at any level, move with them
+        # on the nights no item prices them: published again too (only what
+        # differs goes).
+        room_types |= room_types._channex_price_derivation_descendants()
+        room_types._channex_stage_restrictions()

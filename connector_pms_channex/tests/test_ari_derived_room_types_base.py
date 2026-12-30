@@ -1,0 +1,48 @@
+# Copyright 2026 Roomdoo
+# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+"""What moves the price of a base room type with no item of its own, and with
+it the prices of the room types priced from it: the list price of its
+product."""
+
+from odoo.tests import tagged
+
+from .test_ari_derived_room_types_pricelists import ChannexDerivedRoomTypesCase
+
+
+@tagged("post_install", "-at_install")
+class TestChannexDerivedRoomTypesFollowTheBase(ChannexDerivedRoomTypesCase):
+    def setUp(self):
+        super().setUp()
+        self._sell()
+
+    def _list_price_of_the_double(self, price):
+        self.room_type.product_id.product_tmpl_id.list_price = price
+        self._publish()
+
+    def _double_without_item(self):
+        """The Double priced by the list price of its product, at 100."""
+        self._list_price_of_the_double(100)
+        self.room_item.unlink()
+        self._publish()
+        self.assertEqual(
+            self._price(self.room_type, self.pricelist, self.night), "100.00"
+        )
+        self.assertEqual(self._price(self.studio, self.pricelist, self.night), "78.00")
+
+    def _assert_double_at_150(self, nights):
+        for night in nights:
+            # 150 - 22 % = 117; 117 - 15 % = 99.45.
+            self.assertEqual(self._price(self.studio, self.pricelist, night), "117.00")
+            self.assertEqual(self._price(self.single, self.pricelist, night), "99.00")
+
+    def test_a_new_list_price_of_the_base_reaches_the_derived_room_types(self):
+        self._double_without_item()
+
+        self._list_price_of_the_double(150)
+
+        nights = (self.first, self.night, self.last)
+        for night in nights:
+            self.assertEqual(
+                self._price(self.room_type, self.pricelist, night), "150.00"
+            )
+        self._assert_double_at_150(nights)
