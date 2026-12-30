@@ -2,7 +2,8 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 """What moves the price of a base room type with no item of its own, and with
 it the prices of the room types priced from it: the list price of its
-product."""
+product. An archived base moves them all the same: pms prices them from it,
+archived or not."""
 
 from odoo.tests import tagged
 
@@ -46,3 +47,25 @@ class TestChannexDerivedRoomTypesFollowTheBase(ChannexDerivedRoomTypesCase):
                 self._price(self.room_type, self.pricelist, night), "150.00"
             )
         self._assert_double_at_150(nights)
+
+    def test_a_new_price_of_an_archived_base_reaches_the_derived_room_types(self):
+        self.room_type.active = False
+        self._publish()
+
+        self._new_price_of_the_double(150)
+
+        self._assert_double_at_150([self.night])
+        self.assertEqual(
+            self._price(self.studio, self.pricelist, self._days(1)), "78.00"
+        )
+
+    def test_a_new_list_price_of_an_archived_base_reaches_the_derived_room_types(
+        self,
+    ):
+        self._double_without_item()
+        self.room_type.active = False
+        self._publish()
+
+        self._list_price_of_the_double(150)
+
+        self._assert_double_at_150((self.first, self.night, self.last))

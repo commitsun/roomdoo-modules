@@ -76,10 +76,17 @@ class ProductPricelistItem(models.Model):
                 if template.is_board_service:
                     board_service = template
                 else:
-                    room_types = self.env["pms.room.type"].search(
-                        [("product_id", "=", item.product_id.id)]
-                        if item.applied_on == "0_product_variant"
-                        else [("product_id.product_tmpl_id", "=", template.id)]
+                    # Archived ones too: pms goes on pricing from an archived
+                    # room type the ones derived from it.
+                    room_types = (
+                        self.env["pms.room.type"]
+                        .with_context(active_test=False)
+                        .search(
+                            [("product_id", "=", item.product_id.id)]
+                            if item.applied_on == "0_product_variant"
+                            else [("product_id.product_tmpl_id", "=", template.id)]
+                        )
+                        .with_env(self.env)
                     )
                     if not room_types:
                         # Neither a room nor a board service.

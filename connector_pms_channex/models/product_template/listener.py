@@ -53,8 +53,13 @@ class ChannelChannexProductTemplateListener(Component):
                 []
             )._channex_schedule_rate_plans()
             return
-        room_types = self.env["pms.room.type"].search(
-            [("product_id.product_tmpl_id", "=", record.id)]
+        # Archived ones too: pms goes on pricing from an archived room type the
+        # ones derived from it.
+        room_types = (
+            self.env["pms.room.type"]
+            .with_context(active_test=False)
+            .search([("product_id.product_tmpl_id", "=", record.id)])
+            .with_env(self.env)
         )
         # The room types priced from these ones, at any level, move with them
         # on the nights no item prices them: published again too (only what
