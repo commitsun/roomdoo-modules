@@ -1093,13 +1093,10 @@ class TestAvailability(BookingEngineCase):
         endpoint = self.env.ref(
             "pms_fastapi_booking_engine.fastapi_endpoint_booking_engine"
         )
-        self.default_fastapi_router = None
 
-        with self._create_test_client(app=endpoint._get_app()) as client:
-            response = client.get("/openapi.json")
+        # Not published, but still built for the developers of the front
+        schema = endpoint._get_app().openapi()
 
-        self.assertEqual(response.status_code, 200, response.text)
-        schema = response.json()
         self.assertIn("/properties/{propertyId}/availability", schema["paths"])
         self.assertIn("AvailabilityResponse", schema["components"]["schemas"])
         self.assertIn("Problem", schema["components"]["schemas"])
@@ -1113,6 +1110,12 @@ class TestAvailability(BookingEngineCase):
         )
         problem = schema["components"]["schemas"]["Problem"]
         self.assertNotEqual(problem.get("additionalProperties"), False)
+        # Too many bookings without payment, and when to try again
+        too_many = schema["paths"]["/properties/{propertyId}/bookings"]["post"][
+            "responses"
+        ]["429"]
+        self.assertEqual(list(too_many["content"]), ["application/problem+json"])
+        self.assertIn("Retry-After", too_many["headers"])
 
     def test_nothing_available_is_not_an_error(self):
         for room in self.env["pms.room"].search(
