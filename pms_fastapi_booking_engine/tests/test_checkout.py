@@ -578,6 +578,67 @@ class TestCheckout(BookingEngineCase):
             )
         )
 
+    def test_create_takes_one_email_address(self):
+        # The confirmation goes where the holder says: one address, never a
+        # list the property would mail all at once
+        self.pms_property.property_confirmed_template = self.env[
+            "mail.template"
+        ].create(
+            {
+                "name": "Booking confirmed",
+                "model_id": self.env.ref("pms.model_pms_folio").id,
+                "subject": "Your booking",
+                "body_html": "<p>Booked</p>",
+            }
+        )
+        for number, email in enumerate(
+            (
+                "lucia@example.com, eva@example.org",
+                "lucia@example.com;eva@example.org",
+                "lucia@example.com eva@example.org",
+                "Lucía <eva@example.org>",
+                "eva@example",
+                "not-an-email",
+            )
+        ):
+            response = self._book_unpaid(f"key-{number}", email=email, days=number)
+            self.assertEqual(response.status_code, 422, f"{email}: {response.text}")
+            self.assertEqual(response.json()["detail"][0]["loc"][-1], "email")
+        self.assertFalse(self.env["pms.booking.engine.booking"].search([]))
+        self.assertFalse(
+            self.env["mail.mail"].search([("email_to", "ilike", "eva@example.org")])
+        )
+
+        response = self._book_unpaid("key-9", email="  Lucia@Example.com ")
+
+        self.assertEqual(response.status_code, 201, response.text)
+        self.assertEqual(self._booking(response).holder_email, "Lucia@Example.com")
+        self.assertTrue(
+            self.env["mail.mail"].search([("email_to", "ilike", "lucia@example.com")])
+        )
+
+    def test_create_refuses_texts_too_long(self):
+        rooms = [(self._flexible_double(), 1)]
+        for number, (field_name, value) in enumerate(
+            (
+                ("firstName", "L" * 101),
+                ("lastName", "P" * 10000),
+                ("phone", "6" * 33),
+                ("email", f"{'l' * 250}@example.com"),
+                ("country", "ESP"),
+            )
+        ):
+            body = self._booking_request(rooms, 206.0, 0.0)
+            body["holder"][field_name] = value
+            response = self._create(body, key=f"key-{number}")
+            self.assertEqual(
+                response.status_code, 422, f"{field_name}: {response.text}"
+            )
+        body = self._booking_request(rooms, 206.0, 0.0, requests="R" * 1001)
+        response = self._create(body, key="key-requests")
+        self.assertEqual(response.status_code, 422, response.text)
+        self.assertFalse(self.env["pms.booking.engine.booking"].search([]))
+
     # Unpaid bookings
 
     def _book_unpaid(self, key, email="lucia@example.com", days=0, **kwargs):
