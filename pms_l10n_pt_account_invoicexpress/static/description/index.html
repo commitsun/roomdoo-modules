@@ -373,6 +373,12 @@ ul.auto-toc {
 <p>Bridge between the PMS and <tt class="docutils literal">l10n_pt_account_invoicexpress</tt>: PMS invoices of a
 Portuguese company are certified by InvoiceXpress without the surprises of the
 plain connector.</p>
+<p><strong>Invoice or invoice-receipt, decided after the folio is reconciled.</strong> The
+document is created once <tt class="docutils literal">pms_autoreconcile_folio_payments</tt> has matched the
+folio payments with the invoice. If the invoice is paid by then, journals with
+<strong>Invoice-receipt if paid</strong> issue an invoice-receipt (FR); otherwise an invoice
+(FT). Simplified invoice journals issue simplified invoices (FS) and refunds are
+credit notes (NC) tied to their invoice.</p>
 <p><strong>Net unit prices.</strong> InvoiceXpress adds the tax of each item on top of its unit
 price, so prices that include VAT are sent without it, with four decimals. If
 the total InvoiceXpress would compute differs from the invoice total, even by a
@@ -417,9 +423,12 @@ the last thing to set: until both are filled in nothing is sent to
 InvoiceXpress, and emptying the key turns it off again.</li>
 <li>In each sales journal, set the <strong>InvoiceXpress document type</strong>: <em>Invoice</em>
 for normal invoices, <em>Simplified Invoice</em> for simplified ones and <em>No
-InvoiceXpress document</em> for journals that must not be certified.</li>
+InvoiceXpress document</em> for journals that must not be certified. On invoice
+journals, tick <strong>Invoice-receipt if paid</strong> to issue invoice-receipts for
+invoices already paid at validation; leave it unticked to issue invoices for
+everything.</li>
 <li>In InvoiceXpress, have a default series for each document type (invoice,
-simplified invoice and credit note).</li>
+invoice-receipt, simplified invoice and credit note).</li>
 <li>In the same section, leave the <strong>InvoiceXpress Invoice Email Template</strong>
 empty unless InvoiceXpress must email the documents to the customers.</li>
 </ol>
@@ -430,9 +439,9 @@ default).</p>
 <div class="section" id="usage">
 <h1><a class="toc-backref" href="#toc-entry-2">Usage</a></h1>
 <p>Invoices are validated as usual, from the folio or from the invoice. The
-InvoiceXpress number replaces the Odoo number (<tt class="docutils literal">FT</tt>, <tt class="docutils literal">FS</tt> or <tt class="docutils literal">NC</tt>
-followed by the number of the series) and the link to the document is in the
-<strong>InvoiceXpress</strong> tab.</p>
+InvoiceXpress number replaces the Odoo number (<tt class="docutils literal">FT</tt>, <tt class="docutils literal">FR</tt>, <tt class="docutils literal">FS</tt> or
+<tt class="docutils literal">NC</tt> followed by the number of the series) and the link to the document is
+in the <strong>InvoiceXpress</strong> tab.</p>
 <p>When the validation fails, the invoice stays in draft and the message says what
 to do.</p>
 </div>

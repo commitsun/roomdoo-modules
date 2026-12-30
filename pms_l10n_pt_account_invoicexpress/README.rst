@@ -26,6 +26,13 @@ Bridge between the PMS and ``l10n_pt_account_invoicexpress``: PMS invoices of a
 Portuguese company are certified by InvoiceXpress without the surprises of the
 plain connector.
 
+**Invoice or invoice-receipt, decided after the folio is reconciled.** The
+document is created once ``pms_autoreconcile_folio_payments`` has matched the
+folio payments with the invoice. If the invoice is paid by then, journals with
+**Invoice-receipt if paid** issue an invoice-receipt (FR); otherwise an invoice
+(FT). Simplified invoice journals issue simplified invoices (FS) and refunds are
+credit notes (NC) tied to their invoice.
+
 **Net unit prices.** InvoiceXpress adds the tax of each item on top of its unit
 price, so prices that include VAT are sent without it, with four decimals. If
 the total InvoiceXpress would compute differs from the invoice total, even by a
@@ -63,9 +70,12 @@ Configuration
    InvoiceXpress, and emptying the key turns it off again.
 #. In each sales journal, set the **InvoiceXpress document type**: *Invoice*
    for normal invoices, *Simplified Invoice* for simplified ones and *No
-   InvoiceXpress document* for journals that must not be certified.
+   InvoiceXpress document* for journals that must not be certified. On invoice
+   journals, tick **Invoice-receipt if paid** to issue invoice-receipts for
+   invoices already paid at validation; leave it unticked to issue invoices for
+   everything.
 #. In InvoiceXpress, have a default series for each document type (invoice,
-   simplified invoice and credit note).
+   invoice-receipt, simplified invoice and credit note).
 #. In the same section, leave the **InvoiceXpress Invoice Email Template**
    empty unless InvoiceXpress must email the documents to the customers.
 
@@ -77,9 +87,9 @@ Usage
 =====
 
 Invoices are validated as usual, from the folio or from the invoice. The
-InvoiceXpress number replaces the Odoo number (``FT``, ``FS`` or ``NC``
-followed by the number of the series) and the link to the document is in the
-**InvoiceXpress** tab.
+InvoiceXpress number replaces the Odoo number (``FT``, ``FR``, ``FS`` or
+``NC`` followed by the number of the series) and the link to the document is
+in the **InvoiceXpress** tab.
 
 When the validation fails, the invoice stays in draft and the message says what
 to do.

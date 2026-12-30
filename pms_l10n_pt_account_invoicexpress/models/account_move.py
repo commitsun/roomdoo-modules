@@ -7,7 +7,8 @@ from odoo.tools import float_repr, float_round
 _logger = logging.getLogger(__name__)
 
 # While set, l10n_pt_account_invoicexpress does not create the document inside
-# _post: the bridge creates it afterwards (see AccountMove._post).
+# _post: the bridge creates it afterwards, once the folio payments have been
+# reconciled (see AccountMove._post).
 DEFER_CTX = "pms_ix_defer_document"
 # Decimals of the unit price sent to InvoiceXpress (its answers carry 4).
 UNIT_PRICE_DIGITS_PARAM = "pms_l10n_pt_account_invoicexpress.unit_price_digits"
@@ -22,11 +23,12 @@ class AccountMove(models.Model):
     # -------------------------------------------------------------------------
 
     def _post(self, soft=True):
-        """Certify the invoices once they are posted.
+        """Certify the invoices once the folio payments are reconciled.
 
-        This module sits above l10n_pt_account_invoicexpress in the
-        inheritance chain: the document is created here instead of inside the
-        original _post, with the checks below. The checks that do not need
+        This module sits above both l10n_pt_account_invoicexpress and
+        pms_autoreconcile_folio_payments in the inheritance chain: the
+        document is created here, after both of them, so that the paid state
+        is known (invoice-receipt or invoice). The checks that do not need
         InvoiceXpress run before anything is posted or sent.
         """
         to_certify = self.filtered(lambda move: move._pms_ix_must_certify())
@@ -52,9 +54,23 @@ class AccountMove(models.Model):
 
     def _pms_ix_certify(self):
         self.ensure_one()
+        self._pms_ix_apply_receipt_rule()
         self._check_invoicexpress_doctype_config()
         self._pms_ix_create_document()
         self._pms_ix_send_email()
+
+    def _pms_ix_apply_receipt_rule(self):
+        """Invoice-receipt (FR) when the invoice is already paid, else invoice."""
+        self.ensure_one()
+        journal = self.journal_id
+        if (
+            self.move_type != "out_invoice"
+            or journal.invoicexpress_doc_type != "invoice"
+            or not journal.invoicexpress_receipt_if_paid
+        ):
+            return
+        paid = self.payment_state in ("paid", "in_payment")
+        self.invoicexpress_doc_type = "invoice_receipt" if paid else "invoice"
 
     # -------------------------------------------------------------------------
     # Checks made before calling InvoiceXpress

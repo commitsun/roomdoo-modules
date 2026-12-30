@@ -294,6 +294,7 @@ class InvoicexpressBridgeCase(common.TransactionCase):
                 "default_account_id": cls.income_account.id,
                 "refund_sequence": True,
                 "invoicexpress_doc_type": "invoice",
+                "invoicexpress_receipt_if_paid": True,
             }
         )
         cls.journal_fs = Journal.create(

@@ -4,9 +4,12 @@
    InvoiceXpress, and emptying the key turns it off again.
 #. In each sales journal, set the **InvoiceXpress document type**: *Invoice*
    for normal invoices, *Simplified Invoice* for simplified ones and *No
-   InvoiceXpress document* for journals that must not be certified.
+   InvoiceXpress document* for journals that must not be certified. On invoice
+   journals, tick **Invoice-receipt if paid** to issue invoice-receipts for
+   invoices already paid at validation; leave it unticked to issue invoices for
+   everything.
 #. In InvoiceXpress, have a default series for each document type (invoice,
-   simplified invoice and credit note).
+   invoice-receipt, simplified invoice and credit note).
 #. In the same section, leave the **InvoiceXpress Invoice Email Template**
    empty unless InvoiceXpress must email the documents to the customers.
 

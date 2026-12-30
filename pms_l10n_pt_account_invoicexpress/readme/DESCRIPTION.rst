@@ -2,6 +2,13 @@ Bridge between the PMS and ``l10n_pt_account_invoicexpress``: PMS invoices of a
 Portuguese company are certified by InvoiceXpress without the surprises of the
 plain connector.
 
+**Invoice or invoice-receipt, decided after the folio is reconciled.** The
+document is created once ``pms_autoreconcile_folio_payments`` has matched the
+folio payments with the invoice. If the invoice is paid by then, journals with
+**Invoice-receipt if paid** issue an invoice-receipt (FR); otherwise an invoice
+(FT). Simplified invoice journals issue simplified invoices (FS) and refunds are
+credit notes (NC) tied to their invoice.
+
 **Net unit prices.** InvoiceXpress adds the tax of each item on top of its unit
 price, so prices that include VAT are sent without it, with four decimals. If
 the total InvoiceXpress would compute differs from the invoice total, even by a
