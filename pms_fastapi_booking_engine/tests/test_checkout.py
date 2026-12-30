@@ -457,6 +457,40 @@ class TestCheckout(BookingEngineCase):
         self.assertEqual(self.env["pms.folio"].search_count([]), folios)
         self.assertFalse(self.env["pms.booking.engine.booking"].search([]))
 
+    def test_create_refused_when_the_folio_bills_another_price(self):
+        # The PMS prices the stay otherwise than the engine did: nothing is
+        # booked at a price the guest was not shown
+        helper_class = type(self.env["pms_booking_engine.checkout_router.helper"])
+        create_folio = helper_class._create_folio
+
+        def priced_otherwise(helper, quote, request):
+            folio = create_folio(helper, quote, request)
+            folio.reservation_ids.reservation_line_ids[:1].price += 10
+            return folio
+
+        counts = {
+            model: self.env[model].search_count([])
+            for model in ("pms.folio", "pms.reservation", "payment.transaction")
+        }
+        with patch.object(helper_class, "_create_folio", priced_otherwise):
+            with self.assertLogs(
+                "odoo.addons.pms_fastapi_booking_engine.routers.checkout",
+                level="WARNING",
+            ):
+                response = self._create(
+                    self._booking_request(
+                        [(self._non_refundable_double(), 1)], 186.0, 186.0
+                    )
+                )
+
+        self.assertEqual(response.status_code, 409, response.text)
+        self.assertEqual(response.json()["type"], "/errors/price-changed")
+        # A new preview would show the same price: the guest searches again
+        self.assertNotIn("preview", response.json())
+        for model, count in counts.items():
+            self.assertEqual(self.env[model].search_count([]), count, model)
+        self.assertFalse(self.env["pms.booking.engine.booking"].search([]))
+
     def test_concurrency_error_is_not_taken_for_a_mail_error(self):
         booking = self._booking(
             self._create(

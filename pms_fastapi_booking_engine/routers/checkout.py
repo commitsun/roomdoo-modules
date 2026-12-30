@@ -181,6 +181,10 @@ def _get_client_ip(request):
     return request.client.host if request.client else None
 
 
+class FolioPriceMismatch(Exception):
+    """The folio would not bill what the guest was shown."""
+
+
 @dataclass(eq=False)
 class BookedUnit:
     """A unit of the selection, with the guests it lodges and its prices."""
@@ -601,6 +605,9 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
             with self.env.cr.savepoint():
                 folio = self._create_folio(quote, request)
                 self.env.flush_all()
+                # Nothing is booked at a price the guest was not shown
+                if not self._folio_bills_the_quote(folio, quote):
+                    raise FolioPriceMismatch()
         except psycopg2.IntegrityError:
             _logger.info(
                 "Booking engine: booking of %s at %s lost to a concurrent one",
@@ -609,6 +616,14 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
             )
             return self._offer_unavailable_problem(
                 list(dict.fromkeys(unit.offer.id for unit in quote.units))
+            )
+        except FolioPriceMismatch:
+            # Without the preview: a new one would show the same price
+            return self._problem(
+                409,
+                "price-changed",
+                _("Price changed"),
+                _("The booking cannot be made at the price shown: search again."),
             )
         due_now = preview.payment.dueNow
         hold_minutes = pms_property.booking_engine_hold_minutes or 15
@@ -742,20 +757,23 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
             if request.arrivalTime:
                 vals["arrival_hour"] = request.arrivalTime
             Reservation.create(vals)
-        self._check_folio_amount(folio, quote)
         return folio
 
-    def _check_folio_amount(self, folio, quote):
-        """Warn when the folio does not bill what the guest was shown. Before
+    def _folio_bills_the_quote(self, folio, quote):
+        """Whether the folio bills what the guest was shown. Before
         confirmation it has no tourist tax."""
         expected = quote.currency.round(sum(unit.room_amount for unit in quote.units))
         if quote.currency.compare_amounts(folio.amount_total, expected):
             _logger.warning(
-                "Booking engine: folio %s bills %s but the guest was shown %s",
-                folio.name,
+                "Booking engine: the folio of %s at property %s would bill %s "
+                "but the guest was shown %s",
+                [unit.offer.id for unit in quote.units],
+                folio.pms_property_id.id,
                 folio.amount_total,
                 expected,
             )
+            return False
+        return True
 
     def _get_odoo_lang(self, language):
         """Installed language of a BCP 47 tag: the same one, or the first one
