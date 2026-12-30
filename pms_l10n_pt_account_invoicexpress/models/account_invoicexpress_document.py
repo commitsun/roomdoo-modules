@@ -536,13 +536,17 @@ class AccountInvoicexpressDocument(models.Model):
     # -------------------------------------------------------------------------
 
     def _ix_alert_users(self):
-        """Accounting managers of the company, or its administrators."""
+        """Accounting managers of the company, or its administrators: users
+        who can open the document."""
         self.ensure_one()
         for xmlid in ("account.group_account_manager", "base.group_system"):
             users = self.env.ref(xmlid).users.filtered(
                 lambda user: not user.share
                 and user.id != SUPERUSER_ID
                 and self.company_id in user.company_ids
+                and self.with_user(user).check_access_rights(
+                    "read", raise_exception=False
+                )
             )
             if users:
                 return users

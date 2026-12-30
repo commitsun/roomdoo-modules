@@ -2,7 +2,7 @@ from datetime import timedelta
 
 import requests
 
-from odoo import SUPERUSER_ID, api, fields
+from odoo import SUPERUSER_ID, Command, api, fields
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
@@ -140,3 +140,31 @@ class TestInvoicexpressOrphans(InvoicexpressBridgeCase):
         retry.action_post()
         self._run_alert_cron()
         self.assertFalse(self._activities())
+
+    def test_administrators_told_without_accounting_managers(self):
+        """Without accounting managers in the company, its administrators
+        get the alert, and they can open the document it is about."""
+        self._certify_then_fail()
+        (row,) = self._registry_rows()
+        self._age_registry(20)
+        with self.env.registry.cursor() as cr:
+            env = api.Environment(cr, SUPERUSER_ID, {})
+            admin = env.ref("base.user_admin")
+            env.ref("account.group_account_manager").users = [Command.clear()]
+            self.assertTrue(admin.has_group("base.group_system"))
+            self.assertFalse(admin.has_group("account.group_account_manager"))
+            env["account.invoicexpress.document"]._cron_alert_unlinked()
+            env.cr.execute(
+                """
+                SELECT user_id FROM mail_activity
+                 WHERE res_model = 'account.invoicexpress.document' AND res_id = %s
+                """,
+                (row["id"],),
+            )
+            users = [user_id for (user_id,) in env.cr.fetchall()]
+            Registry = env["account.invoicexpress.document"].with_user(admin)
+            state = Registry.browse(row["id"]).read(["state"])[0]["state"]
+            # Nothing of this test stays in the database.
+            cr.rollback()
+        self.assertIn(admin.id, users)
+        self.assertEqual(state, "finalized")
