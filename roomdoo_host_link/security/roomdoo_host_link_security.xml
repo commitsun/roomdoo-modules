@@ -4,6 +4,5 @@
          switch feature flags on behalf of host. -->
     <record id="group_host_link" model="res.groups">
         <field name="name">Roomdoo host link</field>
-        <field name="category_id" ref="base.module_category_hidden" />
     </record>
 </odoo>

@@ -5,7 +5,7 @@ from unittest import mock
 
 import requests
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
@@ -73,6 +73,15 @@ class TestHostLink(TransactionCase):
         self.assertEqual(events[0]["kind"], "users")
         self.assertEqual(events[0]["data"][0]["login"], "front-desk")
 
+    def test_a_change_of_groups_is_announced(self):
+        clerk = new_test_user(self.env, login="clerk", groups="base.group_user")
+        manager = self.env.ref("pms.group_pms_manager")
+        with trap_jobs() as trap:
+            clerk.write({"group_ids": [Command.link(manager.id)]})
+        events = self._events(trap)
+        self.assertEqual([e["kind"] for e in events], ["users"])
+        self.assertEqual(events[0]["data"][0]["login"], "clerk")
+
     def test_flags_are_sent_whole(self):
         with trap_jobs() as trap:
             self.env["feature.flag"].create({"name": "SOME_FLAG"})
@@ -116,8 +125,9 @@ class TestHostLink(TransactionCase):
         technical = self.link._ensure_technical_user()
         someone = new_test_user(self.env, login="someone", groups="base.group_user")
         logs = self.env["res.users.log"].sudo()
-        theirs = logs.with_user(someone).create({})
-        ours = logs.with_user(technical).create({})
+        # As the login writes them: in the user's environment, with sudo
+        theirs = logs.with_user(someone).sudo().create({})
+        ours = logs.with_user(technical).sudo().create({})
         earlier = fields.Datetime.now() - timedelta(days=2)
         self.env.cr.execute(
             "UPDATE res_users_log SET create_date = %s WHERE id = %s",
@@ -152,7 +162,7 @@ class TestHostLink(TransactionCase):
     def test_the_technical_user_can_read_jobs_and_channel_connectors(self):
         technical = self.link._ensure_technical_user()
         self.assertTrue(technical.has_group("queue_job.group_queue_job_manager"))
-        self.env["queue.job"].with_user(technical).check_access_rights("read")
+        self.env["queue.job"].with_user(technical).check_access("read")
 
     def test_the_technical_user_may_switch_flags_others_may_not(self):
         technical = self.link._ensure_technical_user()

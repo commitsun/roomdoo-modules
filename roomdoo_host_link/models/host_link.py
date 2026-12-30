@@ -30,7 +30,7 @@ TECHNICAL_GROUPS = (
 )
 WATCHED_MODULES = (
     "pms",
-    "pms_api_rest",
+    "pms_fastapi_legacy",
     "pms_fastapi",
     "roomdoo_fastapi",
     "roomdoo_host_link",
@@ -244,7 +244,7 @@ class RoomdooHostLink(models.AbstractModel):
             groups |= self.env.ref(xmlid, raise_if_not_found=False) or groups
         user = users.search([("login", "=", TECHNICAL_LOGIN)], limit=1)
         if user:
-            user.write({"groups_id": [(4, group.id) for group in groups]})
+            user.write({"group_ids": [(4, group.id) for group in groups]})
             return user
         properties = self.env["pms.property"].sudo().search([])
         companies = self.env["res.company"].sudo().search([])
@@ -252,7 +252,7 @@ class RoomdooHostLink(models.AbstractModel):
             {
                 "name": "BookAI soporte",
                 "login": TECHNICAL_LOGIN,
-                "groups_id": [(6, 0, groups.ids)],
+                "group_ids": [(6, 0, groups.ids)],
                 "company_ids": [(6, 0, companies.ids)],
                 "company_id": (properties[:1].company_id or companies[:1]).id,
                 "pms_property_ids": [(6, 0, properties.ids)],

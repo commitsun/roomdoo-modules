@@ -1,6 +1,6 @@
 from odoo import api, models
 
-HOST_FIELDS = {"name", "login", "email", "active", "groups_id"}
+HOST_FIELDS = {"name", "login", "email", "active", "group_ids"}
 
 
 class ResUsers(models.Model):
