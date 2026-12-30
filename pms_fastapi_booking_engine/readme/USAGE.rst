@@ -13,11 +13,12 @@ To book, the engine sends the offers chosen to
 ``POST /booking-engine/v1/properties/{propertyId}/bookings/preview``, which
 prices them again and tells how the booking is paid, and then the same
 selection with the holder to ``POST .../bookings``, with an
-``Idempotency-Key`` header per checkout. The creation answers the booking, its
-``accessToken`` and the next action: nothing, or a form to submit to the
-payment gateway. The rooms are held as pre-reservations until the payment
-arrives; the folio is confirmed when the gateway notifies it, and the holds not
-paid in time are released by a cron, without penalty.
+``Idempotency-Key`` header per checkout. The email of the holder is one
+address, without a name: the booking mails go there. The creation answers the
+booking, its ``accessToken`` and the next action: nothing, or a form to submit
+to the payment gateway. The rooms are held as pre-reservations until the
+payment arrives; the folio is confirmed when the gateway notifies it, and the
+holds not paid in time are released by a cron, without penalty.
 
 The creation answers ``409 price-changed`` in two cases: the price is no longer
 the one shown, and the answer brings the new ``preview``; or the folio would not

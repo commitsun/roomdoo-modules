@@ -532,8 +532,8 @@ msgstr "Período das reservas sem pagamento (minutos)"
 
 #. module: pms_fastapi_booking_engine
 #: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_property__booking_engine_quota_minutes
-msgid "Period the booking engine counts the bookings without payment in: the holds waiting for their payment and the bookings with nothing to pay online. A booking stops counting once it is paid."
-msgstr "Período em que o motor de reservas conta as reservas sem pagamento: as retenções à espera do pagamento e as reservas sem nada a pagar online. Uma reserva deixa de contar assim que é paga."
+msgid "Period the booking engine counts the bookings without payment in, up to a day: the holds waiting for their payment and the bookings with nothing paid online whose stay has not ended. A booking stops counting once it is paid, released or cancelled."
+msgstr "Período, de um dia no máximo, em que o motor de reservas conta as reservas sem pagamento: as retenções à espera do pagamento e as reservas sem nada pago online cuja estadia não terminou. Uma reserva deixa de contar assim que é paga, libertada ou cancelada."
 
 #. module: pms_fastapi_booking_engine
 #: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_property__booking_engine_quota_per_email
@@ -542,8 +542,8 @@ msgstr "Reservas sem pagamento por e-mail"
 
 #. module: pms_fastapi_booking_engine
 #: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_property__booking_engine_quota_per_email
-msgid "Bookings without payment the property takes from one email in the period. 0 means no limit."
-msgstr "Reservas sem pagamento que a propriedade aceita do mesmo e-mail no período. 0 significa sem limite."
+msgid "Bookings without payment the property takes from one email in the period, counted by mailbox: case, +tags and the dots of Gmail do not make another one. 0 means no limit."
+msgstr "Reservas sem pagamento que a propriedade aceita do mesmo e-mail no período, contadas por caixa de correio: nem as maiúsculas, nem as +etiquetas, nem os pontos do Gmail fazem outra diferente. 0 significa sem limite."
 
 #. module: pms_fastapi_booking_engine
 #: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_property__booking_engine_quota_per_ip
@@ -552,8 +552,8 @@ msgstr "Reservas sem pagamento por endereço IP"
 
 #. module: pms_fastapi_booking_engine
 #: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_property__booking_engine_quota_per_ip
-msgid "Bookings without payment the property takes from one IP address in the period. 0 means no limit. Behind a proxy, Odoo needs proxy_mode to tell the guests apart."
-msgstr "Reservas sem pagamento que a propriedade aceita do mesmo endereço IP no período. 0 significa sem limite. Atrás de um proxy, o Odoo precisa de proxy_mode para distinguir os hóspedes."
+msgid "Bookings without payment the property takes from one IP address in the period, an IPv6 address by its /64 network. 0 means no limit. Behind a proxy, Odoo needs proxy_mode to tell the guests apart."
+msgstr "Reservas sem pagamento que a propriedade aceita do mesmo endereço IP no período; um endereço IPv6 conta pela sua rede /64. 0 significa sem limite. Atrás de um proxy, o Odoo precisa de proxy_mode para distinguir os hóspedes."
 
 #. module: pms_fastapi_booking_engine
 #: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_property__booking_engine_quota_per_property
@@ -606,3 +606,54 @@ msgstr "A reserva não pode ser feita ao preço mostrado: pesquise novamente."
 #, python-format
 msgid "The calendar of this property covers up to %s nights at a time."
 msgstr "O calendário desta propriedade abrange no máximo %s noites de cada vez."
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_booking_engine_booking__holder_email_key
+msgid "Holder Email Key"
+msgstr "Chave do email do titular"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_booking_engine_booking__holder_email_key
+msgid "Mailbox of the holder, as the limits of unpaid bookings count it."
+msgstr "Caixa de correio do titular, tal como a contam os limites de reservas sem pagamento."
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_booking_engine_booking__terms_ip_key
+msgid "Terms Accepted From (Key)"
+msgstr "Condições aceites a partir de (chave)"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_booking_engine_booking__terms_ip_key
+msgid "Client of the address the conditions were accepted from, as the limits of unpaid bookings count it."
+msgstr "Cliente do endereço a partir do qual as condições foram aceites, tal como o contam os limites de reservas sem pagamento."
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,field_description:pms_fastapi_booking_engine.field_pms_property__booking_engine_quota_room_nights
+msgid "Unpaid Room-Nights per Guest"
+msgstr "Noites de quarto sem pagamento por hóspede"
+
+#. module: pms_fastapi_booking_engine
+#: model:ir.model.fields,help:pms_fastapi_booking_engine.field_pms_property__booking_engine_quota_room_nights
+msgid "Room-nights one email or one IP address can keep without payment, whenever they were booked: the holds waiting for their payment and the bookings with nothing paid online whose stay has not ended, the new one included. At least the largest booking the engine takes, so that any booking fits alone; 0 means no limit."
+msgstr "Noites de quarto que o mesmo e-mail ou o mesmo endereço IP podem reter sem pagamento, independentemente de quando foram reservadas: as retenções à espera do pagamento e as reservas sem nada pago online cuja estadia não terminou, incluindo a nova. Pelo menos a maior reserva que o motor aceita, para que qualquer reserva caiba sozinha; 0 significa sem limite."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/models/pms_property.py:0
+#, python-format
+msgid "The unpaid bookings period can last up to a day (%s minutes)."
+msgstr "O período das reservas sem pagamento pode durar no máximo um dia (%s minutos)."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/models/pms_property.py:0
+#, python-format
+msgid "The unpaid room-nights per guest must be 0 or at least %s, the largest booking the engine takes."
+msgstr "As noites de quarto sem pagamento por hóspede têm de ser 0 ou pelo menos %s, a maior reserva que o motor aceita."
+
+#. module: pms_fastapi_booking_engine
+#. odoo-python
+#: code:addons/pms_fastapi_booking_engine/models/pms_property.py:0
+#, python-format
+msgid "%s is not the origin of a website. Write the scheme, the host and, only when it is not the default one, the port, e.g. https://www.example.com"
+msgstr "%s não é a origem de um site. Escreva o esquema, o host e, só quando não for a predefinida, a porta, p. ex. https://www.example.com"

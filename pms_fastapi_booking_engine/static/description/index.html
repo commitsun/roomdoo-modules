@@ -452,14 +452,23 @@ companies online, add all of them to the public user.</p>
 websites that show the engine and that the guest comes back to from the
 payment gateway, one per line, e.g. <tt class="docutils literal"><span class="pre">https://www.example.com</span></tt>. A return
 URL elsewhere is refused, and only the origins of all the properties can
-call the engine from the browser (CORS).</li>
+call the engine from the browser (CORS). They are saved as browsers send
+them, in lowercase, the host in IDNA and without the default port; a path,
+<tt class="docutils literal">*</tt> or anything else that is not the origin of a website is refused.</li>
 <li>Set how many minutes the rooms stay held while the guest pays in
 <em>Booking Engine Hold (minutes)</em>; 15 by default.</li>
 <li>Under <em>Unpaid Bookings</em>, limit the bookings without payment the property
-takes in a period, 60 minutes by default: per email (3), per IP address
-(10) and in all (30), where 0 means no limit. They are the holds waiting
-for their payment and the bookings with nothing to pay online; past a
-limit, the creation answers <tt class="docutils literal">429</tt> with <tt class="docutils literal"><span class="pre">Retry-After</span></tt>.</li>
+takes in a period, 60 minutes by default and a day at most: per email (3),
+per IP address (10) and in all (30), where 0 means no limit. They are the
+holds waiting for their payment and the bookings with nothing paid online
+whose stay has not ended: an expired hold, a paid booking or a cancelled
+stay locks nobody out. An email counts by mailbox (case, <tt class="docutils literal">+tags</tt> and the
+dots of Gmail do not make another one) and an IPv6 address by its <tt class="docutils literal">/64</tt>
+network. <em>Unpaid Room-Nights per Guest</em> limits the room-nights one email or
+one IP address keeps without payment, whenever they were booked: 150 by
+default, which is the largest booking the engine takes (5 rooms for 30
+nights) and the least it accepts, or 0 for no limit. Past a limit, the
+creation answers <tt class="docutils literal">429</tt> with <tt class="docutils literal"><span class="pre">Retry-After</span></tt>.</li>
 <li>Publish the payment providers of the property (<em>Published</em>, in test or
 enabled state). A gateway takes part through its own bridge module, e.g.
 <em>PMS FastAPI Booking Engine - Redsys</em>.</li>
@@ -470,10 +479,12 @@ per IP address counts, is then the address the proxy adds to
 <tt class="docutils literal"><span class="pre">X-Forwarded-For</span></tt>. Odoo takes it only when the proxy sends
 <tt class="docutils literal"><span class="pre">X-Forwarded-Host</span></tt> too; otherwise every guest comes from the address of the
 proxy. The address the client itself sends in <tt class="docutils literal"><span class="pre">X-Forwarded-For</span></tt> is never
-used.</p>
-<p>The calendar prices at most 6000 nights by room types by rates at once; a
-longer window answers <tt class="docutils literal"><span class="pre">window-too-long</span></tt> with the <tt class="docutils literal">maxNights</tt> of the
-property. The system parameter
+used. Guests behind one public address, such as the network of a company or
+of a mobile carrier, share the limits per IP address: raise them, or set 0,
+if they stop real guests.</p>
+<p>The calendar prices at most 6000 nights by room types by rates by rooms
+searched at once; a longer window answers <tt class="docutils literal"><span class="pre">window-too-long</span></tt> with the
+<tt class="docutils literal">maxNights</tt> of the property for that search. The system parameter
 <tt class="docutils literal">pms_fastapi_booking_engine.calendar_max_evaluations</tt> changes that cap.</p>
 </div>
 <div class="section" id="usage">
@@ -491,11 +502,12 @@ each room. <tt class="docutils literal">availableUnits</tt> is shared by all the
 <tt class="docutils literal">POST <span class="pre">/booking-engine/v1/properties/{propertyId}/bookings/preview</span></tt>, which
 prices them again and tells how the booking is paid, and then the same
 selection with the holder to <tt class="docutils literal">POST <span class="pre">.../bookings</span></tt>, with an
-<tt class="docutils literal"><span class="pre">Idempotency-Key</span></tt> header per checkout. The creation answers the booking, its
-<tt class="docutils literal">accessToken</tt> and the next action: nothing, or a form to submit to the
-payment gateway. The rooms are held as pre-reservations until the payment
-arrives; the folio is confirmed when the gateway notifies it, and the holds not
-paid in time are released by a cron, without penalty.</p>
+<tt class="docutils literal"><span class="pre">Idempotency-Key</span></tt> header per checkout. The email of the holder is one
+address, without a name: the booking mails go there. The creation answers the
+booking, its <tt class="docutils literal">accessToken</tt> and the next action: nothing, or a form to submit
+to the payment gateway. The rooms are held as pre-reservations until the
+payment arrives; the folio is confirmed when the gateway notifies it, and the
+holds not paid in time are released by a cron, without penalty.</p>
 <p>The creation answers <tt class="docutils literal">409 <span class="pre">price-changed</span></tt> in two cases: the price is no longer
 the one shown, and the answer brings the new <tt class="docutils literal">preview</tt>; or the folio would not
 bill the price shown, and the guest has to search again. Past the limits of

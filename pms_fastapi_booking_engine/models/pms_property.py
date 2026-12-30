@@ -75,7 +75,8 @@ class PmsProperty(models.Model):
         string="Unpaid Bookings Period (minutes)",
         help="Period the booking engine counts the bookings without payment in, "
         "up to a day: the holds waiting for their payment and the bookings with "
-        "nothing to pay online. A booking stops counting once it is paid.",
+        "nothing paid online whose stay has not ended. A booking stops counting "
+        "once it is paid, released or cancelled.",
         default=60,
     )
     booking_engine_quota_per_email = fields.Integer(
