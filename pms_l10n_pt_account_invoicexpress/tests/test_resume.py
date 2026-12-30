@@ -5,7 +5,7 @@ import requests
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
-from .common import FakeResponse, InvoicexpressBridgeCase
+from .common import InvoicexpressBridgeCase
 
 
 @tagged("post_install", "-at_install")
@@ -13,21 +13,109 @@ class TestInvoicexpressResume(InvoicexpressBridgeCase):
     def _surf_invoice(self, quantity=1):
         return self._invoice([(self.product_surf, quantity, 45.0)])
 
-    def test_proprietary_uid_is_stable(self):
+    def _sent_uids(self):
+        return [
+            payload["proprietary_uid"]
+            for *_, payload in self.fake.doc_calls(kind="create")
+        ]
+
+    def test_proprietary_uid_of_each_attempt(self):
+        """Database and invoice, never random; every attempt has its own."""
         invoice = self._surf_invoice()
         uid = invoice._pms_ix_proprietary_uid()
-        self.assertRegex(uid, r"^ODOO[0-9a-z]{1,20}\d{12}$")
+        self.assertRegex(uid, r"^ODOO[0-9a-z]{1,16}\d{12}$")
         self.assertTrue(uid.endswith(f"{invoice.id:012d}"))
         self.assertEqual(uid, invoice._pms_ix_proprietary_uid())
+        # Not longer than the random one of l10n_pt_account_invoicexpress.
+        self.assertLessEqual(len(invoice._pms_ix_proprietary_uid(999)), 36)
         self.fake.fail("POST", r"^invoices\.json$", requests.exceptions.Timeout())
         with self.assertRaises(UserError):
             invoice.action_post()
         invoice.action_post()
-        sent = [
-            payload["proprietary_uid"]
-            for *_, payload in self.fake.doc_calls(kind="create")
-        ]
-        self.assertEqual(sent, [uid, uid])
+        self.assertEqual(self._sent_uids(), [uid, f"{uid}R2"])
+        rows = self._registry_rows()
+        self.assertEqual([row["proprietary_uid"] for row in rows], [uid, f"{uid}R2"])
+        self.assertEqual([row["state"] for row in rows], ["discarded", "finalized"])
+
+    def test_lost_answer_to_the_creation(self):
+        """The draft was created but its answer was lost. InvoiceXpress may
+        refuse its unique id from then on: the next attempt sends another one
+        and certifies the invoice. The draft left behind is no legal
+        document."""
+        self.fake.refuse_used_uids = True
+        invoice = self._surf_invoice()
+        uid = invoice._pms_ix_proprietary_uid()
+        self.fake.fail(
+            "POST", r"^invoices\.json$", requests.exceptions.Timeout(), apply_first=True
+        )
+        with self.assertRaisesRegex(UserError, "The invoice was not validated"):
+            invoice.action_post()
+        invoice.action_post()
+        self.assertEqual(invoice.name, "FT S/1")
+        left, certified = self.fake.documents.values()
+        self.assertEqual(left["status"], "draft")
+        self.assertEqual(invoice.invoicexpress_id, str(certified["id"]))
+        self.assertEqual(self._sent_uids(), [uid, f"{uid}R2"])
+        discarded, finalized = self._registry_rows()
+        self.assertEqual(discarded["state"], "discarded")
+        self.assertFalse(discarded["invoicexpress_id"])
+        self.assertIn(f"draft with the unique id {uid}", discarded["note"])
+        self.assertEqual(finalized["state"], "finalized")
+        self.assertEqual(finalized["invoicexpress_id"], str(certified["id"]))
+
+    def test_unique_id_already_used(self):
+        """InvoiceXpress refuses a unique id used before (by a copy of the
+        database, for instance): nothing was created, the next attempt sends
+        another one."""
+        self.fake.refuse_used_uids = True
+        invoice = self._surf_invoice()
+        uid = invoice._pms_ix_proprietary_uid()
+        self.fake._create("invoice", {"invoice": {"items": []}, "proprietary_uid": uid})
+        with self.assertRaisesRegex(UserError, f"its unique id {uid} was already used"):
+            invoice.action_post()
+        self.assertEqual(invoice.state, "draft")
+        (row,) = self._registry_rows()
+        self.assertEqual(row["state"], "discarded")
+        invoice.action_post()
+        self.assertEqual(invoice.name, "FT S/1")
+        self.assertEqual(self._sent_uids(), [uid, f"{uid}R2"])
+
+    def test_attempt_under_way_is_not_doubled(self):
+        """Two validations of the same invoice at the same time (a double
+        click): the second one is refused before calling InvoiceXpress. An
+        attempt that died on the way is given up after a while."""
+        invoice = self._surf_invoice()
+        with self.env.registry.cursor() as cr:
+            # Another request registered its attempt and waits for the answer.
+            cr.execute(
+                """
+                INSERT INTO account_invoicexpress_document
+                       (company_id, move_id, proprietary_uid, state,
+                        create_date, write_date)
+                VALUES (%s, %s, %s, 'sending', now() at time zone 'UTC',
+                        now() at time zone 'UTC')
+                """,
+                (self.company.id, invoice.id, invoice._pms_ix_proprietary_uid()),
+            )
+        with self.assertRaisesRegex(UserError, "by another request right now"):
+            invoice.action_post()
+        self.assertFalse(self.fake.doc_calls())
+        with self.env.registry.cursor() as cr:
+            cr.execute(
+                """
+                UPDATE account_invoicexpress_document
+                   SET write_date = write_date - interval '10 minutes'
+                 WHERE id > %s
+                """,
+                (self._registry_floor,),
+            )
+        invoice.action_post()
+        self.assertEqual(invoice.name, "FT S/1")
+        self.assertEqual(len(self.fake.doc_calls(kind="create")), 1)
+        self.assertTrue(self._sent_uids()[0].endswith("R2"))
+        given_up, certified = self._registry_rows()
+        self.assertEqual(given_up["state"], "discarded")
+        self.assertEqual(certified["state"], "finalized")
 
     def test_failure_after_create_finalizes_the_draft(self):
         invoice = self._surf_invoice()
@@ -234,9 +322,9 @@ class TestInvoicexpressResume(InvoicexpressBridgeCase):
     def test_link_state_of_registry_entries(self):
         """What the registry list shows (entries made in this transaction)."""
         certified = self._surf_invoice()
-        certified.action_post()
         pending = self._surf_invoice()
         missing_id = self.env["account.move"].search([], order="id desc", limit=1).id
+        sending = self._surf_invoice()
         Registry = self.env["account.invoicexpress.document"]
         values = {
             "company_id": self.company.id,
@@ -246,7 +334,7 @@ class TestInvoicexpressResume(InvoicexpressBridgeCase):
         entries = Registry.create(
             [
                 dict(values, move_id=certified.id, invoicexpress_id="1"),
-                dict(values, move_id=certified.id, invoicexpress_id="2"),
+                dict(values, move_id=sending.id, state="sending"),
                 dict(values, move_id=pending.id, invoicexpress_id="3"),
                 dict(values, move_id=missing_id + 1000, invoicexpress_id="4"),
                 dict(values, move_id=pending.id, state="discarded"),
@@ -260,6 +348,7 @@ class TestInvoicexpressResume(InvoicexpressBridgeCase):
         self.assertEqual(entries[0].invoice_id, certified)
         for link_state, expected in (
             ("linked", entries[0]),
+            ("pending", entries[1:3]),
             ("orphan", entries[3]),
             ("discarded", entries[4]),
         ):
@@ -267,11 +356,3 @@ class TestInvoicexpressResume(InvoicexpressBridgeCase):
                 [("id", "in", entries.ids), ("link_state", "=", link_state)]
             )
             self.assertEqual(found, expected)
-
-    def test_duplicate_uid_in_progress(self):
-        """InvoiceXpress answers 409 while another creation with the uid runs."""
-        invoice = self._surf_invoice()
-        self.fake.fail("POST", r"^invoices\.json$", FakeResponse(409, text=""))
-        with self.assertRaisesRegex(UserError, "HTTP 409"):
-            invoice.action_post()
-        self.assertFalse(self._registry_rows())

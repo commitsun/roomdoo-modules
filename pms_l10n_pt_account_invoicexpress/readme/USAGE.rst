@@ -10,7 +10,9 @@ keeps it in the attachments of the invoice.
 When the validation fails, the invoice stays in draft and the message says what
 to do. Trying again resumes the document already registered, if any.
 
-**Accounting > Configuration > InvoiceXpress documents** lists every document
-created in InvoiceXpress. Red lines are documents whose invoice no longer
-exists; amber ones, documents whose invoice has not been validated yet. Both
-need a look in InvoiceXpress.
+**Accounting > Configuration > InvoiceXpress documents** lists every attempt
+and every document created in InvoiceXpress. Red lines are documents whose
+invoice no longer exists; amber ones, documents whose invoice has not been
+validated yet. Both need a look in InvoiceXpress. A discarded attempt whose
+note says that a draft may have been left in InvoiceXpress needs nothing else:
+that draft is not a legal document and can be deleted there.

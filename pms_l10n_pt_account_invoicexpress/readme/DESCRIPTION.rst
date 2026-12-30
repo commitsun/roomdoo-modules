@@ -18,11 +18,17 @@ returns is checked again before the document is finalized.
 **Lines InvoiceXpress does not accept are refused before calling it**: negative
 prices or quantities, and discounts outside 0-100 %.
 
-**No duplicated legal documents.** Every document created or finalized in
-InvoiceXpress is registered at once in its own transaction, which survives a
-rollback of the validation. Its unique id (``proprietary_uid``) is built from
-the database and the invoice instead of being random. When a validation fails
-half way (timeout, lost answer, error after certifying) and is tried again, the
+**No duplicated legal documents.** Every attempt to create a document is
+registered in its own transaction before it is sent, and so is every document
+created or finalized: the registry survives a rollback of the validation. The
+unique id sent (``proprietary_uid``) is built from the database, the invoice
+and, from the second attempt on, the number of the attempt, instead of being
+random. An attempt whose answer was lost may have left a draft in
+InvoiceXpress, which is not a legal document: the next attempt is not refused
+for reusing its id. Only one attempt per invoice can be under way: validating
+the same invoice twice at the same time (a double click) is refused before
+calling InvoiceXpress, and an attempt that died on the way is given up after
+two minutes. When a validation fails half way (timeout, lost answer, error after certifying) and is tried again, the
 registered document is finalized or linked to the invoice; another one is never
 issued for the same content. This holds even for invoices created and validated
 in one request, which get a new id on the retry. The content compared is

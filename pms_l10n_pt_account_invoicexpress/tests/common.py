@@ -69,6 +69,8 @@ class FakeInvoiceXpress:
         self.omit_total = False
         self.pdf_polls = {}
         self.pdf_pending_polls = 1
+        # Refuse (409) a unique id used before, as a strict InvoiceXpress would.
+        self.refuse_used_uids = False
 
     # -- test helpers ---------------------------------------------------------
 
@@ -197,6 +199,12 @@ class FakeInvoiceXpress:
         return FakeResponse(404)
 
     def _create(self, doctype, payload):
+        uid = payload.get("proprietary_uid")
+        if self.refuse_used_uids and any(
+            document["payload"].get("proprietary_uid") == uid
+            for document in self.documents.values()
+        ):
+            return FakeResponse(409, {"errors": [{"error": "Duplicated uid"}]})
         items = payload["invoice"]["items"]
         for item in items:
             if (

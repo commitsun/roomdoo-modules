@@ -1,11 +1,21 @@
 import logging
 from contextlib import contextmanager
 
+from psycopg2 import errors as pg_errors
+
 from odoo import SUPERUSER_ID, _, api, fields, models
+from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
 
+# Entries that a retry resumes: they hold a document of InvoiceXpress.
 ACTIVE_STATES = ("draft", "finalized")
+# Entries of which an invoice may have only one at a time (unique index).
+BUSY_STATES = ("sending",) + ACTIVE_STATES
+# Seconds after which an attempt still being sent is given up. A request waits
+# 15 seconds at most for InvoiceXpress and registers the answer at once: an
+# attempt older than this died on the way (worker stopped).
+SENDING_TIMEOUT = 120
 ENTRY_FIELDS = [
     "move_id",
     "proprietary_uid",
@@ -77,6 +87,7 @@ class AccountInvoicexpressDocument(models.Model):
     invoicexpress_total = fields.Float(string="InvoiceXpress total", readonly=True)
     state = fields.Selection(
         selection=[
+            ("sending", "Being sent to InvoiceXpress"),
             ("draft", "Draft in InvoiceXpress"),
             ("finalized", "Certified"),
             ("discarded", "Discarded"),
@@ -88,6 +99,19 @@ class AccountInvoicexpressDocument(models.Model):
     )
     user_login = fields.Char(string="User", readonly=True)
     note = fields.Text(readonly=True)
+
+    def init(self):
+        # One attempt under way or one document per invoice: a second
+        # validation of the same invoice at the same time is refused.
+        self.env.cr.execute(
+            """
+            CREATE UNIQUE INDEX IF NOT EXISTS
+                   account_invoicexpress_document_one_per_move
+                ON account_invoicexpress_document (move_id)
+             WHERE state IN %s
+            """,
+            (BUSY_STATES,),
+        )
 
     @api.model
     def _selection_doc_type(self):
@@ -108,7 +132,10 @@ class AccountInvoicexpressDocument(models.Model):
                 entry.link_state = "discarded"
             elif not move:
                 entry.link_state = "orphan"
-            elif move.invoicexpress_id == entry.invoicexpress_id:
+            elif (
+                entry.invoicexpress_id
+                and move.invoicexpress_id == entry.invoicexpress_id
+            ):
                 entry.link_state = "linked"
             else:
                 entry.link_state = "pending"
@@ -140,36 +167,150 @@ class AccountInvoicexpressDocument(models.Model):
     # -------------------------------------------------------------------------
 
     @api.model
-    def _ix_register(self, move, payload, fingerprint, ix_id, values):
-        """Register a document just created in InvoiceXpress (still a draft)."""
+    def _ix_busy_error(self, move):
+        return UserError(
+            _(
+                "%s is being certified with InvoiceXpress by another request right "
+                "now. Wait a couple of minutes and look at the invoice again before "
+                "trying again.",
+                move.display_name,
+            )
+        )
+
+    @api.model
+    def _ix_check_busy(self, env, move):
+        """Refuse a second attempt while one is under way for the invoice.
+
+        An attempt still being sent after SENDING_TIMEOUT died on the way: it
+        is given up, and the draft it may have left in InvoiceXpress is no
+        legal document.
+        """
+        env.cr.execute(
+            """
+            UPDATE account_invoicexpress_document
+               SET state = 'discarded', note = %s,
+                   write_date = now() at time zone 'UTC'
+             WHERE move_id = %s AND state = 'sending'
+               AND write_date < now() at time zone 'UTC' - %s * interval '1 second'
+            RETURNING id
+            """,
+            (
+                _(
+                    "Given up: the attempt never registered the answer of "
+                    "InvoiceXpress. A draft with its unique id may have been left "
+                    "there: it is not a legal document and can be deleted."
+                ),
+                move.id,
+                SENDING_TIMEOUT,
+            ),
+        )
+        given_up = [row[0] for row in env.cr.fetchall()]
+        if given_up:
+            _logger.warning(
+                "InvoiceXpress attempts %s of invoice %s given up", given_up, move.id
+            )
+        env.cr.execute(
+            """
+            SELECT 1 FROM account_invoicexpress_document
+             WHERE move_id = %s AND state = 'sending'
+            """,
+            (move.id,),
+        )
+        if env.cr.fetchone():
+            raise self._ix_busy_error(move)
+
+    @api.model
+    def _ix_start(self, move, fingerprint):
+        """Register an attempt to create the document, before sending it.
+
+        Returns the entry id and the unique id to send. Every attempt sends a
+        unique id of its own (see AccountMove._pms_ix_proprietary_uid): one
+        whose answer was lost may have left a draft with its id in
+        InvoiceXpress, which may refuse the id from then on.
+        """
+        with registry_env(self.env) as env:
+            self._ix_check_busy(env, move)
+            env.cr.execute(
+                """
+                SELECT count(*) FROM account_invoicexpress_document
+                 WHERE move_id = %s
+                """,
+                (move.id,),
+            )
+            attempt = env.cr.fetchone()[0] + 1
+            unique_id = move._pms_ix_proprietary_uid(attempt)
+            vals = {
+                "company_id": move.company_id.id,
+                "move_id": move.id,
+                "move_name": move.name,
+                "proprietary_uid": unique_id,
+                "fingerprint": fingerprint,
+                "doc_type": move.invoicexpress_doc_type,
+                "document_date": move.invoice_date,
+                "amount_total": abs(move.amount_total_signed),
+                "state": "sending",
+                "user_login": self.env.user.login,
+            }
+            try:
+                entry = env[self._name].create(vals)
+            except pg_errors.UniqueViolation:
+                # Another request registered its attempt in the meantime.
+                raise self._ix_busy_error(move) from None
+            return entry.id, unique_id
+
+    @api.model
+    def _ix_created(self, entry_id, ix_id, values):
+        """Record the draft created for an attempt, before finalizing it.
+
+        False when it could not be recorded, or when the attempt was given up
+        in the meantime: the draft must not be finalized then.
+        """
         try:
             ix_total = float(values.get("total"))
         except (TypeError, ValueError):
             ix_total = 0.0
-        vals = {
-            "company_id": move.company_id.id,
-            "move_id": move.id,
-            "move_name": move.name,
-            "proprietary_uid": payload.get("proprietary_uid") or ix_id,
-            "fingerprint": fingerprint,
-            "doc_type": move.invoicexpress_doc_type,
-            "invoicexpress_id": ix_id,
-            "invoicexpress_permalink": values.get("permalink"),
-            "document_date": move.invoice_date,
-            "amount_total": abs(move.amount_total_signed),
-            "invoicexpress_total": ix_total,
-            "state": "draft",
-            "user_login": self.env.user.login,
-        }
-        with registry_env(self.env) as env:
-            return env[self._name].create(vals).id
+        try:
+            with registry_env(self.env) as env:
+                env.cr.execute(
+                    """
+                    SELECT state FROM account_invoicexpress_document
+                     WHERE id = %s FOR UPDATE
+                    """,
+                    (entry_id,),
+                )
+                row = env.cr.fetchone()
+                if not row or row[0] != "sending":
+                    _logger.warning(
+                        "InvoiceXpress attempt %s was given up before its draft %s "
+                        "was recorded",
+                        entry_id,
+                        ix_id,
+                    )
+                    return False
+                env[self._name].browse(entry_id).write(
+                    {
+                        "state": "draft",
+                        "invoicexpress_id": ix_id,
+                        "invoicexpress_permalink": values.get("permalink"),
+                        "invoicexpress_total": ix_total,
+                    }
+                )
+        except Exception:
+            _logger.exception(
+                "Could not record InvoiceXpress draft %s of attempt %s",
+                ix_id,
+                entry_id,
+            )
+            return False
+        return True
 
     @api.model
     def _ix_update_safe(self, entry_id, vals):
         """Update an entry; a failure is logged and never stops the flow.
 
-        Only used where the entry already holds the InvoiceXpress id, which is
-        what a retry needs to resume.
+        Only for what a retry can do without: the entry already holds the
+        InvoiceXpress id, which is what a retry needs to resume, or it is an
+        attempt being sent, given up after SENDING_TIMEOUT anyway.
         """
         try:
             with registry_env(self.env) as env:
@@ -191,6 +332,7 @@ class AccountInvoicexpressDocument(models.Model):
         """
         company_id = move.company_id.id
         with registry_env(self.env) as env:
+            self._ix_check_busy(env, move)
             entries = env[self._name]
             entry = entries.search(
                 [
@@ -214,26 +356,30 @@ class AccountInvoicexpressDocument(models.Model):
             for candidate in candidates:
                 if not self._ix_is_orphan(candidate, env):
                     continue
-                env.cr.execute(
-                    """
-                    UPDATE account_invoicexpress_document
-                       SET move_id = %s, move_name = %s, note = %s,
-                           write_date = now() at time zone 'UTC'
-                     WHERE id = %s AND move_id = %s
-                    """,
-                    (
-                        move.id,
-                        move.name,
-                        _(
-                            "Taken over by invoice id %(new)s: it was created for "
-                            "invoice id %(old)s, which no longer exists.",
-                            new=move.id,
-                            old=candidate.move_id,
+                try:
+                    env.cr.execute(
+                        """
+                        UPDATE account_invoicexpress_document
+                           SET move_id = %s, move_name = %s, note = %s,
+                               write_date = now() at time zone 'UTC'
+                         WHERE id = %s AND move_id = %s
+                        """,
+                        (
+                            move.id,
+                            move.name,
+                            _(
+                                "Taken over by invoice id %(new)s: it was created "
+                                "for invoice id %(old)s, which no longer exists.",
+                                new=move.id,
+                                old=candidate.move_id,
+                            ),
+                            candidate.id,
+                            candidate.move_id,
                         ),
-                        candidate.id,
-                        candidate.move_id,
-                    ),
-                )
+                    )
+                except pg_errors.UniqueViolation:
+                    # An attempt for this invoice started in the meantime.
+                    raise self._ix_busy_error(move) from None
                 if env.cr.rowcount:
                     candidate.invalidate_recordset()
                     return candidate.read(ENTRY_FIELDS)[0]

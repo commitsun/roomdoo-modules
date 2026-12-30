@@ -115,7 +115,13 @@ class TestInvoicexpressGuards(InvoicexpressBridgeCase):
                 if exception.__context__ is not None:
                     self.assertTrue(exception.__suppress_context__)
                 self.assertEqual(invoice.state, "draft")
-                self.assertFalse(self._registry_rows())
+                # The attempt was registered before sending it, and given up.
+                row = self._registry_rows()[-1]
+                self.assertEqual(
+                    (row["move_id"], row["state"]), (invoice.id, "discarded")
+                )
+                self.assertFalse(row["invoicexpress_id"])
+                self.assertNotIn("SECRETKEY", row["note"])
 
     def test_api_key_masked_in_connection_error(self):
         invoice = self._surf_invoice()

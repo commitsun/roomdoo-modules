@@ -248,15 +248,21 @@ class AccountMove(models.Model):
         vals["proprietary_uid"] = self._pms_ix_proprietary_uid()
         return vals
 
-    def _pms_ix_proprietary_uid(self):
-        """Stable id of the invoice in InvoiceXpress: database and invoice id.
+    def _pms_ix_proprietary_uid(self, attempt=1):
+        """Unique id sent to InvoiceXpress by an attempt to certify the invoice.
 
-        The original one is random, so a retry looked like a new document.
+        Database and invoice id instead of the random id of the original, so
+        that a document can be traced back to its invoice. From the second
+        attempt on, the number of the attempt too: an attempt whose answer was
+        lost may have left a draft with its id in InvoiceXpress, which may
+        refuse the id from then on (see account.invoicexpress.document). Never
+        longer than the random id (36 characters) for up to 999 attempts.
         """
         self.ensure_one()
         db_uuid = self.env["ir.config_parameter"].sudo().get_param("database.uuid")
-        db_part = re.sub(r"[^0-9a-z]", "", (db_uuid or "").lower())[:20]
-        return f"ODOO{db_part}{self.id:012d}"
+        db_part = re.sub(r"[^0-9a-z]", "", (db_uuid or "").lower())[:16]
+        unique_id = f"ODOO{db_part}{self.id:012d}"
+        return f"{unique_id}R{attempt}" if attempt > 1 else unique_id
 
     def _pms_ix_fingerprint(self, payload):
         """Hash of what makes the legal content of the document.
@@ -332,29 +338,90 @@ class AccountMove(models.Model):
         self._pms_ix_link(ix_id, values)
 
     def _pms_ix_create_and_finalize(self, payload, fingerprint):
+        """Create the document as a draft, check it and finalize it.
+
+        The attempt is registered before anything is sent: a second attempt
+        for the same invoice at the same time is refused, and the next one
+        sends another unique id whatever happened to this one.
+        """
         self.ensure_one()
         api = self.env["account.invoicexpress"]
         registry = self.env["account.invoicexpress.document"]
         doctype = self.invoicexpress_doc_type
+        entry_id, unique_id = registry._ix_start(self, fingerprint)
+        payload = dict(payload, proprietary_uid=unique_id)
         try:
             response = api.call(
-                self.company_id, f"{doctype}s.json", "POST", payload=payload
+                self.company_id,
+                f"{doctype}s.json",
+                "POST",
+                payload=payload,
+                raise_errors=False,
             )
-        except InvoiceXpressNoAnswer as error:
-            # At most a draft was created: a draft is not a legal document.
-            raise UserError(
-                _("The invoice was not validated: %s", error.args[0])
-            ) from None
+        except Exception as error:
+            lost = isinstance(error, InvoiceXpressNoAnswer) or not isinstance(
+                error, UserError
+            )
+            note = str(error.args[0]) if error.args else repr(error)
+            if lost:
+                note = "\n".join(
+                    [
+                        api._hide_api_key(note),
+                        _(
+                            "No answer: a draft with the unique id %s may have "
+                            "been left in InvoiceXpress. It is not a legal document "
+                            "and can be deleted.",
+                            unique_id,
+                        ),
+                    ]
+                )
+            registry._ix_update_safe(entry_id, {"state": "discarded", "note": note})
+            if isinstance(error, InvoiceXpressNoAnswer):
+                # At most a draft was created: a draft is not a legal document.
+                raise UserError(
+                    _("The invoice was not validated: %s", error.args[0])
+                ) from None
+            raise
+        if response.status_code not in (200, 201):
+            detail = api._get_error_detail(response)
+            registry._ix_update_safe(
+                entry_id,
+                {
+                    "state": "discarded",
+                    "note": f"HTTP {response.status_code}: {detail}",
+                },
+            )
+            if response.status_code == 409:
+                raise UserError(
+                    _(
+                        "InvoiceXpress refused the document of %(invoice)s because "
+                        "its unique id %(unique_id)s was already used (by an attempt "
+                        "whose answer was lost, or by a copy of this database). "
+                        "Nothing was certified: try again, the next attempt sends "
+                        "another unique id.",
+                        invoice=self.display_name,
+                        unique_id=unique_id,
+                    )
+                )
+            api._check_http_status(response)
         values = self._pms_ix_response_values(response, doctype)
         if not values.get("id"):
+            registry._ix_update_safe(
+                entry_id,
+                {
+                    "state": "discarded",
+                    "note": _(
+                        "The answer of InvoiceXpress had no document id: a draft "
+                        "with the unique id %s may have been left there.",
+                        unique_id,
+                    ),
+                },
+            )
             raise UserError(
                 _("Something went wrong: the InvoiceXpress response looks empty.")
             )
         ix_id = str(values["id"])
-        try:
-            entry_id = registry._ix_register(self, payload, fingerprint, ix_id, values)
-        except Exception as error:
-            _logger.exception("Could not register InvoiceXpress document %s", ix_id)
+        if not registry._ix_created(entry_id, ix_id, values):
             self._pms_ix_delete_draft(doctype, ix_id)
             raise UserError(
                 _(
@@ -362,7 +429,7 @@ class AccountMove(models.Model):
                     "so it was not finalized. Try again.",
                     self.display_name,
                 )
-            ) from error
+            )
         if values.get("total") in (None, ""):
             values = self._pms_ix_get_document(doctype, ix_id) or values
         total_error = self._pms_ix_total_error(values)
