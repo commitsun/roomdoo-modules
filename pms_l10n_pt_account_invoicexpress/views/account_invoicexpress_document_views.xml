@@ -19,6 +19,7 @@
                 <field name="doc_type" />
                 <field name="invoicexpress_number" />
                 <field name="invoicexpress_id" optional="hide" />
+                <field name="invoicexpress_account" optional="hide" />
                 <field name="document_date" />
                 <field name="amount_total" />
                 <field name="invoicexpress_total" optional="hide" />
@@ -61,6 +62,7 @@
                             <field name="doc_type" />
                             <field name="invoicexpress_number" />
                             <field name="invoicexpress_id" />
+                            <field name="invoicexpress_account" />
                             <field
                 name="invoicexpress_permalink"
                 widget="url"

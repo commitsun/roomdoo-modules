@@ -1,7 +1,9 @@
 #. In **Settings > General Settings**, section **InvoiceXpress**, set the
    account name and the API key of the company (administrators only). They are
    the last thing to set: until both are filled in nothing is sent to
-   InvoiceXpress, and emptying the key turns it off again.
+   InvoiceXpress, and emptying the key turns it off again. Do not certify real
+   invoices with a test account: they keep that account, and their documents
+   can never be handled in the real one. Test in journals of their own.
 #. In each sales journal, set the **InvoiceXpress document type**: *Invoice*
    for normal invoices, *Simplified Invoice* for simplified ones and *No
    InvoiceXpress document* for journals that must not be certified. On invoice

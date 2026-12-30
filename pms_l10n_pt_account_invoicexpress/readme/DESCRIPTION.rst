@@ -73,6 +73,11 @@ a message.
   message instead of a server error, and the API key never appears in them.
 * A certified invoice cannot be reset to draft: it is corrected with a credit
   note.
+* Every invoice keeps the InvoiceXpress account that certified it. Once the
+  company uses another account (from the test account to the real one, for
+  instance), the document is never asked to the new account: its PDF, email or
+  credit notes, and the retries of an invoice whose document was created in the
+  old account, stop with a message.
 * Invoices validated together (several invoices or credit notes at once) hold
   a temporary name of their own until InvoiceXpress numbers them, so a series
   that is ahead of the journal (two journals sharing the credit note series)

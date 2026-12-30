@@ -53,6 +53,13 @@ class AccountMove(models.Model):
 
     # Looked up when a document of the registry is checked (orphans, twins).
     invoicexpress_id = fields.Char(index="btree_not_null")
+    invoicexpress_account = fields.Char(
+        string="InvoiceXpress account",
+        copy=False,
+        readonly=True,
+        help="Account of InvoiceXpress that certified the invoice: its document "
+        "is only handled in that account.",
+    )
 
     # -------------------------------------------------------------------------
     # Posting
@@ -105,6 +112,36 @@ class AccountMove(models.Model):
         # In the database before any number comes back: the unique index is
         # checked statement by statement, in the order the ORM flushes them.
         self.flush_recordset()
+
+    def _pms_ix_current_account(self):
+        """Account of InvoiceXpress the company uses now, normalized."""
+        self.ensure_one()
+        account = self.company_id.sudo().invoicexpress_account_name or ""
+        return account.strip().lower()
+
+    def _pms_ix_check_account(self):
+        """Refuse to handle a document certified in another account.
+
+        A company that moves from a test account to the real one (or between
+        real accounts) keeps the documents certified in the old one: their
+        PDF, email or credit notes must never be asked to the new account,
+        which does not have them (or has another document with that id).
+        """
+        for move in self.filtered("invoicexpress_id"):
+            account = move.invoicexpress_account
+            current = move._pms_ix_current_account()
+            if account and account != current:
+                raise UserError(
+                    _(
+                        "%(invoice)s was certified in the InvoiceXpress account "
+                        "%(account)s, and the company now uses %(current)s. Its "
+                        "document (PDF, email, credit notes) can only be handled in "
+                        "the account that certified it: contact support.",
+                        invoice=move.display_name,
+                        account=account,
+                        current=current or "-",
+                    )
+                )
 
     def _pms_ix_must_certify(self):
         self.ensure_one()
@@ -379,6 +416,9 @@ class AccountMove(models.Model):
                     self.display_name,
                 )
             )
+        if self.invoicexpress_doc_type in ("credit_note", "debit_note"):
+            # It refers to the document of the original invoice.
+            self.reversed_entry_id._pms_ix_check_account()
         # The customer and the taxes are created in InvoiceXpress on the way and
         # their ids written back: a receptionist may not write taxes.
         payload = self.sudo()._prepare_invoicexpress_vals()
@@ -683,6 +723,7 @@ class AccountMove(models.Model):
     def _pms_ix_link(self, ix_id, values):
         self.ensure_one()
         self.invoicexpress_id = ix_id
+        self.invoicexpress_account = self._pms_ix_current_account()
         if values.get("permalink"):
             self.invoicexpress_permalink = values["permalink"]
         self._update_values_from_invoicexpress_finalized_response(values)
@@ -828,6 +869,7 @@ class AccountMove(models.Model):
                     self.display_name,
                 )
             )
+        self._pms_ix_check_account()
         api = self.env["account.invoicexpress"]
         for attempt in range(IX_PDF_POLLS):
             if attempt:
@@ -883,6 +925,7 @@ class AccountMove(models.Model):
     def action_send_invoicexpress_email(self, ignore_no_config=False):
         if self.env.context.get(DEFER_CTX):
             return
+        self.filtered("can_invoicexpress_email")._pms_ix_check_account()
         return super().action_send_invoicexpress_email(
             ignore_no_config=ignore_no_config
         )

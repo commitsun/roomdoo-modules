@@ -147,6 +147,66 @@ class TestInvoicexpressGuards(InvoicexpressBridgeCase):
         self.assertEqual(len(self.fake.doc_calls(kind="create")), 1)
         self.assertEqual(invoice.name, "FT S/1")
 
+    # -- the InvoiceXpress account ---------------------------------------------
+
+    def test_documents_stay_in_their_account(self):
+        """Certified with the test account, then the company moves to the real
+        one: nothing is asked to the real account about that document."""
+        self.company.invoicexpress_template_id = self.env.ref(
+            "l10n_pt_account_invoicexpress.email_template_invoice"
+        )
+        self.partner_pt.email = "customer@example.com"
+        invoice = self._surf_invoice()
+        invoice.action_post()
+        self.assertEqual(invoice.invoicexpress_account, "test-account")
+        self.company.invoicexpress_account_name = "Real-Account"
+        self.env.invalidate_all()
+        self.fake.clear_calls()
+        Report = self.env["ir.actions.report"].with_context(force_report_rendering=True)
+        cases = {
+            "pdf": lambda: Report._render_qweb_pdf(
+                "account.account_invoices", invoice.ids
+            ),
+            "email": lambda: invoice.action_send_invoicexpress_email(
+                ignore_no_config=True
+            ),
+            "credit note": lambda: invoice._reverse_moves(cancel=True),
+        }
+        for case, action in cases.items():
+            with self.subTest(case=case):
+                with self.assertRaisesRegex(
+                    UserError,
+                    "certified in the InvoiceXpress account test-account, and the "
+                    "company now uses real-account",
+                ):
+                    action()
+                self.assertEqual(self.fake.calls, [])
+
+    def test_document_of_another_account_is_not_issued_again(self):
+        """The answer of the certification was lost in the old account: it may
+        be certified there, so the new account does not issue another one."""
+        for lost in ("creation", "certification"):
+            with self.subTest(lost=lost):
+                self.company.invoicexpress_account_name = "test-account"
+                self.env.invalidate_all()
+                invoice = self._surf_invoice()
+                self.fake.fail(
+                    "PUT",
+                    r"change-state",
+                    requests.exceptions.Timeout(),
+                    apply_first=lost == "certification",
+                )
+                with self.assertRaises(UserError):
+                    invoice.action_post()
+                self.company.invoicexpress_account_name = "real-account"
+                self.env.invalidate_all()
+                self.fake.clear_calls()
+                with self.assertRaisesRegex(
+                    UserError, "has a document in the InvoiceXpress account test-acc"
+                ):
+                    invoice.action_post()
+                self.assertFalse(self.fake.doc_calls())
+
     # -- certified invoices stay as they are ------------------------------------
 
     def test_reset_to_draft_blocked_once_certified(self):

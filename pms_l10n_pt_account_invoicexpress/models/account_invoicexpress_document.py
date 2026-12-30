@@ -93,6 +93,7 @@ class AccountInvoicexpressDocument(models.Model):
         search="_search_link_state",
     )
     proprietary_uid = fields.Char(string="Unique ID", required=True, readonly=True)
+    invoicexpress_account = fields.Char(string="InvoiceXpress account", readonly=True)
     fingerprint = fields.Char(readonly=True, index=True)
     content_fingerprint = fields.Char(
         readonly=True,
@@ -275,6 +276,7 @@ class AccountInvoicexpressDocument(models.Model):
                 "move_id": move.id,
                 "move_name": move.name,
                 "proprietary_uid": unique_id,
+                "invoicexpress_account": move._pms_ix_current_account(),
                 "fingerprint": fingerprint,
                 "content_fingerprint": content_fingerprint,
                 "doc_type": move.invoicexpress_doc_type,
@@ -363,6 +365,7 @@ class AccountInvoicexpressDocument(models.Model):
         invoice takes it.
         """
         company_id = move.company_id.id
+        account = move._pms_ix_current_account()
         with registry_env(self.env) as env:
             self._ix_check_busy(env, move)
             entries = env[self._name]
@@ -374,6 +377,8 @@ class AccountInvoicexpressDocument(models.Model):
                 ],
                 limit=1,
             )
+            if entry and entry.invoicexpress_account not in (False, account):
+                raise self._ix_other_account_error(entry, move, account)
             if entry:
                 return entry.read(ENTRY_FIELDS)[0]
             # Only entries whose invoice no longer exists (committed state): the
@@ -387,9 +392,10 @@ class AccountInvoicexpressDocument(models.Model):
                  WHERE doc.company_id = %s AND doc.fingerprint = %s
                    AND doc.state IN %s AND doc.move_id != %s
                    AND move.id IS NULL
+                   AND COALESCE(doc.invoicexpress_account, %s) = %s
                  ORDER BY doc.id
                 """,
-                (company_id, fingerprint, ACTIVE_STATES, move.id),
+                (company_id, fingerprint, ACTIVE_STATES, move.id, account, account),
             )
             candidates = entries.browse([row[0] for row in env.cr.fetchall()])
             for candidate in candidates:
@@ -425,6 +431,27 @@ class AccountInvoicexpressDocument(models.Model):
         return False
 
     @api.model
+    def _ix_other_account_error(self, entry, move, account):
+        """The document of the invoice was created in another account.
+
+        Even registered as a draft, it may be certified there (the answer of
+        the certification was lost), and the old account cannot be asked any
+        more: the invoice is not certified again in the account of the
+        company.
+        """
+        return UserError(
+            _(
+                "%(invoice)s has a document in the InvoiceXpress account "
+                "%(account)s, which may be certified there, and the company now "
+                "uses %(current)s. It is not issued again in another account: "
+                "contact support.",
+                invoice=move.display_name,
+                account=entry.invoicexpress_account,
+                current=account or "-",
+            )
+        )
+
+    @api.model
     def _ix_unlinked_twins(self, move, content_fingerprint, doc_types):
         """Documents with the content of the invoice, its dates apart, that
         no invoice holds.
@@ -438,6 +465,7 @@ class AccountInvoicexpressDocument(models.Model):
         """
         if not content_fingerprint:
             return []
+        account = move._pms_ix_current_account()
         with registry_env(self.env) as env:
             env.cr.execute(
                 """
@@ -449,6 +477,7 @@ class AccountInvoicexpressDocument(models.Model):
                  WHERE doc.company_id = %s AND doc.content_fingerprint = %s
                    AND doc.state IN %s AND doc.doc_type IN %s
                    AND doc.move_id != %s
+                   AND COALESCE(doc.invoicexpress_account, %s) = %s
                    AND (move.id IS NULL
                         OR move.invoicexpress_id IS DISTINCT FROM
                            doc.invoicexpress_id)
@@ -460,6 +489,8 @@ class AccountInvoicexpressDocument(models.Model):
                     ACTIVE_STATES,
                     tuple(doc_types),
                     move.id,
+                    account,
+                    account,
                 ),
             )
             rows = env.cr.dictfetchall()
