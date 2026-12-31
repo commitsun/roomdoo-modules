@@ -72,3 +72,26 @@ class TestRefreshToken(CommonTestPmsApi):
             self.assertEqual(
                 response.status_code, status.HTTP_401_UNAUTHORIZED, response.text
             )
+
+    def test_the_vacuum_removes_expired_tokens_and_keeps_live_ones(self):
+        tokens = self.env["fastapi.user.refresh.token"]
+        now = fields.Datetime.now()
+        expired = tokens.create(
+            {
+                "user_id": self.test_user.id,
+                "token": "expired",
+                "expire": now - timedelta(minutes=1),
+            }
+        )
+        live = tokens.create(
+            {
+                "user_id": self.test_user.id,
+                "token": "live",
+                "expire": now + timedelta(days=1),
+            }
+        )
+
+        tokens._remove_expired_tokens()
+
+        self.assertFalse(expired.exists())
+        self.assertTrue(live.exists())

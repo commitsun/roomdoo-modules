@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessDenied
+from odoo.tools.constants import GC_UNLINK_LIMIT
 
 # Seconds a refresh token stays usable once it has been exchanged.
 REFRESH_TOKEN_REUSE_INTERVAL = 60
@@ -79,10 +80,8 @@ class FastapiUserRefreshToken(models.Model):
 
     @api.autovacuum
     def _remove_expired_tokens(self):
-        domain = [
-            ("expire", "<", fields.Datetime.now()),
-        ]
-        records = self.search(domain, limit=models.GC_UNLINK_LIMIT)
-        if len(records) >= models.GC_UNLINK_LIMIT:
-            self.env.ref("base.autovacuum_job")._trigger()
-        return records.unlink()
+        records = self.search(
+            [("expire", "<", fields.Datetime.now())], limit=GC_UNLINK_LIMIT
+        )
+        records.unlink()
+        return len(records), len(records) == GC_UNLINK_LIMIT
