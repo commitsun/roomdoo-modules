@@ -17,9 +17,10 @@ _RATE_PLAN_FIELDS = {
 }
 
 
-#: What prices a product where no pricelist item does, and which guests a
-#: board service charges, children included.
-_PRICE_FIELDS = {"list_price", "per_person", "attribute_line_ids"}
+#: What prices a product where no pricelist item does, which rules of a
+#: category price it, and which guests a board service charges, children
+#: included.
+_PRICE_FIELDS = {"list_price", "categ_id", "per_person", "attribute_line_ids"}
 
 
 class ChannelChannexProductTemplateListener(Component):
@@ -53,7 +54,16 @@ class ChannelChannexProductTemplateListener(Component):
                 []
             )._channex_schedule_rate_plans()
             return
-        for room_type in self.env["pms.room.type"].search(
-            [("product_id.product_tmpl_id", "=", record.id)]
-        ):
-            room_type._channex_stage_restrictions()
+        # Archived ones too: pms goes on pricing from an archived room type the
+        # ones derived from it.
+        room_types = (
+            self.env["pms.room.type"]
+            .with_context(active_test=False)
+            .search([("product_id.product_tmpl_id", "=", record.id)])
+            .with_env(self.env)
+        )
+        # The room types priced from these ones, at any level, move with them
+        # on the nights no item prices them: published again too (only what
+        # differs goes).
+        room_types |= room_types._channex_price_derivation_descendants()
+        room_types._channex_stage_restrictions()

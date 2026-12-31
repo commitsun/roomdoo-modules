@@ -76,14 +76,25 @@ class ProductPricelistItem(models.Model):
                 if template.is_board_service:
                     board_service = template
                 else:
-                    room_types = self.env["pms.room.type"].search(
-                        [("product_id", "=", item.product_id.id)]
-                        if item.applied_on == "0_product_variant"
-                        else [("product_id.product_tmpl_id", "=", template.id)]
+                    # Archived ones too: pms goes on pricing from an archived
+                    # room type the ones derived from it.
+                    room_types = (
+                        self.env["pms.room.type"]
+                        .with_context(active_test=False)
+                        .search(
+                            [("product_id", "=", item.product_id.id)]
+                            if item.applied_on == "0_product_variant"
+                            else [("product_id.product_tmpl_id", "=", template.id)]
+                        )
+                        .with_env(self.env)
                     )
                     if not room_types:
                         # Neither a room nor a board service.
                         continue
+                    # The room types priced from these ones, at any level,
+                    # move with them on the nights they have no price of
+                    # their own: published again too (only what differs goes).
+                    room_types |= room_types._channex_price_derivation_descendants()
             pricelists = item.pricelist_id._channex_dependent_pricelists()
             for room_type in room_types or [None]:
                 pricelists._channex_stage_restrictions(
