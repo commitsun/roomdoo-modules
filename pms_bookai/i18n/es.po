@@ -1,0 +1,3803 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pms_bookai
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-30 10:36+0000\n"
+"PO-Revision-Date: 2026-12-30 10:36+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/wizards/bookai_register_wizard.py:0
+msgid ""
+"\n"
+"\n"
+"Some steps failed:\n"
+"%s"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/bookai_mcp_server.py:0
+msgid "%d tools created, %d updated, %d archived."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_llm_account__monthly_token_limit
+msgid "0 = unlimited"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_kanban
+msgid ""
+"<i class=\"fa fa-file-text-o\"/>\n"
+"                                        Log:"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_kanban
+msgid "<span class=\"mx-1\">·</span>"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_kanban
+msgid ""
+"<span class=\"mx-1\">·</span>\n"
+"                                        <i class=\"fa fa-book\"/>"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_kanban
+msgid ""
+"<span class=\"mx-1\">·</span>\n"
+"                                        <i class=\"fa fa-users\"/>"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.res_config_settings_view_form_bookai
+msgid "<span class=\"o_form_label mt16\">Odoo API Key</span>"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.res_config_settings_view_form_bookai
+msgid "<span class=\"o_form_label\">Bearer Token</span>"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.res_config_settings_view_form_bookai
+msgid "<span class=\"o_form_label\">BooKAI Base URL</span>"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.res_config_settings_view_form_bookai
+msgid "<span class=\"o_form_label\">Odoo Username</span>"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_manual_send_wizard_form_inherit_bookai
+msgid ""
+"<span class=\"text-muted\">\n"
+"                        WhatsApp will be sent as one request per partner (one log per partner).\n"
+"                    </span>"
+msgstr ""
+"<span class=\"text-muted\">\n"
+"                        WhatsApp se enviará como una solicitud por socio (un registro por socio).\n"
+"                    </span>"
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_form
+msgid ""
+"<strong>Warning:</strong>\n"
+"                                This agent has full unrestricted\n"
+"                                access to the Odoo database.\n"
+"                                All write operations require human\n"
+"                                confirmation and are logged."
+msgstr ""
+
+#. module: pms_bookai
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_booking_confirmation_whatsapp_param_rooms_block_info
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_booking_modification_whatsapp_param_rooms_block_info
+msgid ""
+"<t t-set=\"reservations\" "
+"t-value=\"object.reservation_ids.filtered_domain([('state', '!=', "
+"'cancel')])\"/><t t-set=\"chunks\" t-value=\"[]\"/><t "
+"t-foreach=\"reservations\" t-as=\"reservation\"><t t-set=\"prefix\" "
+"t-value=\"(str(reservation_index + 1) + '▪️ ') if len(reservations) > 1 else"
+" '▪️ '\"/><t t-set=\"room_name\" t-value=\"reservation.room_type_id and "
+"reservation.room_type_id.name or ''\"/><t t-set=\"checkin_txt\" "
+"t-value=\"reservation.checkin and reservation.checkin.strftime('%d/%m') or "
+"''\"/><t t-set=\"checkout_txt\" t-value=\"reservation.checkout and "
+"reservation.checkout.strftime('%d/%m') or ''\"/><t t-set=\"chunks\" "
+"t-value=\"chunks + [(prefix + room_name + ' → ' + checkin_txt + ' to ' + "
+"checkout_txt).strip()]\"/></t><t t-out=\"' | '.join(chunks)\"/>"
+msgstr ""
+"<t t-set=\"reservations\" "
+"t-value=\"object.reservation_ids.filtered_domain([('state', '!=', "
+"'cancel')])\"/><t t-set=\"chunks\" t-value=\"[]\"/><t "
+"t-foreach=\"reservations\" t-as=\"reservation\"><t t-set=\"prefix\" "
+"t-value=\"(str(reservation_index + 1) + '▪️ ') if len(reservations) > 1 else"
+" '▪️ '\"/><t t-set=\"room_name\" t-value=\"reservation.room_type_id and "
+"reservation.room_type_id.name or ''\"/><t t-set=\"checkin_txt\" "
+"t-value=\"reservation.checkin and reservation.checkin.strftime('%d/%m') or "
+"''\"/><t t-set=\"checkout_txt\" t-value=\"reservation.checkout and "
+"reservation.checkout.strftime('%d/%m') or ''\"/><t t-set=\"chunks\" "
+"t-value=\"chunks + [(prefix + room_name + ' → ' + checkin_txt + ' al ' + "
+"checkout_txt).strip()]\"/></t><t t-out=\"' | '.join(chunks)\"/>"
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_mcp_server_form
+msgid "@anthropic/mcp-server-brave-search"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.constraint,message:pms_bookai.constraint_bookai_wa_account_waba_id_unique
+msgid "A WhatsApp Business Account with this WABA ID already exists."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.constraint,message:pms_bookai.constraint_bookai_agent_delegation_agent_delegate_unique
+msgid "A delegate can only be bound once to the same agent."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.constraint,message:pms_bookai.constraint_bookai_agent_kb_binding_agent_document_unique
+msgid "A document can only be bound once to the same agent."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.constraint,message:pms_bookai.constraint_bookai_wa_phone_phone_number_id_unique
+msgid "A phone with this phone_number_id already exists."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__pms_property__bookai_mode__ai
+msgid "AI"
+msgstr "AI"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_llm_account__api_base_url
+msgid "API Base URL"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_llm_account__api_key
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_mcp_server__api_key
+msgid "API Key"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.res_config_settings_view_form_bookai
+msgid "API Key (Preferences → API Keys)."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_res_config_settings__bookai_odoo_api_key
+msgid ""
+"API Key generated for the BooKAI user in Odoo (Preferences → API Keys)."
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_form
+msgid "Access Control"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_account__access_token
+msgid "Access Token"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_llm_account_form
+msgid "Account name..."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__action_sensitivity
+msgid "Action Sensitivity"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_tool_binding__action_sensitivity_override
+msgid "Action Sensitivity Override"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__active
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_delegation__active
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_kb_binding__active
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_tool_binding__active
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_kb_document__active
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_llm_account__active
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_mcp_server__active
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__active
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_account__active
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_phone__active
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_whatsapp_translation__active
+msgid "Active"
+msgstr ""
+
+#. module: pms_bookai
+#: model:res.groups,name:pms_bookai.group_bookai_admin
+msgid "Administrator"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent__execution_role__advisor
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution__effective_role__advisor
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution_step__effective_role__advisor
+msgid "Advisor"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent__execution_role
+msgid ""
+"Advisor: read-only, proposes but never executes write operations.\n"
+"Assistant: can execute actions respecting the confirmation policy.\n"
+"Operator: executes directly within existing permissions."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_audit_log__agent_id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_delegation__agent_id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_kb_binding__agent_id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_tool_binding__agent_id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__agent_id
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_kanban
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_usage_search
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_audit_log_search
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_execution_search
+msgid "Agent"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_usage_form
+msgid "Agent & Property"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_kb_document__kb_binding_ids
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__agent_binding_ids
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_kb_document_binding_tree
+msgid "Agent Bindings"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution_step__step_type__delegation
+msgid "Agent Delegation"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_usage_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_usage_search
+msgid "Agent Usage"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_form
+msgid "Agent name..."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.actions.act_window,name:pms_bookai.action_bookai_agent
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_kb_document__agent_ids
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_llm_account__bookai_agent_ids
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__agent_count
+#: model:ir.ui.menu,name:pms_bookai.menu_bookai_agent
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_kb_document_form
+msgid "Agents"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/res_config_settings.py:0
+msgid "Agents loaded: %s"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent__allowed_agent_ids
+msgid ""
+"Agents this agent can delegate to. Empty = no agent-to-agent restriction."
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/wizards/bookai_register_wizard.py:0
+msgid "Agents: %s loaded"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__allowed_agent_count
+msgid "Allowed Agent Count"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__allowed_group_ids
+msgid "Allowed Groups"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__allowed_user_ids
+msgid "Allowed Users"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent__confirmation_policy__always
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution__effective_confirmation__always
+msgid "Always"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent__confirmation_policy
+msgid ""
+"Always: confirm every action.\n"
+"Sensitive: confirm writes and tools marked sensitive.\n"
+"Irreversible: only confirm deletions and non-reversible operations.\n"
+"Never: no confirmation required."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.constraint,message:pms_bookai.constraint_bookai_agent_delegation_agent_delegate_no_self
+msgid "An agent cannot delegate to itself."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_llm_account__provider__anthropic
+msgid "Anthropic"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent__caller_type__any
+msgid "Any"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_property_form_inherit_bookai
+msgid "App"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_property__bookai_app_url
+msgid ""
+"App URL for this property. If empty, uses the global roomdoo_app_url "
+"parameter."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_whatsapp_translation__meta_status__approved
+msgid "Approved"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_kb_document_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_llm_account_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_mcp_server_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_tool_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_tool_search
+msgid "Archived"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_mcp_server__args
+msgid "Args"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_mcp_server__args
+msgid "Arguments, e.g. \"@anthropic/mcp-server-brave-search\"."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent__execution_role__assistant
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution__effective_role__assistant
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution_step__effective_role__assistant
+msgid "Assistant"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent_usage__whisper_seconds
+msgid "Audio transcription duration in seconds."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.actions.act_window,name:pms_bookai.action_bookai_audit_log
+#: model:ir.ui.menu,name:pms_bookai.menu_bookai_audit_log
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_audit_log_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_audit_log_search
+msgid "Audit Log"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_mcp_server__auth_type
+msgid "Auth Type"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__pms_notification_template__bookai_category__authentication
+msgid "Authentication"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_res_config_settings__bookai_bearer_token
+msgid ""
+"Authentication token. Auto-generated on register. Used for all API calls."
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.res_config_settings_view_form_bookai
+msgid "Auto-generated on registration."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_whatsapp_translation__language
+msgid "BCP-47 language code: es, en, fr..."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_res_config_settings__bookai_base_url
+msgid "Base URL of the BooKAI service (e.g. https://bookai.example.com)."
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.res_config_settings_view_form_bookai
+msgid "Base URL of the BooKAI service."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent__log_level__basic
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution__effective_log_level__basic
+msgid "Basic"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent__log_level
+msgid ""
+"Basic: start/end, errors, actions, result.\n"
+"Full: + delegations, confirmations, arguments, agent chain.\n"
+"Debug: + tool I/O, effective policies, escalation reasons."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_mcp_server__auth_type__bearer
+msgid "Bearer Token"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_kb_document_form
+msgid "Behaviour"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template__body
+msgid "Body"
+msgstr "Cuerpo"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template__bookai_body_example
+msgid "Body Example"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_template_form_inherit_bookai
+msgid "Body Example Preview"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/wizards/bookai_register_wizard.py:0
+#: model:ir.module.category,name:pms_bookai.module_category_bookai
+#: model:ir.ui.menu,name:pms_bookai.menu_bookai_root
+#: model:res.groups.privilege,name:pms_bookai.privilege_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.res_config_settings_view_form_bookai
+msgid "BooKAI"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_bookai_agent
+msgid "BooKAI Agent"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_bookai_agent_audit_log
+msgid "BooKAI Agent Audit Log"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_bookai_agent_delegation
+msgid "BooKAI Agent Delegation"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_bookai_agent_kb_binding
+msgid "BooKAI Agent KB Document Binding"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_bookai_agent_tool_binding
+msgid "BooKAI Agent Tool Binding"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_bookai_agent_usage
+msgid "BooKAI Agent Usage"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_property__bookai_app_url
+msgid "BooKAI App URL"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_register_wizard__bookai_base_url
+#: model:ir.model.fields,field_description:pms_bookai.field_res_config_settings__bookai_base_url
+msgid "BooKAI Base URL"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_res_config_settings__bookai_bearer_token
+msgid "BooKAI Bearer Token"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_bookai_execution
+msgid "BooKAI Execution"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_bookai_execution_step
+msgid "BooKAI Execution Step"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_bookai_register_wizard
+msgid "BooKAI Instance Registration"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_bookai_kb_document
+msgid "BooKAI KB Document"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_bookai_llm_account
+msgid "BooKAI LLM Account"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_bookai_mcp_server
+msgid "BooKAI MCP Server"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_property__bookai_online_selling
+msgid "BooKAI Online Selling"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_property__bookai_sale_channel_id
+msgid "BooKAI Sale Channel"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_bookai_tool
+msgid "BooKAI Tool"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_bookai_webhook_mixin
+msgid "BooKAI Webhook Mixin"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_bookai_wa_account
+msgid "BooKAI WhatsApp Business Account"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_bookai_wa_phone
+msgid "BooKAI WhatsApp Phone Number"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_bookai_whatsapp_translation
+msgid "BooKAI WhatsApp Template Translation"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/bookai_mcp_server.py:0
+msgid "BooKAI request timed out."
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/bookai_mcp_server.py:0
+#: code:addons/pms_bookai/models/pms_notification_template.py:0
+#: code:addons/pms_bookai/models/res_config_settings.py:0
+#: code:addons/pms_bookai/wizards/bookai_register_wizard.py:0
+msgid "BooKAI returned HTTP %s: %s"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/res_config_settings.py:0
+msgid "BooKAI setup completed successfully."
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/res_config_settings.py:0
+msgid "BooKAI setup failed: %s"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/res_config_settings.py:0
+msgid "BooKAI setup timed out. Try again later."
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_template.py:0
+msgid "BooKAI sync timed out."
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/bookai_mcp_server.py:0
+msgid "BooKAI unreachable"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.actions.server,name:pms_bookai.ir_cron_mcp_health_check_ir_actions_server
+msgid "BooKAI: MCP Health Check"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.actions.server,name:pms_bookai.ir_cron_bookai_push_folios_ir_actions_server
+msgid "BooKAI: Push folio status"
+msgstr "BooKAI: enviar el estado de los folios"
+
+#. module: pms_bookai
+#: model:ir.actions.server,name:pms_bookai.ir_cron_sync_sdk_tools_ir_actions_server
+msgid "BooKAI: Sync SDK Tools"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_property_form_inherit_bookai
+msgid "BookAI"
+msgstr "BookAI"
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_log.py:0
+msgid "BookAI API connection error: %s"
+msgstr "Error de conexión de la API BookAI: %s"
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_log.py:0
+msgid "BookAI API endpoint/token is not configured."
+msgstr "El punto final/token de la API BookAI no está configurado."
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_log.py:0
+msgid "BookAI API request failed with status %s: %s"
+msgstr "La solicitud de la API BookAI falló con el estado %s: %s"
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_log_form_bookai
+msgid "BookAI Debug"
+msgstr "Depuración de BookAI"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_property__bookai_exclude_payment_reminders
+#: model:ir.model.fields,field_description:pms_bookai.field_res_partner__bookai_exclude_payment_reminders
+#: model:ir.model.fields,field_description:pms_bookai.field_res_users__bookai_exclude_payment_reminders
+msgid "BookAI Exclude Payment Reminders"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_log__bookai_last_http_status
+msgid "BookAI HTTP Status"
+msgstr "Estado HTTP de BookAI"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_property__bookai_mode
+msgid "BookAI Mode"
+msgstr "Modo BookAI"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template__bookai_param_ids
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_template_bookai_param_tree
+msgid "BookAI Parameters"
+msgstr "Parámetros de BookAI"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_folio__bookai_push_pending
+msgid "BookAI Push Pending"
+msgstr "Pendiente de enviar a BookAI"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_log__bookai_last_request_headers
+msgid "BookAI Request Headers (JSON)"
+msgstr "Encabezados de solicitud BookAI (JSON)"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_log__bookai_last_request_payload
+msgid "BookAI Request Payload (JSON)"
+msgstr "Carga útil de solicitud de BookAI (JSON)"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_log__bookai_last_response_body
+msgid "BookAI Response Body"
+msgstr "Cuerpo de respuesta de BookAI"
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_template.py:0
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template__bookai_template_code
+msgid "BookAI Template Code"
+msgstr "Código de plantilla de BookAI"
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_pms_notification_template_bookai_param
+msgid "BookAI Template Parameter"
+msgstr "Parámetro de plantilla BookAI"
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__pms_notification_log__channel__bookai_whatsapp
+#: model:ir.model.fields.selection,name:pms_bookai.selection__pms_notification_manual_send_wizard__channel__bookai_whatsapp
+#: model:ir.model.fields.selection,name:pms_bookai.selection__pms_property_notification_rule__channel__bookai_whatsapp
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_template_form_inherit_bookai
+msgid "BookAI WhatsApp"
+msgstr "BookAI WhatsApp"
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/wizards/pms_notification_manual_send_wizard.py:0
+msgid "BookAI WhatsApp does not support raw email recipients."
+msgstr ""
+"BookAI WhatsApp no ​​admite destinatarios de correo electrónico sin formato."
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_log.py:0
+msgid "BookAI disabled for property '%s'."
+msgstr "BookAI deshabilitado para la propiedad '%s'."
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_log.py:0
+msgid "BookAI is in MANUAL mode for property '%s'; rule sending is disabled."
+msgstr ""
+"BookAI está en modo MANUAL para la propiedad '%s'; El envío de reglas está "
+"deshabilitado."
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_template_bookai_param.py:0
+msgid "BookAI param '%s': field is required."
+msgstr "Parámetro BookAI '%s': el campo es obligatorio."
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_template_bookai_param.py:0
+msgid "BookAI param '%s': literal value is required."
+msgstr "Parámetro BookAI '%s': se requiere un valor literal."
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_template_bookai_param.py:0
+msgid "BookAI param '%s': template source is required."
+msgstr "Parámetro BookAI '%s': se requiere la fuente de la plantilla."
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_folio__bookai_known
+msgid ""
+"BookAI received this folio with a WhatsApp template, so it keeps its stay "
+"status, dates and pending amount up to date."
+msgstr ""
+"BookAI recibió este folio con una plantilla de WhatsApp, así que mantiene al"
+" día el estado de la estancia, las fechas y el importe pendiente."
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_log.py:0
+msgid "BookAI recipient phone is empty after rendering."
+msgstr ""
+"El teléfono del destinatario de BookAI está vacío después del renderizado."
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_template__bookai_template_code
+msgid "BookAI template code (e.g. booking_confirmation_v1)."
+msgstr "Código de plantilla de BookAI (por ejemplo, booking_confirmation_v1)."
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template__bookai_button_texts
+msgid "Button Texts"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__call_count
+msgid "Call Count"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent__identity_mode__caller_identity
+msgid "Caller Identity"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__caller_info
+msgid "Caller Info"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__caller_type
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_delegation__delegate_caller_type
+msgid "Caller Type"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__allowed_agent_ids
+msgid "Can Invoke Agents"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_register_wizard_form
+msgid "Cancel"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution__state__cancelled
+msgid "Cancelled"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_template.py:0
+#: code:addons/pms_bookai/models/res_config_settings.py:0
+#: code:addons/pms_bookai/wizards/bookai_register_wizard.py:0
+msgid "Cannot connect to BooKAI at %s"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/bookai_mcp_server.py:0
+msgid "Cannot connect to BooKAI."
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_log.py:0
+msgid "Cannot determine recipient country for phone '%s'."
+msgstr "No se puede determinar el país del destinatario del teléfono '%s'."
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/bookai_agent.py:0
+msgid "Cannot modify protected fields of supervisor agents."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_log__channel
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_manual_send_wizard__channel
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_property_notification_rule__channel
+msgid "Channel"
+msgstr "Canal"
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_property_notification_rule__channel
+msgid ""
+"Channel used by this rule. Other modules may extend this selection to add "
+"more channels."
+msgstr ""
+"Canal utilizado por esta regla. Otros módulos pueden ampliar esta selección "
+"para agregar más canales."
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_mcp_server_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_template_form_inherit_bookai
+msgid "Check Status"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__child_step_ids
+msgid "Child Steps"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_mcp_server__command
+msgid "Command"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution__state__completed
+msgid "Completed"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_template.py:0
+msgid "Configure BooKAI Base URL and Bearer Token in Settings before syncing."
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/bookai_mcp_server.py:0
+msgid "Configure BooKAI Base URL and Bearer Token in Settings first."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__confirmation_count
+msgid "Confirmation Count"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__confirmation_policy
+msgid "Confirmation Policy"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution_step__step_type__confirmation
+msgid "Confirmation Request"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__confirmation_response
+msgid "Confirmation Response"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_audit_log__confirmation_summary
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__confirmation_summary
+msgid "Confirmation Summary"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__confirmed
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent_audit_log__status__confirmed
+msgid "Confirmed"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_audit_log__confirmed_by
+msgid "Confirmed By"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_mcp_server_form
+msgid "Connect"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_mcp_server__connection_status__connected
+msgid "Connected"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.res_config_settings_view_form_bookai
+msgid "Connection"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_mcp_server__connection_status
+#: model_terms:ir.ui.view,arch_db:pms_bookai.res_config_settings_view_form_bookai
+msgid "Connection Status"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_res_partner
+msgid "Contact"
+msgstr "Contacto"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_kb_document__content
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_kb_document_form
+msgid "Content"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_kb_document__doc_type__context
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_audit_log_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_execution_form
+msgid "Context"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__context_template
+msgid "Context Template"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_property__bookai_mode
+msgid ""
+"Controls BookAI usage for this property.\n"
+"- Disabled: no BookAI sending.\n"
+"- Manual: BookAI can be used only when triggered manually.\n"
+"- AI: BookAI can be used automatically by rules / flows."
+msgstr ""
+"Controla el uso de BookAI para esta propiedad.\n"
+"- Deshabilitado: no hay envío de BookAI.\n"
+"- Manual: BookAI solo se puede utilizar cuando se activa manualmente.\n"
+"- IA: BookAI se puede utilizar automáticamente mediante reglas/flujos."
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_audit_log__conversation_id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__conversation_id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__conversation_id
+msgid "Conversation"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__cost_usd
+msgid "Cost (USD)"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_usage_form
+msgid "Cost Breakdown"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent_audit_log__operation__create
+msgid "Create"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__create_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_audit_log__create_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_delegation__create_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_kb_binding__create_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_tool_binding__create_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__create_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__create_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__create_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_kb_document__create_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_llm_account__create_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_mcp_server__create_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_register_wizard__create_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__create_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_account__create_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_phone__create_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_whatsapp_translation__create_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template_bookai_param__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__create_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_audit_log__create_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_delegation__create_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_kb_binding__create_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_tool_binding__create_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__create_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__create_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__create_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_kb_document__create_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_llm_account__create_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_mcp_server__create_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_register_wizard__create_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__create_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_account__create_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_phone__create_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_whatsapp_translation__create_date
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template_bookai_param__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_llm_account_form
+msgid "Credentials & Limits"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_llm_account__provider__custom
+msgid "Custom"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent__log_level__debug
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution__effective_log_level__debug
+msgid "Debug"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution_step__step_type__decision
+msgid "Decision"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_llm_account__default_model
+msgid "Default Model"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_delegation__delegate_agent_id
+msgid "Delegate"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__delegated_agent_id
+msgid "Delegated To"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__delegation_ids
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_delegation_tree
+msgid "Delegations"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent_audit_log__operation__unlink
+msgid "Delete"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_log__channel
+msgid "Delivery channel used for this log."
+msgstr "Canal de entrega utilizado para este registro."
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__description
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__description
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_kb_document__description
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__description
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template_bookai_param__description
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_tool_form
+msgid "Description"
+msgstr "Descripción"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_delegation__description_override
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_kb_binding__description_override
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_tool_binding__description_override
+msgid "Description Override"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__pms_property__bookai_mode__disabled
+msgid "Disabled"
+msgstr "Desactivado"
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_mcp_server_form
+msgid "Disconnect"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_mcp_server__connection_status__disconnected
+msgid "Disconnected"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/bookai_mcp_server.py:0
+msgid "Disconnected."
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_mcp_server_form
+msgid "Discover Tools"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_audit_log__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_delegation__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_kb_binding__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_tool_binding__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_kb_document__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_llm_account__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_mcp_server__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_register_wizard__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_account__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_phone__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_webhook_mixin__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_whatsapp_translation__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_fastapi_endpoint__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_api_bookai_config_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_api_bookai_template_router_helper__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_folio__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_log__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_manual_send_wizard__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template_bookai_param__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_property__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_property_notification_rule__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:pms_bookai.field_res_partner__display_name
+msgid "Display Name"
+msgstr "Nombre para mostrar"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_phone__display_number
+msgid "Display Number"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_kb_binding__doc_type
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_kb_document__doc_type
+msgid "Doc Type"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_kb_binding__document_id
+msgid "Document"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_kb_document_form
+msgid "Document name..."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_whatsapp_translation__meta_status__draft
+msgid "Draft"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_execution_tree
+msgid "Duration (s)"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__duration_seconds
+msgid "Duration Seconds"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__effective_confirmation
+msgid "Effective Confirmation"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__effective_log_level
+msgid "Effective Log Level"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__effective_role
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__effective_role
+msgid "Effective Role"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_kb_document_form
+msgid "Empty = available for all properties"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template__channel_bookai_whatsapp_enabled
+msgid "Enable BookAI WhatsApp"
+msgstr "Habilitar BookAI WhatsApp"
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_property__bookai_online_selling
+msgid "Enable online reservation selling via BooKAI."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__end_time
+msgid "End Time"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__endpoint_headers
+msgid "Endpoint Headers"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__endpoint_url
+msgid "Endpoint Url"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_mcp_server__env_vars
+msgid "Env Vars"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent_audit_log__status__error
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent_usage__status__error
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution__state__error
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution_step__status__error
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution_step__step_type__error
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_kb_document__vector_status__error
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_mcp_server__connection_status__error
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_whatsapp_translation__meta_status__error
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_usage_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_usage_search
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_audit_log_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_execution_form
+msgid "Error"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_audit_log__error_message
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__error_message
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__error_message
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__error_message
+msgid "Error Message"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_audit_log_search
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_execution_search
+msgid "Errors"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent_usage__status__escalated
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_usage_search
+msgid "Escalated"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution_step__step_type__escalation
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_property_form_inherit_bookai
+msgid "Escalation"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_property__bookai_escalation_user_ids
+msgid "Escalation Contacts"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_property__bookai_escalation_template_id
+msgid "Escalation Template"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_property__bookai_escalation_timeout
+msgid "Escalation Timeout (min)"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent_usage__cost_usd
+msgid "Estimated cost in USD calculated by BookAI using litellm pricing data."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_log__bookai_last_request_payload
+msgid "Exact JSON payload sent to BookAI in the last send attempt."
+msgstr ""
+"Carga útil JSON exacta enviada a BookAI en el último intento de envío."
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_tool__mcp_tool_name
+msgid "Exact tool name on the MCP server."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template_bookai_param__example_value
+msgid "Example"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template__bookai_example_record_name
+msgid "Example Record"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template__bookai_example_record_id
+msgid "Example Record ID"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_template_bookai_param__example_value
+msgid ""
+"Example value sent to Meta for template validation (e.g. 'Juan Garcia', "
+"'2026-05-10')."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_mcp_server__command
+msgid "Executable: \"npx\", \"uvx\", \"python\", etc."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__agent_id
+msgid "Executing Agent"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__execution_id
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_usage_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_execution_form
+msgid "Execution"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_form
+msgid "Execution Modes"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__execution_role
+msgid "Execution Role"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.actions.act_window,name:pms_bookai.action_bookai_execution
+#: model:ir.ui.menu,name:pms_bookai.menu_bookai_executions
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_execution_search
+msgid "Executions"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_template__bookai_recipient_name_tmpl
+msgid "Expression that returns an optional recipient display name."
+msgstr ""
+"Expresión que devuelve un nombre para mostrar del destinatario opcional."
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_template__bookai_origin_folio_id_tmpl
+msgid ""
+"Expression that returns the origin pms.folio ID (required by BookAI "
+"payload)."
+msgstr ""
+"Expresión que devuelve el ID de origen pms.folio (requerido por la carga "
+"útil de BookAI)."
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_template__bookai_recipient_phone_tmpl
+msgid ""
+"Expression that returns the recipient phone (E.164 preferred, e.g. +34...)."
+msgstr ""
+"Expresión que devuelve el teléfono del destinatario (preferiblemente E.164, "
+"por ejemplo +34...)."
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_template__bookai_language_tmpl
+msgid "Expression that returns the template language code (e.g. es, en)."
+msgstr ""
+"Expresión que devuelve el código del idioma de la plantilla (por ejemplo, "
+"es, en)."
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent__caller_type__external_guest
+msgid "External Guest"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_property__external_code
+msgid "External Hotel Code"
+msgstr "Código de hotel externo"
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_property__external_code
+msgid "External hotel code for BookAI integration (e.g., 'EXT_TEST')."
+msgstr ""
+"Código de hotel externo para la integración de BookAI (por ejemplo, "
+"'EXT_TEST')."
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_kb_document__doc_type__faq
+msgid "FAQ"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_fastapi_endpoint
+msgid "FastAPI Endpoint"
+msgstr "Punto final FastAPI"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template_bookai_param__field_id
+#: model:ir.model.fields.selection,name:pms_bookai.selection__pms_notification_template_bookai_param__value_type__field
+msgid "Field"
+msgstr "Campo"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template__bookai_footer_text
+msgid "Footer Text"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent__property_scope_ids
+msgid ""
+"For external_guest: only guests of these properties. Empty = all properties."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent__log_level__full
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution__effective_log_level__full
+msgid "Full"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent__god_mode
+msgid ""
+"Full unrestricted access to Odoo via JSON-RPC. All writes require human "
+"confirmation and are logged in the audit log."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_tool__tool_type__function
+msgid "Function"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__function_ref
+msgid "Function Ref"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_form
+msgid "GOD MODE"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_template_form_inherit_bookai
+msgid "Generate Examples"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_delegation__delegate_description
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_kb_binding__document_description
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_tool_binding__tool_description
+msgid "Global Description"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__god_mode
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_kanban
+msgid "God Mode"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/bookai_agent.py:0
+msgid "God mode requires identity_mode 'Technical User'."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_tool__tool_type__http
+msgid "HTTP"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_log__bookai_last_http_status
+msgid "HTTP status code returned by BookAI in the last send attempt."
+msgstr ""
+"Código de estado HTTP devuelto por BookAI en el último intento de envío."
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template__bookai_header_text
+msgid "Header Text"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_log__bookai_last_request_headers
+msgid ""
+"Headers sent to BookAI in the last send attempt (Authorization masked)."
+msgstr ""
+"Encabezados enviados a BookAI en el último intento de envío (Autorización "
+"enmascarada)."
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_template_form_inherit_bookai
+msgid "Hello {{ buyer_name }}, your reservation {{ reservation_locator }}..."
+msgstr "Hola {{ buyer_name }}, tu reserva {{ reservation_locator }}..."
+
+#. module: pms_bookai
+#: model:pms.notification.template,body:pms_bookai.pms_notification_template_folio_prearrival_info_whatsapp
+msgid ""
+"Hello, {{ buyer_name }}. Everything is ready for your arrival at {{ hotel_name }}.\n"
+"\n"
+"📍 Directions: https://maps.app.goo.gl/ojESiJH7pWAPbFci9\n"
+"\n"
+"⏰ Check-in from 14:00. Front desk open until 22:00.\n"
+"\n"
+"If you arrive outside these hours, you can access via virtual reception.\n"
+"\n"
+"🚪 Number to open the main entrance door: {{ main_door_property }}\n"
+"\n"
+"{{ custom_info_arrival }}\n"
+"\n"
+"If you need anything, such as parking information, we'll be happy to help."
+msgstr ""
+"Hola, {{ buyer_name }}. Todo está listo para tu llegada a {{ hotel_name }}.\n"
+"\n"
+"📍 Cómo llegar: https://maps.app.goo.gl/ojESiJH7pWAPbFci9\n"
+"\n"
+"⏰ Check-in desde las 14:00 h. Recepción presencial hasta las 22:00 h.\n"
+"\n"
+"Si llegas fuera de este horario, podrás acceder mediante recepción virtual.\n"
+"\n"
+"🚪 Número para abrir la puerta principal: {{ main_door_property }}\n"
+"\n"
+"{{ custom_info_arrival }}\n"
+"\n"
+"Si necesitas algo, como información de parking, estaremos encantados de ayudarte."
+
+#. module: pms_bookai
+#: model:pms.notification.template,body:pms_bookai.pms_notification_template_folio_payment_reminder_initial_whatsapp
+msgid ""
+"Hello, {{ buyer_name }}. Please complete the pending payment for your reservation {{ reservation_locator }} at {{ hotel_name }}.\n"
+"\n"
+"Amount due: {{ amount_due }} {{ currency }}\n"
+"\n"
+"Thank you very much."
+msgstr ""
+"Hola, {{ buyer_name }}. Por favor, completa el pago pendiente de tu reserva {{ reservation_locator }} en {{ hotel_name }}.\n"
+"\n"
+"Importe pendiente: {{ amount_due }} {{ currency }}\n"
+"\n"
+"Muchas gracias."
+
+#. module: pms_bookai
+#: model:pms.notification.template,body:pms_bookai.pms_notification_template_folio_payment_reminder_urgent_whatsapp
+msgid ""
+"Hello, {{ buyer_name }}. We look forward to welcoming you tomorrow at {{ hotel_name }}.\n"
+"\n"
+"Before your arrival, we need you to complete the outstanding payment for reservation {{ reservation_locator }} so we can send you all the information.\n"
+"\n"
+"Amount due: {{ amount_due }} {{ currency }}\n"
+"\n"
+"Thank you very much."
+msgstr ""
+"Hola, {{ buyer_name }}. Mañana te esperamos en {{ hotel_name }}.\n"
+"\n"
+"Antes de tu llegada, necesitamos que completes el pago pendiente de la reserva {{ reservation_locator }} para enviarte toda la información.\n"
+"\n"
+"Importe pendiente: {{ amount_due }} {{ currency }}\n"
+"\n"
+"Muchas gracias."
+
+#. module: pms_bookai
+#: model:pms.notification.template,body:pms_bookai.pms_notification_template_folio_precheckin_reminder_urgent_whatsapp
+msgid ""
+"Hello, {{ buyer_name }}. We look forward to welcoming you tomorrow at {{ hotel_name }}.\n"
+"\n"
+"Please complete your online check-in before arrival."
+msgstr ""
+"Hola, {{ buyer_name }}. Mañana te esperamos en {{ hotel_name }}.\n"
+"\n"
+"Para tu llegada, necesitamos que completes el check-in online. Así podremos enviarte toda la información."
+
+#. module: pms_bookai
+#: model:pms.notification.template,body:pms_bookai.pms_notification_template_folio_precheckin_payment_reminder_urgent_whatsapp
+msgid ""
+"Hello, {{ buyer_name }}. We look forward to welcoming you tomorrow at {{ hotel_name }}.\n"
+"\n"
+"To prepare for your arrival, we need you to complete your online check-in and the pending payment to send you all the necessary information."
+msgstr ""
+"Hola, {{ buyer_name }}. Mañana te esperamos en {{ hotel_name }}.\n"
+"\n"
+"Para tu llegada, necesitamos que completes el check-in online y el pago pendiente de la reserva. Así podremos enviarte toda la información."
+
+#. module: pms_bookai
+#: model:pms.notification.template,body:pms_bookai.pms_notification_template_folio_reactivate_chat_critical_whatsapp
+msgid ""
+"Hello, {{ buyer_name }}. We need to discuss a detail regarding your reservation {{ reservation_locator }} at {{ hotel_name }}.\n"
+"\n"
+"{{ custom_query }}\n"
+"\n"
+"Could you confirm here, please?"
+msgstr ""
+"Hola, {{ buyer_name }}. Necesitamos comentarte un detalle sobre tu reserva {{ reservation_locator }} en {{ hotel_name }}.\n"
+"\n"
+"{{ custom_query }}\n"
+"\n"
+"¿Nos confirmas por aquí, por favor?"
+
+#. module: pms_bookai
+#: model:pms.notification.template,body:pms_bookai.pms_notification_template_folio_precheckin_payment_reminder_initial_whatsapp
+msgid ""
+"Hello, {{ buyer_name }}. Your arrival at {{ hotel_name }} is on {{ checkin_date }}.\n"
+"\n"
+"Complete your online check-in and pending payment to receive your arrival information."
+msgstr ""
+"Hola, {{ buyer_name }}. Te esperamos en {{ hotel_name }} el {{ checkin_date }}.\n"
+"\n"
+"Completa el check-in online y el pago pendiente para recibir la información de llegada."
+
+#. module: pms_bookai
+#: model:pms.notification.template,body:pms_bookai.pms_notification_template_folio_precheckin_reminder_initial_whatsapp
+msgid ""
+"Hello, {{ buyer_name }}. Your arrival at {{ hotel_name }} is on {{ checkin_date }}.\n"
+"\n"
+"Please complete your online check-in so we can send you all the necessary information."
+msgstr ""
+"Hola, {{ buyer_name }}. Tu llegada a {{ hotel_name }} es el {{ checkin_date }}.\n"
+"\n"
+"Por favor, completa el check-in online para que podamos enviarte toda la información necesaria."
+
+#. module: pms_bookai
+#: model:pms.notification.template,body:pms_bookai.pms_notification_template_folio_booking_cancellation_whatsapp
+msgid ""
+"Hello, {{ buyer_name }}. Your reservation {{ reservation_locator }} at {{ hotel_name }} has been cancelled.\n"
+"\n"
+"If you need anything else, please let us know."
+msgstr ""
+"Hola, {{ buyer_name }}. Tu reserva {{ reservation_locator }} en {{ hotel_name }} ha sido cancelada.\n"
+"\n"
+"Quedamos a tu disposición si necesitas algo más."
+
+#. module: pms_bookai
+#: model:pms.notification.template,body:pms_bookai.pms_notification_template_folio_booking_modification_whatsapp
+msgid ""
+"Hello, {{ buyer_name }}. Your reservation {{ reservation_locator }} at {{ hotel_name }} has been modified.\n"
+"\n"
+"{{ rooms_block_info }}\n"
+"\n"
+"Check your reservation details."
+msgstr ""
+"Hola, {{ buyer_name }}. Tu reserva {{ reservation_locator }} en {{ hotel_name }} ha sido modificada.\n"
+"\n"
+"{{ rooms_block_info }}\n"
+"\n"
+"Consulta los detalles de tu reserva."
+
+#. module: pms_bookai
+#: model:pms.notification.template,body:pms_bookai.pms_notification_template_folio_booking_confirmation_whatsapp
+msgid ""
+"Hello, {{buyer_name}}. Your reservation in {{hotel_name}} has been confirmed.\n"
+"\n"
+"{{rooms_block_info}}\n"
+"\n"
+"Booking reference: {{reservation_locator}}\n"
+"\n"
+"Check the details and register your information.\n"
+"\n"
+"Once completed, we'll send you the arrival information"
+msgstr ""
+"Hola, {{buyer_name}}. Tu reserva en {{hotel_name}} ha sido confirmada.\n"
+"\n"
+"{{rooms_block_info}}\n"
+"\n"
+"Localizador: {{reservation_locator}}\n"
+"\n"
+"Consulta los detalles y registra tus datos.\n"
+"\n"
+"Al completarlo, te enviaremos la información de llegada."
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_template_bookai_param__value_type
+msgid "How the value is produced."
+msgstr "Cómo se produce el valor."
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_execution_step__description
+msgid "Human-readable description of this step."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent_audit_log__args_summary
+msgid "Human-readable summary of the operation."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent_audit_log__confirmation_summary
+msgid ""
+"Human-readable summary shown to the guest before confirmation. Stored for "
+"audit trail."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_audit_log__id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_delegation__id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_kb_binding__id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_tool_binding__id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_kb_document__id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_llm_account__id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_mcp_server__id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_register_wizard__id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_account__id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_phone__id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_webhook_mixin__id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_whatsapp_translation__id
+#: model:ir.model.fields,field_description:pms_bookai.field_fastapi_endpoint__id
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_api_bookai_config_router_helper__id
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_api_bookai_template_router_helper__id
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_folio__id
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_log__id
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_manual_send_wizard__id
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template__id
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template_bookai_param__id
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_property__id
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_property_notification_rule__id
+#: model:ir.model.fields,field_description:pms_bookai.field_res_config_settings__id
+#: model:ir.model.fields,field_description:pms_bookai.field_res_partner__id
+msgid "ID"
+msgstr "IDENTIFICACIÓN"
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_template__bookai_example_record_id
+msgid "ID of the record to render parameter examples."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_execution__caller_info
+msgid "Identifier of the caller (phone, user, system)."
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_kb_document_form
+msgid "Identity"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__identity_mode
+msgid "Identity Mode"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/bookai_agent.py:0
+msgid ""
+"Identity mode 'Caller Identity' cannot be used with caller_type '%s'. "
+"External guests do not have an Odoo user."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent__sensitive_data
+msgid "If True, forces a local provider (e.g. Ollama)."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_whatsapp_translation__meta_template_id
+msgid ""
+"If set, BooKAI links to this existing Meta template. If empty, BooKAI "
+"creates a new one."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__image_128
+msgid "Image 128"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_kb_document__inject_always
+msgid "Inject Always"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template_bookai_param__value_inline_tmpl
+#: model:ir.model.fields.selection,name:pms_bookai.selection__pms_notification_template_bookai_param__value_type__inline
+msgid "Inline Template"
+msgstr "Plantilla en línea"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__input_schema
+msgid "Input Schema"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_tool_form
+msgid "Input Schema (JSON)"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_kb_document__doc_type__instruction
+msgid "Instruction"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent__caller_type__internal
+msgid "Internal"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_tool__function_ref
+msgid "Internal BooKAI function reference."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent_tool_binding__action_sensitivity_override__irreversible
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution__effective_confirmation__irreversible
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_tool__action_sensitivity__irreversible
+msgid "Irreversible"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent__confirmation_policy__irreversible
+msgid "Irreversible actions only"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__is_supervisor
+msgid "Is Supervisor"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_tool__input_schema
+msgid "JSON Schema for tool parameters."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_execution_step__tool_args
+msgid "JSON arguments passed to the tool."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent_audit_log__record_ids
+msgid "JSON list of affected record IDs."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_execution_step__tool_result
+msgid "JSON result from the tool (full/debug only)."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_tool__endpoint_headers
+msgid "JSON with additional HTTP headers."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_mcp_server__env_vars
+msgid "JSON: {\"BRAVE_API_KEY\": \"xxx\", \"...\": \"...\"}"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__kb_binding_ids
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_kb_binding_tree
+msgid "KB Bindings"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_kb_document_form
+msgid "KB Document"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.actions.act_window,name:pms_bookai.action_bookai_kb_document
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__kb_document_ids
+#: model:ir.ui.menu,name:pms_bookai.menu_bookai_kb_document
+msgid "KB Documents"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__kb_document_count
+msgid "Kb Document Count"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template_bookai_param__key
+msgid "Key"
+msgstr "Llave"
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_form
+msgid "Knowledge Base"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_folio__bookai_known
+msgid "Known by BookAI"
+msgstr "Conocido por BookAI"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__llm_account_id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__llm_account_id
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_usage_search
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_llm_account_form
+msgid "LLM Account"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.actions.act_window,name:pms_bookai.action_bookai_llm_account
+#: model:ir.ui.menu,name:pms_bookai.menu_bookai_llm_account
+msgid "LLM Accounts"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_form
+msgid "LLM Configuration"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_usage_form
+msgid "LLM Cost (USD)"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__llm_model
+msgid "LLM Model"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_whatsapp_translation__language
+msgid "Language"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_template.py:0
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template__bookai_language_tmpl
+msgid "Language (Template)"
+msgstr "Idioma (plantilla)"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_mcp_server__last_discovery_at
+msgid "Last Discovery At"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__write_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_audit_log__write_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_delegation__write_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_kb_binding__write_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_tool_binding__write_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__write_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__write_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__write_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_kb_document__write_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_llm_account__write_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_mcp_server__write_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_register_wizard__write_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__write_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_account__write_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_phone__write_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_whatsapp_translation__write_uid
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template_bookai_param__write_uid
+msgid "Last Updated by"
+msgstr "Actualizado por última vez por"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__write_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_audit_log__write_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_delegation__write_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_kb_binding__write_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_tool_binding__write_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__write_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__write_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__write_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_kb_document__write_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_llm_account__write_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_mcp_server__write_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_register_wizard__write_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__write_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_account__write_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_phone__write_date
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_whatsapp_translation__write_date
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template_bookai_param__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_form
+msgid "Layer 1 — Who can invoke?"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_form
+msgid "Layer 2 — Execution identity"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_tool__requires_confirm
+msgid "Legacy field. Use action_sensitivity instead."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent_tool_binding__requires_confirm
+msgid "Legacy. Use action_sensitivity_override."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_llm_account__provider__litellm
+msgid "LiteLLM"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__pms_notification_template_bookai_param__value_type__literal
+msgid "Literal"
+msgstr "Literal"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template_bookai_param__value_literal
+msgid "Literal Value"
+msgstr "Valor literal"
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_mcp_server__transport_type__stdio
+msgid "Local (stdio)"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__log_level
+msgid "Log Level"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_tool__tool_type__mcp
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_tool_search
+msgid "MCP"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/bookai_mcp_server.py:0
+msgid "MCP Discovery Complete"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__mcp_server_id
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_mcp_server_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_tool_search
+msgid "MCP Server"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.actions.act_window,name:pms_bookai.action_bookai_mcp_server
+#: model:ir.ui.menu,name:pms_bookai.menu_bookai_mcp_server
+msgid "MCP Servers"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_kb_document__doc_type__manual
+#: model:ir.model.fields.selection,name:pms_bookai.selection__pms_property__bookai_mode__manual
+msgid "Manual"
+msgstr "Manual"
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_kb_document__source_type__markdown
+msgid "Markdown"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__pms_notification_template__bookai_category__marketing
+msgid "Marketing"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__max_tokens
+msgid "Max Tokens"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__mcp_tool_name
+msgid "Mcp Tool Name"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_wa_account__access_token
+msgid "Meta Bearer token for the Cloud API."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_wa_phone__phone_number_id
+msgid "Meta Cloud API phone_number_id."
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_template_form_inherit_bookai
+msgid "Meta Examples"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_whatsapp_translation__meta_status
+msgid "Meta Status"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_whatsapp_translation__meta_template_id
+msgid "Meta Template ID"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_template__bookai_category
+msgid "Meta template category. Cannot be changed after first sync."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_audit_log__method_name
+msgid "Method"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent_audit_log__operation__call
+msgid "Method Call"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_property__bookai_escalation_timeout
+msgid "Minutes before notifying contacts. 0 = disabled."
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_log.py:0
+msgid "Missing BookAI template code on notification template."
+msgstr ""
+"Falta el código de plantilla de BookAI en la plantilla de notificación."
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_log.py:0
+msgid "Missing Origin Folio ID template expression."
+msgstr "Falta la expresión de plantilla de ID de Origin Folio."
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_log.py:0
+msgid "Missing recipient phone/country on the log."
+msgstr "Falta el teléfono/país del destinatario en el registro."
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_audit_log__model_name
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_usage_search
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_audit_log_search
+msgid "Model"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__model
+msgid "Model Used"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_llm_account__monthly_token_limit
+msgid "Monthly Token Limit"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_template.py:0
+msgid "Multi-property template"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_kb_document__name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_llm_account__name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_mcp_server__name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_account__name
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_phone__name
+msgid "Name"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent__confirmation_policy__never
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution__effective_confirmation__never
+msgid "Never"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent_tool_binding__action_sensitivity_override__none
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_mcp_server__auth_type__none
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_tool__action_sensitivity__none
+msgid "None"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_tool__action_sensitivity
+msgid ""
+"None: no confirmation needed.\n"
+"Sensitive: confirm when policy requires it.\n"
+"Irreversible: always confirm (delete, cancel)."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_kb_document__vector_status__not_needed
+msgid "Not Needed"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_llm_account__notes
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_mcp_server__notes
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_account__notes
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_llm_account_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_mcp_server_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_wa_account_form
+msgid "Notes"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent_usage__call_count
+msgid ""
+"Number of LLM calls accumulated in this record. BookAI aggregates usage per "
+"conversation per agent."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent_usage__vision_calls
+msgid "Number of image descriptions."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_register_wizard__odoo_api_key
+msgid "Odoo API Key"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_res_config_settings__bookai_odoo_api_key
+msgid "Odoo API Key for BooKAI"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_tool__tool_type__odoo_action
+msgid "Odoo Action"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.res_config_settings_view_form_bookai
+msgid "Odoo Credentials for BooKAI"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__odoo_method
+msgid "Odoo Method"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__odoo_model
+msgid "Odoo Model"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_register_wizard__odoo_username
+msgid "Odoo Username"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_res_config_settings__bookai_odoo_username
+msgid "Odoo Username for BooKAI"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_tool__odoo_method
+msgid "Odoo method, e.g. \"get_active_for_conversation\"."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_tool__odoo_model
+msgid "Odoo model, e.g. \"pms.reservation\"."
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.res_config_settings_view_form_bookai
+msgid "Odoo user for BooKAI SDK (JSON-RPC)."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent__technical_user_id
+msgid ""
+"Odoo user for SDK operations. Required unless identity_mode is "
+"caller_identity."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_res_config_settings__bookai_odoo_username
+msgid ""
+"Odoo user that BooKAI will use to connect via SDK (e.g. "
+"bookai@instance.com)."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_llm_account__provider__ollama
+msgid "Ollama"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_llm_account__provider__openai
+msgid "OpenAI"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_audit_log__operation
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_audit_log_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_audit_log_search
+msgid "Operation"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent__execution_role__operator
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution__effective_role__operator
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution_step__effective_role__operator
+msgid "Operator"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_template__bookai_button_texts
+msgid ""
+"Optional JSON list of buttons. Example: [{\"type\":\"URL\",\"text\":\"Check-"
+"in\",\"url\":\"https://...\"}]"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_template_bookai_param__description
+msgid "Optional description shown to API clients."
+msgstr "Descripción opcional mostrada a los clientes de la API."
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_template__bookai_footer_text
+msgid ""
+"Optional footer shown below the message in WhatsApp. Meta does not allow "
+"placeholders."
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_template_form_inherit_bookai
+msgid "Optional footer..."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_template__bookai_header_text
+msgid ""
+"Optional header shown above the message in WhatsApp. May contain "
+"placeholders."
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_template_form_inherit_bookai
+msgid "Optional header..."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_log__bookai_origin_folio_id
+msgid "Origin Folio"
+msgstr "Folio de origen"
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_template.py:0
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template__bookai_origin_folio_id_tmpl
+msgid "Origin Folio ID (Template)"
+msgstr "ID de folio de origen (plantilla)"
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_log.py:0
+msgid "Origin Folio ID must be an integer. Got: %s"
+msgstr "El ID de folio de origen debe ser un número entero. Obtenido: %s"
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_log.py:0
+msgid "Origin Folio ID template rendered empty."
+msgstr "Plantilla de ID de folio de origen vacía."
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_log.py:0
+msgid "Origin folio not found: id=%s"
+msgstr "Folio de origen no encontrado: id=%s"
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent_tool_binding__action_sensitivity_override
+msgid ""
+"Override the tool's global sensitivity for this agent. Empty = use global."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent__llm_model
+msgid "Overrides the account's default model if set."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent_delegation__description_override
+msgid ""
+"Overrides the global delegate description for this agent. Leave empty to use"
+" the global description."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent_kb_binding__description_override
+msgid ""
+"Overrides the global document description for this agent. Leave empty to use"
+" the global description."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent_tool_binding__description_override
+msgid ""
+"Overrides the global tool description for this agent. Leave empty to use the"
+" global description."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_kb_document__source_type__pdf
+msgid "PDF"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_kb_document__attachment_id
+msgid "PDF Attachment"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_pms_api_bookai_config_router_helper
+msgid "PMS API BookAI Config Helper"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_pms_api_bookai_template_router_helper
+msgid "PMS API BookAI Template Helper"
+msgstr "Ayudante de plantilla BookAI de la API de PMS"
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_pms_folio
+msgid "PMS Folio"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_pms_notification_log
+msgid "PMS Notification Log"
+msgstr "Registro de notificaciones de PMS"
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_pms_notification_template
+msgid "PMS Notification Template"
+msgstr "Plantilla de notificación PMS"
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_pms_notification_manual_send_wizard
+msgid "PMS Notifications: Manual Send Wizard"
+msgstr "Notificaciones PMS: Asistente de envío manual"
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_pms_property_notification_rule
+msgid "PMS Property Notification Rule"
+msgstr "Regla de notificación de propiedad de PMS"
+
+#. module: pms_bookai
+#: model:ir.model.constraint,message:pms_bookai.constraint_pms_notification_template_bookai_param_bookai_param_key_uniq
+msgid "Parameter key must be unique per template."
+msgstr "La clave del parámetro debe ser única por plantilla."
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_template_bookai_param__key
+msgid "Parameter key sent to BookAI (e.g. buyer_name, hotel_name...)."
+msgstr ""
+"Clave de parámetro enviada a BookAI (por ejemplo, nombre_comprador, "
+"nombre_hotel...)."
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_template__bookai_param_ids
+msgid "Parameters injected into BookAI WhatsApp template."
+msgstr "Parámetros inyectados en la plantilla BookAI WhatsApp."
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__parent_step_id
+msgid "Parent Step"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/res_config_settings.py:0
+msgid "Partial Setup"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent_audit_log__status__pending
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution_step__status__pending
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_kb_document__vector_status__pending
+msgid "Pending"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_whatsapp_translation__meta_status__pending
+msgid "Pending approval"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_phone__phone_number_id
+msgid "Phone Number ID"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_account__phone_ids
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_wa_account_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_wa_phone_tree
+msgid "Phone Numbers"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_log.py:0
+msgid "Phone must be in international format (e.g. +346...). Got: %s"
+msgstr ""
+"El teléfono debe estar en formato internacional (por ejemplo, +346...). "
+"Obtenido: %s"
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/res_config_settings.py:0
+msgid "Please configure BooKAI Base URL and Bearer Token before connecting."
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/res_config_settings.py:0
+msgid ""
+"Please configure Odoo Username and API Key for BooKAI before connecting."
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/wizards/pms_notification_manual_send_wizard.py:0
+msgid "Please select at least one recipient partner for WhatsApp."
+msgstr "Seleccione al menos un socio destinatario de WhatsApp."
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_template__bookai_body_example
+msgid "Preview of the body with example param values."
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_form
+msgid "Prompt"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_kb_document__pms_property_ids
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_phone__property_ids
+msgid "Properties"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/res_config_settings.py:0
+msgid "Properties synced: %s"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_kb_document__pms_property_ids
+msgid ""
+"Properties this document applies to. Empty = available for all properties."
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/wizards/bookai_register_wizard.py:0
+msgid "Properties: %s synced"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model,name:pms_bookai.model_pms_property
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_audit_log__pms_property_id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__pms_property_id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__pms_property_id
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_usage_search
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_execution_search
+msgid "Property"
+msgstr "Hotel"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__property_scope_ids
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_kb_document_form
+msgid "Property Scope"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_llm_account__provider
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_llm_account_form
+msgid "Provider"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_register_wizard__provisioning_key
+msgid "Provisioning Key"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_register_wizard_form
+msgid "Provisioning key (single use)"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__pms_notification_template_bookai_param__value_type__qweb
+msgid "QWeb Template"
+msgstr "Plantilla QWeb"
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_log__bookai_last_response_body
+msgid ""
+"Raw response body returned by BookAI in the last send attempt (JSON or "
+"text)."
+msgstr ""
+"Cuerpo de respuesta sin procesar devuelto por BookAI en el último intento de"
+" envío (JSON o texto)."
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.res_config_settings_view_form_bookai
+msgid "Re-sync with BooKAI"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent_audit_log__operation__read
+msgid "Read"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_kb_document__vector_status__ready
+msgid "Ready"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template__bookai_recipient_name_tmpl
+msgid "Recipient Display Name (Template)"
+msgstr "Nombre para mostrar del destinatario (plantilla)"
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_template.py:0
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template__bookai_recipient_phone_tmpl
+msgid "Recipient Phone (Template)"
+msgstr "Teléfono del destinatario (plantilla)"
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_log.py:0
+msgid "Recipient phone is missing."
+msgstr "Falta el teléfono del destinatario."
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_audit_log__record_ids
+msgid "Record"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_template.py:0
+msgid "Record %s(%s) not found."
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_register_wizard_form
+msgid "Register"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.actions.act_window,name:pms_bookai.action_bookai_register_wizard
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_register_wizard_form
+msgid "Register BooKAI Instance"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.res_config_settings_view_form_bookai
+msgid "Register Instance"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/wizards/bookai_register_wizard.py:0
+msgid "Registration failed: %s"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/wizards/bookai_register_wizard.py:0
+msgid "Registration successful!"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/wizards/bookai_register_wizard.py:0
+msgid "Registration timed out."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent_audit_log__status__rejected
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution_step__status__rejected
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_whatsapp_translation__meta_status__rejected
+msgid "Rejected"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_mcp_server__transport_type__http
+msgid "Remote (HTTP)"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_log__whatsapp_body_preview
+msgid ""
+"Rendered WhatsApp body preview for this log (using resolved parameters and "
+"language)."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_audit_log__user_id
+msgid "Requested By"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_tool_binding__requires_confirm
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__requires_confirm
+msgid "Requires Confirm"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_log__whatsapp_template_parameters
+msgid "Resolved JSON parameters sent to BookAI."
+msgstr "Parámetros JSON resueltos enviados a BookAI."
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_execution_form
+msgid "Result"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__result_summary
+msgid "Result Summary"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_execution_search
+msgid "Role"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__agent_id
+msgid "Root Agent"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution__state__running
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_execution_search
+msgid "Running"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_tool__tool_type__sdk
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_tool_search
+msgid "SDK"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_tool__sdk_method
+msgid "SDK method path, e.g. \"folios.get_folio\"."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_property__bookai_sale_channel_id
+msgid ""
+"Sale channel used for BooKAI reservations. Required when online selling is "
+"enabled."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__sdk_method
+msgid "Sdk Method"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_template.py:0
+msgid "Select an Example Record first."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent_tool_binding__action_sensitivity_override__sensitive
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution__effective_confirmation__sensitive
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_tool__action_sensitivity__sensitive
+msgid "Sensitive"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__sensitive_data
+msgid "Sensitive Data"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/bookai_agent.py:0
+msgid "Sensitive Data Warning"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent__confirmation_policy__sensitive
+msgid "Sensitive actions"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__sequence
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template_bookai_param__sequence
+msgid "Sequence"
+msgstr "Secuencia"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_mcp_server__url
+msgid "Server URL"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/bookai_mcp_server.py:0
+msgid "Server connected"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/bookai_mcp_server.py:0
+msgid "Server disconnected"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_mcp_server_form
+msgid "Server name..."
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_template.py:0
+msgid "Set a BookAI Template Code before syncing."
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_kb_document_form
+msgid "Short description for agents..."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent_kb_binding__document_description
+#: model:ir.model.fields,help:pms_bookai.field_bookai_kb_document__description
+msgid ""
+"Short description of the document. Agents see this to know what the document"
+" is about. Can be overridden per agent in the binding."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_kb_document__doc_type__skill
+msgid "Skill"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution_step__status__skipped
+msgid "Skipped"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/res_config_settings.py:0
+msgid ""
+"Some steps failed:\n"
+"%s"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_kb_binding__source_type
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_kb_document__source_type
+msgid "Source Type"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_kb_document__source_url
+msgid "Source URL"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent__allowed_user_ids
+msgid "Specific users allowed. Empty = no user restriction."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__start_time
+msgid "Start Time"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__state
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_execution_search
+msgid "State"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_audit_log__status
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__status
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__status
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_usage_search
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_audit_log_search
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_mcp_server_form
+msgid "Status"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_mcp_server__status_message
+msgid "Status Message"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_template.py:0
+msgid "Status Updated"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__step_count
+msgid "Step Count"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__step_type
+msgid "Step Type"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution__step_ids
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_execution_form
+msgid "Steps"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_template.py:0
+#: code:addons/pms_bookai/models/res_config_settings.py:0
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent_audit_log__status__success
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent_usage__status__success
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution_step__status__success
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_usage_search
+msgid "Success"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent_usage__total_cost_usd
+msgid "Sum of LLM + Whisper + Vision costs."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_audit_log__args_summary
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_audit_log_form
+msgid "Summary"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_execution_step__confirmation_summary
+msgid "Summary shown to user before confirmation."
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_kanban
+msgid "Supervisor"
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/bookai_agent.py:0
+msgid "Supervisor agents cannot be deleted."
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_template_form_inherit_bookai
+msgid "Sync to BooKAI"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent__caller_type__system
+msgid "System"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__system_prompt
+msgid "System Prompt"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent__is_supervisor
+msgid ""
+"System supervisor agent. Cannot be deleted or have its "
+"technical_name/caller_type changed."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template_bookai_param__target_model_name
+msgid "Target Model Name"
+msgstr "Nombre del modelo de destino"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__technical_name
+msgid "Technical Name"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__technical_user_id
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent__identity_mode__technical_user
+msgid "Technical User"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent__identity_mode__technical_user_scoped
+msgid "Technical User (Scoped)"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_template__channel_bookai_whatsapp_enabled
+msgid "Technical flag used by the UI to show BookAI WhatsApp fields."
+msgstr ""
+"Bandera técnica utilizada por la interfaz de usuario para mostrar los campos"
+" de WhatsApp de BookAI."
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/bookai_agent.py:0
+msgid ""
+"Technical name '%(name)s' is invalid. Only lowercase letters, numbers and "
+"hyphens are allowed."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.constraint,message:pms_bookai.constraint_bookai_agent_technical_name_unique
+msgid "Technical name must be unique."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__temperature
+msgid "Temperature"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_whatsapp_translation__template_id
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template_bookai_param__template_id
+msgid "Template"
+msgstr "Plantilla"
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_template.py:0
+msgid ""
+"Template '%(template)s' has unknown placeholders in body: %(keys)s. Define "
+"those keys in BookAI Parameters."
+msgstr ""
+"La plantilla '%(template)s' tiene placeholders desconocidos en el cuerpo: "
+"%(keys)s. Define esas claves en los parámetros de BookAI."
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_template.py:0
+msgid ""
+"Template '%s' is used by BookAI WhatsApp rules but is missing:\n"
+"- %s"
+msgstr ""
+"Las reglas de BookAI WhatsApp utilizan la plantilla '%s', pero falta:\n"
+"- %s"
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_template.py:0
+msgid "Template '%s' status refreshed."
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_template.py:0
+msgid "Template '%s' synced to BooKAI."
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_template_form_inherit_bookai
+msgid "Template Parameters"
+msgstr "Parámetros de plantilla"
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_template_bookai_param__value_inline_tmpl
+msgid ""
+"Template source used when Value Type is Inline or QWeb.\n"
+"Inline mode supports {{ ... }} expressions.\n"
+"QWeb mode supports <t t-out>, t-if, t-foreach, etc.\n"
+"Example: {{ object.partner_name or (object.partner_id and object.partner_id.name) or '' }}"
+msgstr ""
+"Fuente de plantilla usada cuando el tipo de valor es en línea o QWeb.\n"
+"El modo en línea soporta expresiones {{ ... }}.\n"
+"El modo QWeb soporta <t t-out>, t-if, t-foreach, etc.\n"
+"Ejemplo: {{ object.partner_name o (object.partner_id y object.partner_id.name) o '' }}"
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_folio__bookai_push_pending
+msgid ""
+"The stay status, the dates or the pending amount changed since they were "
+"last sent to BookAI."
+msgstr ""
+"El estado de la estancia, las fechas o el importe pendiente han cambiado "
+"desde el último envío a BookAI."
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/bookai_agent.py:0
+msgid ""
+"This agent handles sensitive data but the LLM account provider is not Ollama"
+" (local). Consider using a local provider to keep data private."
+msgstr ""
+
+#. module: pms_bookai
+#. odoo-python
+#: code:addons/pms_bookai/models/pms_notification_template.py:0
+msgid ""
+"This template is linked to %d properties. Changes will affect all of them "
+"when synced."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_audit_log__timestamp
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__timestamp
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__timestamp
+msgid "Timestamp"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_execution_form
+msgid "Timing & Policy"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_template_form_inherit_bookai
+msgid "Tip"
+msgstr "Consejo"
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_wa_account__verify_token
+msgid "Token used by Meta for webhook verification."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__tokens_in
+msgid "Tokens In"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__tokens_out
+msgid "Tokens Out"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_llm_account__tokens_used_month
+msgid "Tokens Used (Month)"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_tool_binding__tool_id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__tool_id
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_tool_form
+msgid "Tool"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__tool_args
+msgid "Tool Args"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__tool_binding_ids
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_tool_binding_tree
+msgid "Tool Bindings"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_execution_step__step_type__tool_call
+msgid "Tool Call"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent__tool_count
+msgid "Tool Count"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__tool_name
+msgid "Tool Name"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_execution_step__tool_result
+msgid "Tool Result"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_tool_binding__tool_type
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_tool__tool_type
+msgid "Tool Type"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.constraint,message:pms_bookai.constraint_bookai_tool_name_type_unique
+msgid "Tool name must be unique per type."
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_tool_form
+msgid "Tool name..."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.actions.act_window,name:pms_bookai.action_bookai_tool
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_mcp_server__tool_ids
+#: model:ir.ui.menu,name:pms_bookai.menu_bookai_tool
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_mcp_server_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_tool_search
+msgid "Tools"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_usage_tree
+msgid "Total Calls"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_agent_usage_tree
+msgid "Total Cost"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__total_cost_usd
+msgid "Total Cost (USD)"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.constraint,message:pms_bookai.constraint_bookai_whatsapp_translation_template_lang_account_unique
+msgid "Translation must be unique per template, language and WA account."
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_mcp_server_form
+msgid "Transport"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_mcp_server__transport_type
+msgid "Transport Type"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_tool_search
+msgid "Type"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_kb_document__source_type__url
+msgid "URL"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.actions.act_window,name:pms_bookai.action_bookai_agent_usage
+#: model:ir.ui.menu,name:pms_bookai.menu_bookai_agent_usage
+msgid "Usage"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_template_form_inherit_bookai
+msgid ""
+"Use <strong>QWeb Template</strong> params for\n"
+"                                    loops/conditionals (t-if, t-foreach), and keep body\n"
+"                                    placeholders as <code>{{ parameter_key }}</code>.\n"
+"                                    The final rendered output is converted to\n"
+"                                    WhatsApp-safe text formatting."
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_tool_form
+msgid "Used by Agents"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_template_bookai_param__field_id
+msgid "Used when Value Type = Field."
+msgstr "Se utiliza cuando Tipo de valor = Campo."
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_template_bookai_param__value_literal
+msgid "Used when Value Type = Literal."
+msgstr "Se utiliza cuando Tipo de valor = Literal."
+
+#. module: pms_bookai
+#: model:res.groups,name:pms_bookai.group_bookai_user
+msgid "User"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent__allowed_group_ids
+msgid "User groups allowed. Empty = no group restriction."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_execution_step__confirmation_response
+msgid "User's response to confirmation request."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_property__bookai_escalation_user_ids
+msgid ""
+"Users responsible for attending BooKAI escalations. Must have a phone "
+"number."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__pms_notification_template__bookai_category__utility
+msgid "Utility"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template_bookai_param__value_type
+msgid "Value Type"
+msgstr "Tipo de valor"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_kb_document__vector_status
+msgid "Vector Status"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_kb_document__vectorize
+msgid "Vectorize"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_account__verify_token
+msgid "Verify Token"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_wa_phone__display_number
+msgid "Visible phone number (e.g. \"+34 900 123 456\")."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__vision_calls
+msgid "Vision Calls"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__vision_cost_usd
+msgid "Vision Cost (USD)"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_phone__wa_account_id
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_whatsapp_translation__wa_account_id
+msgid "WA Account"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.actions.act_window,name:pms_bookai.action_bookai_wa_account
+#: model:ir.ui.menu,name:pms_bookai.menu_bookai_wa_account
+msgid "WA Accounts"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_property__bookai_wa_phone_id
+msgid "WA Phone Number"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_wa_account__waba_id
+msgid "WABA ID"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_wa_account_form
+msgid "WABA Name"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_whatsapp_translation__wa_account_id
+msgid "WABA where this template is registered in Meta."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_tool__tool_type__webhook
+msgid "Webhook"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_wa_account_tree
+msgid "WhatsApp Accounts"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_log__whatsapp_body_preview
+msgid "WhatsApp Body Preview"
+msgstr "Previsualización del cuerpo de WhatsApp"
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_wa_account_form
+msgid "WhatsApp Business Account"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_wa_account__waba_id
+msgid "WhatsApp Business Account ID from Meta."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template__bookai_category
+msgid "WhatsApp Category"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_property_form_inherit_bookai
+msgid "WhatsApp Channel"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_log__whatsapp_country
+msgid "WhatsApp Country Code"
+msgstr "Código de país de WhatsApp"
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_log_form_bookai
+msgid "WhatsApp Details"
+msgstr "Detalles de WhatsApp"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_log__whatsapp_language
+msgid "WhatsApp Language"
+msgstr "Idioma WhatsApp"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_log__whatsapp_phone
+msgid "WhatsApp Phone"
+msgstr "Teléfono WhatsApp"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_log__whatsapp_recipient_name
+msgid "WhatsApp Recipient Name"
+msgstr "Nombre del destinatario de WhatsApp"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_log__whatsapp_template_parameters
+msgid "WhatsApp Template Parameters (JSON)"
+msgstr "Parámetros de plantilla de WhatsApp (JSON)"
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_pms_notification_template__bookai_translation_ids
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_whatsapp_translation_tree
+msgid "WhatsApp Translations"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_template_form_inherit_bookai
+msgid "WhatsApp Translations (auto-managed on sync)"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_notification_template__body
+msgid ""
+"WhatsApp message body. Supports QWeb tags (t-if, t-foreach, ...) and "
+"placeholder keys like {{ buyer_name }} defined in BookAI Parameters."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_property__bookai_escalation_template_id
+msgid "WhatsApp notification template for escalation alerts."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_property__bookai_wa_phone_id
+msgid "WhatsApp phone number used by this property."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_pms_property__bookai_exclude_payment_reminders
+#: model:ir.model.fields,help:pms_bookai.field_res_partner__bookai_exclude_payment_reminders
+#: model:ir.model.fields,help:pms_bookai.field_res_users__bookai_exclude_payment_reminders
+msgid ""
+"When enabled for an agency, payment-related BookAI reminders are excluded "
+"for folios linked to that agency."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__whisper_cost_usd
+msgid "Whisper Cost (USD)"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,field_description:pms_bookai.field_bookai_agent_usage__whisper_seconds
+msgid "Whisper Duration (s)"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent_audit_log__confirmed_by
+msgid ""
+"Who confirmed and their exact message, e.g. \"guest: Sí, confirmo la "
+"reserva\"."
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields.selection,name:pms_bookai.selection__bookai_agent_audit_log__operation__write
+msgid "Write"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_audit_log_search
+msgid "Writes"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_template_form_inherit_bookai
+msgid "[{\"type\":\"URL\",\"text\":\"Check-in\",\"url\":\"https://...\"}]"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.res_config_settings_view_form_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_register_wizard_form
+msgid "bookai@instance.com"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_template_bookai_param_tree
+msgid "e.g. John Smith"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.res_config_settings_view_form_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_register_wizard_form
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_property_form_inherit_bookai
+msgid "https://bookai.example.com"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_mcp_server_form
+msgid "https://mcp-server.example.com"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_mcp_server_form
+msgid "npx"
+msgstr ""
+
+#. module: pms_bookai
+#: model:ir.model.fields,help:pms_bookai.field_bookai_agent__identity_mode
+msgid ""
+"technical_user: dedicated Odoo user for the agent.\n"
+"caller_identity: inherits caller permissions.\n"
+"technical_user_scoped: technical user filtered to caller scope."
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_bookai_mcp_server_form
+msgid "{\"API_KEY\": \"xxx\"}"
+msgstr ""
+
+#. module: pms_bookai
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_payment_reminder_initial_whatsapp_param_amount_due
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_payment_reminder_urgent_whatsapp_param_amount_due
+msgid ""
+"{{ (format_amount(object.pending_amount or 0.0, "
+"object.currency_id).replace((object.currency_id and "
+"(object.currency_id.symbol or '')) or '', '').replace((object.currency_id "
+"and (object.currency_id.name or '')) or '', '').replace('\\xa0', ' "
+"').strip()) if object.currency_id else ('%.2f' % (object.pending_amount or "
+"0.0)) }}"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_template_form_inherit_bookai
+msgid "{{ (object if object._name == 'pms.folio' else object.folio_id).id }}"
+msgstr ""
+"{{ (objeto si objeto._nombre == 'pms.folio' más objeto.folio_id).id }}"
+
+#. module: pms_bookai
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_payment_reminder_initial_whatsapp_param_currency
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_payment_reminder_urgent_whatsapp_param_currency
+msgid ""
+"{{ (object.currency_id and (object.currency_id.name or "
+"object.currency_id.symbol) or '') }}"
+msgstr ""
+
+#. module: pms_bookai
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_prearrival_info_whatsapp_param_custom_info_arrival
+msgid ""
+"{{ (object.custom_info_arrival if 'custom_info_arrival' in object._fields "
+"else False) or (object.custom_info_arrival_block if "
+"'custom_info_arrival_block' in object._fields else False) or "
+"(object.pms_property_id.custom_info_arrival if 'custom_info_arrival' in "
+"object.pms_property_id._fields else False) or "
+"(object.pms_property_id.custom_info_arrival_block if "
+"'custom_info_arrival_block' in object.pms_property_id._fields else False) or"
+" '' }}"
+msgstr ""
+
+#. module: pms_bookai
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_prearrival_info_whatsapp_param_main_door_property
+msgid ""
+"{{ (object.pms_property_id.main_door_property if 'main_door_property' in "
+"object.pms_property_id._fields else False) or "
+"(object.pms_property_id.property_access_code if 'property_access_code' in "
+"object.pms_property_id._fields else False) or '' }}"
+msgstr ""
+
+#. module: pms_bookai
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_booking_confirmation_whatsapp_param_button_1
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_booking_modification_whatsapp_param_button_1
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_payment_reminder_initial_whatsapp_param_button_1
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_payment_reminder_urgent_whatsapp_param_button_1
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_prearrival_info_whatsapp_param_button_1
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_precheckin_payment_reminder_initial_whatsapp_param_button_1
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_precheckin_payment_reminder_urgent_whatsapp_param_button_1
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_precheckin_reminder_initial_whatsapp_param_button_1
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_precheckin_reminder_urgent_whatsapp_param_button_1
+msgid "{{ object._bookai_get_precheckin_button_param() }}"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_template_form_inherit_bookai
+msgid "{{ object.lang or user.lang }}"
+msgstr "{{ objeto.lang o usuario.lang }}"
+
+#. module: pms_bookai
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_booking_cancellation_whatsapp_param_reservation_locator
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_booking_confirmation_whatsapp_param_reservation_locator
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_booking_modification_whatsapp_param_reservation_locator
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_payment_reminder_initial_whatsapp_param_reservation_locator
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_payment_reminder_urgent_whatsapp_param_reservation_locator
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_reactivate_chat_critical_whatsapp_param_reservation_locator
+msgid "{{ object.name or '' }}"
+msgstr ""
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_template_form_inherit_bookai
+msgid "{{ object.partner_id.mobile or object.mobile }}"
+msgstr "{{ object.partner_id.mobile o object.mobile }}"
+
+#. module: pms_bookai
+#: model_terms:ir.ui.view,arch_db:pms_bookai.view_pms_notification_template_form_inherit_bookai
+msgid "{{ object.partner_id.name or object.partner_name }}"
+msgstr "{{ object.partner_id.name o object.partner_name }}"
+
+#. module: pms_bookai
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_booking_cancellation_whatsapp_param_buyer_name
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_booking_confirmation_whatsapp_param_buyer_name
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_booking_modification_whatsapp_param_buyer_name
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_payment_reminder_initial_whatsapp_param_buyer_name
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_payment_reminder_urgent_whatsapp_param_buyer_name
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_prearrival_info_whatsapp_param_buyer_name
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_precheckin_payment_reminder_initial_whatsapp_param_buyer_name
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_precheckin_payment_reminder_urgent_whatsapp_param_buyer_name
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_precheckin_reminder_initial_whatsapp_param_buyer_name
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_precheckin_reminder_urgent_whatsapp_param_buyer_name
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_reactivate_chat_critical_whatsapp_param_buyer_name
+msgid ""
+"{{ object.partner_name or (object.partner_id and object.partner_id.name) or "
+"'' }}"
+msgstr ""
+
+#. module: pms_bookai
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_booking_cancellation_whatsapp_param_hotel_name
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_booking_confirmation_whatsapp_param_hotel_name
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_booking_modification_whatsapp_param_hotel_name
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_payment_reminder_initial_whatsapp_param_hotel_name
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_payment_reminder_urgent_whatsapp_param_hotel_name
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_prearrival_info_whatsapp_param_hotel_name
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_precheckin_payment_reminder_initial_whatsapp_param_hotel_name
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_precheckin_payment_reminder_urgent_whatsapp_param_hotel_name
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_precheckin_reminder_initial_whatsapp_param_hotel_name
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_precheckin_reminder_urgent_whatsapp_param_hotel_name
+#: model:pms.notification.template.bookai.param,value_inline_tmpl:pms_bookai.pms_notification_template_folio_reactivate_chat_critical_whatsapp_param_hotel_name
+msgid "{{ object.pms_property_id.name or '' }}"
+msgstr ""
+
+#. module: pms_bookai
+#: model:pms.notification.template,body:pms_bookai.pms_notification_template_escalation_alert_whatsapp
+msgid ""
+"⚠️ Escalación pendiente en {{ hotel_name }}\n"
+"\n"
+"El huésped {{ guest_name }} necesita atención:\n"
+"{{ escalation_reason }}\n"
+"\n"
+"Accede al chat: {{ chat_url }}"
+msgstr ""
