@@ -1,0 +1,525 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* roomdoo_fastapi
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-29 17:20+0000\n"
+"PO-Revision-Date: 2026-12-29 17:20+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: roomdoo_fastapi
+#: model:mail.template,body_html:roomdoo_fastapi.reset_password_email
+msgid ""
+"<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\" font-family:Verdana, Arial,sans-serif; color: #454748; width: 100%; border-collapse:separate;\">\n"
+"                <tr>\n"
+"                    <td align=\"center\">\n"
+"                        <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"590\" style=\"background-color: white; color: #454748; border-collapse:separate; font-family:Verdana, font-family:Verdana, Arial,sans-serif; box-shadow: rgb(0 0 0 / 24%) 0px 3px 8px; border-radius: 24px\">\n"
+"                            <tbody>\n"
+"                                <!-- HEADER -->\n"
+"                                <tr>\n"
+"                                    <td align=\"center\" style=\"min-width: 590px;\">\n"
+"                                        <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"590\" height=\"100\" style=\"min-width: 590px; background-color: #4BB1E0; color:white; border-collapse:separate; border-radius: 24px 24px 0 0\">\n"
+"                                            <tr>\n"
+"                                                <td valign=\"middle\" align=\"middle\">\n"
+"                                                    <span style=\"font-size: 24px; font-weight: bold;\">\n"
+"                                ROOMDOO\n"
+"                            </span>\n"
+"                                                </td>\n"
+"                                            </tr>\n"
+"                                        </table>\n"
+"                                    </td>\n"
+"                                </tr>\n"
+"                                <tr>\n"
+"                                    <td align=\"center\" style=\"min-width: 590px;\">\n"
+"                                        <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"590\" style=\"min-width: 590px; background-color: white; border-collapse:separate;padding: 24px 24px 0 24px; margin-bottom: 24px;\">\n"
+"                                            <tr>\n"
+"                                                <td valign=\"middle\">\n"
+"                                                    <span t-field=\"object.name\" style=\"font-size: 20px; font-weight: bold;\"/>\n"
+"                                                </td>\n"
+"                                                <td valign=\"middle\" align=\"right\">\n"
+"                                                    <img t-attf-src=\"/logo.png?company={{ object.company_id.id }}\" style=\"padding: 0px; margin: 0px; height: auto; width: 80px;\" t-att-alt=\"object.company_id.name\"/>\n"
+"                                                </td>\n"
+"                                            </tr>\n"
+"                                        </table>\n"
+"                                    </td>\n"
+"                                </tr>\n"
+"                                <!-- CONTENT -->\n"
+"                                <tr>\n"
+"                                    <td align=\"center\" style=\"min-width: 590px;\">\n"
+"                                        <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"590\" style=\"min-width: 590px; background-color: white; padding: 0px 24px; border-collapse:separate; margin-bottom: 40px\">\n"
+"                                            <tr>\n"
+"                                                <td valign=\"top\" style=\"font-size: 13px;\">\n"
+"                                                    <div>\n"
+"                            A password reset was requested for the Odoo account linked to this email.\n"
+"                            You may change your password by following this link which will remain valid during 15 minutes:\n"
+"                            <br/>\n"
+"                                <div style=\"margin: 32px 0\">\n"
+"                                                        <a t-attf-href=\"{{ctx.get('app_url')}}/reset-password?token={{ctx.get('reset_token')}}\" style=\"background-color: #4BB1E0; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; border-radius: 5px; font-size:13px;\">\n"
+"                                        Reestablecer contraseña\n"
+"                                    </a>\n"
+"                                                    </div>\n"
+"                            If you do not expect this, you can safely ignore this email.<br/><br/>\n"
+"                            Thanks,\n"
+"                            <t t-if=\"user.signature\">\n"
+"                                                        <br/>\n"
+"                                                        <span t-field=\"user.signature\"/>\n"
+"                                                    </t>\n"
+"                        </div>\n"
+"                                                </td>\n"
+"                                            </tr>\n"
+"                                        </table>\n"
+"                                    </td>\n"
+"                                </tr>\n"
+"                                <!-- FOOTER -->\n"
+"                                <tr>\n"
+"                                    <td align=\"center\" style=\"min-width: 590px;\">\n"
+"                                        <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"590\" style=\"border-radius: 0 0 24px 24px;min-width: 590px; background-color: white; font-size: 11px; padding: 0 24px 24px 24px; border-collapse:separate;\">\n"
+"                                            <tr>\n"
+"                                                <td valign=\"middle\" align=\"left\">\n"
+"                                                    <span t-field=\"object.company_id.name\"/>\n"
+"                                                </td>\n"
+"                                            </tr>\n"
+"                                            <tr>\n"
+"                                                <td valign=\"middle\" align=\"left\" style=\"opacity: 0.7;\">\n"
+"                                                    <span t-field=\"object.company_id.phone\"/>\n"
+"                                                    <t t-if=\"object.company_id.email\">\n"
+"                                                        <a t-attf-href=\"mailto:{{object.company_id.email}}\" t-out=\"object.company_id.email\" style=\"text-decoration:none; color: #454748;\"/>\n"
+"                                                    </t>\n"
+"\n"
+"                                                    <t t-if=\"object.company_id.website\">\n"
+"                                                        <a t-att-href=\"object.company_id.website\" style=\"text-decoration:none; color: #454748;\" t-out=\"object.company_id.website\"/>\n"
+"                                                    </t>\n"
+"                                                </td>\n"
+"                                            </tr>\n"
+"                                        </table>\n"
+"                                    </td>\n"
+"                                </tr>\n"
+"                            </tbody>\n"
+"                        </table>\n"
+"                    </td>\n"
+"                </tr>\n"
+"            </table>\n"
+"        "
+msgstr ""
+"<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\" font-family:Verdana, Arial,sans-serif; color: #454748; width: 100%; border-collapse:separate;\">\n"
+"                <tr>\n"
+"                    <td align=\"center\">\n"
+"                        <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"590\" style=\"background-color: white; color: #454748; border-collapse:separate; font-family:Verdana, font-family:Verdana, Arial,sans-serif; box-shadow: rgb(0 0 0 / 24%) 0px 3px 8px; border-radius: 24px\">\n"
+"                            <tbody>\n"
+"                                <!-- HEADER -->\n"
+"                                <tr>\n"
+"                                    <td align=\"center\" style=\"min-width: 590px;\">\n"
+"                                        <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"590\" height=\"100\" style=\"min-width: 590px; background-color: #4BB1E0; color:white; border-collapse:separate; border-radius: 24px 24px 0 0\">\n"
+"                                            <tr>\n"
+"                                                <td valign=\"middle\" align=\"middle\">\n"
+"                                                    <span style=\"font-size: 24px; font-weight: bold;\">\n"
+"                                ROOMDOO\n"
+"                            </span>\n"
+"                                                </td>\n"
+"                                            </tr>\n"
+"                                        </table>\n"
+"                                    </td>\n"
+"                                </tr>\n"
+"                                <tr>\n"
+"                                    <td align=\"center\" style=\"min-width: 590px;\">\n"
+"                                        <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"590\" style=\"min-width: 590px; background-color: white; border-collapse:separate;padding: 24px 24px 0 24px; margin-bottom: 24px;\">\n"
+"                                            <tr>\n"
+"                                                <td valign=\"middle\">\n"
+"                                                    <span t-field=\"object.name\" style=\"font-size: 20px; font-weight: bold;\"/>\n"
+"                                                </td>\n"
+"                                                <td valign=\"middle\" align=\"right\">\n"
+"                                                    <img t-attf-src=\"/logo.png?company={{ object.company_id.id }}\" style=\"padding: 0px; margin: 0px; height: auto; width: 80px;\" t-att-alt=\"object.company_id.name\"/>\n"
+"                                                </td>\n"
+"                                            </tr>\n"
+"                                        </table>\n"
+"                                    </td>\n"
+"                                </tr>\n"
+"                                <!-- CONTENT -->\n"
+"                                <tr>\n"
+"                                    <td align=\"center\" style=\"min-width: 590px;\">\n"
+"                                        <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"590\" style=\"min-width: 590px; background-color: white; padding: 0px 24px; border-collapse:separate; margin-bottom: 40px\">\n"
+"                                            <tr>\n"
+"                                                <td valign=\"top\" style=\"font-size: 13px;\">\n"
+"                                                    <div>\n"
+"                            Se ha solicitado restablecer la contraseña de la cuenta de Odoo asociada a este correo.\n"
+"                            Puede cambiar su contraseña siguiendo este enlace, que será válido durante 15 minutos:\n"
+"                            <br/>\n"
+"                                <div style=\"margin: 32px 0\">\n"
+"                                                        <a t-attf-href=\"{{ctx.get('app_url')}}/reset-password?token={{ctx.get('reset_token')}}\" style=\"background-color: #4BB1E0; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; border-radius: 5px; font-size:13px;\">\n"
+"                                        Restablecer contraseña\n"
+"                                    </a>\n"
+"                                                    </div>\n"
+"                            Si no esperaba este correo, puede ignorarlo sin problema.<br/><br/>\n"
+"                            Gracias,\n"
+"                            <t t-if=\"user.signature\">\n"
+"                                                        <br/>\n"
+"                                                        <span t-field=\"user.signature\"/>\n"
+"                                                    </t>\n"
+"                        </div>\n"
+"                                                </td>\n"
+"                                            </tr>\n"
+"                                        </table>\n"
+"                                    </td>\n"
+"                                </tr>\n"
+"                                <!-- FOOTER -->\n"
+"                                <tr>\n"
+"                                    <td align=\"center\" style=\"min-width: 590px;\">\n"
+"                                        <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"590\" style=\"border-radius: 0 0 24px 24px;min-width: 590px; background-color: white; font-size: 11px; padding: 0 24px 24px 24px; border-collapse:separate;\">\n"
+"                                            <tr>\n"
+"                                                <td valign=\"middle\" align=\"left\">\n"
+"                                                    <span t-field=\"object.company_id.name\"/>\n"
+"                                                </td>\n"
+"                                            </tr>\n"
+"                                            <tr>\n"
+"                                                <td valign=\"middle\" align=\"left\" style=\"opacity: 0.7;\">\n"
+"                                                    <span t-field=\"object.company_id.phone\"/>\n"
+"                                                    <t t-if=\"object.company_id.email\">\n"
+"                                                        <a t-attf-href=\"mailto:{{object.company_id.email}}\" t-out=\"object.company_id.email\" style=\"text-decoration:none; color: #454748;\"/>\n"
+"                                                    </t>\n"
+"\n"
+"                                                    <t t-if=\"object.company_id.website\">\n"
+"                                                        <a t-att-href=\"object.company_id.website\" style=\"text-decoration:none; color: #454748;\" t-out=\"object.company_id.website\"/>\n"
+"                                                    </t>\n"
+"                                                </td>\n"
+"                                            </tr>\n"
+"                                        </table>\n"
+"                                    </td>\n"
+"                                </tr>\n"
+"                            </tbody>\n"
+"                        </table>\n"
+"                    </td>\n"
+"                </tr>\n"
+"            </table>\n"
+"        "
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,help:roomdoo_fastapi.field_res_partner_id_category__short_code
+msgid "A short code for the ID category"
+msgstr "Código corto para la categoría de identificación"
+
+#. module: roomdoo_fastapi
+#: model_terms:ir.ui.view,arch_db:roomdoo_fastapi.view_feature_flag_form
+msgid "Activation"
+msgstr "Activación"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_feature_flag__active
+msgid "Active"
+msgstr "Activo"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_feature_flag__is_active_instance
+#: model_terms:ir.ui.view,arch_db:roomdoo_fastapi.view_feature_flag_search
+msgid "Active for entire instance"
+msgstr "Activo para toda la instancia"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_feature_flag__user_ids
+msgid "Active for users"
+msgstr "Activo para usuarios"
+
+#. module: roomdoo_fastapi
+#: model:ir.actions.act_window,name:roomdoo_fastapi.action_add_feature_flag_to_users
+#: model_terms:ir.ui.view,arch_db:roomdoo_fastapi.view_feature_flag_add_users_wizard_form
+msgid "Add Feature Flag"
+msgstr "Añadir Feature Flag"
+
+#. module: roomdoo_fastapi
+#: model:ir.model,name:roomdoo_fastapi.model_feature_flag_add_users_wizard
+msgid "Add Feature Flag to Users"
+msgstr "Añadir Feature Flag a usuarios"
+
+#. module: roomdoo_fastapi
+#: model_terms:ir.ui.view,arch_db:roomdoo_fastapi.view_feature_flag_add_users_wizard_form
+msgid "Add Flag"
+msgstr "Añadir indicador"
+
+#. module: roomdoo_fastapi
+#: model_terms:ir.ui.view,arch_db:roomdoo_fastapi.view_feature_flag_form
+#: model_terms:ir.ui.view,arch_db:roomdoo_fastapi.view_feature_flag_search
+msgid "Archived"
+msgstr "Archivado"
+
+#. module: roomdoo_fastapi
+#: model_terms:ir.ui.view,arch_db:roomdoo_fastapi.view_feature_flag_add_users_wizard_form
+msgid "Cancel"
+msgstr "Cancelar"
+
+#. module: roomdoo_fastapi
+#: model:ir.model,name:roomdoo_fastapi.model_res_config_settings
+msgid "Config Settings"
+msgstr "Ajustes de configuración"
+
+#. module: roomdoo_fastapi
+#: model_terms:ir.ui.view,arch_db:roomdoo_fastapi.view_auth_jwt_validator_form
+msgid "Cookie"
+msgstr "Cookie"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_fastapi_user_refresh_token__create_uid
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_feature_flag__create_uid
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_feature_flag_add_users_wizard__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_fastapi_user_refresh_token__create_date
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_feature_flag__create_date
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_feature_flag_add_users_wizard__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_feature_flag__description
+msgid "Description"
+msgstr "Descripción"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_auth_jwt_validator__display_name
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_fastapi_user_refresh_token__display_name
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_feature_flag__display_name
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_feature_flag_add_users_wizard__display_name
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_pms_api_checkin_checkin_router_helper__display_name
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_pms_api_contact_contact_router_helper__display_name
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_pms_fastapi_login_endpoint__display_name
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_res_partner_id_category__display_name
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_res_users__display_name
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_roomdoo_report_router_helper__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_fastapi_user_refresh_token__expire
+msgid "Expire"
+msgstr "Vencimiento"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_res_users__fastapi_refresh_token_ids
+msgid "Fastapi Refresh Token"
+msgstr "Token de refresco Fastapi"
+
+#. module: roomdoo_fastapi
+#: model:ir.model,name:roomdoo_fastapi.model_fastapi_user_refresh_token
+msgid "Fastapi refresh tokens"
+msgstr "Tokens de refresco Fastapi"
+
+#. module: roomdoo_fastapi
+#: model:ir.model,name:roomdoo_fastapi.model_feature_flag
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_feature_flag_add_users_wizard__feature_flag_id
+msgid "Feature Flag"
+msgstr "Feature Flag"
+
+#. module: roomdoo_fastapi
+#: model:ir.actions.act_window,name:roomdoo_fastapi.action_feature_flag
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_res_users__feature_flag_ids
+#: model:ir.ui.menu,name:roomdoo_fastapi.menu_feature_flags_fastapi
+#: model:ir.ui.menu,name:roomdoo_fastapi.menu_feature_flags_settings
+#: model_terms:ir.ui.view,arch_db:roomdoo_fastapi.view_users_form_feature_flags
+msgid "Feature Flags"
+msgstr "Feature Flags"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,help:roomdoo_fastapi.field_feature_flag__name
+msgid "Feature flag identifier used in the front-end application."
+msgstr "Identificador del feature flag utilizado en la aplicación front-end."
+
+#. module: roomdoo_fastapi
+#: model:ir.model.constraint,message:roomdoo_fastapi.constraint_feature_flag_unique_name
+msgid "Feature flag key must be unique!"
+msgstr "¡La clave del feature flag debe ser única!"
+
+#. module: roomdoo_fastapi
+#: model_terms:ir.ui.view,arch_db:roomdoo_fastapi.view_users_form_feature_flags
+msgid ""
+"Feature flags active for this user. Flags active for the entire instance are"
+" applied automatically."
+msgstr ""
+"Feature flags activos para este usuario. Los flags activos para toda la "
+"instancia se aplican automáticamente."
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_auth_jwt_validator__id
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_fastapi_user_refresh_token__id
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_feature_flag__id
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_feature_flag_add_users_wizard__id
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_pms_api_checkin_checkin_router_helper__id
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_pms_api_contact_contact_router_helper__id
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_pms_fastapi_login_endpoint__id
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_res_config_settings__id
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_res_partner_id_category__id
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_res_users__id
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_roomdoo_report_router_helper__id
+msgid "ID"
+msgstr "ID"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,help:roomdoo_fastapi.field_res_config_settings__roomdoo_fastapi_image
+msgid "Image of the Roomdoo FastAPI instance"
+msgstr "Imágen de la instancia"
+
+#. module: roomdoo_fastapi
+#: model:ir.model,name:roomdoo_fastapi.model_auth_jwt_validator
+msgid "JWT Validator Configuration"
+msgstr "Configuración del validador JWT"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_feature_flag__name
+msgid "Key"
+msgstr "Clave"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_fastapi_user_refresh_token__write_uid
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_feature_flag__write_uid
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_feature_flag_add_users_wizard__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_fastapi_user_refresh_token__write_date
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_feature_flag__write_date
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_feature_flag_add_users_wizard__write_date
+msgid "Last Updated on"
+msgstr "Última actualización"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,help:roomdoo_fastapi.field_res_config_settings__roomdoo_fastapi_instance_name
+msgid "Name of the Roomdoo FastAPI instance"
+msgstr "Nombre de la instancia"
+
+#. module: roomdoo_fastapi
+#: model:ir.model,name:roomdoo_fastapi.model_res_partner_id_category
+msgid "Partner ID Category"
+msgstr "Categoría Empresa"
+
+#. module: roomdoo_fastapi
+#: model:mail.template,name:roomdoo_fastapi.reset_password_email
+msgid "Pms Reset Password"
+msgstr "Restablecer contraseña (PMS)"
+
+#. module: roomdoo_fastapi
+#: model:ir.model,name:roomdoo_fastapi.model_pms_api_checkin_checkin_router_helper
+msgid "Pms api check-in Service Helper"
+msgstr "Ayudante de servicio de check-in API PMS"
+
+#. module: roomdoo_fastapi
+#: model:ir.model,name:roomdoo_fastapi.model_pms_api_contact_contact_router_helper
+msgid "Pms api contact Service Helper"
+msgstr "Ayudante de servicio de contacto API PMS"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_auth_jwt_validator__refresh_cookie_max_age
+msgid "Refresh Cookie Max Age"
+msgstr "Tiempo máximo del cookie de refresco"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_auth_jwt_validator__refresh_cookie_name
+msgid "Refresh Cookie Name"
+msgstr "Nombre del cookie de refresco"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_auth_jwt_validator__refresh_token_path
+msgid "Refresh Token Path"
+msgstr "Ruta del token de refresco"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_auth_jwt_validator__refresh_token_secret
+msgid "Refresh Token Secret"
+msgstr "Secreto del token de refresco"
+
+#. module: roomdoo_fastapi
+#: model:mail.template,subject:roomdoo_fastapi.reset_password_email
+msgid "Restablecer Contraseña"
+msgstr "Restablecer contraseña"
+
+#. module: roomdoo_fastapi
+#: model_terms:ir.ui.view,arch_db:roomdoo_fastapi.res_config_settings_view_form
+msgid "Roomdoo"
+msgstr "Roomdoo"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_res_config_settings__roomdoo_fastapi_image
+#: model_terms:ir.ui.view,arch_db:roomdoo_fastapi.res_config_settings_view_form
+msgid "Roomdoo FastAPI Image"
+msgstr "Imágen Roomdoo"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_res_config_settings__roomdoo_fastapi_instance_name
+#: model_terms:ir.ui.view,arch_db:roomdoo_fastapi.res_config_settings_view_form
+msgid "Roomdoo FastAPI Instance Name"
+msgstr "Nombre de la instancia Roomdoo"
+
+#. module: roomdoo_fastapi
+#: model:ir.model,name:roomdoo_fastapi.model_roomdoo_report_router_helper
+msgid "Roomdoo Report Router Helper"
+msgstr "Ayudante de rutas de informes Roomdoo"
+
+#. module: roomdoo_fastapi
+#. odoo-python
+#: code:addons/roomdoo_fastapi/routers/reports.py:0
+msgid "SQL query not found"
+msgstr "Consulta SQL no encontrada"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_res_partner_id_category__short_code
+msgid "Short Code"
+msgstr "Código corto"
+
+#. module: roomdoo_fastapi
+#. odoo-python
+#: code:addons/roomdoo_fastapi/routers/reports.py:0
+msgid "The INE report is not available"
+msgstr "El informe del INE no está disponible"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.constraint,message:roomdoo_fastapi.constraint_fastapi_user_refresh_token_unique_token
+msgid "The token must be unique!"
+msgstr "¡El token debe ser único!"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_fastapi_user_refresh_token__token
+msgid "Token"
+msgstr "Token"
+
+#. module: roomdoo_fastapi
+#: model:ir.model,name:roomdoo_fastapi.model_res_users
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_fastapi_user_refresh_token__user_id
+msgid "User"
+msgstr "Usuario"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,field_description:roomdoo_fastapi.field_feature_flag_add_users_wizard__user_ids
+msgid "Users"
+msgstr "Usuarios"
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,help:roomdoo_fastapi.field_feature_flag__user_ids
+msgid ""
+"Users for whom this flag is active             (ignored when active for "
+"entire instance)."
+msgstr ""
+"Usuarios para los que este indicador está activo (ignorado cuando está "
+"activo para toda la instancia)."
+
+#. module: roomdoo_fastapi
+#: model:ir.model.fields,help:roomdoo_fastapi.field_feature_flag__is_active_instance
+msgid ""
+"When enabled, this flag is active for all users. Enabling it logs every user"
+" out of the PMS."
+msgstr ""
+"Cuando está habilitado, este indicador está activo para todos los usuarios. "
+"Habilitarlo cierra la sesión de todos los usuarios en el PMS."
+
+#. module: roomdoo_fastapi
+#: model:ir.model,name:roomdoo_fastapi.model_pms_fastapi_login_endpoint
+msgid "login endpoint helper"
+msgstr "Ayudante del endpoint de inicio de sesión"
