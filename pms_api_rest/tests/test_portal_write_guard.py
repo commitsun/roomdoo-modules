@@ -5,8 +5,9 @@
 nor the record rules ever run: any account holding a ``jwt_api_pms`` token
 could change real selling prices and restrictions, portal accounts included.
 
-Writes must stay with internal users, except for the integration clients,
-which are portal accounts by construction.
+Writes stay with internal users, the integration clients (portal accounts by
+construction) and the portal accounts of the hotel staff that manage prices,
+told by their PMS role.
 """
 
 from odoo.exceptions import AccessDenied
@@ -46,6 +47,17 @@ class TestPortalWriteGuard(TestPms):
                 "pms_api_client": True,
             }
         )
+        cls.portal_users_by_role = {
+            role: cls.env["res.users"].create(
+                {
+                    "name": "Guard Portal %s" % role,
+                    "login": "guard_portal_%s" % role,
+                    "groups_id": [(6, 0, [cls.env.ref("base.group_portal").id])],
+                    "pms_api_user_role": role,
+                }
+            )
+            for role in ("receptionist", "manager", "revenue", "administration")
+        }
 
     def _service(self, usage, user):
         collection = _PseudoCollection("pms.services", self.env(user=user))
@@ -92,3 +104,28 @@ class TestPortalWriteGuard(TestPms):
 
     def test_api_client_can_write_restrictions(self):
         self._write_rules(self.api_client_user)
+
+    def test_portal_price_managers_can_write(self):
+        """Portal managers and revenue staff write prices and restrictions."""
+        for role in ("manager", "revenue"):
+            user = self.portal_users_by_role[role]
+            with self.subTest(role=role):
+                self._write_prices(user)
+                self._write_rules(user)
+
+    def test_portal_other_roles_cannot_write(self):
+        """Any other portal role is refused, on both write paths."""
+        for role in ("receptionist", "administration"):
+            user = self.portal_users_by_role[role]
+            with self.subTest(role=role, path="prices"):
+                with self.assertRaises(AccessDenied):
+                    self._write_prices(user)
+            with self.subTest(role=role, path="restrictions"):
+                with self.assertRaises(AccessDenied):
+                    self._write_rules(user)
+
+    def test_internal_user_role_does_not_matter(self):
+        """An internal receptionist keeps writing, as before the roles."""
+        self.internal_user.pms_api_user_role = "receptionist"
+        self._write_prices(self.internal_user)
+        self._write_rules(self.internal_user)

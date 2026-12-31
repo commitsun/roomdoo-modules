@@ -50,19 +50,31 @@ def precheckin_share_url(env, kind, record_id, token, lang=None):
     )
 
 
+# PMS roles whose holders manage prices and restrictions at their properties.
+PMS_API_PRICE_MANAGER_ROLES = ("manager", "revenue")
+
+
 def pms_api_check_internal_user(user):
-    """Refuse write operations coming from non-internal accounts.
+    """Refuse price and restriction writes from accounts not meant to make them.
 
     The pricing and restriction endpoints write with ``sudo()``, so
     neither ``ir.model.access`` nor the record rules ever run: holding a
-    ``jwt_api_pms`` token is enough to change real selling prices. Until
-    the API carries its own roles, writes stay with internal users. The
-    integration clients are portal accounts by construction, hence the
-    ``pms_api_client`` exemption.
+    ``jwt_api_pms`` token is enough to change real selling prices.
+
+    Internal users may write. A portal account may only when it is an
+    integration client (portal by construction, hence the
+    ``pms_api_client`` exemption) or when it holds a PMS role that manages
+    prices: hotel staff can be portal accounts too, since every internal
+    user takes a licence on Enterprise. Receptionists and portal accounts
+    without a role stay out.
     """
-    if user.share and not user.pms_api_client:
+    if (
+        user.share
+        and not user.pms_api_client
+        and user.pms_api_user_role not in PMS_API_PRICE_MANAGER_ROLES
+    ):
         raise AccessDenied(
-            _("Only internal users are allowed to modify prices and restrictions.")
+            _("Your user is not allowed to modify prices and restrictions.")
         )
 
 
