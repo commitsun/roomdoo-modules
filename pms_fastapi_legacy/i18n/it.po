@@ -1,0 +1,2081 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pms_fastapi_legacy
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 14:28+0000\n"
+"PO-Revision-Date: 2026-12-28 14:28+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_price_service.py:0
+msgid ""
+"\n"
+"                    It is necessary to indicate whether\n"
+"                    the board service is for adults or children.\n"
+"                    "
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_pricelist_service.py:0
+msgid ""
+"\n"
+"                Simultaneous search by list of properties and by specific property:\n"
+"                make sure to use only one of the two search parameters\n"
+"                "
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_ota_property_settings__pms_api_payment_identifier
+msgid ""
+"\n"
+"            Text string used by the OTA to identify a prepaid reservation.\n"
+"            The string will be searched within the partnerRequests parameter.\n"
+"        "
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_transaction_service.py:0
+msgid " - closing"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_transaction_service.py:0
+msgid " - opening"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "%(name)s's reservation has been assigned to room %(room)s. You can confirm the room or change it to another one from here."
+msgstr "La prenotazione di %(name)s è stata assegnata alla camera %(room)s. Puoi confermare la camera o cambiarla con un'altra da qui."
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "%(name)s's reservation has been cancelled with a penalty of %(amount).2f€. You can remove the penalty if it is not going to be charged."
+msgstr "La prenotazione di %(name)s è stata annullata con una penale di %(amount).2f€. Puoi rimuovere la penale se non verrà addebitata."
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "%s guests still need to register their details. You can open the check-in assistant to complete the data."
+msgstr "Mancano ancora %s ospiti che devono registrare i propri dati. Puoi aprire l'assistente di check-in per completare i dati."
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "%s's reservation is pending confirmation. You can confirm it from here."
+msgstr "La prenotazione di %s è in attesa di conferma. Puoi confermarla da qui."
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "1 guest still needs to register their details. You can open the check-in assistant to complete the data."
+msgstr "Manca ancora 1 ospite che deve registrare i propri dati. Puoi aprire l'assistente di check-in per completare i dati."
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.view_roomdoo_app_menu_form
+msgid "<code>frontend_domain</code>: Value of roomdoo_app_url parameter"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.view_roomdoo_app_menu_form
+msgid "<code>ots_token</code>: one time use token to login the user"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.view_roomdoo_app_menu_form
+msgid "<code>property</code>: property object, can access all of the fields of the obj for example <code>property.id</code>."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.view_roomdoo_app_menu_form
+msgid "<code>user</code>: Object of the current user."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.view_roomdoo_app_menu_form
+msgid "<code>web_base_url</code>: Value of web.base.url parameter."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_api_log__client_id
+msgid "API Client"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.pms_api_log_form
+msgid "API Log"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.actions.act_window,name:pms_fastapi_legacy.action_pms_api_log
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_folio__pms_api_log_ids
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_folio__pms_api_log_ids
+#: model:ir.ui.menu,name:pms_fastapi_legacy.menu_pms_api_log
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.pms_api_log_search
+msgid "API Logs"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_folio__api_rest_id
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_folio__api_rest_id
+msgid "API Rest ID"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_folio_service.py:0
+msgid "Access token is required"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu__active
+msgid "Active"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields.selection,name:pms_fastapi_legacy.selection__pms_property__color_option_config__advanced
+msgid "Advanced"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_agency_service.py:0
+msgid "Agency not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "All guests in this reservation have their details registered. You can check them in directly from here."
+msgstr "Tutti gli ospiti di questa prenotazione hanno i dati registrati. Puoi registrarne l'arrivo direttamente da qui."
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_amenity_type_service.py:0
+msgid "Amenity Type not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_amenity_service.py:0
+msgid "Amenity not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_fastapi_endpoint__app
+msgid "App"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.actions.act_window,name:pms_fastapi_legacy.action_roomdoo_app_menu
+#: model:ir.ui.menu,name:pms_fastapi_legacy.menu_roomdoo_app_menu
+msgid "App Menu Items"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.view_roomdoo_app_menu_search
+msgid "Archived"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "Arrival today"
+msgstr "Arrivo oggi"
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.res_users_view_form
+msgid "Avail Rules Endpoint"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields.selection,name:pms_fastapi_legacy.selection__pms_api_log__request_type__availability
+msgid "Availability"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.res_users_view_form
+msgid "Availability Endpoint"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_res_users__availability_rule_field_ids
+msgid "Availability Rules"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/dependencies.py:0
+msgid "BadRequest %s"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_account_bank_statement
+msgid "Bank Statement"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu__base_url
+msgid "Base URL"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_roomdoo_app_menu__base_url
+msgid "Base URL for the menu item. Can include placeholders like {{property_id}}"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_board_service_service.py:0
+#: code:addons/pms_fastapi_legacy/services/pms_folio_service.py:0
+msgid "Board Service not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_board_service_line_service.py:0
+msgid "Board service line not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_cancelation_rule_service.py:0
+msgid "Cancelation Rule not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "Cancelled with charges and unpaid"
+msgstr "Annullata con addebiti e non pagata"
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/models/res_partner.py:0
+msgid "Cannot attach a child contact to the system contact '%s'. This partner is reserved for simplified invoices. Create the contact as an independent partner instead."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/models/roomdoo_app_menu.py:0
+msgid "Cannot delete the last support URL menu item. At least one menu item must be marked as support URL."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_partner_service.py:0
+msgid "Cannot modify the anonymous customer. Edit the contact on the invoice to select or create a different one."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/models/roomdoo_app_menu.py:0
+msgid "Cannot unset support URL. At least one menu item must be marked as support URL."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_transaction_service.py:0
+msgid "Cash difference observed during the counting (Loss)"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_transaction_service.py:0
+msgid "Cash difference observed during the counting (Profit)"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_property__on_board_reservation_color
+msgid "Checkin"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "Checkin partner not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_property__out_reservation_color
+msgid "Checkout"
+msgstr "Checkout"
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields.selection,name:pms_fastapi_legacy.selection__pms_room__cleaning_status__clean
+msgid "Clean"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.actions.server,name:pms_fastapi_legacy.clean_log_pms_api_rest_ir_actions_server
+msgid "Clean Log PMS API REST"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room__cleaning_status
+msgid "Cleaning Status"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__client_id
+msgid "Client"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.res_users_view_form
+msgid "Client API configuration"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_property__color_option_config
+msgid "Color Option Configuration"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_property__confirmed_reservation_color
+msgid "Color for confirm reservations in the planning."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_property__simple_future_color
+msgid "Color for confirm, arrival_delayed and draft reservations in the planning."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_property__out_reservation_color
+msgid "Color for done not paid reservations in the planning."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_property__paid_reservation_color
+msgid "Color for done paid reservations in the planning."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_property__simple_out_color
+msgid "Color for done reservations in the planning."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_property__pre_reservation_color
+msgid "Color for draft reservations in the planning."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_property__simple_in_color
+msgid "Color for onboard and departure_delayed reservations in the planning."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_property__on_board_reservation_color
+msgid "Color for onboard not paid reservations in the planning."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_property__paid_checkin_reservation_color
+msgid "Color for onboard paid reservations in the planning."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_property__overpayment_reservation_color
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_property__pending_payment_reservation_color
+msgid "Color for pending payment reservations in the planning."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_property__warning_to_invoice_color
+msgid "Color for reservations with warning to invoice in the planning."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_property__staff_reservation_color
+msgid "Color for staff reservations in the planning."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_property__to_assign_reservation_color
+msgid "Color for to_assign reservations in the planning."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.res_users_view_form
+msgid "Configurable Availability Rules"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_res_users__availability_rule_field_ids
+msgid "Configurable availability rules"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_property__color_option_config
+msgid "Configuration of the color code for the planning."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_property__confirmed_reservation_color
+msgid "Confirmed Reservation"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_res_partner
+msgid "Contact"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.actions.act_window,help:pms_fastapi_legacy.action_roomdoo_app_menu
+msgid "Create your first app menu item"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_one_time_res_users_apikeys__create_uid
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_ota_property_settings__create_uid
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__create_uid
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu__create_uid
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu_url_param__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_one_time_res_users_apikeys__create_date
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_ota_property_settings__create_date
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__create_date
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu__create_date
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu_url_param__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields.selection,name:pms_fastapi_legacy.selection__pms_property__cleaning_mode__daily
+msgid "Daily (dirty every morning by cron)"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "Date and price are required"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.actions.act_window,help:pms_fastapi_legacy.action_roomdoo_app_menu
+msgid "Define menu items that will be available in your application."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_one_time_res_users_apikeys__name
+msgid "Description"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_roomdoo_app_menu__sequence
+msgid "Determines the display order"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields.selection,name:pms_fastapi_legacy.selection__pms_room__cleaning_status__dirty
+msgid "Dirty"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_account_bank_statement__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_account_payment__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_fastapi_endpoint__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_ir_http__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_ocr_document_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_one_time_res_users_apikeys__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_ota_property_settings__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_account_journal_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_account_payment_term_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_agency_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_amenity_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_amenity_type_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_auth_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_avail_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_availability__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_availability_plan_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_board_service_line_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_board_service_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_cancelation_rule_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_checkin_partner__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_closure_reason_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_dashboard_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_extra_beds_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_feed_rss_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_folio__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_folio_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_id_category_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_invoice_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_notification_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_partner_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_price_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_pricelist_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_private_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_product_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_property__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_property_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_reservation__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_reservation_line_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_reservation_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room_type_class_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room_type_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_sale_channel_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_service_line_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_service_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_transaction_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_ubication_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_user_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_product_template__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_res_city_zip_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_res_country_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_res_lang_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_res_partner__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_res_partner_category_service__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_res_users__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu_url_param__display_name
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_sql_export__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__endpoint
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_api_log__endpoint
+msgid "Endpoint"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields.selection,name:pms_fastapi_legacy.selection__pms_api_log__status__error
+msgid "Error"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_folio_service.py:0
+msgid "Error creating folio from API: %s"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/models/roomdoo_app_menu.py:0
+msgid "Error evaluating expression for parameter '{param}': {error}"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_folio_service.py:0
+msgid "Error updating folio from API: %s"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_ota_property_settings__excluded_room_type_ids
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_ota_property_settings__excluded_room_type_ids
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.inherit_pms_property_views
+msgid "Excluded Room Types"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_one_time_res_users_apikeys__expiration_date
+msgid "Expiration Date"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_res_users__external_public_token
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_res_users__external_public_token
+msgid "External Public Token"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_fastapi_endpoint
+msgid "FastAPI Endpoint"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_folio_service.py:0
+msgid "Folio already exists"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_folio_service.py:0
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "Folio not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__folio_ids
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_api_log__folio_ids
+#: model:ir.model.fields.selection,name:pms_fastapi_legacy.selection__pms_api_log__request_type__folios
+msgid "Folios"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.view_roomdoo_app_menu_form
+msgid ""
+"For example, if your base URL is <code>https://example.com</code>, the logged user is called John Doe\n"
+"                                        and you have a parameter <code>user_name</code> with the value <code>user.name</code>,\n"
+"                                        the final URL will be <code>https://example.com?user_name=John+Doe</code>."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_property__simple_future_color
+msgid "Future Reservations"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "Future confirmed, unpaid"
+msgstr "Confermate future, non pagate"
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "Future confirmed, unpaid and without pre-checkin"
+msgstr "Confermate future, non pagate e senza pre-checkin"
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_ir_http
+msgid "HTTP Routing"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.view_roomdoo_app_menu_form
+msgid "Help"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.view_roomdoo_app_menu_form
+msgid "Help with url and parameters"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.inherit_pms_property_views
+msgid "Housekeeping"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_property__cleaning_mode
+msgid "Housekeeping Mode"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_property__cleaning_mode
+msgid ""
+"How rooms are flagged as dirty:\n"
+" * Per stay: a room becomes dirty only when its reservation is checked out (default — apartments).\n"
+" * Daily: a daily cron also flags as dirty every room whose reservation occupied it the previous night (hotels, daily housekeeping)."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_account_bank_statement__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_account_payment__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_fastapi_endpoint__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_ir_http__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_ocr_document_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_one_time_res_users_apikeys__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_ota_property_settings__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_account_journal_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_account_payment_term_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_agency_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_amenity_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_amenity_type_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_auth_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_avail_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_availability__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_availability_plan_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_board_service_line_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_board_service_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_cancelation_rule_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_checkin_partner__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_closure_reason_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_dashboard_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_extra_beds_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_feed_rss_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_folio__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_folio_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_id_category_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_invoice_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_notification_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_partner_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_price_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_pricelist_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_private_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_product_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_property__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_property_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_reservation__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_reservation_line_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_reservation_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room_type_class_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room_type_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_sale_channel_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_service_line_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_service_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_transaction_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_ubication_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_user_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_product_template__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_res_city_zip_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_res_country_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_res_lang_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_res_partner__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_res_partner_category_service__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_res_users__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu_url_param__id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_sql_export__id
+msgid "ID"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_room__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_room__message_has_error
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_room__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_room_type__channel_available
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_product_product__channel_available
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_product_template__channel_available
+msgid "If checked, the product will be available for Channel"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_roomdoo_app_menu__params_as_fragments
+msgid "If enabled, parameters will be added as URL fragments (after #) instead of query parameters."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_account_payment__pms_api_counterpart_payment_id
+msgid "Int. Transfer Counterpart"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/models/pms_property.py:0
+msgid "Invalid call type"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_folio_service.py:0
+msgid "Invalid or expired access token"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_invoice_service.py:0
+msgid "Invoice not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_price_service.py:0
+msgid "It is not allowed to filter by adults and children simultaneously"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "It is only allowed to create contiguous nights to the reservation"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "It looks like %(name)s has had to sleep in different rooms, but you can move them to %(count)s available rooms."
+msgstr "Sembra che %(name)s abbia dovuto dormire in camere diverse, ma puoi spostarlo in %(count)s camere disponibili."
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "It looks like %s has had to sleep in different rooms, but there is no room available to assign. You can try moving other reservations to give them a single room."
+msgstr "Sembra che %s abbia dovuto dormire in camere diverse, ma non c'è nessuna camera disponibile da assegnare. Puoi provare a spostare altre prenotazioni per dargli un'unica camera."
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "It looks like %s has had to sleep in different rooms, but you can move them to 1 available room."
+msgstr "Sembra che %s abbia dovuto dormire in camere diverse, ma puoi spostarlo in 1 camera disponibile."
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "It looks like a reservation came in without availability for %s."
+msgstr "Sembra che sia entrata una prenotazione senza disponibilità per %s."
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "It looks like a reservation came in without availability for %s. Unfortunately, there does not seem to be any room available with enough capacity for this reservation."
+msgstr "Sembra che sia entrata una prenotazione senza disponibilità per %s. Purtroppo non sembra esserci nessuna camera disponibile con capacità sufficiente per questa prenotazione."
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "It was not possible to remove the reservation line"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_transaction_service.py:0
+msgid "Journal not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_one_time_res_users_apikeys__write_uid
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_ota_property_settings__write_uid
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__write_uid
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu__write_uid
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu_url_param__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_one_time_res_users_apikeys__write_date
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_ota_property_settings__write_date
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__write_date
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu__write_date
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu_url_param__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_account_journal_service
+msgid "Legacy PMS API service: account-journals"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_agency_service
+msgid "Legacy PMS API service: agencies"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_amenity_service
+msgid "Legacy PMS API service: amenities"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_amenity_type_service
+msgid "Legacy PMS API service: amenity-types"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_availability_plan_service
+msgid "Legacy PMS API service: availability-plans"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_avail_service
+msgid "Legacy PMS API service: avails"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_board_service_line_service
+msgid "Legacy PMS API service: board-service-lines"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_board_service_service
+msgid "Legacy PMS API service: board-services"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_private_service
+msgid "Legacy PMS API service: calendar"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_cancelation_rule_service
+msgid "Legacy PMS API service: cancelation-rules"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_res_partner_category_service
+msgid "Legacy PMS API service: categories"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_res_country_service
+msgid "Legacy PMS API service: countries"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_dashboard_service
+msgid "Legacy PMS API service: dashboard"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_extra_beds_service
+msgid "Legacy PMS API service: extra-beds"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_feed_rss_service
+msgid "Legacy PMS API service: feed-posts"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_folio_service
+msgid "Legacy PMS API service: folios"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_id_category_service
+msgid "Legacy PMS API service: id-categories"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_invoice_service
+msgid "Legacy PMS API service: invoices"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_res_lang_service
+msgid "Legacy PMS API service: languages"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_auth_service
+msgid "Legacy PMS API service: login"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_notification_service
+msgid "Legacy PMS API service: notifications"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_ocr_document_service
+msgid "Legacy PMS API service: ocr-document"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_partner_service
+msgid "Legacy PMS API service: partners"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_account_payment_term_service
+msgid "Legacy PMS API service: payment-terms"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_pricelist_service
+msgid "Legacy PMS API service: pricelists"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_price_service
+msgid "Legacy PMS API service: prices"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_product_service
+msgid "Legacy PMS API service: products"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_property_service
+msgid "Legacy PMS API service: properties"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_reservation_line_service
+msgid "Legacy PMS API service: reservation-lines"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_reservation_service
+msgid "Legacy PMS API service: reservations"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_closure_reason_service
+msgid "Legacy PMS API service: room-closure-reasons"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_room_type_class_service
+msgid "Legacy PMS API service: room-type-classes"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_room_type_service
+msgid "Legacy PMS API service: room-types"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_room_service
+msgid "Legacy PMS API service: rooms"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_sale_channel_service
+msgid "Legacy PMS API service: sale-channels"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_service_line_service
+msgid "Legacy PMS API service: service-lines"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_service_service
+msgid "Legacy PMS API service: services"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_transaction_service
+msgid "Legacy PMS API service: transactions"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_ubication_service
+msgid "Legacy PMS API service: ubications"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_user_service
+msgid "Legacy PMS API service: users"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_res_city_zip_service
+msgid "Legacy PMS API service: zips"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_ota_property_settings__main_avail_plan_id
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_ota_property_settings__main_avail_plan_id
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.inherit_pms_property_views
+msgid "Main Availability Plan"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_ota_property_settings__main_pricelist_id
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_ota_property_settings__main_pricelist_id
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.inherit_pms_property_views
+msgid "Main Pricelist"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_price_service.py:0
+msgid "Mandatory board service id is missing for board service line"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.actions.server,name:pms_fastapi_legacy.mark_rooms_dirty_daily_ir_actions_server
+msgid "Mark Rooms Dirty Daily"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu_url_param__menu_id
+msgid "Menu Item"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.view_roomdoo_app_menu_form
+msgid "Menu Item Name"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__method
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_api_log__method
+msgid "Method"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_avail_service.py:0
+msgid "Missing required parameters"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu__name
+msgid "Name"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_roomdoo_app_menu_url_param__name
+msgid "Name of the parameter to be replaced in URL patterns"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_folio_service.py:0
+msgid "No OTA configuration found for this property"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_transaction_service.py:0
+msgid "No action cash register found (only allowed open/close actions"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_folio_service.py:0
+msgid "No mail template found for this mail type"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_folio_service.py:0
+msgid "No payment journal configured for this property for %s"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/models/roomdoo_app_menu.py:0
+msgid "No properties found for testing."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_room__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_room__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_ota_property_settings
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_property__ota_property_settings_ids
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_property__ota_property_settings_ids
+msgid "OTA Property Settings"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_property__to_assign_reservation_color
+msgid "OTA Reservation To Assign"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.inherit_pms_property_views
+msgid "OTAs API Configuration"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_one_time_res_users_apikeys
+msgid "One-time API keys"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_invoice_service.py:0
+msgid "Only draft invoices can be deleted"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/models/roomdoo_app_menu.py:0
+msgid "Only one menu item can be marked as {} URL"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "Overbooking"
+msgstr "Overbooking"
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_property__overpayment_reservation_color
+msgid "Overpayment"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_ota_property_settings__pms_api_alowed_payments
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_ota_property_settings__pms_api_alowed_payments
+msgid "PMS API Allowed Payments"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_api_log
+msgid "PMS API Log"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_folio
+msgid "PMS Folio"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_ota_property_settings__pms_property_id
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__pms_property_id
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_ota_property_settings__pms_property_id
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_api_log__pms_property_id
+msgid "PMS Property"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields.selection,name:pms_fastapi_legacy.selection__fastapi_endpoint__app__pms_legacy_api
+msgid "PMS legacy API"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_property__paid_checkin_reservation_color
+msgid "Paid Checkin"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_property__paid_reservation_color
+msgid "Paid Reservation"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu_url_param__name
+msgid "Parameter Name"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/models/roomdoo_app_menu.py:0
+msgid "Parameter value cannot be empty."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_ota_property_settings__agency_id
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_ota_property_settings__agency_id
+msgid "Partner"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_checkin_partner
+msgid "Partner Checkins"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_partner_service.py:0
+msgid "Partner not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_ota_property_settings__pms_api_payment_identifier
+msgid "Payment Identifier"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_ota_property_settings__pms_api_payment_journal_id
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_ota_property_settings__pms_api_payment_journal_id
+msgid "Payment Journal"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_property__pending_payment_reservation_color
+msgid "Payment Pending"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_account_payment__pms_api_counterpart_payment_id
+msgid "Payment counterpart for internal transfer"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_account_payment
+msgid "Payments"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "Pending payment (in-house)"
+msgstr "Da incassare (in casa)"
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "Pending payment (past stays)"
+msgstr "Da incassare (soggiorni passati)"
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields.selection,name:pms_fastapi_legacy.selection__pms_property__cleaning_mode__per_stay
+msgid "Per stay (dirty on checkout)"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.inherit_pms_property_views
+msgid "Planning Colors"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_transaction_service.py:0
+msgid "Please go on the %s journal and define a Loss Account. This account will be used to record cash difference."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_transaction_service.py:0
+msgid "Please go on the %s journal and define a Profit Account. This account will be used to record cash difference."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_property__pre_reservation_color
+msgid "Pre-Reservation"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_pricelist_service.py:0
+msgid "Pricelist not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields.selection,name:pms_fastapi_legacy.selection__pms_api_log__request_type__prices
+msgid "Prices"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.res_users_view_form
+msgid "Prices Endpoint"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_product_template
+msgid "Product"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_folio_service.py:0
+#: code:addons/pms_fastapi_legacy/services/pms_product_service.py:0
+msgid "Product not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu__property_ids
+msgid "Properties"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_roomdoo_app_menu__property_ids
+msgid "Properties where this menu item will be visible"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_property
+msgid "Property"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_room
+msgid "Property Room"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_dashboard_service.py:0
+#: code:addons/pms_fastapi_legacy/services/pms_room_service.py:0
+#: code:addons/pms_fastapi_legacy/services/pms_transaction_service.py:0
+msgid "Property not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_extra_bed_service.py:0
+msgid "Property not found or not specified. Please provide a valid property ID."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.res_users_view_form
+msgid "Public Token"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu_url_param__value
+msgid "Python Expression"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_roomdoo_app_menu_url_param__value
+msgid "Python expression that will be evaluated to generate the value. Available variables: property, user, env, web_base_url, frontend_domain"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "Register the guests' details from the check-in assistant."
+msgstr "Registra i dati degli ospiti dall'assistente di check-in."
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.pms_api_log_form
+msgid "Related"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/models/pms_api_log.py:0
+msgid "Related Record"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/models/pms_api_log.py:0
+msgid "Related Records"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/models/pms_folio.py:0
+msgid "Removing reservations is not allowed"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu__report_url
+msgid "Report Url"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__request
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_api_log__request
+msgid "Request"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__request_date
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_api_log__request_date
+msgid "Request Date"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__request_duration
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_api_log__request_duration
+msgid "Request Duration"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__request_headers
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_api_log__request_headers
+msgid "Request Headers"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__request_size
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_api_log__request_size
+msgid "Request Size"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__request_type
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_api_log__request_type
+msgid "Request Type"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_api_log__request_url
+msgid "Request URL"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__request_url
+msgid "Request Url"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_reservation
+msgid "Reservation"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_line_service.py:0
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "Reservation Line not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/ocr_document_service.py:0
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "Reservation not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "Reservation ready for checkout. You can check out directly from here."
+msgstr "Prenotazione pronta per il checkout. Puoi effettuare il checkout direttamente da qui."
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_property__simple_in_color
+msgid "Reservations Inside"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_property__simple_out_color
+msgid "Reservations Outside"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__response
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_api_log__response
+msgid "Response"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__response_date
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_api_log__response_date
+msgid "Response Date"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__response_headers
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_api_log__response_headers
+msgid "Response Headers"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__response_size
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_api_log__response_size
+msgid "Response Size"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_api_log__response_url
+msgid "Response URL"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__response_url
+msgid "Response Url"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields.selection,name:pms_fastapi_legacy.selection__pms_api_log__request_type__restrictions
+msgid "Restrictions rules"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_invoice_service.py:0
+msgid "Reversal of:  - "
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields.selection,name:pms_fastapi_legacy.selection__pms_room__cleaning_status__reviewed
+msgid "Reviewed"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_room_type_service.py:0
+msgid "Room Type Class not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__room_type_ids
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_api_log__room_type_ids
+msgid "Room Types"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+#: code:addons/pms_fastapi_legacy/services/pms_room_service.py:0
+msgid "Room not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "Room not found in the property"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_pms_availability
+msgid "Room type availability per day"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.ui.menu,name:pms_fastapi_legacy.menu_roomdoo_section
+msgid "Roomdoo"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_roomdoo_app_menu
+msgid "Roomdoo App Menu"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_sql_export
+msgid "SQL export"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+#: code:addons/pms_fastapi_legacy/services/pms_service_service.py:0
+msgid "SQL query not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room_type__channel_available
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_product_product__channel_available
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_product_template__channel_available
+msgid "Sale Channel Available"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_sale_channel_service.py:0
+msgid "Sale Channel not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_one_time_res_users_apikeys__scope
+msgid "Scope"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_service_line_service.py:0
+msgid "Service line not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_service_service.py:0
+msgid "Service not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_account_bank_statement__cash_turn
+msgid "Set the day turn of the cash statement"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields.selection,name:pms_fastapi_legacy.selection__pms_property__color_option_config__simple
+msgid "Simple"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "Split"
+msgstr "Divise"
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_property__staff_reservation_color
+msgid "Staff"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__status
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_api_log__status
+msgid "Status"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields.selection,name:pms_fastapi_legacy.selection__pms_api_log__status__success
+msgid "Success"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:roomdoo.app.menu,name:pms_fastapi_legacy.default_support_url
+msgid "Support"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.view_roomdoo_app_menu_search
+msgid "Support URL"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu__support_url
+msgid "Support Url"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__target_date_from
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_api_log__target_date_from
+msgid "Target Date From"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_api_log__target_date_to
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_api_log__target_date_to
+msgid "Target Date To"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_partner_service.py:0
+msgid ""
+"The VAT number [%(vat)s] does not seem to be valid. \n"
+"Note: the expected format is %(format)s"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_partner_service.py:0
+msgid "The VAT number [%(vat)s] either failed the VIES VAT validation check or did not respect the expected format %(format)s."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.view_roomdoo_app_menu_form
+msgid ""
+"The base URL is the main link for the menu item. You can add parameters to this URL\n"
+"                                        using the parameters defined below."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.view_roomdoo_app_menu_form
+msgid ""
+"The parameters will be appended to the base URL in the format <code>?param1=value1&amp;param2=value2</code>.\n"
+"                                        You can use the predefined parameters to dynamically insert values into the URL."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/models/res_partner.py:0
+msgid "The system contact '%(name)s' is reserved for simplified invoices and cannot be modified. Blocked fields: %(fields)s. If this is triggered from the REST API, create a new contact for the guest instead of writing on the anonymous one."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_folio_service.py:0
+msgid "The transaction reference is required"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_folio_service.py:0
+msgid "There is no confirmation template for this property"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_transaction_service.py:0
+msgid "This payment is reconciled against a bank statement and cannot be modified."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "This reservation does not have the guests' details registered. You can send them a reminder from here."
+msgstr "Questa prenotazione non ha i dati degli ospiti registrati. Puoi inviare loro un promemoria da qui."
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "This reservation has %(adults) adults and %(children) children and already has %(checkins) checkins created"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "This reservation has a pending charge of %.2f€. When you handle the payment you can register it from here."
+msgstr "Questa prenotazione ha un addebito in sospeso di %.2f€. Quando gestisci il pagamento puoi registrarlo da qui."
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "This reservation has a pending payment of %.2f. You can register the payment from here."
+msgstr "Questa prenotazione ha un pagamento in sospeso di %.2f. Puoi registrare il pagamento da qui."
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "This reservation is pending payment and the guests still need to register their details: you can send them a reminder from here."
+msgstr "Questa prenotazione è in attesa di pagamento e gli ospiti devono ancora registrare i propri dati: puoi inviare loro un promemoria da qui."
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "This reservation is pending payment. You can send a reminder from here."
+msgstr "Questa prenotazione è in attesa di pagamento. Puoi inviare un promemoria da qui."
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "To assign"
+msgstr "Da assegnare"
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_reservation_service.py:0
+msgid "To confirm"
+msgstr "Da confermare"
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_transaction_service.py:0
+msgid "Transaction not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_account_bank_statement__cash_turn
+msgid "Turn"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_res_users__url_endpoint_availability
+msgid "URL Endpoint Availability"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_res_users__url_endpoint_prices
+msgid "URL Endpoint Prices"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_res_users__url_endpoint_rules
+msgid "URL Endpoint Rules"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_roomdoo_app_menu_url_param
+msgid "URL Parameter"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu__param_ids
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.view_roomdoo_app_menu_form
+msgid "URL Parameters"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.res_users_view_form
+msgid "URL endpoint to get availability"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.res_users_view_form
+msgid "URL endpoint to get prices"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.res_users_view_form
+msgid "URL endpoint to get reservations"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model_terms:ir.ui.view,arch_db:pms_fastapi_legacy.res_users_view_form
+msgid "URL endpoint to get rules"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_res_users__url_endpoint_availability
+msgid "Url Endpoint Availability"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_res_users__url_endpoint_prices
+msgid "Url Endpoint Prices"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_res_users__url_endpoint_rules
+msgid "Url Endpoint Rules"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_roomdoo_app_menu__params_as_fragments
+msgid "Use URL Fragments for Parameters"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model,name:pms_fastapi_legacy.model_res_users
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_one_time_res_users_apikeys__user_id
+msgid "User"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_user_service.py:0
+msgid "User not found"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_property__warning_to_invoice_color
+msgid "Warning to Invoice"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,field_description:pms_fastapi_legacy.field_pms_room__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#: model:ir.model.fields,help:pms_fastapi_legacy.field_pms_room__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_price_service.py:0
+msgid "Wrong input param"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_user_service.py:0
+msgid "Wrong password"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/pms_api_rest_utils.py:0
+msgid "You are not allowed to access these properties. %s"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/pms_api_rest_utils.py:0
+msgid "You are not allowed to access this properties. %s"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/models/sql_export.py:0
+msgid "You can not delete PMS SQL query"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_user_service.py:0
+msgid "You can only change your own password."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_user_service.py:0
+msgid "You can only edit your own user."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_user_service.py:0
+msgid "You can only view your own user."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_invoice_service.py:0
+msgid "You can't update a refund invoice"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_invoice_service.py:0
+msgid "You can't update a reversed invoice"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_transaction_service.py:0
+msgid "You cannot create a cash payment for a date before the last cash session"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_availability_plan_service.py:0
+msgid "You cannot create availability plan rules for different availability plans"
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_pricelist_service.py:0
+msgid "You cannot create pricelist items for different pricelists at once."
+msgstr ""
+
+#. module: pms_fastapi_legacy
+#. odoo-python
+#: code:addons/pms_fastapi_legacy/services/pms_login_service.py:0
+msgid "wrong user/pass"
+msgstr ""

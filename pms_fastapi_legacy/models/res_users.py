@@ -1,0 +1,106 @@
+from datetime import timedelta
+
+from odoo import api, fields, models
+
+from odoo.addons.base.models.res_users import INDEX_SIZE, KEY_CRYPT_CONTEXT
+
+ONE_TIME_KEY_MAX_AGE = 2 * 60
+
+
+class ResUsers(models.Model):
+    _inherit = "res.users"
+
+    availability_rule_field_ids = fields.Many2many(
+        string="Availability Rules",
+        help="Configurable availability rules",
+        comodel_name="ir.model.fields",
+        default=lambda self: self._get_default_avail_rule_fields(),
+        relation="ir_model_fields_res_users_rel",
+        column1="ir_model_fields",
+        column2="res_users",
+    )
+    url_endpoint_prices = fields.Char(
+        help="URL Endpoint Prices",
+    )
+    url_endpoint_availability = fields.Char(
+        help="URL Endpoint Availability",
+    )
+    url_endpoint_rules = fields.Char(
+        help="URL Endpoint Rules",
+    )
+    external_public_token = fields.Char(
+        help="External Public Token",
+    )
+
+    def _get_default_avail_rule_fields(self):
+        """Fields the calendar lets a user edit, by default.
+
+        What reaches the API is the list of field NAMES, and it has to stay
+        the same. The commercial inventory moved to ``pms.inventory.rule``,
+        but its fields are still called ``quota`` and ``max_avail``, so
+        pointing at the new model keeps the payload byte for byte identical
+        while the record behind it is the right one.
+        """
+        return (
+            self.env["ir.model.fields"]
+            .search(
+                [
+                    "|",
+                    "&",
+                    ("model_id", "=", "pms.availability.plan.rule"),
+                    ("name", "=", "min_stay"),
+                    "&",
+                    ("model_id", "=", "pms.inventory.rule"),
+                    ("name", "=", "quota"),
+                ]
+            )
+            .ids
+        )
+
+
+class OneTimeAPIKeys(models.Model):
+    """Keys that open a session for their owner without a password.
+
+    A model of their own, as :class:`auth_totp.device` is, so that a key meant
+    to walk past the second factor on one route is never a credential anywhere
+    else. Only the controller that hands these links out accepts them, and it
+    asks for them by scope and by owner.
+
+    They are spent on arrival, but until then each one stands in for both
+    factors, so the shorter they are alive the less there is to lose. The link
+    they travel in is asked for at the moment it is followed, so seconds are
+    enough and this is already generous.
+    """
+
+    _name = "one.time.res.users.apikeys"
+    _inherit = "res.users.apikeys"
+    _description = "One-time API keys"
+
+    def _check_credentials(self, *, scope, key):
+        assert scope, "scope is required"
+        index = key[:INDEX_SIZE]
+        self.env.cr.execute(
+            f"""
+            SELECT k.id as id, user_id, key
+            FROM {self._table} k INNER JOIN res_users u ON (u.id = user_id)
+            WHERE u.active and index = %s AND (scope IS NULL OR scope = %s)
+            AND k.create_date > (NOW() AT TIME ZONE 'UTC'
+                                 - INTERVAL '%s SECONDS')
+        """,
+            [index, scope, ONE_TIME_KEY_MAX_AGE],
+        )
+        for id, user_id, current_key in self.env.cr.fetchall():
+            if KEY_CRYPT_CONTEXT.verify(key, current_key):
+                self.sudo().browse(id).unlink()
+                return user_id
+
+    def _check_credentials_for_uid(self, *, scope, key, uid):
+        """Return True when the key is this user's, as `auth_totp.device` does."""
+        assert uid, "uid is required"
+        return self._check_credentials(scope=scope, key=key) == uid
+
+    @api.autovacuum
+    def _gc_spent_keys(self):
+        """What the check above already refuses, dropped so it stops piling up."""
+        expiry = fields.Datetime.now() - timedelta(seconds=ONE_TIME_KEY_MAX_AGE)
+        self.sudo().search([("create_date", "<", expiry)]).unlink()
