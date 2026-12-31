@@ -1,0 +1,283 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pms_ocr_klippa
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 17:50+0000\n"
+"PO-Revision-Date: 2026-12-28 17:50+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,help:pms_ocr_klippa.field_klippa_log__nominatim_response
+msgid "Answer of CartoCiudad to the zip lookup"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__image_base64_back
+#: model:ir.model.fields,help:pms_ocr_klippa.field_klippa_log__image_base64_back
+#: model_terms:ir.ui.view,arch_db:pms_ocr_klippa.klippa_log_form
+msgid "Back Image"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__display_name
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_pms_property__display_name
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_res_partner_id_category__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__endpoint
+#: model:ir.model.fields,help:pms_ocr_klippa.field_klippa_log__endpoint
+msgid "Endpoint"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__error
+#: model:ir.model.fields,help:pms_ocr_klippa.field_klippa_log__error
+#: model_terms:ir.ui.view,arch_db:pms_ocr_klippa.klippa_log_form
+msgid "Error"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#. odoo-python
+#: code:addons/pms_ocr_klippa/models/pms_property.py:0
+msgid "Error calling Klippa OCR API"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__final_status
+#: model:ir.model.fields,help:pms_ocr_klippa.field_klippa_log__final_status
+msgid "Final Status"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__image_base64_front
+#: model:ir.model.fields,help:pms_ocr_klippa.field_klippa_log__image_base64_front
+msgid "Front Image"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model_terms:ir.ui.view,arch_db:pms_ocr_klippa.klippa_log_form
+msgid "Front Imgage"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__id
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_pms_property__id
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_res_partner_id_category__id
+msgid "ID"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,help:pms_ocr_klippa.field_pms_property__save_images_log
+msgid "Indicates if the images sent to the OCR service are saved in the logs"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields.selection,name:pms_ocr_klippa.selection__pms_property__ocr_checkin_supplier__klippa
+msgid "Klippa"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_res_partner_id_category__klippa_code
+msgid "Klippa Code"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.actions.act_window,name:pms_ocr_klippa.klippa_log_action
+#: model:ir.model,name:pms_ocr_klippa.model_klippa_log
+#: model:ir.ui.menu,name:pms_ocr_klippa.klippa_log_menu
+#: model_terms:ir.ui.view,arch_db:pms_ocr_klippa.klippa_log_form
+#: model_terms:ir.ui.view,arch_db:pms_ocr_klippa.klippa_log_graph
+#: model_terms:ir.ui.view,arch_db:pms_ocr_klippa.klippa_log_pivot
+#: model_terms:ir.ui.view,arch_db:pms_ocr_klippa.klippa_log_search
+msgid "Klippa Log"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__request_id
+msgid "Klippa Request ID"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__klippa_response
+#: model_terms:ir.ui.view,arch_db:pms_ocr_klippa.klippa_log_form
+msgid "Klippa Response"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__klippa_status
+#: model:ir.model.fields,help:pms_ocr_klippa.field_klippa_log__klippa_status
+msgid "Klippa Status"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_res_partner_id_category__klippa_subtype_code
+msgid "Klippa Subtype Code"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__mapped_duration
+#: model:ir.model.fields,help:pms_ocr_klippa.field_klippa_log__mapped_duration
+msgid "Mapped Duration"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#. odoo-python
+#: code:addons/pms_ocr_klippa/models/pms_property.py:0
+msgid "No document image found"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__nominatim_response
+msgid "Nominatim Response"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__nominatim_status
+msgid "Nominatim Status"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_pms_property__ocr_checkin_supplier
+msgid "OCR Checkin Supplier"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__pms_property_id
+#: model:ir.model.fields,help:pms_ocr_klippa.field_klippa_log__pms_property_id
+msgid "PMS Property"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model,name:pms_ocr_klippa.model_res_partner_id_category
+msgid "Partner ID Category"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model,name:pms_ocr_klippa.model_pms_property
+msgid "Property"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__request_datetime
+#: model:ir.model.fields,help:pms_ocr_klippa.field_klippa_log__request_datetime
+msgid "Request Date"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__request_duration
+#: model:ir.model.fields,help:pms_ocr_klippa.field_klippa_log__request_duration
+msgid "Request Duration"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__request_headers
+#: model:ir.model.fields,help:pms_ocr_klippa.field_klippa_log__request_headers
+msgid "Request Headers"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,help:pms_ocr_klippa.field_klippa_log__request_id
+msgid "Request Klippa ID"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__request_size
+#: model:ir.model.fields,help:pms_ocr_klippa.field_klippa_log__request_size
+msgid "Request Size"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,help:pms_ocr_klippa.field_klippa_log__request_url
+msgid "Request URL"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__request_url
+msgid "Request Url"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,help:pms_ocr_klippa.field_klippa_log__klippa_response
+msgid "Response"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__response_datetime
+#: model:ir.model.fields,help:pms_ocr_klippa.field_klippa_log__response_datetime
+msgid "Response Date"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__response_size
+#: model:ir.model.fields,help:pms_ocr_klippa.field_klippa_log__response_size
+msgid "Response Size"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,help:pms_ocr_klippa.field_klippa_log__service_response
+msgid "Resvice Response"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_pms_property__save_images_log
+msgid "Save Images Logs"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,help:pms_ocr_klippa.field_pms_property__ocr_checkin_supplier
+msgid "Select ocr supplier for checkin documents"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__service_response
+#: model_terms:ir.ui.view,arch_db:pms_ocr_klippa.klippa_log_form
+msgid "Service Response"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,field_description:pms_ocr_klippa.field_klippa_log__total_duration
+#: model:ir.model.fields,help:pms_ocr_klippa.field_klippa_log__total_duration
+msgid "Total Duration"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model_terms:ir.ui.view,arch_db:pms_ocr_klippa.klippa_log_form
+msgid "Zip Lookup"
+msgstr ""
+
+#. module: pms_ocr_klippa
+#: model:ir.model.fields,help:pms_ocr_klippa.field_klippa_log__nominatim_status
+msgid ""
+"Zip lookup of Spanish addresses in CartoCiudad: success, not_found or error"
+msgstr ""
