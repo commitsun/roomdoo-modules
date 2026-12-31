@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_account_journal_form" model="ir.ui.view">
+        <field name="name">account.journal.form: invoice-receipt if paid</field>
+        <field name="model">account.journal</field>
+        <field
+      name="inherit_id"
+      ref="l10n_pt_account_invoicexpress.view_account_journal_form"
+    />
+        <field name="arch" type="xml">
+            <field name="invoicexpress_doc_type" position="after">
+                <field
+          name="invoicexpress_receipt_if_paid"
+          attrs="{'invisible': [('invoicexpress_doc_type', '!=', 'invoice')]}"
+        />
+            </field>
+        </field>
+    </record>
+</odoo>

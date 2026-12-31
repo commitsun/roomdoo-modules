@@ -1,0 +1,602 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="generator" content="Docutils: https://docutils.sourceforge.io/" />
+<title>PMS Portugal InvoiceXpress</title>
+<style type="text/css">
+
+/*
+:Author: David Goodger (goodger@python.org)
+:Id: $Id: html4css1.css 9511 2024-01-13 09:50:07Z milde $
+:Copyright: This stylesheet has been placed in the public domain.
+
+Default cascading style sheet for the HTML output of Docutils.
+Despite the name, some widely supported CSS2 features are used.
+
+See https://docutils.sourceforge.io/docs/howto/html-stylesheets.html for how to
+customize this style sheet.
+*/
+
+/* used to remove borders from tables and images */
+.borderless, table.borderless td, table.borderless th {
+  border: 0 }
+
+table.borderless td, table.borderless th {
+  /* Override padding for "table.docutils td" with "! important".
+     The right padding separates the table cells. */
+  padding: 0 0.5em 0 0 ! important }
+
+.first {
+  /* Override more specific margin styles with "! important". */
+  margin-top: 0 ! important }
+
+.last, .with-subtitle {
+  margin-bottom: 0 ! important }
+
+.hidden {
+  display: none }
+
+.subscript {
+  vertical-align: sub;
+  font-size: smaller }
+
+.superscript {
+  vertical-align: super;
+  font-size: smaller }
+
+a.toc-backref {
+  text-decoration: none ;
+  color: black }
+
+blockquote.epigraph {
+  margin: 2em 5em ; }
+
+dl.docutils dd {
+  margin-bottom: 0.5em }
+
+object[type="image/svg+xml"], object[type="application/x-shockwave-flash"] {
+  overflow: hidden;
+}
+
+/* Uncomment (and remove this text!) to get bold-faced definition list terms
+dl.docutils dt {
+  font-weight: bold }
+*/
+
+div.abstract {
+  margin: 2em 5em }
+
+div.abstract p.topic-title {
+  font-weight: bold ;
+  text-align: center }
+
+div.admonition, div.attention, div.caution, div.danger, div.error,
+div.hint, div.important, div.note, div.tip, div.warning {
+  margin: 2em ;
+  border: medium outset ;
+  padding: 1em }
+
+div.admonition p.admonition-title, div.hint p.admonition-title,
+div.important p.admonition-title, div.note p.admonition-title,
+div.tip p.admonition-title {
+  font-weight: bold ;
+  font-family: sans-serif }
+
+div.attention p.admonition-title, div.caution p.admonition-title,
+div.danger p.admonition-title, div.error p.admonition-title,
+div.warning p.admonition-title, .code .error {
+  color: red ;
+  font-weight: bold ;
+  font-family: sans-serif }
+
+/* Uncomment (and remove this text!) to get reduced vertical space in
+   compound paragraphs.
+div.compound .compound-first, div.compound .compound-middle {
+  margin-bottom: 0.5em }
+
+div.compound .compound-last, div.compound .compound-middle {
+  margin-top: 0.5em }
+*/
+
+div.dedication {
+  margin: 2em 5em ;
+  text-align: center ;
+  font-style: italic }
+
+div.dedication p.topic-title {
+  font-weight: bold ;
+  font-style: normal }
+
+div.figure {
+  margin-left: 2em ;
+  margin-right: 2em }
+
+div.footer, div.header {
+  clear: both;
+  font-size: smaller }
+
+div.line-block {
+  display: block ;
+  margin-top: 1em ;
+  margin-bottom: 1em }
+
+div.line-block div.line-block {
+  margin-top: 0 ;
+  margin-bottom: 0 ;
+  margin-left: 1.5em }
+
+div.sidebar {
+  margin: 0 0 0.5em 1em ;
+  border: medium outset ;
+  padding: 1em ;
+  background-color: #ffffee ;
+  width: 40% ;
+  float: right ;
+  clear: right }
+
+div.sidebar p.rubric {
+  font-family: sans-serif ;
+  font-size: medium }
+
+div.system-messages {
+  margin: 5em }
+
+div.system-messages h1 {
+  color: red }
+
+div.system-message {
+  border: medium outset ;
+  padding: 1em }
+
+div.system-message p.system-message-title {
+  color: red ;
+  font-weight: bold }
+
+div.topic {
+  margin: 2em }
+
+h1.section-subtitle, h2.section-subtitle, h3.section-subtitle,
+h4.section-subtitle, h5.section-subtitle, h6.section-subtitle {
+  margin-top: 0.4em }
+
+h1.title {
+  text-align: center }
+
+h2.subtitle {
+  text-align: center }
+
+hr.docutils {
+  width: 75% }
+
+img.align-left, .figure.align-left, object.align-left, table.align-left {
+  clear: left ;
+  float: left ;
+  margin-right: 1em }
+
+img.align-right, .figure.align-right, object.align-right, table.align-right {
+  clear: right ;
+  float: right ;
+  margin-left: 1em }
+
+img.align-center, .figure.align-center, object.align-center {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+table.align-center {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.align-left {
+  text-align: left }
+
+.align-center {
+  clear: both ;
+  text-align: center }
+
+.align-right {
+  text-align: right }
+
+/* reset inner alignment in figures */
+div.align-right {
+  text-align: inherit }
+
+/* div.align-center * { */
+/*   text-align: left } */
+
+.align-top    {
+  vertical-align: top }
+
+.align-middle {
+  vertical-align: middle }
+
+.align-bottom {
+  vertical-align: bottom }
+
+ol.simple, ul.simple {
+  margin-bottom: 1em }
+
+ol.arabic {
+  list-style: decimal }
+
+ol.loweralpha {
+  list-style: lower-alpha }
+
+ol.upperalpha {
+  list-style: upper-alpha }
+
+ol.lowerroman {
+  list-style: lower-roman }
+
+ol.upperroman {
+  list-style: upper-roman }
+
+p.attribution {
+  text-align: right ;
+  margin-left: 50% }
+
+p.caption {
+  font-style: italic }
+
+p.credits {
+  font-style: italic ;
+  font-size: smaller }
+
+p.label {
+  white-space: nowrap }
+
+p.rubric {
+  font-weight: bold ;
+  font-size: larger ;
+  color: maroon ;
+  text-align: center }
+
+p.sidebar-title {
+  font-family: sans-serif ;
+  font-weight: bold ;
+  font-size: larger }
+
+p.sidebar-subtitle {
+  font-family: sans-serif ;
+  font-weight: bold }
+
+p.topic-title {
+  font-weight: bold }
+
+pre.address {
+  margin-bottom: 0 ;
+  margin-top: 0 ;
+  font: inherit }
+
+pre.literal-block, pre.doctest-block, pre.math, pre.code {
+  margin-left: 2em ;
+  margin-right: 2em }
+
+pre.code .ln { color: gray; } /* line numbers */
+pre.code, code { background-color: #eeeeee }
+pre.code .comment, code .comment { color: #5C6576 }
+pre.code .keyword, code .keyword { color: #3B0D06; font-weight: bold }
+pre.code .literal.string, code .literal.string { color: #0C5404 }
+pre.code .name.builtin, code .name.builtin { color: #352B84 }
+pre.code .deleted, code .deleted { background-color: #DEB0A1}
+pre.code .inserted, code .inserted { background-color: #A3D289}
+
+span.classifier {
+  font-family: sans-serif ;
+  font-style: oblique }
+
+span.classifier-delimiter {
+  font-family: sans-serif ;
+  font-weight: bold }
+
+span.interpreted {
+  font-family: sans-serif }
+
+span.option {
+  white-space: nowrap }
+
+span.pre {
+  white-space: pre }
+
+span.problematic, pre.problematic {
+  color: red }
+
+span.section-subtitle {
+  /* font-size relative to parent (h1..h6 element) */
+  font-size: 80% }
+
+table.citation {
+  border-left: solid 1px gray;
+  margin-left: 1px }
+
+table.docinfo {
+  margin: 2em 4em }
+
+table.docutils {
+  margin-top: 0.5em ;
+  margin-bottom: 0.5em }
+
+table.footnote {
+  border-left: solid 1px black;
+  margin-left: 1px }
+
+table.docutils td, table.docutils th,
+table.docinfo td, table.docinfo th {
+  padding-left: 0.5em ;
+  padding-right: 0.5em ;
+  vertical-align: top }
+
+table.docutils th.field-name, table.docinfo th.docinfo-name {
+  font-weight: bold ;
+  text-align: left ;
+  white-space: nowrap ;
+  padding-left: 0 }
+
+/* "booktabs" style (no vertical lines) */
+table.docutils.booktabs {
+  border: 0px;
+  border-top: 2px solid;
+  border-bottom: 2px solid;
+  border-collapse: collapse;
+}
+table.docutils.booktabs * {
+  border: 0px;
+}
+table.docutils.booktabs th {
+  border-bottom: thin solid;
+  text-align: left;
+}
+
+h1 tt.docutils, h2 tt.docutils, h3 tt.docutils,
+h4 tt.docutils, h5 tt.docutils, h6 tt.docutils {
+  font-size: 100% }
+
+ul.auto-toc {
+  list-style-type: none }
+
+</style>
+</head>
+<body>
+<div class="document" id="pms-portugal-invoicexpress">
+<h1 class="title">PMS Portugal InvoiceXpress</h1>
+
+<!-- !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!! This file is generated by oca-gen-addon-readme !!
+!! changes will be overwritten.                   !!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!! source digest: sha256:dd81a5d47098118fd12231b5a749921f50d2b30b37bbf0f890cd7ba92f9a06a0
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
+<p><a class="reference external image-reference" href="https://odoo-community.org/page/development-status"><img alt="Beta" src="https://img.shields.io/badge/maturity-Beta-yellow.png" /></a> <a class="reference external image-reference" href="http://www.gnu.org/licenses/agpl-3.0-standalone.html"><img alt="License: AGPL-3" src="https://img.shields.io/badge/license-AGPL--3-blue.png" /></a> <a class="reference external image-reference" href="https://github.com/commitsun/roomdoo-modules/tree/16.0/pms_l10n_pt_account_invoicexpress"><img alt="commitsun/roomdoo-modules" src="https://img.shields.io/badge/github-commitsun%2Froomdoo--modules-lightgray.png?logo=github" /></a></p>
+<p>Bridge between the PMS and <tt class="docutils literal">l10n_pt_account_invoicexpress</tt>: PMS invoices of a
+Portuguese company are certified by InvoiceXpress without the surprises of the
+plain connector.</p>
+<p><strong>Invoice or invoice-receipt, decided after the folio is reconciled.</strong> The
+document is created once <tt class="docutils literal">pms_autoreconcile_folio_payments</tt> has matched the
+folio payments with the invoice. If the invoice is paid by then, journals with
+<strong>Invoice-receipt if paid</strong> issue an invoice-receipt (FR); otherwise an invoice
+(FT). Simplified invoice journals issue simplified invoices (FS) and refunds are
+credit notes (NC) tied to their invoice.</p>
+<p><strong>Net unit prices.</strong> InvoiceXpress adds the tax of each item on top of its unit
+price, so prices that include VAT are sent without it, with four decimals. If
+the total InvoiceXpress would compute differs from the invoice total, even by a
+cent, the invoice is not validated and nothing is sent. The total InvoiceXpress
+returns is checked again before the document is finalized, and so are its base
+and taxes when InvoiceXpress gives them: with the same total, they differ when
+InvoiceXpress rounds the taxes another way than the company, and the VAT it
+declares would not be the VAT in the accounting.</p>
+<p><strong>Lines InvoiceXpress does not accept are refused before calling it</strong>: negative
+prices or quantities, and discounts outside 0-100 %.</p>
+<p><strong>No duplicated legal documents.</strong> Every attempt to create a document is
+registered in its own transaction before it is sent, and so is every document
+created or finalized: the registry survives a rollback of the validation. The
+unique id sent (<tt class="docutils literal">proprietary_uid</tt>) is built from the database, the invoice
+and, from the second attempt on, the number of the attempt, instead of being
+random. An attempt whose answer was lost may have left a draft in
+InvoiceXpress, which is not a legal document: the next attempt is not refused
+for reusing its id. Only one attempt per invoice can be under way: validating
+the same invoice twice at the same time (a double click) is refused before
+calling InvoiceXpress, and an attempt that died on the way is given up after
+two minutes. When a validation fails half way (timeout, lost answer, error
+after certifying) and is tried again, the registered document is finalized or
+linked to the invoice; another one is never issued for the same content. This
+holds even for invoices created and validated in one request, which get a new
+id on the retry. The content compared is everything the document says: lines,
+dates, reference, notes and the customer data (name, tax id and address), so a
+document certified before the customer was corrected is never linked to the
+corrected invoice. When the answer to the certification is lost, the message
+says so and asks to try again without changing the invoice. If the payment
+changed in between, the certified type stays (an invoice-receipt never becomes
+an invoice): the chatter of the invoice and the registry say so, for accounting
+to apply the payment again or to correct the document with a credit note.</p>
+<p><strong>Documents left without invoice.</strong> When the validation fails after the
+certification (a later step of the same request, such as another invoice of
+the folio), the document is legal in InvoiceXpress while its invoice is rolled
+back or stays in draft. Validated again the same day, the invoice gets that
+document. Another day, a document with the same customer and lines is not
+issued again: the validation stops with a message that says how to link the
+document (with its date, or from the invoice still in draft) or to have it
+cancelled in InvoiceXpress first. Every hour, the accounting managers get an
+activity for each document that no invoice holds 15 minutes after it was
+created; it is closed once the document is linked or discarded.</p>
+<p><strong>The PDF of a certified invoice is the one from InvoiceXpress.</strong> Downloading,
+printing several invoices, sending by email or opening the portal gives the
+document InvoiceXpress certified (its number, ATCUD and QR code), never Odoo’s
+own PDF. It is downloaded the first time it is needed and kept in the
+attachments of the invoice. When several invoices are printed together, each
+one keeps its place. If InvoiceXpress cannot give the PDF, the print stops with
+a message. InvoiceXpress allows 100 requests per minute: a print downloads 20
+PDFs at most, and when it stops before having them all (that limit or an
+error), the PDFs downloaded until then are kept and the message says to print
+again.</p>
+<p><strong>Other safeguards:</strong></p>
+<ul class="simple">
+<li>The paid state is never pushed to InvoiceXpress: an invoice-receipt is
+settled when issued and asking again failed after the document was certified.</li>
+<li>The InvoiceXpress credentials are visible to administrators only, and no
+other user can search, group or sort companies by them (which would give
+the key away): they stay in the columns of <tt class="docutils literal">l10n_pt_account_invoicexpress</tt>
+but are no longer stored fields. Any user allowed to validate an invoice can
+still certify it.</li>
+<li>Timeouts, connection errors, error pages and the request limit end in a clear
+message instead of a server error, and the API key never appears in them.</li>
+<li>A document InvoiceXpress refuses to finalize (dated before the last document
+of its series, for instance) is deleted there and discarded at once: nothing
+was certified, and the message says what InvoiceXpress answered.</li>
+<li>A certified invoice cannot be reset to draft: it is corrected with a credit
+note.</li>
+<li>The method that certifies an invoice by itself (its button is hidden) never
+certifies a draft, and only administrators can use it, on invoices validated
+without InvoiceXpress, through the same flow as the validation.</li>
+<li>Every invoice keeps the InvoiceXpress account that certified it. Once the
+company uses another account (from the test account to the real one, for
+instance), the document is never asked to the new account: its PDF, email or
+credit notes, and the retries of an invoice whose document was created in the
+old account, stop with a message.</li>
+<li>Invoices validated together (several invoices or credit notes at once) hold
+a temporary name of their own until InvoiceXpress numbers them, so a series
+that is ahead of the journal (two journals sharing the credit note series)
+does not stop the batch.</li>
+<li>An InvoiceXpress email that fails does not undo the certification.</li>
+</ul>
+<p>Without InvoiceXpress credentials on the company the module changes nothing.</p>
+<p><strong>Table of contents</strong></p>
+<div class="contents local topic" id="contents">
+<ul class="simple">
+<li><a class="reference internal" href="#configuration" id="toc-entry-1">Configuration</a></li>
+<li><a class="reference internal" href="#usage" id="toc-entry-2">Usage</a></li>
+<li><a class="reference internal" href="#known-issues-roadmap" id="toc-entry-3">Known issues / Roadmap</a></li>
+<li><a class="reference internal" href="#bug-tracker" id="toc-entry-4">Bug Tracker</a></li>
+<li><a class="reference internal" href="#credits" id="toc-entry-5">Credits</a><ul>
+<li><a class="reference internal" href="#authors" id="toc-entry-6">Authors</a></li>
+<li><a class="reference internal" href="#contributors" id="toc-entry-7">Contributors</a></li>
+<li><a class="reference internal" href="#maintainers" id="toc-entry-8">Maintainers</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="section" id="configuration">
+<h1><a class="toc-backref" href="#toc-entry-1">Configuration</a></h1>
+<ol class="arabic simple">
+<li>In <strong>Settings &gt; General Settings</strong>, section <strong>InvoiceXpress</strong>, set the
+account name and the API key of the company (administrators only). They are
+the last thing to set: until both are filled in nothing is sent to
+InvoiceXpress, and emptying the key turns it off again. Do not certify real
+invoices with a test account: they keep that account, and their documents
+can never be handled in the real one. Test in journals of their own.</li>
+<li>In each sales journal, set the <strong>InvoiceXpress document type</strong>: <em>Invoice</em>
+for normal invoices, <em>Simplified Invoice</em> for simplified ones and <em>No
+InvoiceXpress document</em> for journals that must not be certified. On invoice
+journals, tick <strong>Invoice-receipt if paid</strong> to issue invoice-receipts for
+invoices already paid at validation; leave it unticked to issue invoices for
+everything.</li>
+<li>In InvoiceXpress, have a default series for each document type (invoice,
+invoice-receipt, simplified invoice and credit note).</li>
+<li>In the same section, leave the <strong>InvoiceXpress Invoice Email Template</strong>
+empty unless InvoiceXpress must email the documents to the customers.</li>
+</ol>
+<p>The taxes have to be rounded as InvoiceXpress rounds them (<strong>Settings &gt;
+Invoicing &gt; Rounding Method</strong>, line by line by default): a document whose base
+or taxes differ from the invoice is not finalized.</p>
+<p>The number of decimals of the unit prices sent to InvoiceXpress is the system
+parameter <tt class="docutils literal">pms_l10n_pt_account_invoicexpress.unit_price_digits</tt> (4 by
+default).</p>
+<p>The scheduled action <strong>InvoiceXpress: alert on documents without invoice</strong> runs
+every hour. Its activities go to the accounting managers of the company or,
+if there are none, to its administrators.</p>
+<p>The number of PDFs downloaded from InvoiceXpress by one print is the system
+parameter <tt class="docutils literal">pms_l10n_pt_account_invoicexpress.pdf_downloads_per_request</tt> (20
+by default).</p>
+<p>Copies of the database: neutralizing a copy (<tt class="docutils literal"><span class="pre">odoo-bin</span> neutralize</tt>) empties
+the InvoiceXpress account and key of every company. A copy that keeps them
+certifies real documents. The unique id sent with each document starts with
+the <tt class="docutils literal">database.uuid</tt> system parameter, which a copy keeps: give a new one to
+any copy that calls InvoiceXpress (a test account, for instance), or its
+documents may take the unique ids of the original database.</p>
+</div>
+<div class="section" id="usage">
+<h1><a class="toc-backref" href="#toc-entry-2">Usage</a></h1>
+<p>Invoices are validated as usual, from the folio or from the invoice. The
+InvoiceXpress number replaces the Odoo number (<tt class="docutils literal">FT</tt>, <tt class="docutils literal">FR</tt>, <tt class="docutils literal">FS</tt> or
+<tt class="docutils literal">NC</tt> followed by the number of the series) and the link to the document is
+in the <strong>InvoiceXpress</strong> tab.</p>
+<p>The PDF of a certified invoice comes from InvoiceXpress. The first print
+downloads it, which can take a few seconds while InvoiceXpress prepares it, and
+keeps it in the attachments of the invoice. Printing many invoices never printed
+before takes several prints, a minute apart: each one downloads 20 PDFs and
+keeps them.</p>
+<p>When the validation fails, the invoice stays in draft and the message says what
+to do. Trying again resumes the document already registered, if any.</p>
+<p><strong>Accounting &gt; Configuration &gt; InvoiceXpress documents</strong> lists every attempt
+and every document created in InvoiceXpress. Red lines are documents whose
+invoice no longer exists; amber ones, documents whose invoice has not been
+validated yet. Both need a look in InvoiceXpress. A discarded attempt whose
+note says that a draft may have been left in InvoiceXpress needs nothing else:
+that draft is not a legal document and can be deleted there.</p>
+<p>The accounting managers get an activity (<em>InvoiceXpress document without
+invoice</em>) for each document that no invoice holds. If the document is
+certified, either the sale is invoiced again with the same date, customer and
+lines (or its invoice still in draft is validated again), and the invoice gets
+the document; or the document is cancelled in InvoiceXpress. The activity is
+closed by itself once the document is linked or discarded.</p>
+</div>
+<div class="section" id="known-issues-roadmap">
+<h1><a class="toc-backref" href="#toc-entry-3">Known issues / Roadmap</a></h1>
+<ul class="simple">
+<li>The paid state is not sent to InvoiceXpress. Companies under cash accounting
+(<em>IVA de caixa</em>) need receipts for the invoices paid afterwards.</li>
+<li>Lines with a negative price, such as commissions or down payments deducted
+from the final invoice, cannot be certified.</li>
+<li>A request refused because of the request limit (HTTP 429) is not retried by
+itself, and the <tt class="docutils literal"><span class="pre">Retry-After</span></tt> header is not read.</li>
+<li>The PDF of InvoiceXpress is downloaded when the invoice is printed. Downloading
+it in the background right after the certification (<tt class="docutils literal">queue_job</tt>) would make
+bulk prints immediate.</li>
+<li>Reprints give the original PDF of InvoiceXpress again: they are not
+marked as copies (second copy).</li>
+<li>Only one tax per line is sent to InvoiceXpress; invoices in a foreign
+currency are checked against the total converted to the company currency.</li>
+<li>Replacing an edited invoice through the APIs of the PMS (<tt class="docutils literal">pms_api_rest</tt>,
+<tt class="docutils literal">pms_fastapi</tt>) issues the credit note before the replacement is checked:
+a replacement that cannot be certified leaves the credit note certified.
+Those flows should run the checks of this module on the replacement first.</li>
+<li>The generic parts (net unit price, unique id per attempt, no paid state,
+errors) belong to <tt class="docutils literal">l10n_pt_account_invoicexpress</tt>.</li>
+</ul>
+</div>
+<div class="section" id="bug-tracker">
+<h1><a class="toc-backref" href="#toc-entry-4">Bug Tracker</a></h1>
+<p>Bugs are tracked on <a class="reference external" href="https://github.com/commitsun/roomdoo-modules/issues">GitHub Issues</a>.
+In case of trouble, please check there if your issue has already been reported.
+If you spotted it first, help us to smash it by providing a detailed and welcomed
+<a class="reference external" href="https://github.com/commitsun/roomdoo-modules/issues/new?body=module:%20pms_l10n_pt_account_invoicexpress%0Aversion:%2016.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**">feedback</a>.</p>
+<p>Do not contact contributors directly about support or help with technical issues.</p>
+</div>
+<div class="section" id="credits">
+<h1><a class="toc-backref" href="#toc-entry-5">Credits</a></h1>
+<div class="section" id="authors">
+<h2><a class="toc-backref" href="#toc-entry-6">Authors</a></h2>
+<ul class="simple">
+<li>Commit [Sun]</li>
+</ul>
+</div>
+<div class="section" id="contributors">
+<h2><a class="toc-backref" href="#toc-entry-7">Contributors</a></h2>
+<ul class="simple">
+<li>Commit [Sun] &lt;<a class="reference external" href="mailto:info&#64;commitsun.com">info&#64;commitsun.com</a>&gt;:<ul>
+<li>Darío Lodeiros &lt;<a class="reference external" href="mailto:dario&#64;roomdoo.com">dario&#64;roomdoo.com</a>&gt;</li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="section" id="maintainers">
+<h2><a class="toc-backref" href="#toc-entry-8">Maintainers</a></h2>
+<p>This module is part of the <a class="reference external" href="https://github.com/commitsun/roomdoo-modules/tree/16.0/pms_l10n_pt_account_invoicexpress">commitsun/roomdoo-modules</a> project on GitHub.</p>
+<p>You are welcome to contribute.</p>
+</div>
+</div>
+</div>
+</body>
+</html>

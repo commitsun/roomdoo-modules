@@ -1,0 +1,1056 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pms_l10n_pt_account_invoicexpress
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 16.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"%(done)s of the %(total)s PDFs missing were downloaded and kept: print again"
+" in a minute for the next ones."
+msgstr ""
+"%(done)s de los %(total)s PDF que faltaban se han descargado y guardado: "
+"vuelva a imprimir dentro de un minuto para los siguientes."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"%(invoice)s cannot be certified by InvoiceXpress: it does not accept lines with a negative price or quantity, or with a discount outside 0-100%%.\n"
+"%(lines)s\n"
+"Remove those lines (for example, invoice the full amount and record the difference outside the invoice)."
+msgstr ""
+"%(invoice)s no se puede certificar en InvoiceXpress: no admite líneas con precio o cantidad negativos, ni con un descuento fuera del 0-100%%.\n"
+"%(lines)s\n"
+"Quite esas líneas (por ejemplo, facture el importe completo y registre la diferencia fuera de la factura)."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"%(invoice)s cannot be certified by InvoiceXpress: its total would be "
+"%(ix_total)s instead of %(total)s. Nothing was sent. Check the taxes of the "
+"lines (one tax per line) and their discounts, or contact support."
+msgstr ""
+"%(invoice)s no se puede certificar en InvoiceXpress: su total sería "
+"%(ix_total)s en lugar de %(total)s. No se ha enviado nada. Revise los "
+"impuestos de las líneas (un impuesto por línea) y sus descuentos, o contacte"
+" con soporte."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_invoicexpress_document.py:0
+#, python-format
+msgid ""
+"%(invoice)s has a document in the InvoiceXpress account %(account)s, which "
+"may be certified there, and the company now uses %(current)s. It is not "
+"issued again in another account: contact support."
+msgstr ""
+"%(invoice)s tiene un documento en la cuenta de InvoiceXpress %(account)s, "
+"que puede estar certificado allí, y la compañía usa ahora %(current)s. No se"
+" emite de nuevo en otra cuenta: contacte con soporte."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"%(invoice)s was certified in the InvoiceXpress account %(account)s, and the "
+"company now uses %(current)s. Its document (PDF, email, credit notes) can "
+"only be handled in the account that certified it: contact support."
+msgstr ""
+"%(invoice)s se certificó en la cuenta de InvoiceXpress %(account)s, y la "
+"compañía usa ahora %(current)s. Su documento (PDF, correo, facturas "
+"rectificativas) solo se puede gestionar en la cuenta que lo certificó: "
+"contacte con soporte."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"%(invoices)s cannot be reset to draft: it is a legal document certified by "
+"InvoiceXpress. Issue a credit note to correct or cancel it."
+msgstr ""
+"%(invoices)s no se puede pasar a borrador: es un documento legal certificado"
+" por InvoiceXpress. Emita una factura rectificativa para corregirlo o "
+"anularlo."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid "%s has no InvoiceXpress document type."
+msgstr "%s no tiene tipo de documento de InvoiceXpress."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_invoicexpress_document.py:0
+#, python-format
+msgid ""
+"%s is being certified with InvoiceXpress by another request right now. Wait "
+"a couple of minutes and look at the invoice again before trying again."
+msgstr ""
+"%s se está certificando en InvoiceXpress desde otra petición en este "
+"momento. Espere un par de minutos y vuelva a mirar la factura antes de "
+"intentarlo de nuevo."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"%s is certified by InvoiceXpress and its PDF can only come from "
+"InvoiceXpress, which is not configured in the company."
+msgstr ""
+"%s está certificada por InvoiceXpress y su PDF solo puede salir de "
+"InvoiceXpress, que no está configurado en la compañía."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,help:pms_l10n_pt_account_invoicexpress.field_account_bank_statement_line__invoicexpress_account
+#: model:ir.model.fields,help:pms_l10n_pt_account_invoicexpress.field_account_move__invoicexpress_account
+#: model:ir.model.fields,help:pms_l10n_pt_account_invoicexpress.field_account_payment__invoicexpress_account
+msgid ""
+"Account of InvoiceXpress that certified the invoice: its document is only "
+"handled in that account."
+msgstr ""
+"Cuenta de InvoiceXpress que certificó la factura: su documento solo se "
+"gestiona en esa cuenta."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__message_needaction
+msgid "Action Needed"
+msgstr "Acción requerida"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__activity_ids
+msgid "Activities"
+msgstr "Actividades"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Decoración de Actividad de Excepción"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__activity_state
+msgid "Activity State"
+msgstr "Estado de la actividad"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icono de tipo de actvidad"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__message_attachment_count
+msgid "Attachment Count"
+msgstr "Número de archivos adjuntos"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields.selection,name:pms_l10n_pt_account_invoicexpress.selection__account_invoicexpress_document__state__sending
+msgid "Being sent to InvoiceXpress"
+msgstr "Enviándose a InvoiceXpress"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields.selection,name:pms_l10n_pt_account_invoicexpress.selection__account_invoicexpress_document__state__finalized
+#: model_terms:ir.ui.view,arch_db:pms_l10n_pt_account_invoicexpress.account_invoicexpress_document_view_search
+msgid "Certified"
+msgstr "Certificado"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model,name:pms_l10n_pt_account_invoicexpress.model_res_company
+msgid "Companies"
+msgstr "Compañías"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__company_id
+msgid "Company"
+msgstr "Compañía"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__content_fingerprint
+msgid "Content Fingerprint"
+msgstr "Huella del contenido"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_invoicexpress.py:0
+#, python-format
+msgid ""
+"Could not connect to InvoiceXpress: check the connection and try again.\n"
+"%(detail)s"
+msgstr ""
+"No se ha podido conectar con InvoiceXpress: compruebe la conexión y vuelva a intentarlo.\n"
+"%(detail)s"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,help:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__move_id
+msgid ""
+"Database id of the invoice. A plain number on purpose: the invoice may have "
+"been rolled back by the attempt that created the document."
+msgstr ""
+"Id de la factura en la base de datos. Es un simple número a propósito: el "
+"intento que creó el documento puede haber deshecho la factura."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields.selection,name:pms_l10n_pt_account_invoicexpress.selection__account_invoicexpress_document__link_state__discarded
+#: model:ir.model.fields.selection,name:pms_l10n_pt_account_invoicexpress.selection__account_invoicexpress_document__state__discarded
+#: model_terms:ir.ui.view,arch_db:pms_l10n_pt_account_invoicexpress.account_invoicexpress_document_view_search
+msgid "Discarded"
+msgstr "Descartado"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__document_date
+msgid "Document Date"
+msgstr "Fecha del documento"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__doc_type
+#: model_terms:ir.ui.view,arch_db:pms_l10n_pt_account_invoicexpress.account_invoicexpress_document_view_search
+msgid "Document type"
+msgstr "Tipo de documento"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields.selection,name:pms_l10n_pt_account_invoicexpress.selection__account_invoicexpress_document__state__draft
+#: model_terms:ir.ui.view,arch_db:pms_l10n_pt_account_invoicexpress.account_invoicexpress_document_view_search
+msgid "Draft in InvoiceXpress"
+msgstr "Borrador en InvoiceXpress"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model_terms:ir.actions.act_window,help:pms_l10n_pt_account_invoicexpress.action_account_invoicexpress_document
+msgid ""
+"Every document created or certified in InvoiceXpress is registered\n"
+"                here, even when the validation of its invoice failed afterwards.\n"
+"                Red lines are documents whose invoice no longer exists: review them\n"
+"                in InvoiceXpress."
+msgstr ""
+"Aquí se registra cada documento creado o certificado en InvoiceXpress, "
+"aunque la validación de su factura fallara después. Las líneas en rojo son "
+"documentos cuya factura ya no existe: revíselos en InvoiceXpress."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__fingerprint
+msgid "Fingerprint"
+msgstr "Huella"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,help:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__content_fingerprint
+msgid ""
+"Fingerprint of the content without the dates: the same sale invoiced again "
+"another day has the same one."
+msgstr ""
+"Huella del contenido sin las fechas: la misma venta facturada de nuevo otro "
+"día tiene la misma."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__message_follower_ids
+msgid "Followers"
+msgstr "Seguidores"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Seguidores (Contactos)"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,help:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icono de Font Awesome p. ej. fa-tasks"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,help:pms_l10n_pt_account_invoicexpress.field_account_journal__invoicexpress_receipt_if_paid
+msgid ""
+"For journals that issue InvoiceXpress invoices (FT): when the invoice is "
+"fully paid once the folio payments have been reconciled at validation, "
+"InvoiceXpress issues an invoice-receipt (FR) instead. Untick it to issue an "
+"invoice for everything."
+msgstr ""
+"Para los diarios que emiten facturas de InvoiceXpress (FT): si la factura "
+"queda cobrada del todo al conciliar los pagos del folio en la validación, "
+"InvoiceXpress emite una factura-recibo (FR). Desmárquelo para emitir factura"
+" en todos los casos."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_invoicexpress_document.py:0
+#, python-format
+msgid ""
+"Given up: the attempt never registered the answer of InvoiceXpress. A draft "
+"with its unique id may have been left there: it is not a legal document and "
+"can be deleted."
+msgstr ""
+"Abandonado: el intento nunca registró la respuesta de InvoiceXpress. Puede "
+"haber quedado allí un borrador con su ID único: no es un documento legal y "
+"se puede borrar."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model_terms:ir.ui.view,arch_db:pms_l10n_pt_account_invoicexpress.account_invoicexpress_document_view_search
+msgid "Group By"
+msgstr "Agrupar por"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__has_message
+msgid "Has Message"
+msgstr "Tiene un mensaje"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__activity_exception_icon
+msgid "Icon"
+msgstr "Icono"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,help:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icono para indicar una actividad de excepción."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,help:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si está marcada, hay nuevos mensajes que requieren su atención."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,help:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__message_has_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si está marcada, algunos mensajes tienen error de envío."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__invoice_id
+msgid "Invoice"
+msgstr "Factura"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__move_id
+msgid "Invoice ID"
+msgstr "ID de la factura"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields.selection,name:pms_l10n_pt_account_invoicexpress.selection__account_invoicexpress_document__link_state__orphan
+#: model_terms:ir.ui.view,arch_db:pms_l10n_pt_account_invoicexpress.account_invoicexpress_document_view_search
+msgid "Invoice no longer exists"
+msgstr "La factura ya no existe"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields.selection,name:pms_l10n_pt_account_invoicexpress.selection__account_invoicexpress_document__link_state__pending
+#: model_terms:ir.ui.view,arch_db:pms_l10n_pt_account_invoicexpress.account_invoicexpress_document_view_search
+msgid "Invoice not validated yet"
+msgstr "Factura aún sin validar"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__move_name
+msgid "Invoice number in Odoo"
+msgstr "Número de la factura en Odoo"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__amount_total
+msgid "Invoice total"
+msgstr "Total de la factura"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_journal__invoicexpress_receipt_if_paid
+msgid "Invoice-receipt if paid"
+msgstr "Factura-recibo si está cobrada"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_res_company__invoicexpress_api_key
+msgid "InvoiceXpress API Key"
+msgstr "Clave API de InvoiceXpress"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_res_company__invoicexpress_account_name
+msgid "InvoiceXpress Account Name"
+msgstr "Nombre de la cuenta de InvoiceXpress"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_bank_statement_line__invoicexpress_id
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__invoicexpress_id
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_move__invoicexpress_id
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_payment__invoicexpress_id
+msgid "InvoiceXpress ID"
+msgstr "ID de InvoiceXpress"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_bank_statement_line__invoicexpress_account
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__invoicexpress_account
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_move__invoicexpress_account
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_payment__invoicexpress_account
+msgid "InvoiceXpress account"
+msgstr "Cuenta de InvoiceXpress"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"InvoiceXpress already certified document %(number)s for %(invoice)s in an "
+"earlier attempt, with a different content or type. It cannot be issued "
+"again: put the invoice back as it was (date, customer and lines) or contact "
+"support."
+msgstr ""
+"InvoiceXpress ya certificó el documento %(number)s para %(invoice)s en un "
+"intento anterior, con otro contenido u otro tipo. No se puede emitir de "
+"nuevo: deje la factura como estaba (fecha, cliente y líneas) o contacte con "
+"soporte."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"InvoiceXpress already certified document %(number)s of %(date)s, with the "
+"same customer and lines as %(invoice)s, for %(other)s, whose validation "
+"failed afterwards. Nothing was sent, so as not to certify the same sale "
+"twice. If it is the same sale, validate %(other)s again instead of this "
+"invoice: it gets that document. Otherwise validate %(other)s first, or ask "
+"accounting to cancel document %(number)s in InvoiceXpress."
+msgstr ""
+"InvoiceXpress ya certificó el documento %(number)s del %(date)s, con el "
+"mismo cliente y las mismas líneas que %(invoice)s, para %(other)s, cuya "
+"validación falló después. No se ha enviado nada, para no certificar dos "
+"veces la misma venta. Si es la misma venta, valide de nuevo %(other)s en "
+"lugar de esta factura: se queda con ese documento. Si no, valide primero "
+"%(other)s, o pida a contabilidad que anule el documento %(number)s en "
+"InvoiceXpress."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"InvoiceXpress already certified document %(number)s of %(date)s, with the "
+"same customer and lines as %(invoice)s, for an invoice whose validation "
+"failed afterwards and that no longer exists in Odoo. Nothing was sent, so as"
+" not to certify the same sale twice. If it is the same sale, set the invoice"
+" date to %(date)s and validate again: that document is linked to this "
+"invoice. Otherwise invoice that sale again first, dated %(date)s, or ask "
+"accounting to cancel document %(number)s in InvoiceXpress."
+msgstr ""
+"InvoiceXpress ya certificó el documento %(number)s del %(date)s, con el "
+"mismo cliente y las mismas líneas que %(invoice)s, para una factura cuya "
+"validación falló después y que ya no existe en Odoo. No se ha enviado nada, "
+"para no certificar dos veces la misma venta. Si es la misma venta, ponga "
+"como fecha de la factura el %(date)s y valide de nuevo: ese documento queda "
+"enlazado a esta factura. Si no, facture antes de nuevo aquella venta, con "
+"fecha %(date)s, o pida a contabilidad que anule el documento %(number)s en "
+"InvoiceXpress."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"InvoiceXpress certified this invoice as an invoice in an earlier attempt, "
+"before it was paid: it stays an invoice, not an invoice-receipt."
+msgstr ""
+"InvoiceXpress certificó esta factura como factura en un intento anterior, "
+"antes de que se cobrara: sigue siendo una factura, no una factura-recibo."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"InvoiceXpress certified this invoice as an invoice-receipt in an earlier "
+"attempt, when it was paid, and it is not paid now. An invoice-receipt states"
+" that the invoice was paid: apply the payment to it again, or correct it "
+"with a credit note."
+msgstr ""
+"InvoiceXpress certificó esta factura como factura-recibo en un intento "
+"anterior, cuando estaba cobrada, y ahora no lo está. Una factura-recibo dice"
+" que la factura se cobró: vuelva a aplicarle el pago, o corríjala con una "
+"factura rectificativa."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"InvoiceXpress certifies only validated invoices: validate %s and it is "
+"certified at once."
+msgstr ""
+"InvoiceXpress solo certifica facturas validadas: valide %s y se certificará "
+"en ese momento."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"InvoiceXpress computed a base of %(ix_base)s and taxes of %(ix_taxes)s for "
+"%(invoice)s, whose base is %(base)s and taxes %(taxes)s: the same total, but"
+" InvoiceXpress rounds the taxes another way, and the VAT declared would not "
+"be the VAT in the accounting. The rounding of taxes of the company has to "
+"match the one of InvoiceXpress."
+msgstr ""
+"InvoiceXpress ha calculado una base de %(ix_base)s e impuestos de "
+"%(ix_taxes)s para %(invoice)s, cuya base es %(base)s y sus impuestos "
+"%(taxes)s: el mismo total, pero InvoiceXpress redondea los impuestos de otra"
+" forma, y el IVA declarado no sería el de la contabilidad. El redondeo de "
+"impuestos de la compañía tiene que coincidir con el de InvoiceXpress."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"InvoiceXpress computed a total of %(ix_total)s for %(invoice)s, whose total "
+"is %(total)s."
+msgstr ""
+"InvoiceXpress ha calculado un total de %(ix_total)s para %(invoice)s, cuyo "
+"total es %(total)s."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model,name:pms_l10n_pt_account_invoicexpress.model_account_invoicexpress
+msgid "InvoiceXpress connector"
+msgstr "Conector de InvoiceXpress"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_invoicexpress.py:0
+#, python-format
+msgid "InvoiceXpress did not answer in time. Try again in a few minutes."
+msgstr ""
+"InvoiceXpress no ha respondido a tiempo. Vuelva a intentarlo en unos "
+"minutos."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_invoicexpress_document.py:0
+#, python-format
+msgid ""
+"InvoiceXpress document %(number)s (%(document)s of %(date)s) was created for"
+" invoice %(invoice)s, which is not validated in Odoo: validating that "
+"invoice again links the document to it. If the invoice is not needed, cancel"
+" the document in InvoiceXpress, or delete it if it is still a draft there."
+msgstr ""
+"El documento de InvoiceXpress %(number)s (%(document)s del %(date)s) se creó"
+" para la factura %(invoice)s, que no está validada en Odoo: al validar de "
+"nuevo esa factura, el documento queda enlazado a ella. Si la factura no hace"
+" falta, anule el documento en InvoiceXpress, o bórrelo si allí sigue en "
+"borrador."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_invoicexpress_document.py:0
+#, python-format
+msgid ""
+"InvoiceXpress document %(number)s (%(document)s of %(date)s) was created for"
+" invoice %(invoice)s, which no longer exists in Odoo: its validation failed "
+"afterwards. If the document is certified in InvoiceXpress, invoice the sale "
+"again with the same date, customer and lines and the new invoice gets it; if"
+" the sale is not to be invoiced, cancel the document in InvoiceXpress. If it"
+" is still a draft there, it is not a legal document and can be deleted."
+msgstr ""
+"El documento de InvoiceXpress %(number)s (%(document)s del %(date)s) se creó"
+" para la factura %(invoice)s, que ya no existe en Odoo: su validación falló "
+"después. Si el documento está certificado en InvoiceXpress, facture de nuevo"
+" la venta con la misma fecha, cliente y líneas y la nueva factura se queda "
+"con él; si la venta no se va a facturar, anule el documento en "
+"InvoiceXpress. Si allí sigue en borrador, no es un documento legal y se "
+"puede borrar."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model,name:pms_l10n_pt_account_invoicexpress.model_account_invoicexpress_document
+msgid "InvoiceXpress document registry"
+msgstr "Registro de documentos de InvoiceXpress"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_invoicexpress_document.py:0
+#, python-format
+msgid "InvoiceXpress document without invoice: %s"
+msgstr "Documento de InvoiceXpress sin factura: %s"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.actions.act_window,name:pms_l10n_pt_account_invoicexpress.action_account_invoicexpress_document
+#: model:ir.ui.menu,name:pms_l10n_pt_account_invoicexpress.menu_account_invoicexpress_document
+msgid "InvoiceXpress documents"
+msgstr "Documentos de InvoiceXpress"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid "InvoiceXpress has no PDF for %s."
+msgstr "InvoiceXpress no tiene el PDF de %s."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_invoicexpress.py:0
+#, python-format
+msgid ""
+"InvoiceXpress is not available right now (HTTP %(status)s). Try again in a few minutes.\n"
+"%(detail)s"
+msgstr ""
+"InvoiceXpress no está disponible ahora mismo (HTTP %(status)s). Vuelva a intentarlo en unos minutos.\n"
+"%(detail)s"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"InvoiceXpress is still preparing the PDF of %s. Try again in a few seconds."
+msgstr ""
+"InvoiceXpress todavía está preparando el PDF de %s. Vuelva a intentarlo en "
+"unos segundos."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__invoicexpress_permalink
+msgid "InvoiceXpress link"
+msgstr "Enlace de InvoiceXpress"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__invoicexpress_number
+msgid "InvoiceXpress number"
+msgstr "Número en InvoiceXpress"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_invoicexpress.py:0
+#, python-format
+msgid ""
+"InvoiceXpress received too many requests (the limit is 100 per minute). Wait"
+" a minute and try again."
+msgstr ""
+"InvoiceXpress ha recibido demasiadas peticiones (el límite es de 100 por "
+"minuto). Espere un minuto y vuelva a intentarlo."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"InvoiceXpress refused the document of %(invoice)s because its unique id "
+"%(unique_id)s was already used (by an attempt whose answer was lost, or by a"
+" copy of this database). Nothing was certified: try again, the next attempt "
+"sends another unique id."
+msgstr ""
+"InvoiceXpress ha rechazado el documento de %(invoice)s porque su ID único "
+"%(unique_id)s ya se usó (en un intento cuya respuesta se perdió, o en una "
+"copia de esta base de datos). No se ha certificado nada: vuelva a "
+"intentarlo, el siguiente intento envía otro ID único."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"InvoiceXpress refused to certify %(invoice)s (HTTP %(status)s): %(detail)s\n"
+"Nothing was certified: correct what it says (a date before the last document of the series, for instance) and validate the invoice again."
+msgstr ""
+"InvoiceXpress no ha aceptado certificar %(invoice)s (HTTP %(status)s): %(detail)s\n"
+"No se ha certificado nada: corrija lo que indica (una fecha anterior al último documento de la serie, por ejemplo) y vuelva a validar la factura."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_invoicexpress.py:0
+#, python-format
+msgid ""
+"InvoiceXpress rejected the request (HTTP %(status)s %(reason)s):\n"
+"%(detail)s"
+msgstr ""
+"InvoiceXpress ha rechazado la petición (HTTP %(status)s %(reason)s):\n"
+"%(detail)s"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_invoicexpress.py:0
+#, python-format
+msgid ""
+"InvoiceXpress sent an answer that could not be read. Try again in a few "
+"minutes."
+msgstr ""
+"InvoiceXpress ha enviado una respuesta que no se ha podido leer. Vuelva a "
+"intentarlo en unos minutos."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__invoicexpress_total
+msgid "InvoiceXpress total"
+msgstr "Total en InvoiceXpress"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.actions.server,name:pms_l10n_pt_account_invoicexpress.ir_cron_invoicexpress_unlinked_documents_ir_actions_server
+#: model:ir.cron,cron_name:pms_l10n_pt_account_invoicexpress.ir_cron_invoicexpress_unlinked_documents
+msgid "InvoiceXpress: alert on documents without invoice"
+msgstr "InvoiceXpress: aviso de documentos sin factura"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__message_is_follower
+msgid "Is Follower"
+msgstr "Es un seguidor"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"It is not known whether InvoiceXpress certified the invoice: %s\n"
+"Try again without changing the invoice: if it was certified, that document is linked to the invoice instead of issuing another one."
+msgstr ""
+"No se sabe si InvoiceXpress ha certificado la factura: %s\n"
+"Vuelva a intentarlo sin cambiar la factura: si se certificó, ese documento se enlaza a la factura en lugar de emitir otro."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model,name:pms_l10n_pt_account_invoicexpress.model_account_journal
+msgid "Journal"
+msgstr "Diario"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model,name:pms_l10n_pt_account_invoicexpress.model_account_move
+msgid "Journal Entry"
+msgstr "Asiento contable"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model,name:pms_l10n_pt_account_invoicexpress.model_account_move_line
+msgid "Journal Item"
+msgstr "Apunte contable"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document____last_update
+msgid "Last Modified on"
+msgstr "Última modificación el"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__link_state
+msgid "Link"
+msgstr "Vínculo"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields.selection,name:pms_l10n_pt_account_invoicexpress.selection__account_invoicexpress_document__link_state__linked
+msgid "Linked to its invoice"
+msgstr "Vinculado a su factura"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__message_main_attachment_id
+msgid "Main Attachment"
+msgstr "Archivo adjunto principal"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__message_has_error
+msgid "Message Delivery error"
+msgstr "Error de envío de mensaje"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__message_ids
+msgid "Messages"
+msgstr "Mensajes"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Fecha límite de mi actividad"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Fecha límite de la siguiente actividad"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__activity_summary
+msgid "Next Activity Summary"
+msgstr "Resumen de la siguiente actividad"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__activity_type_id
+msgid "Next Activity Type"
+msgstr "Tipo de la siguiente actividad"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"No answer: a draft with the unique id %s may have been left in "
+"InvoiceXpress. It is not a legal document and can be deleted."
+msgstr ""
+"Sin respuesta: puede haber quedado en InvoiceXpress un borrador con el ID "
+"único %s. No es un documento legal y se puede borrar."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model_terms:ir.actions.act_window,help:pms_l10n_pt_account_invoicexpress.action_account_invoicexpress_document
+msgid "No document has been sent to InvoiceXpress yet"
+msgstr "Aún no se ha enviado ningún documento a InvoiceXpress"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid "Not found in InvoiceXpress."
+msgstr "No existe en InvoiceXpress."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__note
+msgid "Note"
+msgstr "Nota"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Número de acciones"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__message_has_error_counter
+msgid "Number of errors"
+msgstr "Número de errores"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,help:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Número de mensajes que requieren una acción"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,help:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Número de mensajes con error de envío"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"Only administrators can certify invoices validated without InvoiceXpress: "
+"their date may be earlier than the last document of the series."
+msgstr ""
+"Solo los administradores pueden certificar facturas validadas sin "
+"InvoiceXpress: su fecha puede ser anterior al último documento de la serie."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model,name:pms_l10n_pt_account_invoicexpress.model_ir_actions_report
+msgid "Report Action"
+msgstr "Acción de informe"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__alert_sent
+msgid "Reported"
+msgstr "Avisado"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__activity_user_id
+msgid "Responsible User"
+msgstr "Usuario responsable"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_invoicexpress_document.py:0
+#, python-format
+msgid "Solved: the document is linked to its invoice or discarded."
+msgstr "Resuelto: el documento está enlazado a su factura o descartado."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid "Something went wrong: the InvoiceXpress response looks empty."
+msgstr "Algo ha ido mal: la respuesta de InvoiceXpress parece vacía."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__state
+#: model_terms:ir.ui.view,arch_db:pms_l10n_pt_account_invoicexpress.account_invoicexpress_document_view_search
+msgid "Status"
+msgstr "Estado"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,help:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Estado basado en actividades\n"
+"De retraso: la fecha límite ya ha pasado\n"
+"Hoy: la fecha límite es hoy\n"
+"Planificada: actividades futuras."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid "Status in InvoiceXpress: %s"
+msgstr "Estado en InvoiceXpress: %s"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_invoicexpress_document.py:0
+#, python-format
+msgid ""
+"Taken over by invoice id %(new)s: it was created for invoice id %(old)s, "
+"which no longer exists."
+msgstr ""
+"Recuperado por la factura con id %(new)s: se creó para la factura con id "
+"%(old)s, que ya no existe."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"That document is already certified in InvoiceXpress: it was not linked to "
+"the invoice. Contact support."
+msgstr ""
+"Ese documento ya está certificado en InvoiceXpress: no se ha enlazado a la "
+"factura. Contacte con soporte."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"The InvoiceXpress document of %s could not be registered, so it was not "
+"finalized. Try again."
+msgstr ""
+"El documento de InvoiceXpress de %s no se ha podido registrar, así que no se"
+" ha finalizado. Vuelva a intentarlo."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_invoicexpress.py:0
+#, python-format
+msgid ""
+"The PDF of InvoiceXpress could not be downloaded. Try again in a few "
+"minutes."
+msgstr ""
+"No se ha podido descargar el PDF de InvoiceXpress. Vuelva a intentarlo en "
+"unos minutos."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"The PDFs of InvoiceXpress are downloaded a few at a time: it allows a "
+"limited number of requests per minute."
+msgstr ""
+"Los PDF de InvoiceXpress se descargan unos pocos cada vez: admite un número "
+"limitado de peticiones por minuto."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,help:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__alert_sent
+msgid ""
+"The accounting managers got an activity because no invoice holds this "
+"document."
+msgstr ""
+"Los responsables de contabilidad han recibido una actividad porque ninguna "
+"factura tiene este documento."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid ""
+"The answer of InvoiceXpress had no document id: a draft with the unique id "
+"%s may have been left there."
+msgstr ""
+"La respuesta de InvoiceXpress no traía ID de documento: puede haber quedado "
+"allí un borrador con el ID único %s."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid "The document is certified, but InvoiceXpress could not email it: %s"
+msgstr ""
+"El documento está certificado, pero InvoiceXpress no ha podido enviarlo por "
+"correo: %s"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid "The document was not finalized. Contact support."
+msgstr "El documento no se ha finalizado. Contacte con soporte."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid "The draft could not be deleted."
+msgstr "No se ha podido borrar el borrador."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid "The invoice changed after the draft was created."
+msgstr "La factura cambió después de crear el borrador."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#. odoo-python
+#: code:addons/pms_l10n_pt_account_invoicexpress/models/account_move.py:0
+#, python-format
+msgid "The invoice was not validated: %s"
+msgstr "La factura no se ha validado: %s"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,help:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Tipo de actividad de excepción en el registro."
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__proprietary_uid
+msgid "Unique ID"
+msgstr "ID único"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__user_login
+msgid "User"
+msgstr "Usuario"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,field_description:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__website_message_ids
+msgid "Website Messages"
+msgstr "Mensajes del sitio web"
+
+#. module: pms_l10n_pt_account_invoicexpress
+#: model:ir.model.fields,help:pms_l10n_pt_account_invoicexpress.field_account_invoicexpress_document__website_message_ids
+msgid "Website communication history"
+msgstr "Historial de comunicación del sitio web"
