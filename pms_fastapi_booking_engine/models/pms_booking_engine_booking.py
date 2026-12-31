@@ -1,11 +1,14 @@
 # Copyright 2026 Roomdoo
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+import ipaddress
 import logging
 import re
 import secrets
+from datetime import datetime, time
 from urllib.parse import urlencode, urlsplit, urlunsplit
 
 import psycopg2
+import pytz
 
 from odoo import _, api, fields, models
 from odoo.tools import consteq
@@ -13,6 +16,8 @@ from odoo.tools import consteq
 _logger = logging.getLogger(__name__)
 
 BOOKING_ENGINE_ENDPOINT = "pms_fastapi_booking_engine.fastapi_endpoint_booking_engine"
+# Domains whose mailboxes ignore the dots of the local part
+DOTLESS_DOMAINS = {"gmail.com": "gmail.com", "googlemail.com": "gmail.com"}
 
 
 class PmsBookingEngineBooking(models.Model):
@@ -93,6 +98,20 @@ class PmsBookingEngineBooking(models.Model):
     marketing_opt_in = fields.Boolean(string="Accepts Marketing")
     terms_accepted_at = fields.Datetime(readonly=True)
     terms_ip = fields.Char(string="Terms Accepted From", readonly=True)
+    holder_email_key = fields.Char(
+        help="Mailbox of the holder, as the limits of unpaid bookings count it.",
+        compute="_compute_holder_email_key",
+        store=True,
+        index=True,
+    )
+    terms_ip_key = fields.Char(
+        string="Terms Accepted From (Key)",
+        help="Client of the address the conditions were accepted from, as the "
+        "limits of unpaid bookings count it.",
+        compute="_compute_terms_ip_key",
+        store=True,
+        index=True,
+    )
     preview_data = fields.Text(
         help="Price, rooms and payment plan the guest booked, as JSON.",
         readonly=True,
@@ -113,6 +132,47 @@ class PmsBookingEngineBooking(models.Model):
         ),
     ]
 
+    @api.depends("holder_email")
+    def _compute_holder_email_key(self):
+        for booking in self:
+            booking.holder_email_key = self._get_email_key(booking.holder_email)
+
+    @api.depends("terms_ip")
+    def _compute_terms_ip_key(self):
+        for booking in self:
+            booking.terms_ip_key = self._get_address_key(booking.terms_ip)
+
+    @api.model
+    def _get_email_key(self, email):
+        """The mailbox an address reaches, for the limits to count it once
+        however the guest writes it: in lowercase, without the +tag of the
+        local part and, in the domains that ignore them, without its dots."""
+        email = (email or "").strip().lower()
+        local, at, domain = email.rpartition("@")
+        if not at:
+            return email or False
+        local = local.split("+", 1)[0]
+        if domain in DOTLESS_DOMAINS:
+            local = local.replace(".", "")
+            domain = DOTLESS_DOMAINS[domain]
+        return f"{local}@{domain}"
+
+    @api.model
+    def _get_address_key(self, address):
+        """The client an IP address stands for, for the limits: an IPv4
+        address, also in its IPv6 form, and the /64 network of an IPv6 one,
+        which a client usually has whole."""
+        address = (address or "").strip()
+        try:
+            ip = ipaddress.ip_address(address)
+        except ValueError:
+            return address or False
+        if ip.version == 6 and ip.ipv4_mapped:
+            ip = ip.ipv4_mapped
+        if ip.version == 6:
+            return str(ipaddress.ip_network(f"{ip}/64", strict=False))
+        return str(ip)
+
     @api.model
     def _find_by_token(self, public_id, token):
         """The booking with that id if the token is its credential."""
@@ -125,6 +185,56 @@ class PmsBookingEngineBooking(models.Model):
         self.ensure_one()
         return " ".join(
             name for name in (self.holder_first_name, self.holder_last_name) if name
+        )
+
+    @api.model
+    def _get_unpaid_bookings(self, pms_property, today, domain=None):
+        """Bookings of the property, among those of the domain, that keep rooms
+        without a payment: the holds waiting for it, and the bookings with
+        nothing paid online whose stay has not ended. Expired holds, paid
+        bookings and cancelled reservations keep nothing."""
+        bookings = self.search(
+            [
+                ("pms_property_id", "=", pms_property.id),
+                ("state", "in", ("pending_payment", "confirmed")),
+                ("folio_id.last_checkout", ">", today),
+            ]
+            + (domain or [])
+        )
+        return bookings.filtered(
+            lambda booking: not booking.transaction_ids.filtered(
+                lambda tx: tx.state in ("authorized", "done")
+            )
+            and booking._get_unpaid_room_nights(today)
+        )
+
+    def _get_unpaid_room_nights(self, today):
+        """Room-nights the booking still keeps: the nights to come of its
+        reservations not cancelled."""
+        self.ensure_one()
+        return sum(
+            (reservation.checkout - max(reservation.checkin, today)).days
+            for reservation in self.folio_id.reservation_ids
+            if reservation.state != "cancel" and reservation.checkout > today
+        )
+
+    def _get_unpaid_release(self):
+        """When the booking stops keeping its rooms if nothing else happens:
+        the end of its hold, or the first moment of the day its stay ends at
+        the property."""
+        self.ensure_one()
+        if self.state == "pending_payment":
+            return self.expires_at or fields.Datetime.now()
+        checkout = max(
+            reservation.checkout
+            for reservation in self.folio_id.reservation_ids
+            if reservation.state != "cancel"
+        )
+        tz = pytz.timezone(self.pms_property_id.tz or "UTC")
+        return (
+            tz.localize(datetime.combine(checkout, time.min))
+            .astimezone(pytz.utc)
+            .replace(tzinfo=None)
         )
 
     # Payment

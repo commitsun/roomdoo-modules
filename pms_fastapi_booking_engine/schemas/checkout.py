@@ -1,14 +1,21 @@
 # Copyright 2026 Roomdoo
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import datetime as dt
+import re
 from enum import Enum
 from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
+
+from odoo.tools import email_normalize
 
 from odoo.addons.pms_fastapi.schemas.base import CurrencyAmount, PmsBaseModel
 
 from .availability import IncludedService, Price, RatePlan, Stay
+
+# One address and nothing else: no name, no list, no spaces
+_ADDRESS_PART = r"[^\s@,;:<>()\[\]\"]+"
+SINGLE_ADDRESS = re.compile(rf"^{_ADDRESS_PART}@{_ADDRESS_PART}\.{_ADDRESS_PART}$")
 
 
 class SelectedOffer(PmsBaseModel):
@@ -110,11 +117,27 @@ class BookingPreview(PmsBaseModel):
 
 
 class Holder(PmsBaseModel):
-    firstName: str = Field(min_length=1)
-    lastName: str = Field(min_length=1)
-    email: str = Field(min_length=3)
-    phone: str = Field(min_length=1, description='E.164, e.g. "+34600111222"')
-    country: str | None = Field(None, description="ISO 3166-1 alpha-2")
+    firstName: str = Field(min_length=1, max_length=100)
+    lastName: str = Field(min_length=1, max_length=100)
+    email: str = Field(
+        min_length=3,
+        max_length=254,
+        description="One email address, without a name: the booking mails go there.",
+    )
+    phone: str = Field(
+        min_length=1, max_length=32, description='E.164, e.g. "+34600111222"'
+    )
+    country: str | None = Field(None, max_length=2, description="ISO 3166-1 alpha-2")
+
+    @field_validator("email")
+    @classmethod
+    def _check_single_address(cls, value):
+        """The folio and its mails take the email as it comes, and a list of
+        addresses would send them to everybody on it."""
+        value = value.strip()
+        if not SINGLE_ADDRESS.match(value) or not email_normalize(value):
+            raise ValueError("Expected a single email address.")
+        return value
 
 
 class ExpectedAmounts(PmsBaseModel):
@@ -127,7 +150,7 @@ class CreateBookingRequest(BookingSelection):
     arrivalTime: str | None = Field(
         None, pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$", description='"HH:MM"'
     )
-    requests: str | None = None
+    requests: str | None = Field(None, max_length=1000)
     language: str = Field(description='BCP 47 ("es", "en"...): language of the mails')
     marketingOptIn: bool = False
     termsAccepted: bool

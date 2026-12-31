@@ -1049,6 +1049,7 @@ class TestAvailability(BookingEngineCase):
         self.assertEqual(totals[offer_id], 238.0)
 
     def test_invalid_parameter_readable_from_another_origin(self):
+        self.pms_property.booking_engine_allowed_origins = "https://www.hotel.example"
         endpoint = self.env.ref(
             "pms_fastapi_booking_engine.fastapi_endpoint_booking_engine"
         )
@@ -1078,23 +1079,24 @@ class TestAvailability(BookingEngineCase):
 
         self.assertEqual(response.status_code, 400, response.text)
         self.assertEqual(response.headers["content-type"], "application/problem+json")
-        self.assertEqual(response.headers["access-control-allow-origin"], "*")
+        self.assertEqual(
+            response.headers["access-control-allow-origin"], "https://www.hotel.example"
+        )
         self.assertEqual(response.json()["type"], "/errors/invalid-parameter")
         self.assertEqual(response.json()["field"], "checkIn")
         self.assertEqual(missing.status_code, 400, missing.text)
-        self.assertEqual(missing.headers["access-control-allow-origin"], "*")
+        self.assertEqual(
+            missing.headers["access-control-allow-origin"], "https://www.hotel.example"
+        )
 
     def test_openapi_schema(self):
         endpoint = self.env.ref(
             "pms_fastapi_booking_engine.fastapi_endpoint_booking_engine"
         )
-        self.default_fastapi_router = None
 
-        with self._create_test_client(app=endpoint._get_app()) as client:
-            response = client.get("/openapi.json")
+        # Not published, but still built for the developers of the front
+        schema = endpoint._get_app().openapi()
 
-        self.assertEqual(response.status_code, 200, response.text)
-        schema = response.json()
         self.assertIn("/properties/{propertyId}/availability", schema["paths"])
         self.assertIn("AvailabilityResponse", schema["components"]["schemas"])
         self.assertIn("Problem", schema["components"]["schemas"])
@@ -1108,6 +1110,12 @@ class TestAvailability(BookingEngineCase):
         )
         problem = schema["components"]["schemas"]["Problem"]
         self.assertNotEqual(problem.get("additionalProperties"), False)
+        # Too many bookings without payment, and when to try again
+        too_many = schema["paths"]["/properties/{propertyId}/bookings"]["post"][
+            "responses"
+        ]["429"]
+        self.assertEqual(list(too_many["content"]), ["application/problem+json"])
+        self.assertIn("Retry-After", too_many["headers"])
 
     def test_nothing_available_is_not_an_error(self):
         for room in self.env["pms.room"].search(

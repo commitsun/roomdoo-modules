@@ -7,6 +7,7 @@ from urllib.parse import parse_qs, urlsplit
 import psycopg2
 
 from odoo import fields
+from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 
 from .common import BookingEngineCase
@@ -108,12 +109,16 @@ class TestCheckout(BookingEngineCase):
         body.update(kwargs)
         return body
 
-    def _create(self, body, key="key-1"):
-        with self._create_test_client() as client:
+    def _create(self, body, key="key-1", headers=None, client_address=None):
+        """POST the booking; client_address is the address of the guest as
+        Odoo resolved it (the test client otherwise)."""
+        headers = {**({"Idempotency-Key": key} if key else {}), **(headers or {})}
+        testclient_kwargs = {"client": client_address} if client_address else None
+        with self._create_test_client(testclient_kwargs=testclient_kwargs) as client:
             return client.post(
                 f"/properties/{self.pms_property.id}/bookings",
                 json=body,
-                headers={"Idempotency-Key": key} if key else {},
+                headers=headers,
             )
 
     def _get(self, booking_id, token):
@@ -292,6 +297,18 @@ class TestCheckout(BookingEngineCase):
         self.assertAlmostEqual(folio.amount_total, 206.0)
         self.assertTrue(booking.terms_accepted_at)
 
+    def test_terms_ip_is_the_address_odoo_resolved(self):
+        # A forwarded address sent by the guest is not taken for its own: the
+        # address is the one Odoo resolved, from the proxy with proxy_mode.
+        response = self._create(
+            self._booking_request([(self._flexible_double(), 1)], 206.0, 0.0),
+            headers={"X-Forwarded-For": "198.51.100.7"},
+            client_address=("203.0.113.5", 50000),
+        )
+
+        self.assertEqual(response.status_code, 201, response.text)
+        self.assertEqual(self._booking(response).terms_ip, "203.0.113.5")
+
     def test_create_with_board_bills_what_the_guest_was_shown(self):
         offer_id = self._offer_id(
             self.pricelist_flexible, self.double, self.board_breakfast
@@ -440,6 +457,41 @@ class TestCheckout(BookingEngineCase):
         self.assertEqual(self.env["pms.folio"].search_count([]), folios)
         self.assertFalse(self.env["pms.booking.engine.booking"].search([]))
 
+    def test_create_refused_when_the_folio_bills_another_price(self):
+        # The PMS prices the stay otherwise than the engine did: nothing is
+        # booked at a price the guest was not shown
+        helper_class = type(self.env["pms_booking_engine.checkout_router.helper"])
+        create_folio = helper_class._create_folio
+
+        def priced_otherwise(helper, quote, request):
+            folio = create_folio(helper, quote, request)
+            folio.reservation_ids.reservation_line_ids[:1].price += 10
+            return folio
+
+        counts = {
+            model: self.env[model].search_count([])
+            for model in ("pms.folio", "pms.reservation", "payment.transaction")
+        }
+        with patch.object(helper_class, "_create_folio", priced_otherwise):
+            # Logged as an error: somebody has to look at the rate
+            with self.assertLogs(
+                "odoo.addons.pms_fastapi_booking_engine.routers.checkout",
+                level="ERROR",
+            ):
+                response = self._create(
+                    self._booking_request(
+                        [(self._non_refundable_double(), 1)], 186.0, 186.0
+                    )
+                )
+
+        self.assertEqual(response.status_code, 409, response.text)
+        self.assertEqual(response.json()["type"], "/errors/price-changed")
+        # A new preview would show the same price: the guest searches again
+        self.assertNotIn("preview", response.json())
+        for model, count in counts.items():
+            self.assertEqual(self.env[model].search_count([]), count, model)
+        self.assertFalse(self.env["pms.booking.engine.booking"].search([]))
+
     def test_concurrency_error_is_not_taken_for_a_mail_error(self):
         booking = self._booking(
             self._create(
@@ -526,6 +578,452 @@ class TestCheckout(BookingEngineCase):
                 [("pms_property_id", "=", self.pms_property.id)]
             )
         )
+
+    def test_create_returns_to_the_origin_with_its_default_port(self):
+        # The same website, with the port the scheme has anyway
+        response = self._create(
+            self._booking_request(
+                [(self._flexible_double(), 1)],
+                206.0,
+                0.0,
+                returnUrl="https://booking.example.com:443/confirmation",
+            )
+        )
+
+        self.assertEqual(response.status_code, 201, response.text)
+
+        response = self._create(
+            self._booking_request(
+                [(self._flexible_double(), 1)],
+                206.0,
+                0.0,
+                returnUrl="https://guest@booking.example.com/confirmation",
+            ),
+            key="key-2",
+        )
+        self.assertEqual(response.json()["type"], "/errors/return-url-not-allowed")
+
+    def test_create_takes_one_email_address(self):
+        # The confirmation goes where the holder says: one address, never a
+        # list the property would mail all at once
+        self.pms_property.property_confirmed_template = self.env[
+            "mail.template"
+        ].create(
+            {
+                "name": "Booking confirmed",
+                "model_id": self.env.ref("pms.model_pms_folio").id,
+                "subject": "Your booking",
+                "body_html": "<p>Booked</p>",
+            }
+        )
+        for number, email in enumerate(
+            (
+                "lucia@example.com, eva@example.org",
+                "lucia@example.com;eva@example.org",
+                "lucia@example.com eva@example.org",
+                "Lucía <eva@example.org>",
+                "eva@example",
+                "not-an-email",
+            )
+        ):
+            response = self._book_unpaid(f"key-{number}", email=email, days=number)
+            self.assertEqual(response.status_code, 422, f"{email}: {response.text}")
+            self.assertEqual(response.json()["detail"][0]["loc"][-1], "email")
+        self.assertFalse(self.env["pms.booking.engine.booking"].search([]))
+        self.assertFalse(
+            self.env["mail.mail"].search([("email_to", "ilike", "eva@example.org")])
+        )
+
+        response = self._book_unpaid("key-9", email="  Lucia@Example.com ")
+
+        self.assertEqual(response.status_code, 201, response.text)
+        self.assertEqual(self._booking(response).holder_email, "Lucia@Example.com")
+        self.assertTrue(
+            self.env["mail.mail"].search([("email_to", "ilike", "lucia@example.com")])
+        )
+
+    def test_create_refuses_texts_too_long(self):
+        rooms = [(self._flexible_double(), 1)]
+        for number, (field_name, value) in enumerate(
+            (
+                ("firstName", "L" * 101),
+                ("lastName", "P" * 10000),
+                ("phone", "6" * 33),
+                ("email", f"{'l' * 250}@example.com"),
+                ("country", "ESP"),
+            )
+        ):
+            body = self._booking_request(rooms, 206.0, 0.0)
+            body["holder"][field_name] = value
+            response = self._create(body, key=f"key-{number}")
+            self.assertEqual(
+                response.status_code, 422, f"{field_name}: {response.text}"
+            )
+        body = self._booking_request(rooms, 206.0, 0.0, requests="R" * 1001)
+        response = self._create(body, key="key-requests")
+        self.assertEqual(response.status_code, 422, response.text)
+        self.assertFalse(self.env["pms.booking.engine.booking"].search([]))
+
+    # Unpaid bookings
+
+    def _book_unpaid(self, key, email="lucia@example.com", days=0, **kwargs):
+        """A flexible double paid at the property, some days later than the
+        common stay: there is always a room for it."""
+        check_in = self.check_in + timedelta(days=days)
+        body = self._booking_request(
+            [(self._flexible_double(), 1)],
+            206.0,
+            0.0,
+            checkIn=check_in.isoformat(),
+            checkOut=(check_in + timedelta(days=2)).isoformat(),
+        )
+        body["holder"]["email"] = email
+        return self._create(body, key=key, **kwargs)
+
+    def _make_older(self, booking, minutes):
+        self.env.flush_all()
+        self.env.cr.execute(
+            "UPDATE pms_booking_engine_booking "
+            "SET create_date = create_date - %s * interval '1 minute' WHERE id = %s",
+            (minutes, booking.id),
+        )
+        booking.invalidate_recordset(["create_date"])
+
+    def _assert_too_many(self, response):
+        self.assertEqual(response.status_code, 429, response.text)
+        problem = response.json()
+        self.assertEqual(problem["type"], "/errors/too-many-bookings")
+        self.assertEqual(response.headers["Retry-After"], str(problem["retryAfter"]))
+        return problem["retryAfter"]
+
+    def test_unpaid_bookings_per_email(self):
+        self.pms_property.booking_engine_quota_per_email = 2
+        for number in range(2):
+            response = self._book_unpaid(f"key-{number}", days=3 * number)
+            self.assertEqual(response.status_code, 201, response.text)
+
+        # The same email, whatever its case
+        response = self._book_unpaid("key-2", email="Lucia@Example.com", days=6)
+
+        retry_after = self._assert_too_many(response)
+        # Free again when the first one leaves the period of an hour
+        self.assertTrue(0 < retry_after <= 3600, retry_after)
+        self.assertEqual(
+            self.env["pms.booking.engine.booking"].search_count(
+                [("pms_property_id", "=", self.pms_property.id)]
+            ),
+            2,
+        )
+        # The retry of a booking already made still gets its answer
+        self.assertEqual(self._book_unpaid("key-0").status_code, 201)
+        # Another guest books
+        response = self._book_unpaid("key-3", email="marta@example.com", days=6)
+        self.assertEqual(response.status_code, 201, response.text)
+
+    def test_unpaid_bookings_limit_is_logged(self):
+        # Above INFO, where somebody watches: a robot at work, or limits too
+        # low for the property
+        self.pms_property.booking_engine_quota_per_email = 1
+        self._book_unpaid("key-0")
+
+        with self.assertLogs(
+            "odoo.addons.pms_fastapi_booking_engine.routers.checkout",
+            level="WARNING",
+        ) as logs:
+            self._assert_too_many(self._book_unpaid("key-1", days=3))
+
+        self.assertIn(
+            f"limit of unpaid bookings by email reached at property "
+            f"{self.pms_property.id}",
+            logs.output[0],
+        )
+
+    def test_unpaid_bookings_per_ip_address(self):
+        self.pms_property.booking_engine_quota_per_ip = 2
+        guest = ("203.0.113.5", 50000)
+        for number in range(2):
+            response = self._book_unpaid(
+                f"key-{number}",
+                email=f"guest{number}@example.com",
+                days=3 * number,
+                client_address=guest,
+            )
+            self.assertEqual(response.status_code, 201, response.text)
+
+        response = self._book_unpaid(
+            "key-2", email="guest2@example.com", days=6, client_address=guest
+        )
+
+        self._assert_too_many(response)
+        # A forwarded address sent by the guest does not get past it
+        response = self._book_unpaid(
+            "key-2",
+            email="guest2@example.com",
+            days=6,
+            client_address=guest,
+            headers={"X-Forwarded-For": "198.51.100.7"},
+        )
+        self._assert_too_many(response)
+        response = self._book_unpaid(
+            "key-2",
+            email="guest2@example.com",
+            days=6,
+            client_address=("203.0.113.6", 50000),
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+
+    def test_unpaid_bookings_per_email_whatever_its_form(self):
+        # One mailbox counts once, however the guest writes it
+        self.pms_property.booking_engine_quota_per_email = 1
+        response = self._book_unpaid("key-0", email="lucia.perez@gmail.com")
+        self.assertEqual(response.status_code, 201, response.text)
+        for number, email in enumerate(
+            (
+                "Lucia.Perez@Gmail.com",
+                "lucia.perez+booking@gmail.com",
+                "luciaperez@gmail.com",
+                "l.u.c.i.a.perez@googlemail.com",
+            ),
+            start=1,
+        ):
+            response = self._book_unpaid(f"key-{number}", email=email, days=3 * number)
+            self._assert_too_many(response)
+
+        # Elsewhere a dot makes another mailbox; a tag does not
+        response = self._book_unpaid("key-5", email="lucia.perez@example.com", days=15)
+        self.assertEqual(response.status_code, 201, response.text)
+        response = self._book_unpaid("key-6", email="luciaperez@example.com", days=18)
+        self.assertEqual(response.status_code, 201, response.text)
+        response = self._book_unpaid(
+            "key-7", email="Lucia.Perez+1@Example.com", days=21
+        )
+        self._assert_too_many(response)
+
+    def test_unpaid_bookings_per_ip_address_by_client(self):
+        # A client usually has a whole IPv6 /64, and an IPv4 address can come
+        # in its IPv6 form
+        self.pms_property.booking_engine_quota_per_ip = 1
+        response = self._book_unpaid(
+            "key-0", email="guest0@example.com", client_address=("2001:db8::1", 50000)
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+        # The conditions keep the address as it came
+        self.assertEqual(self._booking(response).terms_ip, "2001:db8::1")
+        response = self._book_unpaid(
+            "key-1",
+            email="guest1@example.com",
+            days=3,
+            client_address=("2001:db8::2", 50000),
+        )
+        self._assert_too_many(response)
+        response = self._book_unpaid(
+            "key-2",
+            email="guest2@example.com",
+            days=6,
+            client_address=("2001:db8:0:1::1", 50000),
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+
+        response = self._book_unpaid(
+            "key-3",
+            email="guest3@example.com",
+            days=9,
+            client_address=("192.0.2.1", 50000),
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+        response = self._book_unpaid(
+            "key-4",
+            email="guest4@example.com",
+            days=12,
+            client_address=("::ffff:192.0.2.1", 50000),
+        )
+        self._assert_too_many(response)
+
+    def test_unpaid_bookings_per_property(self):
+        self.pms_property.booking_engine_quota_per_property = 2
+        for number in range(2):
+            response = self._book_unpaid(
+                f"key-{number}",
+                email=f"guest{number}@example.com",
+                days=3 * number,
+                client_address=(f"203.0.113.{number + 1}", 50000),
+            )
+            self.assertEqual(response.status_code, 201, response.text)
+
+        response = self._book_unpaid(
+            "key-2",
+            email="guest2@example.com",
+            days=6,
+            client_address=("203.0.113.3", 50000),
+        )
+
+        self._assert_too_many(response)
+
+    def test_unpaid_bookings_count_holds_until_paid(self):
+        self.pms_property.booking_engine_quota_per_email = 1
+        hold = self._create(
+            self._booking_request([(self._non_refundable_double(), 1)], 186.0, 186.0),
+            key="key-hold",
+        )
+        self.assertEqual(hold.status_code, 201, hold.text)
+
+        # The hold keeps its room without a payment
+        self._assert_too_many(self._book_unpaid("key-1", days=3))
+
+        self._booking(hold).transaction_ids._set_done()
+
+        response = self._book_unpaid("key-1", days=3)
+        self.assertEqual(response.status_code, 201, response.text)
+        # The booking paid at the property counts, not the paid one
+        self._assert_too_many(self._book_unpaid("key-2", days=6))
+
+    def test_unpaid_bookings_period_restarts(self):
+        self.pms_property.booking_engine_quota_per_email = 1
+        first = self._booking(self._book_unpaid("key-0"))
+        # Made 50 minutes ago, it leaves the period of an hour in 10
+        self._make_older(first, 50)
+
+        retry_after = self._assert_too_many(self._book_unpaid("key-1", days=3))
+
+        self.assertTrue(0 < retry_after <= 600, retry_after)
+        self._make_older(first, 11)
+        response = self._book_unpaid("key-1", days=3)
+        self.assertEqual(response.status_code, 201, response.text)
+
+    def _whole_property_body(self, check_in, nights, email):
+        """The four rooms with prices for that many nights, paid at the
+        property: 4 rooms by 30 nights at most are 120 room-nights."""
+        rooms = [
+            (self._flexible_double(), 2),
+            (self._offer_id(self.pricelist_flexible, self.single), 1),
+            (self._offer_id(self.pricelist_flexible, self.triple), 1),
+        ]
+        dates = {
+            "checkIn": check_in.isoformat(),
+            "checkOut": (check_in + timedelta(days=nights)).isoformat(),
+        }
+        selection = {**self._selection(rooms, adults=4), **dates}
+        with self._create_test_client() as client:
+            preview = client.post(
+                f"/properties/{self.pms_property.id}/bookings/preview",
+                json=selection,
+            )
+        self.assertEqual(preview.status_code, 200, preview.text)
+        body = self._booking_request(
+            rooms,
+            preview.json()["price"]["total"],
+            preview.json()["payment"]["dueNow"],
+            adults=4,
+            **dates,
+        )
+        body["holder"]["email"] = email
+        return body
+
+    def test_unpaid_room_nights_kept_by_ip_address(self):
+        # Booking after booking, one address cannot keep the whole property
+        # without paying: what it keeps counts, not only what it made in the
+        # period
+        guest = ("203.0.113.9", 50000)
+        first = self._create(
+            self._whole_property_body(self.check_in, 30, "guest1@example.com"),
+            key="key-1",
+            client_address=guest,
+        )
+        self.assertEqual(first.status_code, 201, first.text)
+        self._make_older(self._booking(first), 61)
+        later = self.check_in + timedelta(days=30)
+
+        second = self._create(
+            self._whole_property_body(later, 30, "guest2@example.com"),
+            key="key-2",
+            client_address=guest,
+        )
+
+        retry_after = self._assert_too_many(second)
+        # Free again when the first stay ends, not when it leaves the period
+        self.assertGreater(retry_after, 30 * 24 * 3600)
+        response = self._create(
+            self._whole_property_body(later, 30, "guest3@example.com"),
+            key="key-3",
+            client_address=("198.51.100.20", 50000),
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+
+    def test_unpaid_room_nights_kept_by_email(self):
+        first = self._create(
+            self._whole_property_body(self.check_in, 30, "lucia@example.com"),
+            key="key-1",
+            client_address=("203.0.113.1", 50000),
+        )
+        self.assertEqual(first.status_code, 201, first.text)
+        body = self._whole_property_body(
+            self.check_in + timedelta(days=30), 30, "Lucia+again@example.com"
+        )
+        another_address = ("203.0.113.2", 50000)
+
+        self._assert_too_many(
+            self._create(body, key="key-2", client_address=another_address)
+        )
+
+        # Rooms the property released keep nothing
+        self._booking(first).folio_id.reservation_ids.with_context(
+            modified=True
+        ).action_cancel()
+        response = self._create(body, key="key-2", client_address=another_address)
+        self.assertEqual(response.status_code, 201, response.text)
+
+    def test_unpaid_bookings_expired_holds_lock_nobody_out(self):
+        # A hold that ran out keeps nothing: not the guest who comes back after
+        # a failed payment, nor anybody else, paying or not
+        self.pms_property.booking_engine_quota_per_property = 2
+        self.pms_property.booking_engine_quota_per_email = 1
+
+        def hold(number, days=0):
+            check_in = self.check_in + timedelta(days=days)
+            body = self._booking_request(
+                [(self._non_refundable_double(), 1)],
+                186.0,
+                186.0,
+                checkIn=check_in.isoformat(),
+                checkOut=(check_in + timedelta(days=2)).isoformat(),
+            )
+            body["holder"]["email"] = f"guest{number}@example.com"
+            return self._create(
+                body,
+                key=f"key-{number}-{days}",
+                client_address=(f"203.0.113.{number}", 50000),
+            )
+
+        holds = self.env["pms.booking.engine.booking"]
+        for number in (1, 2):
+            response = hold(number)
+            self.assertEqual(response.status_code, 201, response.text)
+            holds |= self._booking(response)
+        self._assert_too_many(hold(3, days=3))
+        holds.write({"expires_at": fields.Datetime.now() - timedelta(minutes=1)})
+        self.env["pms.booking.engine.booking"]._cron_expire_holds()
+        self.assertEqual(set(holds.mapped("state")), {"expired"})
+
+        response = hold(3, days=3)
+        self.assertEqual(response.status_code, 201, response.text)
+        response = hold(1, days=6)
+        self.assertEqual(response.status_code, 201, response.text)
+        # Two live holds again: the limit of the property still holds
+        self._assert_too_many(hold(4, days=9))
+
+    def test_unpaid_bookings_limits_are_checked(self):
+        with self.assertRaises(ValidationError):
+            self.pms_property.booking_engine_quota_minutes = 0
+        # Every booking of the period is read: a day at most
+        with self.assertRaises(ValidationError):
+            self.pms_property.booking_engine_quota_minutes = 1441
+        self.pms_property.booking_engine_quota_minutes = 1440
+        # Any booking fits alone: 5 rooms by 30 nights
+        with self.assertRaises(ValidationError):
+            self.pms_property.booking_engine_quota_room_nights = 149
+        self.pms_property.booking_engine_quota_room_nights = 0
+        with self.assertRaises(ValidationError):
+            self.pms_property.booking_engine_quota_per_ip = -1
 
     def test_create_with_payment_holds_until_paid(self):
         response = self._create(

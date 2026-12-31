@@ -3,6 +3,7 @@
 import hashlib
 import json
 import logging
+import math
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import timedelta
@@ -15,10 +16,14 @@ from fastapi import Header, Request, Response
 from fastapi.responses import RedirectResponse
 
 from odoo import _, fields, models
+from odoo.osv import expression
 
 from odoo.addons.pms_fastapi.dependencies import PublicEnv
 from odoo.addons.pms_fastapi_booking_engine.models.fastapi_endpoint import (
     booking_engine_router,
+)
+from odoo.addons.pms_fastapi_booking_engine.models.pms_property import (
+    normalize_origin,
 )
 from odoo.addons.pms_fastapi_booking_engine.schemas.availability import (
     CancellationType,
@@ -56,6 +61,19 @@ PROBLEM_RESPONSES = {
     409: {"model": Problem, "description": "The selection cannot be booked."},
     "default": {"description": "Other errors."},
 }
+CREATE_RESPONSES = {
+    **PROBLEM_RESPONSES,
+    429: {
+        "model": Problem,
+        "description": "Too many bookings without payment: try again later.",
+        "headers": {
+            "Retry-After": {
+                "description": "Seconds to wait before booking again.",
+                "schema": {"type": "integer"},
+            }
+        },
+    },
+}
 IdempotencyKey = Annotated[str | None, Header(alias="Idempotency-Key")]
 Authorization = Annotated[str | None, Header()]
 
@@ -77,7 +95,7 @@ async def preview_booking(
     "/properties/{propertyId}/bookings",
     status_code=201,
     response_model=CreateBookingResponse,
-    responses=PROBLEM_RESPONSES,
+    responses=CREATE_RESPONSES,
 )
 async def create_booking(
     env: PublicEnv,
@@ -158,10 +176,17 @@ async def payment_return(
 
 
 def _get_client_ip(request):
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
+    """Address of the guest as Odoo resolved it.
+
+    Behind a proxy, Odoo started with proxy_mode takes it from the value of
+    X-Forwarded-For the proxy added, before the app runs. The header itself is
+    never read here: its first value is whatever the client sent.
+    """
     return request.client.host if request.client else None
+
+
+class FolioPriceMismatch(Exception):
+    """The folio would not bill what the guest was shown."""
 
 
 @dataclass(eq=False)
@@ -546,6 +571,9 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
             )
         if not self._is_return_url_allowed(pms_property, request.returnUrl):
             return self._return_url_problem()
+        problem = self._check_booking_quota(pms_property, request, client_ip)
+        if problem:
+            return problem
         quote = self._get_quote(pms_property, request)
         if not isinstance(quote, Quote):
             return quote
@@ -579,6 +607,9 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
             with self.env.cr.savepoint():
                 folio = self._create_folio(quote, request)
                 self.env.flush_all()
+                # Nothing is booked at a price the guest was not shown
+                if not self._folio_bills_the_quote(folio, quote):
+                    raise FolioPriceMismatch()
         except psycopg2.IntegrityError:
             _logger.info(
                 "Booking engine: booking of %s at %s lost to a concurrent one",
@@ -587,6 +618,14 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
             )
             return self._offer_unavailable_problem(
                 list(dict.fromkeys(unit.offer.id for unit in quote.units))
+            )
+        except FolioPriceMismatch:
+            # Without the preview: a new one would show the same price
+            return self._problem(
+                409,
+                "price-changed",
+                _("Price changed"),
+                _("The booking cannot be made at the price shown: search again."),
             )
         due_now = preview.payment.dueNow
         hold_minutes = pms_property.booking_engine_hold_minutes or 15
@@ -622,6 +661,111 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
         return self._to_create_response(
             booking, transaction._get_booking_engine_next_action()
         )
+
+    def _check_booking_quota(self, pms_property, request, client_ip):
+        """Problem when the booking would pass a limit of the property on the
+        bookings without payment, else None.
+
+        They keep rooms without a payment, so a robot could take the whole
+        inventory with them. The bookings made in the period are limited by
+        email, by IP address and in all, and so are the room-nights one email
+        or one IP address keeps, whenever they were booked. Only what still
+        keeps rooms counts: an expired hold, a paid booking or a stay
+        cancelled or ended locks nobody out.
+        """
+        Booking = self.env["pms.booking.engine.booking"]
+        today = self._get_property_today(pms_property)
+        now = fields.Datetime.now()
+        window = timedelta(minutes=pms_property.booking_engine_quota_minutes or 60)
+        # Counted by mailbox and by client, not by the text that came
+        email_key = Booking._get_email_key(request.holder.email)
+        address_key = Booking._get_address_key(client_ip)
+        recent = Booking._get_unpaid_bookings(
+            pms_property, today, [("create_date", ">=", now - window)]
+        )
+        exceeded = []
+        for scope, limit, counted in (
+            (
+                "email",
+                pms_property.booking_engine_quota_per_email,
+                recent.filtered(lambda booking: booking.holder_email_key == email_key),
+            ),
+            (
+                "IP address",
+                pms_property.booking_engine_quota_per_ip if address_key else 0,
+                recent.filtered(lambda booking: booking.terms_ip_key == address_key),
+            ),
+            ("property", pms_property.booking_engine_quota_per_property, recent),
+        ):
+            if not limit or len(counted) < limit:
+                continue
+            # Below the limit again once enough of them leave the period
+            leaving = counted.sorted("create_date")[len(counted) - limit]
+            exceeded.append((scope, leaving.create_date + window))
+        exceeded += self._check_room_nights_kept(
+            pms_property, request, today, email_key, address_key
+        )
+        if not exceeded:
+            return None
+        for scope, _free_at in exceeded:
+            # Above INFO: a robot at work, or limits too low for the property
+            _logger.warning(
+                "Booking engine: limit of unpaid bookings by %s reached at "
+                "property %s",
+                scope,
+                pms_property.id,
+            )
+        free_at = max(free_at for _scope, free_at in exceeded)
+        retry_after = max(1, math.ceil((free_at - now).total_seconds()))
+        return self._problem(
+            429,
+            "too-many-bookings",
+            _("Too many bookings"),
+            _("Too many bookings without payment were made. Try again later."),
+            headers={"Retry-After": str(retry_after)},
+            retryAfter=retry_after,
+        )
+
+    def _check_room_nights_kept(
+        self, pms_property, request, today, email_key, address_key
+    ):
+        """(scope, when it frees) of each guest, by email and by IP address,
+        that would keep more room-nights without payment than the property
+        takes from one guest with this booking. A booking alone always fits:
+        the limit is at least the largest one."""
+        limit = pms_property.booking_engine_quota_room_nights
+        if not limit:
+            return []
+        Booking = self.env["pms.booking.engine.booking"]
+        domain = [("holder_email_key", "=", email_key)]
+        if address_key:
+            domain = expression.OR([domain, [("terms_ip_key", "=", address_key)]])
+        kept = Booking._get_unpaid_bookings(pms_property, today, domain)
+        room_nights = (request.checkOut - request.checkIn).days * sum(
+            item.quantity for item in request.rooms
+        )
+        exceeded = []
+        for scope, counted in (
+            (
+                "email",
+                kept.filtered(lambda booking: booking.holder_email_key == email_key),
+            ),
+            (
+                "IP address",
+                kept.filtered(
+                    lambda booking: address_key and booking.terms_ip_key == address_key
+                ),
+            ),
+        ):
+            kept_nights = sum(
+                booking._get_unpaid_room_nights(today) for booking in counted
+            )
+            if counted and kept_nights + room_nights > limit:
+                # The first of them that stops keeping its rooms
+                exceeded.append(
+                    (scope, min(booking._get_unpaid_release() for booking in counted))
+                )
+        return exceeded
 
     def _create_folio(self, quote, request):
         """Folio of the selection, its reservations held as pre-reservations."""
@@ -668,20 +812,25 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
             if request.arrivalTime:
                 vals["arrival_hour"] = request.arrivalTime
             Reservation.create(vals)
-        self._check_folio_amount(folio, quote)
         return folio
 
-    def _check_folio_amount(self, folio, quote):
-        """Warn when the folio does not bill what the guest was shown. Before
+    def _folio_bills_the_quote(self, folio, quote):
+        """Whether the folio bills what the guest was shown. Before
         confirmation it has no tourist tax."""
         expected = quote.currency.round(sum(unit.room_amount for unit in quote.units))
         if quote.currency.compare_amounts(folio.amount_total, expected):
-            _logger.warning(
-                "Booking engine: folio %s bills %s but the guest was shown %s",
-                folio.name,
+            # An error: the guest cannot book until the engine and the PMS
+            # price the rate alike again
+            _logger.error(
+                "Booking engine: the folio of %s at property %s would bill %s "
+                "but the guest was shown %s",
+                [unit.offer.id for unit in quote.units],
+                folio.pms_property_id.id,
                 folio.amount_total,
                 expected,
             )
+            return False
+        return True
 
     def _get_odoo_lang(self, language):
         """Installed language of a BCP 47 tag: the same one, or the first one
@@ -704,10 +853,10 @@ class PmsBookingEngineCheckoutRouterHelper(models.AbstractModel):
 
     def _is_return_url_allowed(self, pms_property, url):
         parts = urlsplit(url or "")
-        if parts.scheme not in ("https", "http") or not parts.netloc:
-            return False
-        origin = f"{parts.scheme}://{parts.netloc}".lower()
-        return origin in pms_property._get_booking_engine_allowed_origins()
+        origin = normalize_origin(f"{parts.scheme}://{parts.netloc}")
+        return bool(origin) and (
+            origin in pms_property._get_booking_engine_allowed_origins()
+        )
 
     def _get_replay_action(self, booking):
         """Next action of a creation retried: the same payment while it can

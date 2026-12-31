@@ -9,6 +9,8 @@
         <field name="root_path">/booking-engine/v1</field>
         <field name="user_id" ref="pms_booking_engine_user" />
         <field name="save_http_session" eval="False" />
+        <!-- A public API: its documentation is not published -->
+        <field name="expose_doc_urls" eval="False" />
     </record>
     <!-- Routes of an endpoint are served once its registry is synced -->
     <function model="fastapi.endpoint" name="action_sync_registry">
